@@ -56,3 +56,5 @@ Nationstech.N32L40x_Library.1.2.0/Project/MDK-ARM/Objects/*
 Nationstech.N32L40x_Library.1.2.0/Project/MDK-ARM/Listings/*
 Nationstech.N32L40x_Library.1.2.0/Project/MDK-ARM/bin/*
 
+*.uvoptx
+*.P870KM1-G
