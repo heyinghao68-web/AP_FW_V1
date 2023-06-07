@@ -100,7 +100,10 @@
         <tRSysVw>1</tRSysVw>
         <sRunDeb>0</sRunDeb>
         <sLrtime>0</sLrtime>
-        <nTsel>2</nTsel>
+        <bEvRecOn>1</bEvRecOn>
+        <bSchkAxf>0</bSchkAxf>
+        <bTchkAxf>0</bTchkAxf>
+        <nTsel>3</nTsel>
         <sDll></sDll>
         <sDllPa></sDllPa>
         <sDlgDll></sDlgDll>
@@ -178,9 +181,16 @@
       <LintExecutable></LintExecutable>
       <LintConfigFile></LintConfigFile>
       <bLintAuto>0</bLintAuto>
-      <Lin2Executable></Lin2Executable>
-      <Lin2ConfigFile></Lin2ConfigFile>
-      <bLin2Auto>0</bLin2Auto>
+      <bAutoGenD>0</bAutoGenD>
+      <LntExFlags>0</LntExFlags>
+      <pMisraName></pMisraName>
+      <pszMrule></pszMrule>
+      <pSingCmds></pSingCmds>
+      <pMultCmds></pMultCmds>
+      <pMisraNamep></pMisraNamep>
+      <pszMrulep></pszMrulep>
+      <pSingCmdsp></pSingCmdsp>
+      <pMultCmdsp></pMultCmdsp>
       <SystemViewers>
         <Entry>
           <Name>System Viewer\RCC</Name>
@@ -203,7 +213,7 @@
       <tvExp>0</tvExp>
       <tvExpOptDlg>0</tvExpOptDlg>
       <bDave2>0</bDave2>
-      <PathWithFileName>..\..\..\..\..\..\firmware\CMSIS\device\startup\startup_n32l40x.s</PathWithFileName>
+      <PathWithFileName>..\..\firmware\CMSIS\device\startup\startup_n32l40x.s</PathWithFileName>
       <FilenameWithoutPath>startup_n32l40x.s</FilenameWithoutPath>
       <RteFlg>0</RteFlg>
       <bShared>0</bShared>
@@ -223,7 +233,7 @@
       <tvExp>0</tvExp>
       <tvExpOptDlg>0</tvExpOptDlg>
       <bDave2>0</bDave2>
-      <PathWithFileName>..\..\..\..\..\..\firmware\CMSIS\device\system_n32l40x.c</PathWithFileName>
+      <PathWithFileName>..\..\firmware\CMSIS\device\system_n32l40x.c</PathWithFileName>
       <FilenameWithoutPath>system_n32l40x.c</FilenameWithoutPath>
       <RteFlg>0</RteFlg>
       <bShared>0</bShared>
@@ -243,7 +253,7 @@
       <tvExp>0</tvExp>
       <tvExpOptDlg>0</tvExpOptDlg>
       <bDave2>0</bDave2>
-      <PathWithFileName>..\..\..\..\..\..\firmware\n32l40x_std_periph_driver\src\misc.c</PathWithFileName>
+      <PathWithFileName>..\..\firmware\n32l40x_std_periph_driver\src\misc.c</PathWithFileName>
       <FilenameWithoutPath>misc.c</FilenameWithoutPath>
       <RteFlg>0</RteFlg>
       <bShared>0</bShared>
@@ -255,7 +265,7 @@
       <tvExp>0</tvExp>
       <tvExpOptDlg>0</tvExpOptDlg>
       <bDave2>0</bDave2>
-      <PathWithFileName>..\..\..\..\..\..\firmware\n32l40x_std_periph_driver\src\n32l40x_dma.c</PathWithFileName>
+      <PathWithFileName>..\..\firmware\n32l40x_std_periph_driver\src\n32l40x_dma.c</PathWithFileName>
       <FilenameWithoutPath>n32l40x_dma.c</FilenameWithoutPath>
       <RteFlg>0</RteFlg>
       <bShared>0</bShared>
@@ -267,7 +277,7 @@
       <tvExp>0</tvExp>
       <tvExpOptDlg>0</tvExpOptDlg>
       <bDave2>0</bDave2>
-      <PathWithFileName>..\..\..\..\..\..\firmware\n32l40x_std_periph_driver\src\n32l40x_exti.c</PathWithFileName>
+      <PathWithFileName>..\..\firmware\n32l40x_std_periph_driver\src\n32l40x_exti.c</PathWithFileName>
       <FilenameWithoutPath>n32l40x_exti.c</FilenameWithoutPath>
       <RteFlg>0</RteFlg>
       <bShared>0</bShared>
@@ -279,7 +289,7 @@
       <tvExp>0</tvExp>
       <tvExpOptDlg>0</tvExpOptDlg>
       <bDave2>0</bDave2>
-      <PathWithFileName>..\..\..\..\..\..\firmware\n32l40x_std_periph_driver\src\n32l40x_flash.c</PathWithFileName>
+      <PathWithFileName>..\..\firmware\n32l40x_std_periph_driver\src\n32l40x_flash.c</PathWithFileName>
       <FilenameWithoutPath>n32l40x_flash.c</FilenameWithoutPath>
       <RteFlg>0</RteFlg>
       <bShared>0</bShared>
@@ -291,7 +301,7 @@
       <tvExp>0</tvExp>
       <tvExpOptDlg>0</tvExpOptDlg>
       <bDave2>0</bDave2>
-      <PathWithFileName>..\..\..\..\..\..\firmware\n32l40x_std_periph_driver\src\n32l40x_gpio.c</PathWithFileName>
+      <PathWithFileName>..\..\firmware\n32l40x_std_periph_driver\src\n32l40x_gpio.c</PathWithFileName>
       <FilenameWithoutPath>n32l40x_gpio.c</FilenameWithoutPath>
       <RteFlg>0</RteFlg>
       <bShared>0</bShared>
@@ -303,7 +313,7 @@
       <tvExp>0</tvExp>
       <tvExpOptDlg>0</tvExpOptDlg>
       <bDave2>0</bDave2>
-      <PathWithFileName>..\..\..\..\..\..\firmware\n32l40x_std_periph_driver\src\n32l40x_rcc.c</PathWithFileName>
+      <PathWithFileName>..\..\firmware\n32l40x_std_periph_driver\src\n32l40x_rcc.c</PathWithFileName>
       <FilenameWithoutPath>n32l40x_rcc.c</FilenameWithoutPath>
       <RteFlg>0</RteFlg>
       <bShared>0</bShared>
@@ -315,7 +325,7 @@
       <tvExp>0</tvExp>
       <tvExpOptDlg>0</tvExpOptDlg>
       <bDave2>0</bDave2>
-      <PathWithFileName>..\..\..\..\..\..\firmware\n32l40x_std_periph_driver\src\n32l40x_usart.c</PathWithFileName>
+      <PathWithFileName>..\..\firmware\n32l40x_std_periph_driver\src\n32l40x_usart.c</PathWithFileName>
       <FilenameWithoutPath>n32l40x_usart.c</FilenameWithoutPath>
       <RteFlg>0</RteFlg>
       <bShared>0</bShared>
@@ -327,7 +337,7 @@
       <tvExp>0</tvExp>
       <tvExpOptDlg>0</tvExpOptDlg>
       <bDave2>0</bDave2>
-      <PathWithFileName>..\..\..\..\..\..\firmware\n32l40x_std_periph_driver\src\n32l40x_pwr.c</PathWithFileName>
+      <PathWithFileName>..\..\firmware\n32l40x_std_periph_driver\src\n32l40x_pwr.c</PathWithFileName>
       <FilenameWithoutPath>n32l40x_pwr.c</FilenameWithoutPath>
       <RteFlg>0</RteFlg>
       <bShared>0</bShared>
@@ -460,7 +470,7 @@
 
   <Group>
     <GroupName>n32l40x_usbfs_driver</GroupName>
-    <tvExp>0</tvExp>
+    <tvExp>1</tvExp>
     <tvExpOptDlg>0</tvExpOptDlg>
     <cbSel>0</cbSel>
     <RteFlg>0</RteFlg>
@@ -471,7 +481,7 @@
       <tvExp>0</tvExp>
       <tvExpOptDlg>0</tvExpOptDlg>
       <bDave2>0</bDave2>
-      <PathWithFileName>..\..\..\..\..\..\firmware\n32l40x_usbfs_driver\src\usb_core.c</PathWithFileName>
+      <PathWithFileName>..\..\firmware\n32l40x_usbfs_driver\src\usb_core.c</PathWithFileName>
       <FilenameWithoutPath>usb_core.c</FilenameWithoutPath>
       <RteFlg>0</RteFlg>
       <bShared>0</bShared>
@@ -483,7 +493,7 @@
       <tvExp>0</tvExp>
       <tvExpOptDlg>0</tvExpOptDlg>
       <bDave2>0</bDave2>
-      <PathWithFileName>..\..\..\..\..\..\firmware\n32l40x_usbfs_driver\src\usb_init.c</PathWithFileName>
+      <PathWithFileName>..\..\firmware\n32l40x_usbfs_driver\src\usb_init.c</PathWithFileName>
       <FilenameWithoutPath>usb_init.c</FilenameWithoutPath>
       <RteFlg>0</RteFlg>
       <bShared>0</bShared>
@@ -495,7 +505,7 @@
       <tvExp>0</tvExp>
       <tvExpOptDlg>0</tvExpOptDlg>
       <bDave2>0</bDave2>
-      <PathWithFileName>..\..\..\..\..\..\firmware\n32l40x_usbfs_driver\src\usb_int.c</PathWithFileName>
+      <PathWithFileName>..\..\firmware\n32l40x_usbfs_driver\src\usb_int.c</PathWithFileName>
       <FilenameWithoutPath>usb_int.c</FilenameWithoutPath>
       <RteFlg>0</RteFlg>
       <bShared>0</bShared>
@@ -507,7 +517,7 @@
       <tvExp>0</tvExp>
       <tvExpOptDlg>0</tvExpOptDlg>
       <bDave2>0</bDave2>
-      <PathWithFileName>..\..\..\..\..\..\firmware\n32l40x_usbfs_driver\src\usb_mem.c</PathWithFileName>
+      <PathWithFileName>..\..\firmware\n32l40x_usbfs_driver\src\usb_mem.c</PathWithFileName>
       <FilenameWithoutPath>usb_mem.c</FilenameWithoutPath>
       <RteFlg>0</RteFlg>
       <bShared>0</bShared>
@@ -519,7 +529,7 @@
       <tvExp>0</tvExp>
       <tvExpOptDlg>0</tvExpOptDlg>
       <bDave2>0</bDave2>
-      <PathWithFileName>..\..\..\..\..\..\firmware\n32l40x_usbfs_driver\src\usb_regs.c</PathWithFileName>
+      <PathWithFileName>..\..\firmware\n32l40x_usbfs_driver\src\usb_regs.c</PathWithFileName>
       <FilenameWithoutPath>usb_regs.c</FilenameWithoutPath>
       <RteFlg>0</RteFlg>
       <bShared>0</bShared>
@@ -531,7 +541,7 @@
       <tvExp>0</tvExp>
       <tvExpOptDlg>0</tvExpOptDlg>
       <bDave2>0</bDave2>
-      <PathWithFileName>..\..\..\..\..\..\firmware\n32l40x_usbfs_driver\src\usb_sil.c</PathWithFileName>
+      <PathWithFileName>..\..\firmware\n32l40x_usbfs_driver\src\usb_sil.c</PathWithFileName>
       <FilenameWithoutPath>usb_sil.c</FilenameWithoutPath>
       <RteFlg>0</RteFlg>
       <bShared>0</bShared>
