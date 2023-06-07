@@ -43,6 +43,8 @@ uint32_t ProtocolValue;
 __IO uint8_t EXTI_Enable;
 __IO uint8_t Request = 0;
 uint8_t Report_Buf[2];
+
+extern bool USB_SET_CONFIGED_FLAG;
 /* -------------------------------------------------------------------------- */
 /*  Structures initializations */
 /* -------------------------------------------------------------------------- */
@@ -151,6 +153,7 @@ void CustomHID_Reset(void)
  */
 void CustomHID_SetConfiguration(void)
 {
+    USB_SET_CONFIGED_FLAG = true;
     if (pInformation->CurrentConfiguration != 0)
     {
         /* Device configured */

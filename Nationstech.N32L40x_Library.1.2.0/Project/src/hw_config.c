@@ -62,6 +62,7 @@ void Cfg_KeyIO(void)
  */
 void Set_System(void)
 {
+#if (XTALLESS == 0)
     RCC_DeInit();
 
     /*Enable HSE*/
@@ -88,6 +89,7 @@ void Set_System(void)
     while ((RCC->CFG & RCC_CFG_SCLKSTS) != RCC_CFG_SCLKSTS_PLL) 
     {
     }
+#endif
 }
 
 /**
@@ -99,6 +101,7 @@ ErrorStatus Set_USBClock(uint32_t sysclk)
 {
     ErrorStatus status = SUCCESS;
 
+#if (XTALLESS == 0)
     switch(sysclk)
     {
     case SYSCLK_VALUE_48MHz: 
@@ -117,6 +120,7 @@ ErrorStatus Set_USBClock(uint32_t sysclk)
         status = ERROR;
         break;
     }
+#endif
 
     return status;
 }
@@ -207,12 +211,45 @@ ErrorStatus USB_Config(uint32_t sysclk)
 }
 
 /**
- * @}
+ * @brief  USB_XtallessIni.
+ * @param  RCC_UCDR300MSource: ucdr source
+ * @return USBClock set Status.
  */
+void USB_XtallessIni(uint32_t RCC_UCDR300MSource)
+{
+    uint32_t time;
 
-/**
- * @}
- */
+    /* Check the parameters */
+    assert_param(IS_RCC_UCDR300M_SRC(RCC_UCDR300MSource));
+
+    RCC->APB1PCLKEN |= RCC_APB1PCLKEN_AFECEN;
+    /* Clear UCDR300MSEL bits */
+    RCC->CFG3 &= RCC_UCDR300MSource_MASK; //RCC_UCDR300M_SRC_MASK;
+    /* Set UCDR300MSEL bits */
+    RCC->CFG3 |= RCC_UCDR300MSource;
+    /* Select the USB Crystal Mode */
+    RCC->CFG3 |= RCC_USBXTALESS_LESSMODE;
+
+    /* Enable LDO for OSC UCDR */	
+    _EnOsc300Ldo();
+    time = 0x4000;
+    while(time--);
+    /* Enable iBias for OSC UCDR */	
+    _EnOsc300Ibias();
+    time = 0x4000;
+    while(time--);
+    /* Enable Core for OSC UCDR */	
+    _EnOsc300Core();
+    time = 0x4000;
+    while(time--);
+
+    /* Enable UDCR */
+    RCC->CFG3 |= RCC_UCDR_ENABLE;
+    time = 0x4000;
+    while(time--);
+
+    return;
+}
 
 /**
  * @}

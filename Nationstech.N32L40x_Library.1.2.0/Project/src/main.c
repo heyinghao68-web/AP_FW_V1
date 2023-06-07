@@ -40,6 +40,8 @@
 
 __IO uint8_t PrevXferComplete = 1;
 __IO uint32_t TimingDelay     = 0;
+
+bool USB_SET_CONFIGED_FLAG = false;
 u8 key_buffer[8]              = {0};
 u8* Ep1DataPtr                = 0;
 extern u8* EpOutDataPtrTmp;
@@ -58,6 +60,9 @@ int main(void)
     Cfg_KeyIO();
     Set_System();
 
+#if (XTALLESS == 1)
+    USB_XtallessIni(RCC_UCDR300M_SRC_OSC300M);
+#endif
     if(USB_Config(SYSCLK_VALUE_48MHz) == SUCCESS)
     {
         USB_Init();

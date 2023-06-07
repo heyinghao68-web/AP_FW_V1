@@ -46,7 +46,17 @@
 #define PCLK2_VALUE_72MHz             ((uint32_t)72000000)
 #define PCLK2_VALUE_48MHz             ((uint32_t)48000000)
 
-//#define USB_LOW_PWR_MGMT_SUPPORT
+#define OSC300_CTRL         ((__IO unsigned*)(0x40001824))
+
+#define _DisOsc300Ldo()    (*OSC300_CTRL = (*OSC300_CTRL) | 0x800000);
+#define _EnOsc300Ldo()     (*OSC300_CTRL = (*OSC300_CTRL) & (~0x800000));
+#define _DisOsc300Core()   (*OSC300_CTRL = (*OSC300_CTRL) | 0x400000);
+#define _EnOsc300Core()    (*OSC300_CTRL = (*OSC300_CTRL) & (~0x400000));
+#define _DisOsc300Ibias()  (*OSC300_CTRL = (*OSC300_CTRL) | 0x1000000);
+#define _EnOsc300Ibias()   (*OSC300_CTRL = (*OSC300_CTRL) & (~0x1000000));
+
+
+
 
 void Set_System(void);
 ErrorStatus Set_USBClock(uint32_t sysclk);
@@ -56,6 +66,7 @@ void USB_Interrupts_Config(void);
 void TimingDelay_Decrement(void);
 void Delay(__IO uint32_t nCount);
 void Cfg_KeyIO(void);
+void USB_XtallessIni(uint32_t RCC_UCDR300MSource);
 ErrorStatus USB_Config(uint32_t sysclk);
 
 #endif /*__HW_CONFIG_H__*/

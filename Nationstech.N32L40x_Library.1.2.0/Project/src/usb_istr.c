@@ -41,6 +41,9 @@ __IO uint16_t wIstr;            /* STS register last read value */
 __IO uint8_t bIntPackSOF   = 0; /* SOFs received between 2 consecutive packets */
 __IO uint32_t esof_counter = 0; /* expected SOF counter */
 __IO uint32_t wCNTR        = 0;
+__IO uint8_t EsofUcdrDis = 0;
+
+extern bool USB_SET_CONFIGED_FLAG;
 
 /* function pointers to non-control endpoints service routines */
 void (*pEpInt_IN[7])(void) = {
@@ -153,6 +156,23 @@ void USB_Istr(void)
     {
         _SetISTR((uint16_t)CLR_SOF);
         bIntPackSOF++;
+        
+        if (USB_SET_CONFIGED_FLAG == true)
+        {
+            USB_SET_CONFIGED_FLAG = false;
+#if (XTALLESS == 1)
+            RCC->APB1PRST |= RCC_APB1PRST_UCDRRST;
+            RCC->APB1PRST &= ~RCC_APB1PRST_UCDRRST;
+#endif
+            _SetISTR((uint16_t)CLR_ESOF);
+            wInterrupt_Mask = IMR_MSK;
+            _SetCNTR(wInterrupt_Mask);
+        }
+        
+        if (EsofUcdrDis == 0xAA)
+        {
+            EsofUcdrDis = 0;
+        }
 
 #ifdef SOF_CALLBACK
         SOF_Callback();
@@ -170,6 +190,14 @@ void USB_Istr(void)
         {
             /* increment ESOF counter */
             esof_counter++;
+            if (EsofUcdrDis == 0)
+            {
+                EsofUcdrDis = 0xAA;
+#if (XTALLESS == 1)
+                RCC->APB1PRST |= RCC_APB1PRST_UCDRRST;
+                RCC->APB1PRST &= ~RCC_APB1PRST_UCDRRST;
+#endif
+            }
 
             /* test if we enter in ESOF more than 3 times with FSUSP =0 and RXDP =1=>> possible missing SUSP flag*/
             if ((esof_counter > 3) && ((_GetCNTR() & CTRL_FSUSPD) == 0))
