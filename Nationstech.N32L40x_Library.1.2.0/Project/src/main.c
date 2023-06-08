@@ -37,6 +37,8 @@
 #include "usb_lib.h"
 #include "usb_pwr.h"
 #include "n32l40x_flash.h"
+#include "app.h"
+#include "drver_debug_uart.h"
 
 __IO uint8_t PrevXferComplete = 1;
 __IO uint32_t TimingDelay     = 0;

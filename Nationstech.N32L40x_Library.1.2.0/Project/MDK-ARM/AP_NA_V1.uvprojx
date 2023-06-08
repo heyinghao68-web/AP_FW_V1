@@ -338,7 +338,7 @@
               <MiscControls></MiscControls>
               <Define>N32L40X, USE_STDPERIPH_DRIVER,XTALLESS = 1,SYSCLK_SRC=SYSCLK_USE_HSI_PLL</Define>
               <Undefine></Undefine>
-              <IncludePath>..\inc;..\..\firmware\CMSIS\core;..\..\firmware\CMSIS\device;..\..\firmware\n32l40x_std_periph_driver\inc;..\..\firmware\n32l40x_usbfs_driver\inc</IncludePath>
+              <IncludePath>..\inc;..\..\firmware\CMSIS\core;..\..\firmware\CMSIS\device;..\..\firmware\n32l40x_std_periph_driver\inc;..\..\firmware\n32l40x_usbfs_driver\inc;..\src_app</IncludePath>
             </VariousControls>
           </Cads>
           <Aads>
@@ -531,6 +531,81 @@
               <FileName>usb_sil.c</FileName>
               <FileType>1</FileType>
               <FilePath>..\..\firmware\n32l40x_usbfs_driver\src\usb_sil.c</FilePath>
+            </File>
+          </Files>
+        </Group>
+        <Group>
+          <GroupName>APP</GroupName>
+          <Files>
+            <File>
+              <FileName>app.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\src_app\app.c</FilePath>
+            </File>
+            <File>
+              <FileName>app.h</FileName>
+              <FileType>5</FileType>
+              <FilePath>..\src_app\app.h</FilePath>
+            </File>
+            <File>
+              <FileName>app_cp_cmd.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\src_app\app_cp_cmd.c</FilePath>
+            </File>
+            <File>
+              <FileName>app_cp_cmd.h</FileName>
+              <FileType>5</FileType>
+              <FilePath>..\src_app\app_cp_cmd.h</FilePath>
+            </File>
+            <File>
+              <FileName>app_cp_cmd_dfu_case.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\src_app\app_cp_cmd_dfu_case.c</FilePath>
+            </File>
+            <File>
+              <FileName>app_cp_cmd_dfu_case.h</FileName>
+              <FileType>5</FileType>
+              <FilePath>..\src_app\app_cp_cmd_dfu_case.h</FilePath>
+            </File>
+            <File>
+              <FileName>app_error.h</FileName>
+              <FileType>5</FileType>
+              <FilePath>..\src_app\app_error.h</FilePath>
+            </File>
+            <File>
+              <FileName>app_fifo.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\src_app\app_fifo.c</FilePath>
+            </File>
+            <File>
+              <FileName>app_fifo.h</FileName>
+              <FileType>5</FileType>
+              <FilePath>..\src_app\app_fifo.h</FilePath>
+            </File>
+            <File>
+              <FileName>app_includes.h</FileName>
+              <FileType>5</FileType>
+              <FilePath>..\src_app\app_includes.h</FilePath>
+            </File>
+            <File>
+              <FileName>drver_debug_uart.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\src_app\drver_debug_uart.c</FilePath>
+            </File>
+            <File>
+              <FileName>drver_debug_uart.h</FileName>
+              <FileType>5</FileType>
+              <FilePath>..\src_app\drver_debug_uart.h</FilePath>
+            </File>
+            <File>
+              <FileName>drver_delay.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\src_app\drver_delay.c</FilePath>
+            </File>
+            <File>
+              <FileName>drver_delay.h</FileName>
+              <FileType>5</FileType>
+              <FilePath>..\src_app\drver_delay.h</FilePath>
             </File>
           </Files>
         </Group>
