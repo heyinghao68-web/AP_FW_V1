@@ -40,6 +40,35 @@
 #include "app.h"
 #include "drver_debug_uart.h"
 
+#define USARTy                USART3
+#define USARTy_GPIO           GPIOC
+#define USARTy_CLK            RCC_APB1_PERIPH_USART3
+#define USARTy_GPIO_CLK       RCC_APB2_PERIPH_GPIOC
+#define USARTy_RxPin          GPIO_PIN_11
+#define USARTy_TxPin          GPIO_PIN_10
+#define USARTy_Rx_GPIO_AF     GPIO_AF5_USART3
+#define USARTy_Tx_GPIO_AF     GPIO_AF5_USART3
+#define USARTy_APBxClkCmd     RCC_EnableAPB1PeriphClk
+#define USARTy_DAT_Base       (USART3_BASE + 0x04)
+#define USARTy_Tx_DMA_Channel DMA_CH2
+#define USARTy_Tx_DMA_FLAG    DMA_FLAG_TC2
+#define USARTy_Tx_DMA_REMAP   DMA_REMAP_USART3_TX
+
+#define USARTz                UART4
+#define USARTz_GPIO           GPIOB
+#define USARTz_CLK            RCC_APB2_PERIPH_UART4
+#define USARTz_GPIO_CLK       RCC_APB2_PERIPH_GPIOB
+#define USARTz_RxPin          GPIO_PIN_15
+#define USARTz_TxPin          GPIO_PIN_14
+#define USARTz_Rx_GPIO_AF     GPIO_AF6_UART4
+#define USARTz_Tx_GPIO_AF     GPIO_AF6_UART4
+#define USARTz_APBxClkCmd     RCC_EnableAPB2PeriphClk
+#define USARTz_DAT_Base       (UART4_BASE + 0x04)
+#define USARTz_Tx_DMA_Channel DMA_CH5
+#define USARTz_Tx_DMA_FLAG    DMA_FLAG_TC5
+#define USARTz_Tx_DMA_REMAP   DMA_REMAP_UART4_TX
+#define USARTz_IRQn           UART4_IRQn
+
 __IO uint8_t PrevXferComplete = 1;
 __IO uint32_t TimingDelay     = 0;
 
@@ -53,6 +82,38 @@ extern u8* EpInDataPtrTmp;
  */
 
 void Delay(__IO uint32_t nCount);
+/**
+ * @brief  Configures the nested vectored interrupt controller.
+ */
+
+/**
+ * @brief  Configures the different system clocks.
+ */
+void RCC_Configuration(void)
+{
+    /* DMA clock enable */
+    RCC_EnableAHBPeriphClk(RCC_AHB_PERIPH_DMA, ENABLE);
+    /* Enable GPIO clock */
+    RCC_EnableAPB2PeriphClk(USARTy_GPIO_CLK | USARTz_GPIO_CLK, ENABLE);
+    /* Enable USARTy and USARTz Clock */
+    USARTy_APBxClkCmd(USARTy_CLK, ENABLE);
+    USARTz_APBxClkCmd(USARTz_CLK, ENABLE);
+}
+
+/**
+ * @brief  Configures the nested vectored interrupt controller.
+ */
+void NVIC_Configuration(void)
+{
+    NVIC_InitType NVIC_InitStructure;
+
+    /* Enable the USARTz Interrupt */
+    NVIC_InitStructure.NVIC_IRQChannel                   = USARTz_IRQn;
+    NVIC_InitStructure.NVIC_IRQChannelPreemptionPriority = 0;
+    NVIC_InitStructure.NVIC_IRQChannelSubPriority        = 0;
+    NVIC_InitStructure.NVIC_IRQChannelCmd                = ENABLE;
+    NVIC_Init(&NVIC_InitStructure);
+}
 
 /**
  * @brief  Main program.
@@ -61,10 +122,16 @@ int main(void)
 {
     Cfg_KeyIO();
     Set_System();
-
 #if (XTALLESS == 1)
     USB_XtallessIni(RCC_UCDR300M_SRC_OSC300M);
 #endif
+
+    /* System Clocks Configuration */
+    RCC_Configuration();
+
+    /* NVIC configuration */
+    NVIC_Configuration();
+    app_main();
     if(USB_Config(SYSCLK_VALUE_48MHz) == SUCCESS)
     {
         USB_Init();
