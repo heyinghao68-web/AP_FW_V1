@@ -8,23 +8,14 @@ extern "C" {
 #include "n32l40x.h"
 #include "app_includes.h"
 
-#define uart_debug                UART4
-#define uart_debug_GPIO           GPIOB
-#define uart_debug_CLK            RCC_APB2_PERIPH_UART4
-#define uart_debug_GPIO_CLK       RCC_APB2_PERIPH_GPIOB
-#define uart_debug_RxPin          GPIO_PIN_15
-#define uart_debug_TxPin          GPIO_PIN_14
-#define uart_debug_Rx_GPIO_AF     GPIO_AF6_UART4
-#define uart_debug_Tx_GPIO_AF     GPIO_AF6_UART4
-#define uart_debug_APBxClkCmd     RCC_EnableAPB2PeriphClk
-#define uart_debug_DAT_Base       (UART4_BASE + 0x04)
-#define uart_debug_Tx_DMA_Channel DMA_CH5
-#define uart_debug_Tx_DMA_FLAG    DMA_FLAG_TC5
-#define uart_debug_Tx_DMA_REMAP   DMA_REMAP_UART4_TX
-#define uart_debug_Rx_DMA_Channel DMA_CH2
-#define uart_debug_Rx_DMA_FLAG    DMA_FLAG_TC2
-#define uart_debug_Rx_DMA_REMAP   DMA_REMAP_UART4_RX
-#define uart_debug_IRQn           UART4_IRQn
+#define USART_debug            UART4
+#define USART_debug_GPIO       GPIOB
+#define USART_debug_TxPin      GPIO_PIN_14// mcu TX ,PC RX
+#define USART_debug_RxPin      GPIO_PIN_15
+#define USART_debug_Rx_GPIO_AF GPIO_AF6_UART4
+#define USART_debug_Tx_GPIO_AF GPIO_AF6_UART4
+#define USART_debug_GPIO_CLK   RCC_APB2_PERIPH_GPIOB
+#define USART_debug_APBxClkCmd RCC_APB2_PERIPH_UART4
 
 
 #define UART_DEBUG_RX_BUFFER_ZIZE    1024// must be 2 4 8 16 32 64 128 256 512 1024

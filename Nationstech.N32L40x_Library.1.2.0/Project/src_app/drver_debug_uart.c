@@ -2,15 +2,7 @@
 #include "drver_debug_uart.h"
 #include "app_includes.h"
 
-#define USART_debug            UART4
-#define USART_debug_GPIO       GPIOB
-#define USART_debug_CLK        RCC_APB1_PERIPH_USART3
-#define USART_debug_GPIO_CLK   RCC_APB2_PERIPH_GPIOB
-#define USART_debug_RxPin      GPIO_PIN_14
-#define USART_debug_TxPin      GPIO_PIN_15
-#define USART_debug_Rx_GPIO_AF GPIO_AF6_UART4
-#define USART_debug_Tx_GPIO_AF GPIO_AF6_UART4
-#define USART_debug_APBxClkCmd RCC_EnableAPB2PeriphClk
+
 
 
 volatile uint16_t uart_debug_rx_counter = 0;
@@ -41,41 +33,14 @@ void uart_debug_gpio_init()
 
 }
 
-void uart_debug_DMA_Configuration(void)
-{
-    DMA_InitType DMA_InitStructure;
-
-    /* USART_Tx_DMA_Channel (triggered by USART Tx event) Config */
-    DMA_DeInit(uart_debug_Tx_DMA_Channel);
-    DMA_StructInit(&DMA_InitStructure);
-    DMA_InitStructure.PeriphAddr     = uart_debug_DAT_Base;
-    DMA_InitStructure.MemAddr        = (uint32_t)buffer_uart_debug_tx;
-    DMA_InitStructure.Direction      = DMA_DIR_PERIPH_DST;
-    DMA_InitStructure.BufSize        = sizeof(buffer_uart_debug_tx);
-    DMA_InitStructure.PeriphInc      = DMA_PERIPH_INC_DISABLE;
-    DMA_InitStructure.DMA_MemoryInc  = DMA_MEM_INC_ENABLE;
-    DMA_InitStructure.PeriphDataSize = DMA_PERIPH_DATA_SIZE_BYTE;
-    DMA_InitStructure.MemDataSize    = DMA_MemoryDataSize_Byte;
-    DMA_InitStructure.CircularMode   = DMA_MODE_NORMAL;
-    DMA_InitStructure.Priority       = DMA_PRIORITY_VERY_HIGH;
-    DMA_InitStructure.Mem2Mem        = DMA_M2M_DISABLE;
-    DMA_Init(uart_debug_Tx_DMA_Channel, &DMA_InitStructure);
-    DMA_RequestRemap(uart_debug_Tx_DMA_REMAP, DMA, uart_debug_Tx_DMA_Channel, ENABLE);
-
-    /* USART RX DMA1 Channel (triggered by USARTz Rx event) Config */
-    DMA_DeInit(uart_debug_Rx_DMA_Channel);
-    DMA_InitStructure.PeriphAddr = uart_debug_DAT_Base;
-    DMA_InitStructure.MemAddr    = (uint32_t)buffer_uart_debug_rx;
-    DMA_InitStructure.Direction  = DMA_DIR_PERIPH_SRC;
-    DMA_InitStructure.BufSize    = sizeof(buffer_uart_debug_rx);
-    DMA_Init(uart_debug_Rx_DMA_Channel, &DMA_InitStructure);
-    DMA_RequestRemap(uart_debug_Rx_DMA_REMAP, DMA, uart_debug_Rx_DMA_Channel, ENABLE);
-}
 
 void uart_debug_init(void)
 {
     USART_InitType USART_InitStructure;
-
+    /* Enable GPIO clock */
+    RCC_EnableAPB2PeriphClk(RCC_APB2_PERIPH_GPIOB, ENABLE);
+    /* Enable USART Clock */
+    RCC_EnableAPB2PeriphClk(USART_debug_APBxClkCmd, ENABLE);
     // Initialize FIFO structure
     uint32_t err_code = app_fifo_init(&fifo_uart_debug_rx, buffer_uart_debug_rx, (uint16_t)sizeof(buffer_uart_debug_rx));
 
@@ -96,7 +61,7 @@ void uart_debug_init(void)
 
 void uart_debug_close(void)
 {
-    USART_DeInit(uart_debug);
+    USART_DeInit(USART_debug);
 }
 
 
