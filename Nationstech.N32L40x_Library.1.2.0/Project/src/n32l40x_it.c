@@ -142,19 +142,7 @@ void USBWakeUp_IRQHandler(void)
 {
     EXTI_ClrITPendBit(EXTI_LINE17);
 }
-/**
- * @brief  This function handles UART4 global interrupt request.
- */
-void UART4_IRQHandler(void)
-{
-    uint8_t rx_data;
-    if (USART_GetIntStatus(UART4, USART_INT_RXDNE) != RESET)
-    {
-        /* Read one byte from the receive data register */
-        rx_data = USART_ReceiveData(UART4);
-        app_fifo_put(&fifo_uart_debug_rx,rx_data);
-    }
-}
+
 /******************************************************************************/
 /*                 N32L40X Peripherals Interrupt Handlers                     */
 /*  Add here the Interrupt Handler for the used peripheral(s) (PPP), for the  */

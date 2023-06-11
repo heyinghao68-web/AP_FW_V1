@@ -17,9 +17,10 @@ extern "C" {
 #define USART_debug_GPIO_CLK   RCC_APB2_PERIPH_GPIOB
 #define USART_debug_APBxClkCmd RCC_APB2_PERIPH_UART4
 #define USART_debug_RCC_EnableAPBxPeriphClk RCC_EnableAPB2PeriphClk
-
+#define USART_debug_APBxClkCmd_IRQHandler UART4_IRQHandler
 #define UART_DEBUG_RX_BUFFER_ZIZE    1024// must be 2 4 8 16 32 64 128 256 512 1024
 #define UART_DEBUG_TX_BUFFER_ZIZE    128// must be 2 4 8 16 32 64 128 256 512 1024
+
 extern volatile uint16_t uart_debug_rx_counter;
 extern uint8_t buffer_uart_debug_rx[UART_DEBUG_RX_BUFFER_ZIZE];
 extern uint8_t buffer_uart_debug_tx[UART_DEBUG_TX_BUFFER_ZIZE];

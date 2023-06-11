@@ -133,3 +133,17 @@ void uart_debug_rx_flush(void)
 {
     app_fifo_flush(&fifo_uart_debug_rx);
 }
+
+/**
+ * @brief  This function handles global interrupt request.
+ */
+void USART_debug_APBxClkCmd_IRQHandler(void)
+{
+    uint8_t rx_data;
+    if (USART_GetIntStatus(USART_debug, USART_INT_RXDNE) != RESET)
+    {
+        /* Read one byte from the receive data register */
+        rx_data = USART_ReceiveData(USART_debug);
+        app_fifo_put(&fifo_uart_debug_rx,rx_data);
+    }
+}
