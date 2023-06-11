@@ -6,7 +6,7 @@
 
 
 volatile uint16_t uart_debug_rx_counter = 0;
-uint8_t buffer_uart_debug_tx[UART_DEBUG_RX_BUFFER_ZIZE];// The size of the buffer is always a power of two
+uint8_t buffer_uart_debug_tx[UART_DEBUG_TX_BUFFER_ZIZE];// The size of the buffer is always a power of two
 uint8_t buffer_uart_debug_rx[UART_DEBUG_RX_BUFFER_ZIZE];// The size of the buffer is always a power of two
 // Create a FIFO structure
 app_fifo_t fifo_uart_debug_rx;
@@ -33,14 +33,23 @@ void uart_debug_gpio_init()
 
 }
 
-
 void uart_debug_init(void)
 {
     USART_InitType USART_InitStructure;
+    NVIC_InitType NVIC_InitStructure;
+    
     /* Enable GPIO clock */
-    RCC_EnableAPB2PeriphClk(RCC_APB2_PERIPH_GPIOB, ENABLE);
+    RCC_EnableAPB2PeriphClk(USART_debug_GPIO_CLK, ENABLE);
     /* Enable USART Clock */
     RCC_EnableAPB2PeriphClk(USART_debug_APBxClkCmd, ENABLE);
+    
+    /* Enable the USARTz Interrupt */
+    NVIC_InitStructure.NVIC_IRQChannel                   = UART4_IRQn;
+    NVIC_InitStructure.NVIC_IRQChannelPreemptionPriority = 0;
+    NVIC_InitStructure.NVIC_IRQChannelSubPriority        = 0;
+    NVIC_InitStructure.NVIC_IRQChannelCmd                = ENABLE;
+    NVIC_Init(&NVIC_InitStructure);
+
     // Initialize FIFO structure
     uint32_t err_code = app_fifo_init(&fifo_uart_debug_rx, buffer_uart_debug_rx, (uint16_t)sizeof(buffer_uart_debug_rx));
 

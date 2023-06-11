@@ -34,39 +34,14 @@ void only_for_test(void)//remove before release
     dfu_case_rx_prase(test_str_7777,sizeof(test_str_7777));
 }
 
-/**
- * @brief  Configures the different system clocks.
- */
-void USART_RCC_Configuration(void)
-{
-    /* Enable GPIO clock */
-    RCC_EnableAPB2PeriphClk(USART_debug_GPIO_CLK, ENABLE);
-    /* Enable USART Clock */
-    RCC_EnableAPB2PeriphClk(USART_debug_APBxClkCmd, ENABLE);
-}
 
-/**
- * @brief  Configures the nested vectored interrupt controller.
- */
-void USART_NVIC_Configuration(void)
-{
-    NVIC_InitType NVIC_InitStructure;
-
-    /* Enable the USARTz Interrupt */
-    NVIC_InitStructure.NVIC_IRQChannel                   = UART4_IRQn;
-    NVIC_InitStructure.NVIC_IRQChannelPreemptionPriority = 0;
-    NVIC_InitStructure.NVIC_IRQChannelSubPriority        = 0;
-    NVIC_InitStructure.NVIC_IRQChannelCmd                = ENABLE;
-    NVIC_Init(&NVIC_InitStructure);
-}
 void app_main(void)
 {
     uint16_t rx_len;
     volatile uint16_t rx_len_last;
-     
-    USART_RCC_Configuration();
-    USART_NVIC_Configuration();
+
     uart_debug_init();
+    uart_budL_init();
     sprintf((char *)cmd_rx_buffer, "\nB235 HW EVT FW ver 1.7.5 Application\n");
     uart_debug_send(cmd_rx_buffer, strlen((char *)cmd_rx_buffer));
     

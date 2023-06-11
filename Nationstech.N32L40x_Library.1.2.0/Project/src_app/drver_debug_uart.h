@@ -22,7 +22,7 @@ extern "C" {
 #define UART_DEBUG_TX_BUFFER_ZIZE    128// must be 2 4 8 16 32 64 128 256 512 1024
 extern volatile uint16_t uart_debug_rx_counter;
 extern uint8_t buffer_uart_debug_rx[UART_DEBUG_RX_BUFFER_ZIZE];
-extern uint8_t buffer_uart_debug_tx[UART_DEBUG_RX_BUFFER_ZIZE];
+extern uint8_t buffer_uart_debug_tx[UART_DEBUG_TX_BUFFER_ZIZE];
 extern app_fifo_t fifo_uart_debug_rx;
 
 uint16_t uart_debug_receive_timeout(uint8_t *p_buff, uint16_t rx_length, uint16_t timeout_ms);
