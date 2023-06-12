@@ -9,6 +9,7 @@ extern "C" {
 #include "app_includes.h"
 
 #define USART_debug            UART4
+#define USART_debug_IRQ        UART4_IRQn
 #define USART_debug_GPIO       GPIOB
 #define USART_debug_TxPin      GPIO_PIN_14// mcu TX ,PC RX
 #define USART_debug_RxPin      GPIO_PIN_15

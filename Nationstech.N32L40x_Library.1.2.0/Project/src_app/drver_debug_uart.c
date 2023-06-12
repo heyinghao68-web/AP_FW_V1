@@ -44,7 +44,7 @@ void uart_debug_init(void)
     USART_debug_RCC_EnableAPBxPeriphClk(USART_debug_APBxClkCmd, ENABLE);
     
     /* Enable the USARTz Interrupt */
-    NVIC_InitStructure.NVIC_IRQChannel                   = UART4_IRQn;
+    NVIC_InitStructure.NVIC_IRQChannel                   = USART_debug_IRQ;
     NVIC_InitStructure.NVIC_IRQChannelPreemptionPriority = 0;
     NVIC_InitStructure.NVIC_IRQChannelSubPriority        = 0;
     NVIC_InitStructure.NVIC_IRQChannelCmd                = ENABLE;
