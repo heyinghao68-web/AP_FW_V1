@@ -147,3 +147,19 @@ void USART_debug_APBxClkCmd_IRQHandler(void)
         app_fifo_put(&fifo_uart_debug_rx,rx_data);
     }
 }
+
+void USART_debug_test(void)
+{    
+    uint16_t rx_len;
+    uint8_t buffer[20];
+
+    uart_debug_send("USART_debug_test\n", strlen((char *)"USART_debug_test\n")-1);
+    while(1)
+    {
+        rx_len = uart_debug_receive_timeout(buffer, sizeof(buffer), 100);
+        if(rx_len)
+        {
+            uart_debug_send(buffer,rx_len);
+        }
+    }
+}

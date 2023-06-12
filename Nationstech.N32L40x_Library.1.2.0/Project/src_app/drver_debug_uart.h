@@ -32,6 +32,7 @@ void uart_debug_send_no_wait(uint8_t *p_buff, uint16_t length);
 void uart_debug_send(uint8_t *p_buff, uint16_t length);
 void uart_debug_init(void);
 void uart_debug_rx_flush(void);
+void USART_debug_test(void);
 
 #ifdef __cplusplus
 }
