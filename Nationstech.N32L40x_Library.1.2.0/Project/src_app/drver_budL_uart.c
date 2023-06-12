@@ -47,22 +47,17 @@ void uart_budL_init(void)
     /* Enable the USARTz Interrupt */
     NVIC_InitStructure.NVIC_IRQChannel                   = USART_budL_IRQ;
     NVIC_InitStructure.NVIC_IRQChannelPreemptionPriority = 0;
-    NVIC_InitStructure.NVIC_IRQChannelSubPriority        = 0;
+    NVIC_InitStructure.NVIC_IRQChannelSubPriority        = 1;
     NVIC_InitStructure.NVIC_IRQChannelCmd                = ENABLE;
     NVIC_Init(&NVIC_InitStructure);
     
     // Initialize FIFO structure
     uint32_t err_code = app_fifo_init(&fifo_uart_budL_rx, buffer_uart_budL_rx, (uint16_t)sizeof(buffer_uart_budL_rx));
-
-    /* Enable GPIO clock */
-    RCC_EnableAPB2PeriphClk(USART_budL_GPIO_CLK, ENABLE);
-    /* Enable USART Clock */
-    USART_budL_RCC_EnableAPBxPeriphClk(USART_budL_APBxClkCmd, ENABLE);
     
     uart_budL_gpio_init();
 
     USART_StructInit(&USART_InitStructure);
-    USART_InitStructure.BaudRate            = 230400;
+    USART_InitStructure.BaudRate            = 921600;
     USART_InitStructure.WordLength          = USART_WL_8B;
     USART_InitStructure.StopBits            = USART_STPB_1;
     USART_InitStructure.Parity              = USART_PE_NO;
@@ -145,8 +140,17 @@ void USART_budL_IRQHandler(void)
 }
 
 void USART_budL_test(void)
-{    
-    volatile uint16_t rx_len_last;
+{
+    uint16_t rx_len;
+    uint8_t buffer[20];
 
-    uart_budL_send("\nUSART_budL_test\n", strlen((char *)"\nUSART_budL_tests\n"));
+    uart_budL_send("USART_budL_test\n", strlen((char *)"USART_budL_tests\n")-1);
+    while(1)
+    {
+        rx_len = uart_budL_receive_timeout(buffer, sizeof(buffer), 100);
+        if(rx_len)
+        {
+            uart_budL_send(buffer,rx_len);
+        }
+    }
 }
