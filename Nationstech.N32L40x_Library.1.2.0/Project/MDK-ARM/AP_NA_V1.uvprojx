@@ -607,6 +607,16 @@
               <FileType>5</FileType>
               <FilePath>..\src_app\drver_delay.h</FilePath>
             </File>
+            <File>
+              <FileName>drver_budL_uart.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\src_app\drver_budL_uart.c</FilePath>
+            </File>
+            <File>
+              <FileName>drver_budL_uart.h</FileName>
+              <FileType>5</FileType>
+              <FilePath>..\src_app\drver_budL_uart.h</FilePath>
+            </File>
           </Files>
         </Group>
       </Groups>
