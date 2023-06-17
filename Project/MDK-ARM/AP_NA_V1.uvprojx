@@ -338,7 +338,7 @@
               <MiscControls></MiscControls>
               <Define>N32L40X, USE_STDPERIPH_DRIVER,XTALLESS = 1,SYSCLK_SRC=SYSCLK_USE_HSI_PLL</Define>
               <Undefine></Undefine>
-              <IncludePath>..\inc;..\..\firmware\CMSIS\core;..\..\firmware\CMSIS\device;..\..\firmware\n32l40x_std_periph_driver\inc;..\..\firmware\n32l40x_usbfs_driver\inc;..\src_app</IncludePath>
+              <IncludePath>..\inc;..\..\Nationstech.N32L40x_Library\firmware\CMSIS\core;..\..\Nationstech.N32L40x_Library\firmware\CMSIS\device;..\..\Nationstech.N32L40x_Library\firmware\n32l40x_std_periph_driver\inc;..\..\Nationstech.N32L40x_Library\firmware\n32l40x_usbfs_driver\inc;..\src_app</IncludePath>
             </VariousControls>
           </Cads>
           <Aads>
@@ -385,7 +385,7 @@
             <File>
               <FileName>startup_n32l40x.s</FileName>
               <FileType>2</FileType>
-              <FilePath>..\..\firmware\CMSIS\device\startup\startup_n32l40x.s</FilePath>
+              <FilePath>..\..\Nationstech.N32L40x_Library\firmware\CMSIS\device\startup\startup_n32l40x.s</FilePath>
             </File>
           </Files>
         </Group>
@@ -395,7 +395,7 @@
             <File>
               <FileName>system_n32l40x.c</FileName>
               <FileType>1</FileType>
-              <FilePath>..\..\firmware\CMSIS\device\system_n32l40x.c</FilePath>
+              <FilePath>..\..\Nationstech.N32L40x_Library\firmware\CMSIS\device\system_n32l40x.c</FilePath>
             </File>
           </Files>
         </Group>
@@ -405,42 +405,42 @@
             <File>
               <FileName>misc.c</FileName>
               <FileType>1</FileType>
-              <FilePath>..\..\firmware\n32l40x_std_periph_driver\src\misc.c</FilePath>
+              <FilePath>..\..\Nationstech.N32L40x_Library\firmware\n32l40x_std_periph_driver\src\misc.c</FilePath>
             </File>
             <File>
               <FileName>n32l40x_dma.c</FileName>
               <FileType>1</FileType>
-              <FilePath>..\..\firmware\n32l40x_std_periph_driver\src\n32l40x_dma.c</FilePath>
+              <FilePath>..\..\Nationstech.N32L40x_Library\firmware\n32l40x_std_periph_driver\src\n32l40x_dma.c</FilePath>
             </File>
             <File>
               <FileName>n32l40x_exti.c</FileName>
               <FileType>1</FileType>
-              <FilePath>..\..\firmware\n32l40x_std_periph_driver\src\n32l40x_exti.c</FilePath>
+              <FilePath>..\..\Nationstech.N32L40x_Library\firmware\n32l40x_std_periph_driver\src\n32l40x_exti.c</FilePath>
             </File>
             <File>
               <FileName>n32l40x_flash.c</FileName>
               <FileType>1</FileType>
-              <FilePath>..\..\firmware\n32l40x_std_periph_driver\src\n32l40x_flash.c</FilePath>
+              <FilePath>..\..\Nationstech.N32L40x_Library\firmware\n32l40x_std_periph_driver\src\n32l40x_flash.c</FilePath>
             </File>
             <File>
               <FileName>n32l40x_gpio.c</FileName>
               <FileType>1</FileType>
-              <FilePath>..\..\firmware\n32l40x_std_periph_driver\src\n32l40x_gpio.c</FilePath>
+              <FilePath>..\..\Nationstech.N32L40x_Library\firmware\n32l40x_std_periph_driver\src\n32l40x_gpio.c</FilePath>
             </File>
             <File>
               <FileName>n32l40x_rcc.c</FileName>
               <FileType>1</FileType>
-              <FilePath>..\..\firmware\n32l40x_std_periph_driver\src\n32l40x_rcc.c</FilePath>
+              <FilePath>..\..\Nationstech.N32L40x_Library\firmware\n32l40x_std_periph_driver\src\n32l40x_rcc.c</FilePath>
             </File>
             <File>
               <FileName>n32l40x_usart.c</FileName>
               <FileType>1</FileType>
-              <FilePath>..\..\firmware\n32l40x_std_periph_driver\src\n32l40x_usart.c</FilePath>
+              <FilePath>..\..\Nationstech.N32L40x_Library\firmware\n32l40x_std_periph_driver\src\n32l40x_usart.c</FilePath>
             </File>
             <File>
               <FileName>n32l40x_pwr.c</FileName>
               <FileType>1</FileType>
-              <FilePath>..\..\firmware\n32l40x_std_periph_driver\src\n32l40x_pwr.c</FilePath>
+              <FilePath>..\..\Nationstech.N32L40x_Library\firmware\n32l40x_std_periph_driver\src\n32l40x_pwr.c</FilePath>
             </File>
           </Files>
         </Group>
@@ -505,32 +505,32 @@
             <File>
               <FileName>usb_core.c</FileName>
               <FileType>1</FileType>
-              <FilePath>..\..\firmware\n32l40x_usbfs_driver\src\usb_core.c</FilePath>
+              <FilePath>..\..\Nationstech.N32L40x_Library\firmware\n32l40x_usbfs_driver\src\usb_core.c</FilePath>
             </File>
             <File>
               <FileName>usb_init.c</FileName>
               <FileType>1</FileType>
-              <FilePath>..\..\firmware\n32l40x_usbfs_driver\src\usb_init.c</FilePath>
+              <FilePath>..\..\Nationstech.N32L40x_Library\firmware\n32l40x_usbfs_driver\src\usb_init.c</FilePath>
             </File>
             <File>
               <FileName>usb_int.c</FileName>
               <FileType>1</FileType>
-              <FilePath>..\..\firmware\n32l40x_usbfs_driver\src\usb_int.c</FilePath>
+              <FilePath>..\..\Nationstech.N32L40x_Library\firmware\n32l40x_usbfs_driver\src\usb_int.c</FilePath>
             </File>
             <File>
               <FileName>usb_mem.c</FileName>
               <FileType>1</FileType>
-              <FilePath>..\..\firmware\n32l40x_usbfs_driver\src\usb_mem.c</FilePath>
+              <FilePath>..\..\Nationstech.N32L40x_Library\firmware\n32l40x_usbfs_driver\src\usb_mem.c</FilePath>
             </File>
             <File>
               <FileName>usb_regs.c</FileName>
               <FileType>1</FileType>
-              <FilePath>..\..\firmware\n32l40x_usbfs_driver\src\usb_regs.c</FilePath>
+              <FilePath>..\..\Nationstech.N32L40x_Library\firmware\n32l40x_usbfs_driver\src\usb_regs.c</FilePath>
             </File>
             <File>
               <FileName>usb_sil.c</FileName>
               <FileType>1</FileType>
-              <FilePath>..\..\firmware\n32l40x_usbfs_driver\src\usb_sil.c</FilePath>
+              <FilePath>..\..\Nationstech.N32L40x_Library\firmware\n32l40x_usbfs_driver\src\usb_sil.c</FilePath>
             </File>
           </Files>
         </Group>
