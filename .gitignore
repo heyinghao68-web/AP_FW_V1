@@ -50,12 +50,12 @@ modules.order
 Module.symvers
 Mkfile.old
 dkms.conf
-Nationstech.N32L40x_Library.1.2.0/Project/MDK-ARM/keyboard.uvguix.P870KM1-G
-Nationstech.N32L40x_Library.1.2.0/Project/MDK-ARM/keyboard.uvoptx
-Nationstech.N32L40x_Library.1.2.0/Project/MDK-ARM/Objects/*
-Nationstech.N32L40x_Library.1.2.0/Project/MDK-ARM/Listings/*
-Nationstech.N32L40x_Library.1.2.0/Project/MDK-ARM/bin/*
+Project/MDK-ARM/keyboard.uvguix.P870KM1-G
+Project/MDK-ARM/keyboard.uvoptx
+Project/MDK-ARM/Objects/*
+Project/MDK-ARM/Listings/*
+Project/MDK-ARM/bin/*
 
 *.uvoptx
 *.P870KM1-G
-Nationstech.N32L40x_Library.1.2.0/Project/MDK-ARM/EventRecorderStub.scvd
+Project/MDK-ARM/EventRecorderStub.scvd
