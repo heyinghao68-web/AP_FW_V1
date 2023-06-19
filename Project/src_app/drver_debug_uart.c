@@ -41,7 +41,7 @@ void uart_debug_init(void)
     /* Enable GPIO clock */
     RCC_EnableAPB2PeriphClk(USART_debug_GPIO_CLK, ENABLE);
     /* Enable USART Clock */
-    USART_debug_RCC_EnableAPBxPeriphClk(USART_debug_APBxClkCmd, ENABLE);
+    USART_debug_RCC_EnableAPBxPeriphClk(USART_debug_CLK, ENABLE);
     
     /* Enable the USARTz Interrupt */
     NVIC_InitStructure.NVIC_IRQChannel                   = USART_debug_IRQ;

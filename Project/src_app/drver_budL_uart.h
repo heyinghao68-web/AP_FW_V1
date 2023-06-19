@@ -8,17 +8,17 @@ extern "C" {
 #include "n32l40x.h"
 #include "app_includes.h"
 
-#define USART_budL            UART5
-#define USART_budL_IRQ        UART5_IRQn
-#define USART_budL_GPIO       GPIOB
-#define USART_budL_TxPin      GPIO_PIN_8// mcu TX ,PC RX
-#define USART_budL_RxPin      GPIO_PIN_9
-#define USART_budL_Rx_GPIO_AF GPIO_AF6_UART5
-#define USART_budL_Tx_GPIO_AF GPIO_AF6_UART5
-#define USART_budL_GPIO_CLK   RCC_APB2_PERIPH_GPIOB
-#define USART_budL_APBxClkCmd RCC_APB2_PERIPH_UART5
-#define USART_budL_RCC_EnableAPBxPeriphClk RCC_EnableAPB2PeriphClk
-#define USART_budL_IRQHandler UART5_IRQHandler
+#define USART_budL            USART3
+#define USART_budL_IRQ        USART3_IRQn
+#define USART_budL_GPIO       GPIOC
+#define USART_budL_TxPin      GPIO_PIN_10// mcu TX ,PC RX
+#define USART_budL_RxPin      GPIO_PIN_11
+#define USART_budL_Rx_GPIO_AF GPIO_AF5_USART3
+#define USART_budL_Tx_GPIO_AF GPIO_AF5_USART3
+#define USART_budL_GPIO_CLK   RCC_APB2_PERIPH_GPIOC
+#define USART_budL_CLK RCC_APB1_PERIPH_USART3
+#define USART_budL_RCC_EnableAPBxPeriphClk RCC_EnableAPB1PeriphClk
+#define USART_budL_IRQHandler USART3_IRQHandler
 
 
 #define UART_BUDL_RX_BUFFER_ZIZE    1024// must be 2 4 8 16 32 64 128 256 512 1024

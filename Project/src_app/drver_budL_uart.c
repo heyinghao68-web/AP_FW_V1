@@ -42,7 +42,7 @@ void uart_budL_init(void)
     /* Enable GPIO clock */
     RCC_EnableAPB2PeriphClk(USART_budL_GPIO_CLK, ENABLE);
     /* Enable USART Clock */
-    USART_budL_RCC_EnableAPBxPeriphClk(USART_budL_APBxClkCmd, ENABLE);
+    USART_budL_RCC_EnableAPBxPeriphClk(USART_budL_CLK, ENABLE);
     
     /* Enable the USARTz Interrupt */
     NVIC_InitStructure.NVIC_IRQChannel                   = USART_budL_IRQ;
