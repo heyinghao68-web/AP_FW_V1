@@ -18,7 +18,7 @@ extern "C" {
 #define USART_budR_GPIO_CLK   RCC_APB2_PERIPH_GPIOC
 #define USART_budR_CLK RCC_APB1_PERIPH_USART3
 #define USART_budR_RCC_EnableAPBxPeriphClk RCC_EnableAPB1PeriphClk
-#define USART_budR_IRQHandler USART1_IRQHandler
+#define USART_budR_IRQHandler USART1_IRQHandler111
 
 
 #define UART_BUDL_RX_BUFFER_ZIZE    1024// must be 2 4 8 16 32 64 128 256 512 1024
