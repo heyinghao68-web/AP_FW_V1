@@ -44,8 +44,9 @@ void app_main(void)
     uart_budL_init();
     sprintf((char *)cmd_rx_buffer, "\nB235 HW EVT FW ver 1.7.5 Application\n");
     uart_debug_send(cmd_rx_buffer, strlen((char *)cmd_rx_buffer));
-    USART_budL_test();
-    only_for_test();
+//    USART_debug_test();
+//    USART_budL_test();
+//    only_for_test();
     while(1)
     {
         rx_len = uart_debug_receive_timeout(cmd_rx_buffer, sizeof(cmd_rx_buffer), 100);
