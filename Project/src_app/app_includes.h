@@ -17,7 +17,7 @@ extern "C" {
 #include "app_cp_cmd.h"
 #include "app_cp_cmd_dfu_case.h"
 #include "drver_budL_uart.h"
-
+#include "drver_gpio.h"
 
 #ifdef __cplusplus
 }

@@ -40,6 +40,7 @@ void app_main(void)
     uint16_t rx_len;
     volatile uint16_t rx_len_last;
 
+    gpio_init();
     uart_debug_init();
     uart_budL_init();
     sprintf((char *)cmd_rx_buffer, "\nB235 HW EVT FW ver 1.7.5 Application\n");

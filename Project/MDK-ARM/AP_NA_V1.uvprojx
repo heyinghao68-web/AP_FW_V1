@@ -627,6 +627,16 @@
               <FileType>5</FileType>
               <FilePath>..\src_app\drver_budR_uart.h</FilePath>
             </File>
+            <File>
+              <FileName>drver_gpio.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\src_app\drver_gpio.c</FilePath>
+            </File>
+            <File>
+              <FileName>drver_gpio.h</FileName>
+              <FileType>5</FileType>
+              <FilePath>..\src_app\drver_gpio.h</FilePath>
+            </File>
           </Files>
         </Group>
       </Groups>
