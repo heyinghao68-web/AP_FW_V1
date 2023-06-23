@@ -94,7 +94,9 @@ extern "C" {
 
 void gpio_init(void);
 void gpio_test(void);
-
+void gpio_on(GPIO_Module* GPIOx, uint16_t Pin);
+void gpio_off(GPIO_Module* GPIOx, uint16_t Pin);
+void gpio_toggle(GPIO_Module* GPIOx, uint16_t Pin);
 
 #ifdef __cplusplus
 }
