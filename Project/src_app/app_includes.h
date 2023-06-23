@@ -9,6 +9,7 @@ extern "C" {
 
 #include <stdio.h>
 #include <string.h>
+#include "n32l40x.h"
 
 #include "app.h"
 #include "app_fifo.h"
@@ -18,6 +19,7 @@ extern "C" {
 #include "app_cp_cmd_dfu_case.h"
 #include "drver_budL_uart.h"
 #include "drver_gpio.h"
+#include "app_lightning_cmd.h"
 
 #ifdef __cplusplus
 }

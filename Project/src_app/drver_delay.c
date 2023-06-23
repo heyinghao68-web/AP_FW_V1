@@ -1,7 +1,7 @@
 
 #include "drver_delay.h"
 
-
+//1 = 475ns  10 = 1.75us 100= 14.35us
 void delay(__IO uint32_t nCount)
 {
     for (; nCount != 0; nCount--)

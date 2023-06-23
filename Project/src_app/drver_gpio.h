@@ -73,7 +73,7 @@ extern "C" {
 #define I2C_AUTH_SDA_PORT       GPIOB
 #define I2C_AUTH_SDA_PIN        GPIO_PIN_14
 #define BOOST_EN_PORT           GPIOB
-#define BOOST_EN_PIN            GPIO_PIN_15
+#define BOOST_EN_PIN            GPIO_PIN_15// low = shutdown, high = active.
 
 //GPIOC
 #define BUD_EN_RIGHT_PORT       GPIOC
