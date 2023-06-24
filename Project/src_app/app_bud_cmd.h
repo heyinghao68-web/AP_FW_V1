@@ -8,9 +8,9 @@ extern "C" {
 #include "app_includes.h"
 typedef enum
 {
-    cmd_bat   = 0x54,
-    cmd_   = 0x54,
-    cmd_ping   = 0x5E,
+    cmd_bat         = 0x54,
+    cmd_case_lid    = 0x56,
+    cmd_ping        = 0x5E,
 } bud_cmd_t;
 
 void bud_cmd_init(void);

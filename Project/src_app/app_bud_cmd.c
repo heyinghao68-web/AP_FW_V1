@@ -93,7 +93,12 @@ uint8_t get_bud_charge_status(uint8_t bud)
     {
         bud_charge_status =1;
     }
-    return 1;
+    return bud_charge_status;
+}
+
+uint8_t get_case_lid_status(void)
+{
+    return 1;//1 open,0 close
 }
 
 void bud_cmd(uint8_t bud,bud_cmd_t cmd)
@@ -119,6 +124,10 @@ void bud_cmd(uint8_t bud,bud_cmd_t cmd)
             bud_str->load[1] = get_case_charge_status();
             bud_str->load[2] = get_bud_charge_status(bud);
             bud_str->load_len= bud_str_load_len_base + 3;
+            break;
+        case cmd_case_lid:
+            bud_str->load[0] = get_case_lid_status();
+            bud_str->load_len= bud_str_load_len_base + 1;
             break;
         case cmd_ping:
             bud_str->load_len= bud_str_load_len_base;
@@ -155,8 +164,7 @@ void bud_cmd_test(void)
     crc = bud_crc(test_str,8);
     while(1)
     {
-        bud_cmd(bud_num_left,cmd_bat);
-        bud_cmd(bud_num_right,cmd_ping);
+        bud_cmd(bud_num_left,cmd_case_status);
         delay_ms(100);
     }
 }
