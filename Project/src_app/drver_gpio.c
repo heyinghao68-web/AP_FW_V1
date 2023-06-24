@@ -119,8 +119,8 @@ void gpio_test(void)
 //            //gpio_off(ACC1_ID0_PORT,ACC1_ID0_PIN);
 //            GPIO_WriteBit(ACC1_ID0_PORT,ACC1_ID0_PIN,0);
 //        }
-        cmd_74(ACC1_ID0_PORT,ACC1_ID0_PIN);
-        cmd_74(ACC2_ID1_PORT,ACC2_ID1_PIN);
+        lightning_en_cmd(ACC1_ID0_PORT,ACC1_ID0_PIN);
+        lightning_en_cmd(ACC2_ID1_PORT,ACC2_ID1_PIN);
         delay_ms(10);
     }
 }

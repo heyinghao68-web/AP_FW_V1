@@ -1,5 +1,5 @@
 
-#include "app_lightning_cmd.h"
+#include "app_bud_cmd.h"
 
 
 void cmd_send_byte(uint8_t send_byte,GPIO_Module* GPIOx, uint16_t Pin)
@@ -25,7 +25,7 @@ void cmd_send_byte(uint8_t send_byte,GPIO_Module* GPIOx, uint16_t Pin)
 }
 
 const uint8_t _74_cmd_str[] = {0x74,0x00,0x07,0x20};
-void cmd_74(GPIO_Module* GPIOx, uint16_t Pin)
+void lightning_en_cmd(GPIO_Module* GPIOx, uint16_t Pin)
 {
     GPIOx->PBC = Pin;//write 0 
     delay(100);// 14.3us
