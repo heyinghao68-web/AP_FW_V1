@@ -62,11 +62,10 @@ int main(void)
 #if (XTALLESS == 1)
     USB_XtallessIni(RCC_UCDR300M_SRC_OSC300M);
 #endif
-    app_main();
     if(USB_Config(SYSCLK_VALUE_48MHz) == SUCCESS)
     {
         USB_Init();
-
+        app_main();
         while (bDeviceState != CONFIGURED)
         {
         }

@@ -1,0 +1,133 @@
+
+#include "app_lightning_cmd.h"
+
+#define bud_num_left 0
+#define bud_num_right 1
+
+typedef struct _bud_cmd
+{
+    uint8_t head1;//0xFF
+    uint8_t head2;//0xBC
+    uint8_t total_len_h;
+    uint8_t total_len_l;
+    uint8_t seq;
+    uint8_t cmd;
+    uint8_t load_len_h;
+    uint8_t load_len_l;
+    uint8_t load[100];
+    uint8_t crc;
+    uint8_t total_len;// load_en + 6
+    uint8_t load_len;//cmd + load_en(2) + load
+} BUD_CMD_T;
+
+void uint16ouint8_t(uint16_t data,uint8_t *data2,uint8_t *data3)
+{
+    *data2=data>>8;
+    *data3=data;
+}
+
+void uint8touint16(uint16_t *data,uint8_t data2,uint8_t data3)
+{
+    *data= ((uint16_t)data2)<<8 + data3;
+}
+
+BUD_CMD_T bud_str_left;
+BUD_CMD_T bud_str_right;
+void bud_cmd_init(void)
+{
+    bud_str_left.head1 = 0xFF;
+    bud_str_left.head2 = 0xBC;
+    bud_str_left.seq = 2;
+    
+    bud_str_right.head1 = 0xFF;
+    bud_str_right.head2 = 0xBC;
+    bud_str_right.seq = 2;
+}
+
+uint8_t bud_crc(uint8_t pData[], uint16_t len)
+{
+    uint8_t u8Crc;	
+    uint16_t i;
+    uint16_t j;	
+    u8Crc = 0;//一个字节均为0
+    for(i=0; i<len; i++)//字节循环
+    {  
+        u8Crc ^= pData[i];//与0异或是自己本身，取得第一个字节
+        for(j=0;j<8;j++)//计算循环
+        {
+            if(u8Crc & 0x80)//判断高位是否为1
+            {
+                u8Crc <<= 1;//对齐与0x11D,低位补0
+                u8Crc ^= 0x1D; //Autosar profile 1.原为0X11D舍弃了高位1
+            }
+            else
+            {
+                u8Crc <<= 1;//左移一位
+            }
+        }
+    }
+	u8Crc ^= 0;//与0异或是自己本身
+	return u8Crc;//传回CRC
+}
+
+void bud_cmd(uint8_t bud,bud_cmd_t cmd)
+{
+    BUD_CMD_T *bud_str;
+    
+    if(bud_num_left == bud)
+    {
+        bud_str=&bud_str_left;
+    }
+    else
+    {
+        bud_str=&bud_str_right;
+    }
+    bud_str->head1 = 0xFF;
+    bud_str->head2 = 0xBC;
+    bud_str->seq += 1;
+    bud_str->cmd = cmd;
+    switch(cmd)
+    {
+        case cmd_bat:
+            break;
+
+        case cmd_ping:
+            bud_str->load_len= 3;
+            break;
+        default:
+            break;
+    }
+    bud_str->total_len = bud_str->load_len + 6;
+    bud_str->crc = bud_crc((uint8_t *)bud_str,bud_str->total_len -1);
+    uint16ouint8_t(bud_str->total_len,&(bud_str->total_len_h),&(bud_str->total_len_l));
+    uint16ouint8_t(bud_str->load_len,&(bud_str->load_len_h),&(bud_str->load_len_l));
+    if(bud_num_left == bud)
+    {
+        uart_budL_send((uint8_t *)bud_str,(bud_str->total_len) - 1);
+        uart_budL_send((uint8_t *)&bud_str->crc,1);
+    }
+    else
+    {
+        uart_budR_send((uint8_t *)bud_str,(bud_str->total_len) - 1);
+        uart_budR_send((uint8_t *)&bud_str->crc,1);
+    }
+}
+
+void bud_cmd_rx()
+{
+
+}
+
+void bud_cmd_test(void)
+{
+    uint8_t test_str[]={0xFF, 0xBC, 0x00, 0x09, 0x02, 0x5E, 0x00, 0x03 ,0xB6 };
+    __IO uint8_t crc;
+    
+    crc = bud_crc(test_str,8);
+    while(1)
+    {
+        bud_cmd(bud_num_left,cmd_ping);
+        bud_cmd(bud_num_right,cmd_ping);
+        delay_ms(100);
+    }
+}

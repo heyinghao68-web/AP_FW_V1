@@ -637,6 +637,26 @@
               <FileType>5</FileType>
               <FilePath>..\src_app\drver_gpio.h</FilePath>
             </File>
+            <File>
+              <FileName>app_lightning_cmd.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\src_app\app_lightning_cmd.c</FilePath>
+            </File>
+            <File>
+              <FileName>app_lightning_cmd.h</FileName>
+              <FileType>5</FileType>
+              <FilePath>..\src_app\app_lightning_cmd.h</FilePath>
+            </File>
+            <File>
+              <FileName>app_bud_cmd.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\src_app\app_bud_cmd.c</FilePath>
+            </File>
+            <File>
+              <FileName>app_bud_cmd.h</FileName>
+              <FileType>5</FileType>
+              <FilePath>..\src_app\app_bud_cmd.h</FilePath>
+            </File>
           </Files>
         </Group>
       </Groups>

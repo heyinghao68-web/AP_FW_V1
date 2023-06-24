@@ -18,8 +18,10 @@ extern "C" {
 #include "app_cp_cmd.h"
 #include "app_cp_cmd_dfu_case.h"
 #include "drver_budL_uart.h"
+#include "drver_budR_uart.h"
 #include "drver_gpio.h"
 #include "app_lightning_cmd.h"
+#include "app_bud_cmd.h"
 
 #ifdef __cplusplus
 }
