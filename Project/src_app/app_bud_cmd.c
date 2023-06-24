@@ -6,6 +6,9 @@
 #define bud_str_load_len_base 3
 #define bud_str_total_len_base 6
 
+const uint8_t case_fw_versino[3]={1,9,4};
+const uint8_t case_hw_versino[3]={0,0,1};
+
 typedef struct _bud_cmd
 {
     uint8_t head1;//0xFF
@@ -129,10 +132,19 @@ void bud_cmd(uint8_t bud,bud_cmd_t cmd)
             bud_str->load[0] = get_case_lid_status();
             bud_str->load_len= bud_str_load_len_base + 1;
             break;
-        case cmd_ping:
-            bud_str->load_len= bud_str_load_len_base;
+        case cmd_case_ver:
+            bud_str->load[0] = case_fw_versino[0];
+            bud_str->load[1] = case_fw_versino[1];
+            bud_str->load[2] = case_fw_versino[2];
+            bud_str->load[3] = case_hw_versino[0];
+            bud_str->load[4] = case_hw_versino[1];;
+            bud_str->load[5] = case_hw_versino[2];;
+            bud_str->load_len= bud_str_load_len_base + 6;
             break;
-        default:
+        case cmd_ping:
+        case cmd_reset:
+        default://无参数命令集合，直接发送
+            bud_str->load_len= bud_str_load_len_base;
             break;
     }
     bud_str->total_len = bud_str->load_len + bud_str_total_len_base;
@@ -164,7 +176,7 @@ void bud_cmd_test(void)
     crc = bud_crc(test_str,8);
     while(1)
     {
-        bud_cmd(bud_num_left,cmd_case_status);
+        bud_cmd(bud_num_left,cmd_case_ver);
         delay_ms(100);
     }
 }
