@@ -9,6 +9,7 @@ extern "C" {
 typedef enum
 {
     cmd_bat   = 0x54,
+    cmd_   = 0x54,
     cmd_ping   = 0x5E,
 } bud_cmd_t;
 

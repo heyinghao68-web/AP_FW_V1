@@ -70,6 +70,30 @@ uint8_t bud_crc(uint8_t pData[], uint16_t len)
 	return u8Crc;//传回CRC
 }
 
+uint8_t get_case_bat(void)
+{
+    return 50;
+}
+
+uint8_t get_case_charge_status(void)
+{
+    return 1;
+}
+
+uint8_t get_bud_charge_status(uint8_t bud)
+{
+    uint8_t bud_charge_status;
+    if(bud_num_left == bud)
+    {
+        bud_charge_status =1;
+    }
+    else
+    {
+        bud_charge_status =1;
+    }
+    return 1;
+}
+
 void bud_cmd(uint8_t bud,bud_cmd_t cmd)
 {
     BUD_CMD_T *bud_str;
@@ -89,8 +113,10 @@ void bud_cmd(uint8_t bud,bud_cmd_t cmd)
     switch(cmd)
     {
         case cmd_bat:
+            bud_str->load[0] = get_case_bat();
+            bud_str->load[1] = get_case_charge_status();
+            bud_str->load[2] = get_bud_charge_status(bud);
             break;
-
         case cmd_ping:
             bud_str->load_len= 3;
             break;
