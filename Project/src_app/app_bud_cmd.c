@@ -3,6 +3,8 @@
 
 #define bud_num_left 0
 #define bud_num_right 1
+#define bud_str_load_len_base 3
+#define bud_str_total_len_base 6
 
 typedef struct _bud_cmd
 {
@@ -116,14 +118,15 @@ void bud_cmd(uint8_t bud,bud_cmd_t cmd)
             bud_str->load[0] = get_case_bat();
             bud_str->load[1] = get_case_charge_status();
             bud_str->load[2] = get_bud_charge_status(bud);
+            bud_str->load_len= bud_str_load_len_base + 3;
             break;
         case cmd_ping:
-            bud_str->load_len= 3;
+            bud_str->load_len= bud_str_load_len_base;
             break;
         default:
             break;
     }
-    bud_str->total_len = bud_str->load_len + 6;
+    bud_str->total_len = bud_str->load_len + bud_str_total_len_base;
     bud_str->crc = bud_crc((uint8_t *)bud_str,bud_str->total_len -1);
     uint16ouint8_t(bud_str->total_len,&(bud_str->total_len_h),&(bud_str->total_len_l));
     uint16ouint8_t(bud_str->load_len,&(bud_str->load_len_h),&(bud_str->load_len_l));
@@ -152,7 +155,7 @@ void bud_cmd_test(void)
     crc = bud_crc(test_str,8);
     while(1)
     {
-        bud_cmd(bud_num_left,cmd_ping);
+        bud_cmd(bud_num_left,cmd_bat);
         bud_cmd(bud_num_right,cmd_ping);
         delay_ms(100);
     }
