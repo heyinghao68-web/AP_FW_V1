@@ -82,12 +82,12 @@ void uart_budR_send(uint8_t *p_buff, uint16_t length)
     uart_budR_rx_flush();
     for(i = 0; i < length; i++)
     {
+        /* Send one byte from USART */
+        USART_SendData(USART_budR, p_buff[i]);
         /* Loop until USARTy DAT register is empty */
         while (USART_GetFlagStatus(USART_budR, USART_FLAG_TXDE) == RESET)
         {
         }
-        /* Send one byte from USART */
-        USART_SendData(USART_budR, p_buff[i]);
     }
 }
 

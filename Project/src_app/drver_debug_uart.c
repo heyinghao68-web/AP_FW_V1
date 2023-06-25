@@ -56,7 +56,7 @@ void uart_debug_init(void)
     uart_debug_gpio_init();
 
     USART_StructInit(&USART_InitStructure);
-    USART_InitStructure.BaudRate            = 230400;
+    USART_InitStructure.BaudRate            = 921600;
     USART_InitStructure.WordLength          = USART_WL_8B;
     USART_InitStructure.StopBits            = USART_STPB_1;
     USART_InitStructure.Parity              = USART_PE_NO;
@@ -81,12 +81,12 @@ void uart_debug_send(uint8_t *p_buff, uint16_t length)
     uart_debug_rx_flush();
     for(i = 0; i < length; i++)
     {
+        /* Send one byte from USART */
+        USART_SendData(USART_debug, p_buff[i]);
         /* Loop until USARTy DAT register is empty */
         while (USART_GetFlagStatus(USART_debug, USART_FLAG_TXDE) == RESET)
         {
         }
-        /* Send one byte from USART */
-        USART_SendData(USART_debug, p_buff[i]);
     }
 }
 
