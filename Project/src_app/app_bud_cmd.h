@@ -5,6 +5,13 @@
 extern "C" {
 #endif
 
+#define BUD_CMD_HEAD1           0xFF
+#define BUD_CMD_HEAD2           0xBC
+#define BUD_RX_BUFFER_SIZE      100
+#define BUD_TX_LOAD_SIZE        100
+#define BUD_RX_HEAD_BUFFER_LEN  4   //4~(tota_len-1) 实测自收发不丢数据，其他丢失
+
+
 #include "app_includes.h"
 typedef enum
 {

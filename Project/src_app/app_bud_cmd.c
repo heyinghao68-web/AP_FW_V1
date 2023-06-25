@@ -1,5 +1,5 @@
 
-#include "app_lightning_cmd.h"
+#include "app_bud_cmd.h"
 
 #define bud_num_left 0
 #define bud_num_right 1
@@ -19,34 +19,41 @@ typedef struct _bud_cmd
     uint8_t cmd;
     uint8_t load_len_h;
     uint8_t load_len_l;
-    uint8_t load[100];
+    uint8_t load[BUD_TX_LOAD_SIZE];
     uint8_t crc;
     uint8_t total_len;// load_en + 6
     uint8_t load_len;//cmd + load_en(2) + load
+    uint8_t rx_buffer[BUD_RX_BUFFER_SIZE];
+    uint16_t rx_total_len;// load_en + 6
+    uint16_t rx_buffer_counter;// load_en + 6
 } BUD_CMD_T;
 
-void uint16ouint8_t(uint16_t data,uint8_t *data2,uint8_t *data3)
+void uint16ouint8_t(uint16_t data16,uint8_t *datah,uint8_t *datal)
 {
-    *data2=data>>8;
-    *data3=data;
+    *datah=data16>>8;
+    *datal=data16;
 }
 
-void uint8touint16(uint16_t *data,uint8_t data2,uint8_t data3)
+void uint8touint16(uint16_t *data16,uint8_t datah,uint8_t datal)
 {
-    *data= ((uint16_t)data2)<<8 + data3;
+    *data16= (((uint16_t)datah)<<8) + datal;
 }
 
 BUD_CMD_T bud_str_left;
 BUD_CMD_T bud_str_right;
 void bud_cmd_init(void)
 {
-    bud_str_left.head1 = 0xFF;
-    bud_str_left.head2 = 0xBC;
+    bud_str_left.head1 = BUD_CMD_HEAD1;
+    bud_str_left.head2 = BUD_CMD_HEAD2;
     bud_str_left.seq = 2;
+    bud_str_left.rx_total_len = 0;
+    bud_str_left.rx_buffer_counter=0;
     
-    bud_str_right.head1 = 0xFF;
-    bud_str_right.head2 = 0xBC;
+    bud_str_right.head1 = BUD_CMD_HEAD1;
+    bud_str_right.head2 = BUD_CMD_HEAD2;
     bud_str_right.seq = 2;
+    bud_str_right.rx_total_len = 0;
+    bud_str_right.rx_buffer_counter=0;
 }
 
 uint8_t bud_crc(uint8_t pData[], uint16_t len)
@@ -116,8 +123,8 @@ void bud_cmd(uint8_t bud,bud_cmd_t cmd)
     {
         bud_str=&bud_str_right;
     }
-    bud_str->head1 = 0xFF;
-    bud_str->head2 = 0xBC;
+    bud_str->head1 = BUD_CMD_HEAD1;
+    bud_str->head2 = BUD_CMD_HEAD2;
     bud_str->seq += 1;
     bud_str->cmd = cmd;
     switch(cmd)
@@ -163,9 +170,131 @@ void bud_cmd(uint8_t bud,bud_cmd_t cmd)
     }
 }
 
-void bud_cmd_rx()
+void buffer_remove_head(uint8_t *buffer,uint16_t buffer_len)
 {
+    uint16_t i;
+    
+    for(i=0;i<buffer_len;i++)
+    {
+        buffer[i]=buffer[i+1];
+    }
+}
 
+void bud_cmd_rx(uint8_t bud)
+{
+    uint16_t rx_left;
+    uint16_t rx_right;
+    uint16_t i;
+    uint16_t temp;
+    
+    if(bud_num_left == bud)
+    {
+        if( bud_str_left.rx_buffer_counter < BUD_RX_HEAD_BUFFER_LEN)
+        {
+            //每次固定接收6(BUD_RX_HEAD_BUFFER_LEN)字节，FF BC必须在此长度字节以内，如果FF BC被分割开，会接收失败
+            //连续同时串口收发，会丢数据，需避免同时收发，未来考虑是否增加DMA，加快收发效率
+            rx_left = uart_budL_receive_timeout(&(bud_str_left.rx_buffer[bud_str_left.rx_buffer_counter]),BUD_RX_HEAD_BUFFER_LEN,100);
+            bud_str_left.rx_buffer_counter += rx_left;
+            temp = bud_str_left.rx_buffer_counter;
+            for(i=0;i<temp;i++)
+            {
+                if((bud_str_left.rx_buffer[0]==BUD_CMD_HEAD1)&&(bud_str_left.rx_buffer[1]==BUD_CMD_HEAD2))
+                {
+                }
+                else
+                {
+                    //寻找FF BC固定头，删除buffer无用字节
+                    bud_str_left.rx_buffer_counter -= 1;
+                    buffer_remove_head(bud_str_left.rx_buffer,bud_str_left.rx_buffer_counter);
+                }
+            }
+            if((bud_str_left.rx_buffer[0]==BUD_CMD_HEAD1)&&(bud_str_left.rx_buffer[1]==BUD_CMD_HEAD2))
+            {
+            }
+            else
+            {
+                bud_str_left.rx_buffer_counter = 0;
+            }
+        }
+        if( bud_str_left.rx_buffer_counter >= BUD_RX_HEAD_BUFFER_LEN)
+        {
+            uint8touint16(&(bud_str_left.rx_total_len),bud_str_left.rx_buffer[2],bud_str_left.rx_buffer[3]);
+            if(bud_str_left.rx_total_len > BUD_RX_BUFFER_SIZE)
+            {
+                bud_str_left.rx_buffer_counter = 0;
+                return;
+            }
+            if(bud_str_left.rx_total_len > BUD_RX_HEAD_BUFFER_LEN)
+            {
+                rx_left = uart_budL_receive_timeout(&(bud_str_left.rx_buffer[bud_str_left.rx_buffer_counter]),bud_str_left.rx_total_len-BUD_RX_HEAD_BUFFER_LEN,100);
+                bud_str_left.rx_buffer_counter += rx_left;
+            }
+            if(bud_str_left.rx_buffer_counter >= bud_str_left.rx_total_len)
+            {
+                if(bud_crc(bud_str_left.rx_buffer,bud_str_left.rx_buffer_counter-1)==bud_str_left.rx_buffer[bud_str_left.rx_buffer_counter-1])
+                {
+                    uart_debug_send(bud_str_left.rx_buffer,bud_str_left.rx_total_len);//for debug,测试接收成功
+                }
+                uart_budL_rx_flush();
+                bud_str_left.rx_buffer_counter = 0;
+                bud_str_left.rx_total_len = 0;
+            }
+        }
+    }
+    else
+    {
+        if( bud_str_right.rx_buffer_counter < BUD_RX_HEAD_BUFFER_LEN)
+        {
+            //每次固定接收6(BUD_RX_HEAD_BUFFER_LEN)字节，FF BC必须在此长度字节以内，如果FF BC被分割开，会接收失败
+            //连续同时串口收发，会丢数据，需避免同时收发，未来考虑是否增加DMA，加快收发效率
+            rx_right = uart_budR_receive_timeout(&(bud_str_right.rx_buffer[bud_str_right.rx_buffer_counter]),BUD_RX_HEAD_BUFFER_LEN,100);
+            bud_str_right.rx_buffer_counter += rx_right;
+            temp = bud_str_right.rx_buffer_counter;
+            for(i=0;i<temp;i++)
+            {
+                if((bud_str_right.rx_buffer[0]==BUD_CMD_HEAD1)&&(bud_str_right.rx_buffer[1]==BUD_CMD_HEAD2))
+                {
+                }
+                else
+                {
+                    //寻找FF BC固定头，删除buffer无用字节
+                    bud_str_right.rx_buffer_counter -= 1;
+                    buffer_remove_head(bud_str_right.rx_buffer,bud_str_right.rx_buffer_counter);
+                }
+            }
+            if((bud_str_right.rx_buffer[0]==BUD_CMD_HEAD1)&&(bud_str_right.rx_buffer[1]==BUD_CMD_HEAD2))
+            {
+            }
+            else
+            {
+                bud_str_right.rx_buffer_counter = 0;
+            }
+        }
+        if( bud_str_right.rx_buffer_counter >= BUD_RX_HEAD_BUFFER_LEN)
+        {
+            uint8touint16(&(bud_str_right.rx_total_len),bud_str_right.rx_buffer[2],bud_str_right.rx_buffer[3]);
+            if(bud_str_right.rx_total_len > BUD_RX_BUFFER_SIZE)
+            {
+                bud_str_right.rx_buffer_counter = 0;
+                return;
+            }
+            if(bud_str_right.rx_total_len > BUD_RX_HEAD_BUFFER_LEN)
+            {
+                rx_right = uart_budR_receive_timeout(&(bud_str_right.rx_buffer[bud_str_right.rx_buffer_counter]),bud_str_right.rx_total_len-BUD_RX_HEAD_BUFFER_LEN,100);
+                bud_str_right.rx_buffer_counter += rx_right;
+            }
+            if(bud_str_right.rx_buffer_counter >= bud_str_right.rx_total_len)
+            {
+                if(bud_crc(bud_str_right.rx_buffer,bud_str_right.rx_buffer_counter-1)==bud_str_right.rx_buffer[bud_str_right.rx_buffer_counter-1])
+                {
+                    uart_debug_send(bud_str_right.rx_buffer,bud_str_right.rx_total_len);//for debug,测试接收成功
+                }
+                uart_budR_rx_flush();
+                bud_str_right.rx_buffer_counter = 0;
+                bud_str_right.rx_total_len = 0;
+            }
+        }
+    }
 }
 
 void bud_cmd_test(void)
@@ -174,9 +303,10 @@ void bud_cmd_test(void)
     __IO uint8_t crc;
     
     crc = bud_crc(test_str,8);
+    uart_budL_send(test_str,9);
     while(1)
     {
-        bud_cmd(bud_num_left,cmd_case_ver);
-        delay_ms(100);
+        bud_cmd_rx(bud_num_left);
+        uart_budL_send(test_str,9);
     }
 }
