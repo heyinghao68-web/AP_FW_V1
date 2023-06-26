@@ -303,10 +303,10 @@ void bud_cmd_test(void)
     __IO uint8_t crc;
     
     crc = bud_crc(test_str,8);
-    uart_budL_send(test_str,9);
     while(1)
     {
         bud_cmd_rx(bud_num_left);
-        uart_budL_send(test_str,9);
+        bud_cmd(bud_num_left,cmd_ping);
+        delay_ms(100);
     }
 }
