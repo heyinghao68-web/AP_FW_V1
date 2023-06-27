@@ -27,7 +27,7 @@ extern "C" {
 #define SW_BUTTON_FILT_PORT     GPIOA
 #define SW_BUTTON_FILT_PIN      GPIO_PIN_8
 #define BOOST_EN_LEFT_PORT      GPIOA
-#define BOOST_EN_LEFT_PIN       GPIO_PIN_9
+#define BOOST_EN_LEFT_PIN       GPIO_PIN_9//FPF2495 High Enable
 #define BOOST_EN_RIGHT_PORT     GPIOA
 #define BOOST_EN_RIGHT_PIN      GPIO_PIN_10
 #define USB_MCU_N_PORT          GPIOA
