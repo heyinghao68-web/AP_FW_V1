@@ -10,12 +10,12 @@ extern "C" {
 
 #define USART_budL            USART3
 #define USART_budL_IRQ        USART3_IRQn
-#define USART_budL_GPIO       GPIOC
+#define USART_budL_GPIO       GPIOB
 #define USART_budL_TxPin      GPIO_PIN_10// mcu TX ,PC RX
 #define USART_budL_RxPin      GPIO_PIN_11
-#define USART_budL_Rx_GPIO_AF GPIO_AF5_USART3
-#define USART_budL_Tx_GPIO_AF GPIO_AF5_USART3
-#define USART_budL_GPIO_CLK   RCC_APB2_PERIPH_GPIOC
+#define USART_budL_Tx_GPIO_AF GPIO_AF0_USART3//更换IO 需要更换AFn
+#define USART_budL_Rx_GPIO_AF GPIO_AF5_USART3//更换IO 需要更换AFn
+#define USART_budL_GPIO_CLK   RCC_APB2_PERIPH_GPIOB
 #define USART_budL_CLK RCC_APB1_PERIPH_USART3
 #define USART_budL_RCC_EnableAPBxPeriphClk RCC_EnableAPB1PeriphClk
 #define USART_budL_IRQHandler USART3_IRQHandler

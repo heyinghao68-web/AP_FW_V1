@@ -25,8 +25,8 @@ extern "C" {
 #define USART_debug_GPIO       GPIOA
 #define USART_debug_TxPin      GPIO_PIN_4// mcu TX ,PC RX
 #define USART_debug_RxPin      GPIO_PIN_5
-#define USART_debug_Rx_GPIO_AF GPIO_AF4_USART1
-#define USART_debug_Tx_GPIO_AF GPIO_AF1_USART1
+#define USART_debug_Tx_GPIO_AF GPIO_AF1_USART1//更换IO 需要更换AFn
+#define USART_debug_Rx_GPIO_AF GPIO_AF4_USART1//更换IO 需要更换AFn
 #define USART_debug_GPIO_CLK   RCC_APB2_PERIPH_GPIOA
 #define USART_debug_CLK RCC_APB2_PERIPH_USART1
 #define USART_debug_RCC_EnableAPBxPeriphClk RCC_EnableAPB2PeriphClk

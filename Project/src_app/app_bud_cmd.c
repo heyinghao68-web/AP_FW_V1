@@ -305,8 +305,9 @@ void bud_cmd_test(void)
     crc = bud_crc(test_str,8);
     while(1)
     {
-        bud_cmd_rx(bud_num_left);
+        //uart_debug_send(test_str,9);
         bud_cmd(bud_num_left,cmd_ping);
+        bud_cmd_rx(bud_num_left);
         delay_ms(100);
     }
 }
