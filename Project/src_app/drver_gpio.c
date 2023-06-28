@@ -66,9 +66,9 @@ void gpio_init(void)
     GPIO_InitPeripheral(BUD_DET_RET_LEFT_PORT, &GPIO_InitStructure);
     
     GPIO_InitStruct(&GPIO_InitStructure);
-    GPIO_InitStructure.Pin        = BOOST_EN_LEFT_PIN;
+    GPIO_InitStructure.Pin        = BOOST_EN_LEFT_PIN;//耳机5V输出使能
     GPIO_InitStructure.GPIO_Current = GPIO_DC_12mA;
-    GPIO_InitStructure.GPIO_Pull    = GPIO_No_Pull;
+    GPIO_InitStructure.GPIO_Pull    = GPIO_Pull_Up;
     GPIO_InitStructure.GPIO_Mode  = GPIO_Mode_Input;
     GPIO_InitPeripheral(BOOST_EN_LEFT_PORT, &GPIO_InitStructure);
     gpio_on(BOOST_EN_LEFT_PORT,BOOST_EN_LEFT_PIN);
@@ -98,9 +98,9 @@ void gpio_init(void)
     GPIO_InitPeripheral(BUD_DET_RET_RIGHT_PORT, &GPIO_InitStructure);
     
     GPIO_InitStruct(&GPIO_InitStructure);
-    GPIO_InitStructure.Pin        = BOOST_EN_RIGHT_PIN;
+    GPIO_InitStructure.Pin        = BOOST_EN_RIGHT_PIN;//耳机5V输出使能
     GPIO_InitStructure.GPIO_Current = GPIO_DC_12mA;
-    GPIO_InitStructure.GPIO_Pull    = GPIO_No_Pull;
+    GPIO_InitStructure.GPIO_Pull    = GPIO_Pull_Up;
     GPIO_InitStructure.GPIO_Mode  = GPIO_Mode_Input;
     GPIO_InitPeripheral(BOOST_EN_RIGHT_PORT, &GPIO_InitStructure);
     gpio_off(BOOST_EN_RIGHT_PORT,BOOST_EN_RIGHT_PIN);
