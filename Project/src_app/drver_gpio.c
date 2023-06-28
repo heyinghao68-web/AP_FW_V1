@@ -7,7 +7,10 @@ void gpio_init(void)
 {
     GPIO_InitType GPIO_InitStructure;
     
+    RCC_EnableAPB2PeriphClk(RCC_APB2_PERIPH_GPIOA, ENABLE);
     RCC_EnableAPB2PeriphClk(RCC_APB2_PERIPH_GPIOB, ENABLE);
+    RCC_EnableAPB2PeriphClk(RCC_APB2_PERIPH_GPIOC, ENABLE);
+    RCC_EnableAPB2PeriphClk(RCC_APB2_PERIPH_GPIOD, ENABLE);
     
     GPIO_InitStruct(&GPIO_InitStructure);
     GPIO_InitStructure.Pin        = ACC1_ID0_PIN;
