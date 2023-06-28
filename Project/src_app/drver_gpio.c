@@ -30,8 +30,8 @@ void gpio_init(void)
     GPIO_InitStructure.GPIO_Mode  = GPIO_Mode_Out_PP;
     GPIO_InitPeripheral(BOOST_EN_PORT, &GPIO_InitStructure);
     gpio_on(BOOST_EN_PORT,BOOST_EN_PIN);
+    
     GPIO_InitStruct(&GPIO_InitStructure);
-
     GPIO_InitStructure.Pin        = DEAD_CASE_L_PIN;//使能 3.3V CRICKET LDO  
     GPIO_InitStructure.GPIO_Current = GPIO_DC_12mA;
     GPIO_InitStructure.GPIO_Pull    = GPIO_No_Pull;
@@ -40,6 +40,7 @@ void gpio_init(void)
     gpio_on(DEAD_CASE_L_PORT,DEAD_CASE_L_PIN);
     
     //BUD LEFT
+    GPIO_InitStruct(&GPIO_InitStructure);
     GPIO_InitStructure.Pin        = BUD_EN_LEFT_PIN;//UART_EN 控制CRICKET 的UART使能
     GPIO_InitStructure.GPIO_Current = GPIO_DC_12mA;
     GPIO_InitStructure.GPIO_Pull    = GPIO_No_Pull;
@@ -54,12 +55,14 @@ void gpio_init(void)
     GPIO_InitPeripheral(BUD_PRECHG_LEFT_PORT, &GPIO_InitStructure);
     gpio_on(BUD_PRECHG_LEFT_PORT,BUD_PRECHG_LEFT_PIN);
     
+    GPIO_InitStruct(&GPIO_InitStructure);
     GPIO_InitStructure.Pin        = BUD_DET_RET_LEFT_PIN;//耳机识别
     GPIO_InitStructure.GPIO_Current = GPIO_DC_12mA;
     GPIO_InitStructure.GPIO_Pull    = GPIO_No_Pull;
     GPIO_InitStructure.GPIO_Mode  = GPIO_Mode_Input;
     GPIO_InitPeripheral(BUD_DET_RET_LEFT_PORT, &GPIO_InitStructure);
     
+    GPIO_InitStruct(&GPIO_InitStructure);
     GPIO_InitStructure.Pin        = BOOST_EN_LEFT_PIN;
     GPIO_InitStructure.GPIO_Current = GPIO_DC_12mA;
     GPIO_InitStructure.GPIO_Pull    = GPIO_No_Pull;
@@ -68,6 +71,7 @@ void gpio_init(void)
     gpio_on(BOOST_EN_LEFT_PORT,BOOST_EN_LEFT_PIN);
 
     //BUD RIGHT
+    GPIO_InitStruct(&GPIO_InitStructure);
     GPIO_InitStructure.Pin        = BUD_EN_RIGHT_PIN;//UART_EN 控制CRICKET 的UART使能
     GPIO_InitStructure.GPIO_Current = GPIO_DC_12mA;
     GPIO_InitStructure.GPIO_Pull    = GPIO_No_Pull;
@@ -75,6 +79,7 @@ void gpio_init(void)
     GPIO_InitPeripheral(BUD_EN_RIGHT_PORT, &GPIO_InitStructure);
     gpio_on(BUD_EN_RIGHT_PORT,BUD_EN_RIGHT_PIN);
     
+    GPIO_InitStruct(&GPIO_InitStructure);
     GPIO_InitStructure.Pin        = BUD_PRECHG_RIGHT_PIN;//PULLUP_EN
     GPIO_InitStructure.GPIO_Current = GPIO_DC_12mA;
     GPIO_InitStructure.GPIO_Pull    = GPIO_No_Pull;
@@ -82,12 +87,14 @@ void gpio_init(void)
     GPIO_InitPeripheral(BUD_PRECHG_RIGHT_PORT, &GPIO_InitStructure);
     gpio_on(BUD_PRECHG_RIGHT_PORT,BUD_PRECHG_RIGHT_PIN);
     
+    GPIO_InitStruct(&GPIO_InitStructure);
     GPIO_InitStructure.Pin        = BUD_DET_RET_RIGHT_PIN;//耳机识别
     GPIO_InitStructure.GPIO_Current = GPIO_DC_12mA;
     GPIO_InitStructure.GPIO_Pull    = GPIO_No_Pull;
     GPIO_InitStructure.GPIO_Mode  = GPIO_Mode_Input;
     GPIO_InitPeripheral(BUD_DET_RET_RIGHT_PORT, &GPIO_InitStructure);
     
+    GPIO_InitStruct(&GPIO_InitStructure);
     GPIO_InitStructure.Pin        = BOOST_EN_RIGHT_PIN;
     GPIO_InitStructure.GPIO_Current = GPIO_DC_12mA;
     GPIO_InitStructure.GPIO_Pull    = GPIO_No_Pull;
@@ -96,6 +103,7 @@ void gpio_init(void)
     gpio_off(BOOST_EN_RIGHT_PORT,BOOST_EN_RIGHT_PIN);
     
     //LED
+    GPIO_InitStruct(&GPIO_InitStructure);
     GPIO_InitStructure.Pin        = LED_RED_PIN;
     GPIO_InitStructure.GPIO_Current = GPIO_DC_12mA;
     GPIO_InitStructure.GPIO_Pull    = GPIO_No_Pull;
@@ -110,6 +118,7 @@ void gpio_init(void)
     GPIO_InitPeripheral(LED_BLUE_PORT, &GPIO_InitStructure);
     gpio_on(LED_BLUE_PORT,LED_BLUE_PIN);
     
+    GPIO_InitStruct(&GPIO_InitStructure);
     GPIO_InitStructure.Pin        = LED_GREEN_PIN;
     GPIO_InitStructure.GPIO_Current = GPIO_DC_12mA;
     GPIO_InitStructure.GPIO_Pull    = GPIO_No_Pull;
@@ -117,7 +126,7 @@ void gpio_init(void)
     GPIO_InitPeripheral(LED_GREEN_PORT, &GPIO_InitStructure);
     gpio_on(LED_GREEN_PORT,LED_GREEN_PIN);
     
-    
+    GPIO_InitStruct(&GPIO_InitStructure);
     GPIO_InitStructure.Pin        = LID_DETECT_PIN;//霍尔开关
     GPIO_InitStructure.GPIO_Current = GPIO_DC_12mA;
     GPIO_InitStructure.GPIO_Pull    = GPIO_No_Pull;
