@@ -22,6 +22,7 @@ extern "C" {
 #include "drver_gpio.h"
 #include "app_lightning_cmd.h"
 #include "app_bud_cmd.h"
+#include "drver_adc.h"
 
 #ifdef __cplusplus
 }

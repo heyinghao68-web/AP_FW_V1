@@ -44,8 +44,10 @@ void app_main(void)
     gpio_init();
     uart_debug_init();
     uart_budL_init();
+    adc_init();
     sprintf((char *)cmd_rx_buffer, "\nB235 HW EVT FW ver 1.7.5 Application\n");
     uart_debug_send(cmd_rx_buffer, strlen((char *)cmd_rx_buffer));
+    adc_test();
     bud_cmd_test();
     while(1)
     {

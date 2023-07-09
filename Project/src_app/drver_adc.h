@@ -1,0 +1,23 @@
+#ifndef __DRVER_ADC_H__
+#define __DRVER_ADC_H__
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+#include "n32l40x.h"
+
+void adc_init(void);
+uint16_t ADC_GetData(uint8_t ADC_Channel);
+uint16_t get_case_bat_voltage(void);
+uint16_t get_case_charge_current(void);
+uint16_t get_case_boost_voltage(void);
+void adc_test(void);
+
+
+#ifdef __cplusplus
+}
+#endif
+
+#endif /* __H__ */
+
