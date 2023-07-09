@@ -46,7 +46,7 @@ void gpio_init(void)
     GPIO_InitStruct(&GPIO_InitStructure);
     GPIO_InitStructure.Pin        = BUD_EN_LEFT_PIN;//UART_EN 控制CRICKET 的UART使能
     GPIO_InitStructure.GPIO_Current = GPIO_DC_12mA;
-    GPIO_InitStructure.GPIO_Pull    = GPIO_No_Pull;
+    GPIO_InitStructure.GPIO_Pull    = GPIO_Pull_Up;
     GPIO_InitStructure.GPIO_Mode  = GPIO_Mode_Out_PP;
     GPIO_InitPeripheral(BUD_EN_LEFT_PORT, &GPIO_InitStructure);
     gpio_on(BUD_EN_LEFT_PORT,BUD_EN_LEFT_PIN);

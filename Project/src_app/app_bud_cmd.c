@@ -301,13 +301,62 @@ void bud_cmd_test(void)
 {
     uint8_t test_str[]={0xFF, 0xBC, 0x00, 0x09, 0x02, 0x5E, 0x00, 0x03 ,0xB6 };
     __IO uint8_t crc;
-    
+		uint16_t det_coutn=0;
+		
     crc = bud_crc(test_str,8);
     while(1)
     {
-        //uart_debug_send(test_str,9);
+        lightning_en_cmd(ACC1_ID0_PORT,ACC1_ID0_PIN);
+        lightning_en_cmd(ACC2_ID1_PORT,ACC2_ID1_PIN);
+        
+        gpio_toggle(LED_RED_PORT,LED_RED_PIN);
+        gpio_toggle(LED_BLUE_PORT,LED_BLUE_PIN);
+        gpio_toggle(LED_GREEN_PORT,LED_GREEN_PIN);
+
+        gpio_on(BUD_PRECHG_LEFT_PORT,BUD_PRECHG_LEFT_PIN);
+        gpio_on(BUD_PRECHG_RIGHT_PORT,BUD_PRECHG_RIGHT_PIN);
+        delay_ms(100);
+        uart_debug_send(test_str,9);
         bud_cmd(bud_num_left,cmd_ping);
         bud_cmd_rx(bud_num_left);
-        delay_ms(100);
+    }
+    while(1)
+    {
+        gpio_on(BUD_PRECHG_LEFT_PORT,BUD_PRECHG_LEFT_PIN);
+        gpio_on(BUD_PRECHG_RIGHT_PORT,BUD_PRECHG_RIGHT_PIN);
+			
+        delay_10us(30);//300us
+        while(GPIO_ReadInputDataBit(BUD_DET_RET_LEFT_PORT,BUD_DET_RET_LEFT_PIN)==1)
+        {
+                det_coutn++;
+                delay_ms(1);
+        }
+        if(det_coutn>=2)
+        {
+            while(GPIO_ReadInputDataBit(BUD_DET_RET_LEFT_PORT,BUD_DET_RET_LEFT_PIN)==0)
+            {
+                gpio_on(BUD_PRECHG_LEFT_PORT,BUD_PRECHG_LEFT_PIN);
+                gpio_on(BUD_PRECHG_RIGHT_PORT,BUD_PRECHG_RIGHT_PIN);
+                delay_ms(100);
+                uart_debug_send(test_str,9);
+                bud_cmd(bud_num_left,cmd_ping);
+                bud_cmd_rx(bud_num_left);
+            }
+        }
+        det_coutn = 0;
+//			
+//				delay_ms(20);
+//				while(GPIO_ReadInputDataBit(BUD_DET_RET_LEFT_PORT,BUD_DET_RET_LEFT_PIN)==0)
+//				{
+//						gpio_on(BUD_PRECHG_LEFT_PORT,BUD_PRECHG_LEFT_PIN);
+//						gpio_on(BUD_PRECHG_RIGHT_PORT,BUD_PRECHG_RIGHT_PIN);
+//						delay_ms(100);
+//						uart_debug_send(test_str,9);
+//						bud_cmd(bud_num_left,cmd_ping);
+//						bud_cmd_rx(bud_num_left);
+//				}
+        gpio_off(BUD_PRECHG_LEFT_PORT,BUD_PRECHG_LEFT_PIN);
+        gpio_off(BUD_PRECHG_RIGHT_PORT,BUD_PRECHG_RIGHT_PIN);
+        delay_ms(250);
     }
 }
