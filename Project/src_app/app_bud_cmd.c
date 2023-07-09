@@ -309,9 +309,9 @@ void bud_cmd_test(void)
         lightning_en_cmd(ACC1_ID0_PORT,ACC1_ID0_PIN);
         lightning_en_cmd(ACC2_ID1_PORT,ACC2_ID1_PIN);
         
-        gpio_toggle(LED_RED_PORT,LED_RED_PIN);
-        gpio_toggle(LED_BLUE_PORT,LED_BLUE_PIN);
-        gpio_toggle(LED_GREEN_PORT,LED_GREEN_PIN);
+//        gpio_toggle(LED_RED_PORT,LED_RED_PIN);
+//        gpio_toggle(LED_BLUE_PORT,LED_BLUE_PIN);
+//        gpio_toggle(LED_GREEN_PORT,LED_GREEN_PIN);
 
         gpio_on(BUD_PRECHG_LEFT_PORT,BUD_PRECHG_LEFT_PIN);
         gpio_on(BUD_PRECHG_RIGHT_PORT,BUD_PRECHG_RIGHT_PIN);
