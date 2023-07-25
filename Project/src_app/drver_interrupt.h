@@ -1,0 +1,23 @@
+#ifndef __DRIVER_INTERRUPT_H__
+#define __DRIVER_INTERRUPT_H__
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+#include "app_includes.h"
+
+
+#define KEY_INPUT_EXTI_LINE   EXTI_LINE8
+#define KEY_INPUT_PORT_SOURCE GPIOA_PORT_SOURCE
+#define KEY_INPUT_PIN_SOURCE  GPIO_PIN_SOURCE8
+#define KEY_INPUT_IRQn        EXTI9_5_IRQn
+
+void KeyInputExtiInit(GPIO_Module* GPIOx, uint16_t Pin);
+void IntInit(void);
+#ifdef __cplusplus
+}
+#endif
+
+#endif /* __H__ */
+
