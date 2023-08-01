@@ -338,7 +338,7 @@
               <MiscControls></MiscControls>
               <Define>N32L40X, USE_STDPERIPH_DRIVER,XTALLESS = 1,SYSCLK_SRC=SYSCLK_USE_HSI_PLL</Define>
               <Undefine></Undefine>
-              <IncludePath>..\inc;..\..\Nationstech.N32L40x_Library\firmware\CMSIS\core;..\..\Nationstech.N32L40x_Library\firmware\CMSIS\device;..\..\Nationstech.N32L40x_Library\firmware\n32l40x_std_periph_driver\inc;..\..\Nationstech.N32L40x_Library\firmware\n32l40x_usbfs_driver\inc;..\src_app</IncludePath>
+              <IncludePath>..\inc;..\..\Nationstech.N32L40x_Library\firmware\CMSIS\core;..\..\Nationstech.N32L40x_Library\firmware\CMSIS\device;..\..\Nationstech.N32L40x_Library\firmware\n32l40x_std_periph_driver\inc;..\..\Nationstech.N32L40x_Library\firmware\n32l40x_usbfs_driver\inc;..\src_app;..\src</IncludePath>
             </VariousControls>
           </Cads>
           <Aads>
@@ -447,6 +447,26 @@
               <FileType>1</FileType>
               <FilePath>..\..\Nationstech.N32L40x_Library\firmware\n32l40x_std_periph_driver\src\n32l40x_adc.c</FilePath>
             </File>
+            <File>
+              <FileName>n32l40x_dbg.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\..\Nationstech.N32L40x_Library\firmware\n32l40x_std_periph_driver\src\n32l40x_dbg.c</FilePath>
+            </File>
+            <File>
+              <FileName>n32l40x_lptim.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\..\Nationstech.N32L40x_Library\firmware\n32l40x_std_periph_driver\src\n32l40x_lptim.c</FilePath>
+            </File>
+            <File>
+              <FileName>n32l40x_rtc.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\..\Nationstech.N32L40x_Library\firmware\n32l40x_std_periph_driver\src\n32l40x_rtc.c</FilePath>
+            </File>
+            <File>
+              <FileName>n32l40x_iwdg.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\..\Nationstech.N32L40x_Library\firmware\n32l40x_std_periph_driver\src\n32l40x_iwdg.c</FilePath>
+            </File>
           </Files>
         </Group>
         <Group>
@@ -491,6 +511,31 @@
               <FileName>usb_pwr.c</FileName>
               <FileType>1</FileType>
               <FilePath>..\src\usb_pwr.c</FilePath>
+            </File>
+            <File>
+              <FileName>User_RTC_Config.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\src\User_RTC_Config.c</FilePath>
+            </File>
+            <File>
+              <FileName>User_Delay_Config.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\src\User_Delay_Config.c</FilePath>
+            </File>
+            <File>
+              <FileName>User_Sysclock_Config.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\src\User_Sysclock_Config.c</FilePath>
+            </File>
+            <File>
+              <FileName>User_LED_Config.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\src\User_LED_Config.c</FilePath>
+            </File>
+            <File>
+              <FileName>User_RTCBKP_Config.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\src\User_RTCBKP_Config.c</FilePath>
             </File>
           </Files>
         </Group>

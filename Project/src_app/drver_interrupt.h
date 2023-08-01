@@ -15,6 +15,7 @@ extern "C" {
 
 void KeyInputExtiInit(GPIO_Module* GPIOx, uint16_t Pin);
 void IntInit(void);
+void int_test(void);
 #ifdef __cplusplus
 }
 #endif

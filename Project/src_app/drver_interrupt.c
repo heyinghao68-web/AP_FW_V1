@@ -1,5 +1,13 @@
 
 #include "drver_interrupt.h"
+#include "n32l40x_rtc.h"
+#include "User_RTC_Config.h"
+#include "n32l40x_dbg.h"
+#include "User_Sysclock_Config.h"
+#include "log.h"
+#include "User_LED_Config.h"
+#include "User_RTCBKP_Config.h"
+
 
 void KeyInputExtiInit(GPIO_Module* GPIOx, uint16_t Pin)
 {
@@ -70,7 +78,136 @@ void EXTI9_5_IRQHandler(void)
     }
 }
 
+void RTC_init(void)
+{
+    LEDInit(LED1_PORT,LED1_PIN);
+    LEDOff(LED1_PORT,LED1_PIN);
+    LEDInit(LED2_PORT,LED2_PIN);
+    LEDOff(LED2_PORT,LED2_PIN);
+    LEDInit(LED3_PORT,LED3_PIN);
+    LEDOff(LED3_PORT,LED3_PIN);
+    
+    /* Initialize USART,TX: PC10 RX: PC11*/
+    log_init();
+    log_info("\r\n RTC Init \r\n");
+    /* RTC date time alarm default value*/
+    RTC_DateAndTimeDefaultVale();
+    /* Enable the PWR clock */
+    RCC_EnableAPB1PeriphClk(RCC_APB1_PERIPH_PWR, ENABLE);
+    /* Allow access to RTC */
+    PWR_BackupAccessEnable(ENABLE);
+    //if (USER_WRITE_BKP_DAT1_DATA != BKP_ReadBkpData(BKP_DAT1) )
+    {
+        BKP_ReadBkpData(BKP_DAT1);
+        /* RTC clock source select */
+        //if(SUCCESS==RTC_CLKSourceConfig(RTC_CLK_SRC_TYPE_LSE, true))
+        {
+           RTC_CLKSourceConfig(RTC_CLK_SRC_TYPE_LSE, true);
+           RTC_PrescalerConfig();
+           /* Adjust time by values entered by the user on the hyperterminal */
+           RTC_DateRegulate();
+           RTC_TimeRegulate();
+           /* wake up clock select */
+           //RTC_ConfigWakeUpClock(RTC_WKUPCLK_RTCCLK_DIV16);// 1=488us
+           RTC_ConfigWakeUpClock(RTC_WKUPCLK_CK_SPRE_17BITS);// CK_SPRE 1=1s
+           /* wake up timer value */
+           RTC_SetWakeUpCounter(0);//interrupt time = RTC_WakeUpCounter + 1
+           BKP_WriteBkpData(BKP_DAT1, USER_WRITE_BKP_DAT1_DATA);
+            
+            
+            
+           /* ALRMASS Value(128) = 500ms / (1 / (32768/128)) */
+           //RTC_AlarmRegulate(RTC_A_ALARM);
+           RTC_ConfigAlarmSubSecond(RTC_A_ALARM, 128, RTC_SUBS_MASK_SS14_7);
+            
+           log_info("\r\n RTC Init Success\r\n");
+        }
+    }
+    
+    RTC_ClrIntPendingBit(RTC_INT_ALRA);
+    EXTI18_RTCAlarm_Configuration(ENABLE);
+    
+    EXTI_ClrITPendBit(EXTI_LINE20);
+    EXTI20_RTCWKUP_Configuration(ENABLE);
+    /* Enable the RTC Wakeup Interrupt */
+    RTC_ClrIntPendingBit(RTC_INT_WUT);
+    RTC_ConfigInt(RTC_INT_WUT, ENABLE);
+    RTC_EnableWakeUp(ENABLE);
+    DBG_ConfigPeriph(DBG_STOP, ENABLE);
+}
+
+/**
+ * @brief  This function handles RTC WakeUp interrupt request.
+ */
+void RTC_WKUP_IRQHandler(void)
+{
+    LEDBlink(LED3_PORT,LED3_PIN);
+    EXTI_ClrITPendBit(EXTI_LINE20);
+    if (RTC_GetITStatus(RTC_INT_WUT) != RESET)
+    {
+       RTC_ClrIntPendingBit(RTC_INT_WUT);
+    }
+}
+
+/**
+ * @brief  This function handles RTC Alarms interrupt request.
+ */
+void RTCAlarm_IRQHandler(void)
+{
+    LEDBlink(LED2_PORT,LED2_PIN);
+    if (RTC_GetITStatus(RTC_INT_ALRA) != RESET)
+    {
+       RTC_ClrIntPendingBit(RTC_INT_ALRA); 
+       EXTI_ClrITPendBit(EXTI_LINE18);
+    }
+}
+
+void IWDG_Init(void)
+{
+    /* Check if the system has resumed from IWDG reset */
+    if (RCC_GetFlagStatus(RCC_CTRLSTS_FLAG_IWDGRSTF) != RESET)
+    {
+       /* IWDGRST flag set */
+       log_info("\r\n IWDG Reset! \r\n");
+       /* Clear reset flags */
+       RCC_ClrFlag();
+    }
+    else
+    {
+       /* IWDGRST flag is not set */
+       log_info("\r\n IWDG Not Reset! \r\n");
+    }
+    
+    /* Enable write access to IWDG_PR and IWDG_RLR registers */
+    IWDG_WriteConfig(IWDG_WRITE_ENABLE);
+    /* IWDG counter clock: LSI/256 */
+    IWDG_SetPrescalerDiv(IWDG_PRESCALER_DIV256);
+    /* Set counter reload value to obtain 250ms IWDG TimeOut.
+    
+       Counter Reload Value = T /IWDG counter clock period
+                            = T / (40Khz /DIV)
+                            DIV4 = 0.1ms  DIV256=6.4ms   */
+    IWDG_CntReload(0x0FFF);// 10s/6.4ms    max 0xFFF 26214.4ms  26s
+    /* Reload IWDG counter */
+    IWDG_ReloadKey();
+    /* Enable IWDG (the LSI oscillator will be enabled by hardware) */
+    IWDG_Enable();
+}
+
 void IntInit(void)
 {
+    IWDG_Init();
     KeyInputExtiInit(SW_BUTTON_FILT_PORT,SW_BUTTON_FILT_PIN);
+    RTC_init();
+}
+
+void int_test(void)
+{
+    while (1)
+    {
+        //IWDG_ReloadKey();
+        delay_ms(100);
+        LEDBlink(LED1_PORT,LED1_PIN);
+        //PWR_EnterSTOP2Mode(PWR_STOPENTRY_WFI,PWR_CTRL3_RAM1RET|PWR_CTRL3_RAM2RET); 
+    }
 }

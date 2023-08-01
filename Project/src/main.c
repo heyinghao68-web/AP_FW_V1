@@ -62,7 +62,7 @@ int main(void)
 #if (XTALLESS == 1)
     USB_XtallessIni(RCC_UCDR300M_SRC_OSC300M);
 #endif
-    if(USB_Config(SYSCLK_VALUE_48MHz) == SUCCESS)
+    if(USB_Config(SYSCLK_VALUE_48MHz) == SUCCESS)//USB must use 48MHz
     {
         USB_Init();
         app_main();
