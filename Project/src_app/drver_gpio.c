@@ -37,14 +37,7 @@ void gpio_init(void)
     GPIO_InitStructure.GPIO_Mode  = GPIO_Mode_Out_PP;
     GPIO_InitPeripheral(BOOST_EN_PORT, &GPIO_InitStructure);
     gpio_off(BOOST_EN_PORT,BOOST_EN_PIN);
-        
-    GPIO_InitStruct(&GPIO_InitStructure);
-    GPIO_InitStructure.Pin        = CHG_RANGE3_PIN;//CHG_RANGE3
-    GPIO_InitStructure.GPIO_Current = GPIO_DC_12mA;
-    GPIO_InitStructure.GPIO_Pull    = GPIO_Pull_Up;
-    GPIO_InitStructure.GPIO_Mode  = GPIO_Mode_Out_PP;
-    GPIO_InitPeripheral(BOOST_EN_PORT, &GPIO_InitStructure);
-    gpio_on(CHG_RANGE3_PORT,CHG_RANGE3_PIN);
+
     
     GPIO_InitStruct(&GPIO_InitStructure);
     GPIO_InitStructure.Pin        = DEAD_CASE_L_PIN;//使能 3.3V CRICKET LDO  
@@ -164,9 +157,10 @@ void gpio_init(void)
     GPIO_InitPeripheral(TRI_UART1_RX_PORT, &GPIO_InitStructure);
            
     GPIO_InitStruct(&GPIO_InitStructure);
-    GPIO_InitStructure.Pin        = SW_BUTTON_FILT_PIN;
+    GPIO_InitStructure.Pin        = BUTTON_PIN;
+    GPIO_InitStructure.GPIO_Pull  = GPIO_Pull_Up;
     GPIO_InitStructure.GPIO_Mode  = GPIO_Mode_Input;
-    GPIO_InitPeripheral(SW_BUTTON_FILT_PORT, &GPIO_InitStructure);
+    GPIO_InitPeripheral(BUTTON_PORT, &GPIO_InitStructure);
     
     GPIO_InitStruct(&GPIO_InitStructure);
     GPIO_InitStructure.Pin        = CON_DET_MCU_PIN;
@@ -220,6 +214,14 @@ void gpio_init(void)
     GPIO_InitStructure.GPIO_Mode  = GPIO_Mode_Out_PP;
     GPIO_InitPeripheral(I2C_AUTH_PWR_PORT, &GPIO_InitStructure);
     gpio_off(I2C_AUTH_PWR_PORT,I2C_AUTH_PWR_PIN);
+    
+    GPIO_InitStruct(&GPIO_InitStructure);
+    GPIO_InitStructure.Pin        = CHG_DISABLE_PIN;
+    GPIO_InitStructure.GPIO_Current = GPIO_DC_12mA;
+    GPIO_InitStructure.GPIO_Pull    = GPIO_No_Pull;
+    GPIO_InitStructure.GPIO_Mode  = GPIO_Mode_Out_PP;
+    GPIO_InitPeripheral(CHG_DISABLE_PORT, &GPIO_InitStructure);
+    gpio_on(CHG_DISABLE_PORT,CHG_DISABLE_PIN);
 }
 void gpio_on(GPIO_Module* GPIOx, uint16_t Pin)
 {
