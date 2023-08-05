@@ -42,14 +42,15 @@ void app_main(void)
 
     bud_cmd_init();
     gpio_init();
-    uart_debug_init();
-    uart_budL_init();
-    adc_init();
+//    uart_debug_init();
+//    uart_budL_init();
+//    adc_init();
     IntInit();
-    int_test();
-    sprintf((char *)cmd_rx_buffer, "\nB235 HW EVT FW ver 1.7.5 Application\n");
-    uart_debug_send(cmd_rx_buffer, strlen((char *)cmd_rx_buffer));
-    adc_test();
+//    sprintf((char *)cmd_rx_buffer, "\nB235 HW EVT FW ver 1.7.5 Application\n");
+//    uart_debug_send(cmd_rx_buffer, strlen((char *)cmd_rx_buffer));
+//    gpio_test();
+//    int_test();
+//    adc_test();
     bud_cmd_test();
     while(1)
     {

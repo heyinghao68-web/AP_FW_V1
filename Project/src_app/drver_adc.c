@@ -51,10 +51,6 @@ void GPIO_Configuration(void)
     GPIO_InitStructure.GPIO_Mode = GPIO_Mode_Analog;
     GPIO_InitPeripheral(AD_BATTERY_DIV_PORT, &GPIO_InitStructure);
     
-    GPIO_InitStructure.Pin       = AD_ISET_DIV_PIN;
-    GPIO_InitStructure.GPIO_Mode = GPIO_Mode_Analog;
-    GPIO_InitPeripheral(AD_ISET_DIV_PORT, &GPIO_InitStructure);
-    
     GPIO_InitStructure.Pin       = AD_BOOST_DIV_PIN;
     GPIO_InitStructure.GPIO_Mode = GPIO_Mode_Analog;
     GPIO_InitPeripheral(AD_BOOST_DIV_PORT, &GPIO_InitStructure);

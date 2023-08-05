@@ -58,13 +58,14 @@ extern u8* EpInDataPtrTmp;
  */
 int main(void)
 {
+    gpio_init();
     Set_System();
 #if (XTALLESS == 1)
-    USB_XtallessIni(RCC_UCDR300M_SRC_OSC300M);
+    //USB_XtallessIni(RCC_UCDR300M_SRC_OSC300M);
 #endif
-    if(USB_Config(SYSCLK_VALUE_48MHz) == SUCCESS)//USB must use 48MHz
+    //if(USB_Config(SYSCLK_VALUE_48MHz) == SUCCESS)//USB must use 48MHz
     {
-        USB_Init();
+        //USB_Init();
         app_main();
         while (bDeviceState != CONFIGURED)
         {

@@ -80,12 +80,12 @@ void EXTI9_5_IRQHandler(void)
 
 void RTC_init(void)
 {
-    LEDInit(LED1_PORT,LED1_PIN);
-    LEDOff(LED1_PORT,LED1_PIN);
-    LEDInit(LED2_PORT,LED2_PIN);
-    LEDOff(LED2_PORT,LED2_PIN);
-    LEDInit(LED3_PORT,LED3_PIN);
-    LEDOff(LED3_PORT,LED3_PIN);
+//    LEDInit(LED1_PORT,LED1_PIN);
+//    LEDOff(LED1_PORT,LED1_PIN);
+//    LEDInit(LED2_PORT,LED2_PIN);
+//    LEDOff(LED2_PORT,LED2_PIN);
+//    LEDInit(LED3_PORT,LED3_PIN);
+//    LEDOff(LED3_PORT,LED3_PIN);
     
     /* Initialize USART,TX: PC10 RX: PC11*/
     log_init();
@@ -141,7 +141,7 @@ void RTC_init(void)
  */
 void RTC_WKUP_IRQHandler(void)
 {
-    LEDBlink(LED3_PORT,LED3_PIN);
+//    LEDBlink(LED3_PORT,LED3_PIN);
     EXTI_ClrITPendBit(EXTI_LINE20);
     if (RTC_GetITStatus(RTC_INT_WUT) != RESET)
     {
@@ -154,7 +154,7 @@ void RTC_WKUP_IRQHandler(void)
  */
 void RTCAlarm_IRQHandler(void)
 {
-    LEDBlink(LED2_PORT,LED2_PIN);
+//    LEDBlink(LED2_PORT,LED2_PIN);
     if (RTC_GetITStatus(RTC_INT_ALRA) != RESET)
     {
        RTC_ClrIntPendingBit(RTC_INT_ALRA); 
@@ -196,8 +196,8 @@ void IWDG_Init(void)
 
 void IntInit(void)
 {
-    IWDG_Init();
-    KeyInputExtiInit(SW_BUTTON_FILT_PORT,SW_BUTTON_FILT_PIN);
+    //IWDG_Init();
+    KeyInputExtiInit(BUTTON_PORT,BUTTON_PIN);
     RTC_init();
 }
 
@@ -205,9 +205,9 @@ void int_test(void)
 {
     while (1)
     {
-        //IWDG_ReloadKey();
-        delay_ms(100);
-        LEDBlink(LED1_PORT,LED1_PIN);
-        //PWR_EnterSTOP2Mode(PWR_STOPENTRY_WFI,PWR_CTRL3_RAM1RET|PWR_CTRL3_RAM2RET); 
+        IWDG_ReloadKey();
+        //delay_ms(100);
+        //PWR_EnterSTOP2Mode(PWR_STOPENTRY_WFI,PWR_CTRL3_RAM1RET|PWR_CTRL3_RAM2RET);
+        LEDBlink(LED1_PORT,LED1_PIN); 
     }
 }
