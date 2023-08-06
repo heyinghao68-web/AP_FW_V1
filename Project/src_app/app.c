@@ -43,7 +43,10 @@ void app_main(void)
     bud_cmd_init();
     gpio_init();
 //    uart_debug_init();
-//    uart_budL_init();
+    uart_budL_init();
+    uart_budR_init();
+    USART_budL_test();
+    USART_budR_test();
 //    adc_init();
     IntInit();
 //    sprintf((char *)cmd_rx_buffer, "\nB235 HW EVT FW ver 1.7.5 Application\n");

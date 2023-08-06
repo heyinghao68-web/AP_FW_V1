@@ -8,17 +8,17 @@ extern "C" {
 #include "n32l40x.h"
 #include "app_includes.h"
 
-#define USART_budR            USART1
-#define USART_budR_IRQ        USART1_IRQn
-#define USART_budR_GPIO       GPIOC
-#define USART_budR_TxPin      GPIO_PIN_10// mcu TX ,PC RX
-#define USART_budR_RxPin      GPIO_PIN_11
-#define USART_budR_Tx_GPIO_AF GPIO_AF5_USART3//更换IO 需要更换AFn
-#define USART_budR_Rx_GPIO_AF GPIO_AF5_USART3//更换IO 需要更换AFn
-#define USART_budR_GPIO_CLK   RCC_APB2_PERIPH_GPIOC
-#define USART_budR_CLK RCC_APB1_PERIPH_USART3
+#define USART_budR            USART2
+#define USART_budR_IRQ        USART2_IRQn
+#define USART_budR_GPIO       GPIOB
+#define USART_budR_TxPin      GPIO_PIN_4// mcu TX ,PC RX
+#define USART_budR_RxPin      GPIO_PIN_5
+#define USART_budR_Tx_GPIO_AF GPIO_AF4_USART2//更换IO 需要更换AFn
+#define USART_budR_Rx_GPIO_AF GPIO_AF6_USART2//更换IO 需要更换AFn
+#define USART_budR_GPIO_CLK   RCC_APB2_PERIPH_GPIOB 
+#define USART_budR_CLK RCC_APB1_PERIPH_USART2
 #define USART_budR_RCC_EnableAPBxPeriphClk RCC_EnableAPB1PeriphClk
-#define USART_budR_IRQHandler USART1_IRQHandler111
+#define USART_budR_IRQHandler USART2_IRQHandler
 
 
 #define UART_BUDL_RX_BUFFER_ZIZE    1024// must be 2 4 8 16 32 64 128 256 512 1024

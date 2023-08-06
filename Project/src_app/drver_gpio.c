@@ -12,6 +12,7 @@ void gpio_init(void)
     RCC_EnableAPB2PeriphClk(RCC_APB2_PERIPH_GPIOC, ENABLE);
     RCC_EnableAPB2PeriphClk(RCC_APB2_PERIPH_GPIOD, ENABLE);
 
+    //串口IO
     GPIO_InitStruct(&GPIO_InitStructure);
     GPIO_InitStructure.Pin        = TRI_UART1_TX_PIN;//串口TRI
     GPIO_InitPeripheral(TRI_UART1_TX_PORT, &GPIO_InitStructure);
@@ -36,6 +37,7 @@ void gpio_init(void)
     GPIO_InitStructure.Pin        = UART_BUD2MCU_RIGHT_PIN;//串口RIGHT
     GPIO_InitPeripheral(UART_BUD2MCU_RIGHT_PORT, &GPIO_InitStructure);
 
+    //电池要等MCU初始化，打开MOS再开启
     GPIO_InitStruct(&GPIO_InitStructure);
     GPIO_InitStructure.Pin        = CHG_DISABLE_PIN;
     GPIO_InitStructure.GPIO_Current = GPIO_DC_2mA;
@@ -171,21 +173,6 @@ void gpio_init(void)
     GPIO_InitStructure.GPIO_Pull    = GPIO_No_Pull;
     GPIO_InitStructure.GPIO_Mode  = GPIO_Mode_Input;
     GPIO_InitPeripheral(LID_DETECT_PORT, &GPIO_InitStructure);
-        
-    GPIO_InitStruct(&GPIO_InitStructure);
-    GPIO_InitStructure.Pin        = UART_BUD2MCU_RIGHT_PIN;
-    GPIO_InitStructure.GPIO_Mode  = GPIO_Mode_Input;
-    GPIO_InitPeripheral(UART_BUD2MCU_RIGHT_PORT, &GPIO_InitStructure);
-            
-    GPIO_InitStruct(&GPIO_InitStructure);
-    GPIO_InitStructure.Pin        = TRI_UART1_TX_PIN;
-    GPIO_InitStructure.GPIO_Mode  = GPIO_Mode_Input;
-    GPIO_InitPeripheral(TRI_UART1_TX_PORT, &GPIO_InitStructure);
-           
-    GPIO_InitStruct(&GPIO_InitStructure);
-    GPIO_InitStructure.Pin        = TRI_UART1_RX_PIN;
-    GPIO_InitStructure.GPIO_Mode  = GPIO_Mode_Input;
-    GPIO_InitPeripheral(TRI_UART1_RX_PORT, &GPIO_InitStructure);
            
     GPIO_InitStruct(&GPIO_InitStructure);
     GPIO_InitStructure.Pin        = BUTTON_PIN;
@@ -198,16 +185,6 @@ void gpio_init(void)
     GPIO_InitStructure.GPIO_Mode  = GPIO_Mode_Input;
     GPIO_InitPeripheral(CON_DET_MCU_PORT, &GPIO_InitStructure);
   
-    GPIO_InitStruct(&GPIO_InitStructure);
-    GPIO_InitStructure.Pin        = UART_MCU2BUD_LEFT_PIN;
-    GPIO_InitStructure.GPIO_Mode  = GPIO_Mode_Input;
-    GPIO_InitPeripheral(UART_MCU2BUD_LEFT_PORT, &GPIO_InitStructure);
-    
-    GPIO_InitStruct(&GPIO_InitStructure);
-    GPIO_InitStructure.Pin        = UART_BUD2MCU_LEFT_PIN;
-    GPIO_InitStructure.GPIO_Mode  = GPIO_Mode_Input;
-    GPIO_InitPeripheral(UART_BUD2MCU_LEFT_PORT, &GPIO_InitStructure);
-    
     GPIO_InitStruct(&GPIO_InitStructure);
     GPIO_InitStructure.Pin        = CHG_CHARGING_L_PIN;
     GPIO_InitStructure.GPIO_Mode  = GPIO_Mode_Input;
