@@ -313,10 +313,13 @@ void bud_cmd_test(void)
 //        gpio_toggle(LED_BLUE_PORT,LED_BLUE_PIN);
 //        gpio_toggle(LED_GREEN_PORT,LED_GREEN_PIN);
 
-        gpio_on(BUD_PRECHG_LEFT_PORT,BUD_PRECHG_LEFT_PIN);
-        gpio_on(BUD_PRECHG_RIGHT_PORT,BUD_PRECHG_RIGHT_PIN);
+        gpio_on(DEAD_CASE_L_PORT,DEAD_CASE_L_PIN);//LDO
+        gpio_on(BOOST_EN_PORT,BOOST_EN_PIN);//BOOST 5V
+        gpio_on(BOOST_EN_LEFT_PORT,BOOST_EN_LEFT_PIN);//boost en loadswitch
+        gpio_on(BUD_PRECHG_LEFT_PORT,BUD_PRECHG_LEFT_PIN);//pre charge
+        gpio_on(BUD_EN_LEFT_PORT,BUD_EN_LEFT_PIN);//bud en
         delay_ms(100);
-        uart_debug_send(test_str,9);
+//        uart_debug_send(test_str,9);
         bud_cmd(bud_num_left,cmd_ping);
         bud_cmd_rx(bud_num_left);
     }
