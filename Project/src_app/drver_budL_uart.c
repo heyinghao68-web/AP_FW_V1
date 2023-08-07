@@ -79,7 +79,7 @@ void uart_budL_send(uint8_t *p_buff, uint16_t length)
 {
     uint16_t i = 0;
     
-    uart_budL_rx_flush();
+    USART_ConfigInt(USART_budL, USART_INT_RXDNE, DISABLE);
     for(i = 0; i < length; i++)
     {
         /* Send one byte from USART */
@@ -89,6 +89,9 @@ void uart_budL_send(uint8_t *p_buff, uint16_t length)
         {
         }
     }
+    USART_ConfigInt(USART_budL, USART_INT_RXDNE, ENABLE);
+    delay_us(5);
+    uart_budL_rx_flush();
 }
 
 uint16_t uart_budL_receive_timeout(uint8_t *p_buff, uint16_t rx_length, uint16_t timeout_ms)

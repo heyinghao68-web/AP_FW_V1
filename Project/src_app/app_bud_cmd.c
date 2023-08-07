@@ -222,6 +222,7 @@ void bud_cmd_rx(uint8_t bud)
             if(bud_str_left.rx_total_len > BUD_RX_BUFFER_SIZE)
             {
                 bud_str_left.rx_buffer_counter = 0;
+                memset(bud_str_left.rx_buffer,0,sizeof(bud_str_left.rx_buffer));
                 return;
             }
             if(bud_str_left.rx_total_len > BUD_RX_HEAD_BUFFER_LEN)
@@ -233,7 +234,7 @@ void bud_cmd_rx(uint8_t bud)
             {
                 if(bud_crc(bud_str_left.rx_buffer,bud_str_left.rx_buffer_counter-1)==bud_str_left.rx_buffer[bud_str_left.rx_buffer_counter-1])
                 {
-                    uart_debug_send(bud_str_left.rx_buffer,bud_str_left.rx_total_len);//for debug,测试接收成功
+                    uart_budL_send(bud_str_left.rx_buffer,bud_str_left.rx_total_len);//for debug,测试接收成功
                 }
                 uart_budL_rx_flush();
                 bud_str_left.rx_buffer_counter = 0;
@@ -297,13 +298,127 @@ void bud_cmd_rx(uint8_t bud)
     }
 }
 
+void debugtobudL(void)
+{
+    uint16_t rx_len;
+    uint8_t buffer[50];
+    
+    gpio_on(DEAD_CASE_L_PORT,DEAD_CASE_L_PIN);//LDO
+    gpio_on(BOOST_EN_PORT,BOOST_EN_PIN);//BOOST 5V
+    gpio_on(BOOST_EN_LEFT_PORT,BOOST_EN_LEFT_PIN);//boost en loadswitch
+    gpio_on(BUD_PRECHG_LEFT_PORT,BUD_PRECHG_LEFT_PIN);//pre charge
+    gpio_on(BUD_EN_LEFT_PORT,BUD_EN_LEFT_PIN);//bud en
+    while(1)
+    {
+        rx_len = uart_debug_receive_timeout(buffer, sizeof(buffer), 10);
+        if(rx_len)
+        {
+            uart_budL_send(buffer,rx_len);
+        }
+        rx_len = uart_budL_receive_timeout(buffer, sizeof(buffer), 10);
+        if(rx_len)
+        {
+            uart_debug_send(buffer,rx_len);
+        }
+    }
+}
+
+void debugtobudR(void)
+{
+    uint16_t rx_len;
+    uint8_t buffer[50];
+    
+    gpio_on(DEAD_CASE_L_PORT,DEAD_CASE_L_PIN);//LDO
+    gpio_on(BOOST_EN_PORT,BOOST_EN_PIN);//BOOST 5V
+    gpio_on(BOOST_EN_RIGHT_PORT,BOOST_EN_RIGHT_PIN);//boost en loadswitch
+    gpio_on(BUD_PRECHG_RIGHT_PORT,BUD_PRECHG_RIGHT_PIN);//pre charge
+    gpio_on(BUD_EN_RIGHT_PORT,BUD_EN_RIGHT_PIN);//bud en
+    while(1)
+    {
+        rx_len = uart_debug_receive_timeout(buffer, sizeof(buffer), 10);
+        if(rx_len)
+        {
+            uart_budR_send(buffer,rx_len);
+        }
+        rx_len = uart_budR_receive_timeout(buffer, sizeof(buffer), 10);
+        if(rx_len)
+        {
+            uart_debug_send(buffer,rx_len);
+        }
+    }
+}
+
 void bud_cmd_test(void)
 {
     uint8_t test_str[]={0xFF, 0xBC, 0x00, 0x09, 0x02, 0x5E, 0x00, 0x03 ,0xB6 };
+    uint8_t test_str_bat[]={0xFF,0xBC,0x00,0x0C,0x45,0x54,0x00,0x06,0x0F,0x02,0x01,0xD5};
     __IO uint8_t crc;
 		uint16_t det_coutn=0;
 		
     crc = bud_crc(test_str,8);
+//    debugtobudL();
+    debugtobudR();
+    while(1)
+    {
+        delay_ms(500);
+        gpio_on(DEAD_CASE_L_PORT,DEAD_CASE_L_PIN);//LDO
+        gpio_on(BOOST_EN_PORT,BOOST_EN_PIN);//BOOST 5V
+        gpio_on(BOOST_EN_LEFT_PORT,BOOST_EN_LEFT_PIN);//boost en loadswitch
+        gpio_on(BUD_PRECHG_LEFT_PORT,BUD_PRECHG_LEFT_PIN);//pre charge
+        gpio_on(BUD_EN_LEFT_PORT,BUD_EN_LEFT_PIN);//bud en
+        bud_cmd(bud_num_left,cmd_ping);
+        bud_cmd_rx(bud_num_left);
+    }
+    while(1)
+    {        
+        delay_ms(500);
+        gpio_on(DEAD_CASE_L_PORT,DEAD_CASE_L_PIN);//LDO
+        gpio_on(BOOST_EN_PORT,BOOST_EN_PIN);//BOOST 5V
+        gpio_on(BOOST_EN_RIGHT_PORT,BOOST_EN_RIGHT_PIN);//boost en loadswitch
+        gpio_on(BUD_PRECHG_RIGHT_PORT,BUD_PRECHG_RIGHT_PIN);//pre charge
+        gpio_on(BUD_EN_RIGHT_PORT,BUD_EN_RIGHT_PIN);//bud en
+        bud_cmd(bud_num_right,cmd_ping);
+        bud_cmd_rx(bud_num_right);
+    }
+    while(1)
+    {
+        lightning_en_cmd(ACC1_ID0_PORT,ACC1_ID0_PIN);
+        lightning_en_cmd(ACC2_ID1_PORT,ACC2_ID1_PIN);
+        
+//        gpio_toggle(LED_RED_PORT,LED_RED_PIN);
+//        gpio_toggle(LED_BLUE_PORT,LED_BLUE_PIN);
+//        gpio_toggle(LED_GREEN_PORT,LED_GREEN_PIN);
+
+        gpio_on(DEAD_CASE_L_PORT,DEAD_CASE_L_PIN);//LDO
+        gpio_on(BOOST_EN_PORT,BOOST_EN_PIN);//BOOST 5V
+        gpio_on(BOOST_EN_RIGHT_PORT,BOOST_EN_RIGHT_PIN);//boost en loadswitch
+        gpio_on(BUD_PRECHG_RIGHT_PORT,BUD_PRECHG_RIGHT_PIN);//pre charge
+        gpio_on(BUD_EN_RIGHT_PORT,BUD_EN_RIGHT_PIN);//bud en
+        delay_ms(500);
+//        uart_debug_send(test_str,9);
+        //bud_cmd(bud_num_right,cmd_ping);
+        uart_budL_send(test_str_bat,12);
+        bud_cmd_rx(bud_num_right);
+        
+        
+        lightning_en_cmd(ACC1_ID0_PORT,ACC1_ID0_PIN);
+        lightning_en_cmd(ACC2_ID1_PORT,ACC2_ID1_PIN);
+        
+//        gpio_toggle(LED_RED_PORT,LED_RED_PIN);
+//        gpio_toggle(LED_BLUE_PORT,LED_BLUE_PIN);
+//        gpio_toggle(LED_GREEN_PORT,LED_GREEN_PIN);
+
+        gpio_on(DEAD_CASE_L_PORT,DEAD_CASE_L_PIN);//LDO
+        gpio_on(BOOST_EN_PORT,BOOST_EN_PIN);//BOOST 5V
+        gpio_on(BOOST_EN_LEFT_PORT,BOOST_EN_LEFT_PIN);//boost en loadswitch
+        gpio_on(BUD_PRECHG_LEFT_PORT,BUD_PRECHG_LEFT_PIN);//pre charge
+        gpio_on(BUD_EN_LEFT_PORT,BUD_EN_LEFT_PIN);//bud en
+//        delay_ms(500);
+//        uart_debug_send(test_str,9);
+        //bud_cmd(bud_num_left,cmd_ping);
+        uart_budR_send(test_str_bat,12);
+        bud_cmd_rx(bud_num_left);
+    }
     while(1)
     {
         lightning_en_cmd(ACC1_ID0_PORT,ACC1_ID0_PIN);
@@ -318,9 +433,9 @@ void bud_cmd_test(void)
         gpio_on(BOOST_EN_LEFT_PORT,BOOST_EN_LEFT_PIN);//boost en loadswitch
         gpio_on(BUD_PRECHG_LEFT_PORT,BUD_PRECHG_LEFT_PIN);//pre charge
         gpio_on(BUD_EN_LEFT_PORT,BUD_EN_LEFT_PIN);//bud en
-        delay_ms(100);
+//        delay_ms(500);
 //        uart_debug_send(test_str,9);
-        bud_cmd(bud_num_left,cmd_ping);
+//        bud_cmd(bud_num_left,cmd_ping);
         bud_cmd_rx(bud_num_left);
     }
     while(1)
