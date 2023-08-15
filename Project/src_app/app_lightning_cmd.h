@@ -1,5 +1,5 @@
-#ifndef __APP_BUD_CMD_H__
-#define __APP_BUD_CMD_H__
+#ifndef __APP_LIGHTNING_CMD_H__
+#define __APP_LIGHTNING_CMD_H__
 
 #ifdef __cplusplus
 extern "C" {

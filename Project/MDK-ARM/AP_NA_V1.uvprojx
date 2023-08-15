@@ -598,6 +598,16 @@
               <FilePath>..\src_app\app.h</FilePath>
             </File>
             <File>
+              <FileName>app_bud_manage.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\src_app\app_bud_manage.c</FilePath>
+            </File>
+            <File>
+              <FileName>app_bud_manage.h</FileName>
+              <FileType>5</FileType>
+              <FilePath>..\src_app\app_bud_manage.h</FilePath>
+            </File>
+            <File>
               <FileName>app_bud_cmd.c</FileName>
               <FileType>1</FileType>
               <FilePath>..\src_app\app_bud_cmd.c</FilePath>

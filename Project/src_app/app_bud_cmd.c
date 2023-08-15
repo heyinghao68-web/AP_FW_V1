@@ -1,32 +1,11 @@
 
 #include "app_bud_cmd.h"
 
-#define bud_num_left 0
-#define bud_num_right 1
 #define bud_str_load_len_base 3
 #define bud_str_total_len_base 6
 
 const uint8_t case_fw_versino[3]={1,9,4};
 const uint8_t case_hw_versino[3]={0,0,1};
-
-typedef struct _bud_cmd
-{
-    uint8_t head1;//0xFF
-    uint8_t head2;//0xBC
-    uint8_t total_len_h;
-    uint8_t total_len_l;
-    uint8_t seq;
-    uint8_t cmd;
-    uint8_t load_len_h;
-    uint8_t load_len_l;
-    uint8_t load[BUD_TX_LOAD_SIZE];
-    uint8_t crc;
-    uint8_t total_len;// load_en + 6
-    uint8_t load_len;//cmd + load_en(2) + load
-    uint8_t rx_buffer[BUD_RX_BUFFER_SIZE];
-    uint16_t rx_total_len;// load_en + 6
-    uint16_t rx_buffer_counter;// load_en + 6
-} BUD_CMD_T;
 
 void uint16ouint8_t(uint16_t data16,uint8_t *datah,uint8_t *datal)
 {
@@ -39,21 +18,23 @@ void uint8touint16(uint16_t *data16,uint8_t datah,uint8_t datal)
     *data16= (((uint16_t)datah)<<8) + datal;
 }
 
-BUD_CMD_T bud_str_left;
-BUD_CMD_T bud_str_right;
+BUD_STR_T bud_str[2];
 void bud_cmd_init(void)
 {
-    bud_str_left.head1 = BUD_CMD_HEAD1;
-    bud_str_left.head2 = BUD_CMD_HEAD2;
-    bud_str_left.seq = 2;
-    bud_str_left.rx_total_len = 0;
-    bud_str_left.rx_buffer_counter=0;
+    bud_str[BUD_ID_LFET].head1 = BUD_CMD_HEAD1;
+    bud_str[BUD_ID_LFET].head2 = BUD_CMD_HEAD2;
+    bud_str[BUD_ID_LFET].seq = 2;
+    bud_str[BUD_ID_LFET].rx_total_len = 0;
+    bud_str[BUD_ID_LFET].rx_buffer_counter=0;
     
-    bud_str_right.head1 = BUD_CMD_HEAD1;
-    bud_str_right.head2 = BUD_CMD_HEAD2;
-    bud_str_right.seq = 2;
-    bud_str_right.rx_total_len = 0;
-    bud_str_right.rx_buffer_counter=0;
+    bud_str[BUD_ID_RIGHT].head1 = BUD_CMD_HEAD1;
+    bud_str[BUD_ID_RIGHT].head2 = BUD_CMD_HEAD2;
+    bud_str[BUD_ID_RIGHT].seq = 2;
+    bud_str[BUD_ID_RIGHT].rx_total_len = 0;
+    bud_str[BUD_ID_RIGHT].rx_buffer_counter=0;
+    
+    bud_state[0] = bud_state_sleep;
+    bud_state[1] = bud_state_sleep;
 }
 
 uint8_t bud_crc(uint8_t pData[], uint16_t len)
@@ -95,7 +76,7 @@ uint8_t get_case_charge_status(void)
 uint8_t get_bud_charge_status(uint8_t bud)
 {
     uint8_t bud_charge_status;
-    if(bud_num_left == bud)
+    if(BUD_ID_LFET == bud)
     {
         bud_charge_status =1;
     }
@@ -111,191 +92,172 @@ uint8_t get_case_lid_status(void)
     return 1;//1 open,0 close
 }
 
-void bud_cmd(uint8_t bud,bud_cmd_t cmd)
+void bytes_copy(uint8_t *target,uint8_t *source,uint16_t len)
 {
-    BUD_CMD_T *bud_str;
-    
-    if(bud_num_left == bud)
+    for(uint16_t i=0;i<len;i++)
     {
-        bud_str=&bud_str_left;
+        target[i]=source[i];
+    }
+}
+
+void uart_bud_send(uint8_t bud,uint8_t *p_buff, uint16_t length)
+{
+    uart_debug_send(&bud,1);
+    uart_debug_send(p_buff,length);
+    if(BUD_ID_LFET == bud)
+    {
+        uart_budL_send(p_buff,length);
     }
     else
     {
-        bud_str=&bud_str_right;
+        uart_budR_send(p_buff,length);
     }
-    bud_str->head1 = BUD_CMD_HEAD1;
-    bud_str->head2 = BUD_CMD_HEAD2;
-    bud_str->seq += 1;
-    bud_str->cmd = cmd;
+}
+
+void bud_cmd_tx_retry(uint8_t bud)
+{    
+    uart_bud_send(bud,(uint8_t *)&(bud_str[bud].head1),(bud_str[bud].total_len) - 1);
+    uart_bud_send(bud,(uint8_t *)&bud_str[bud].crc,1);
+}
+
+void bud_cmd_tx(uint8_t bud,bud_cmd_t cmd)
+{
+    bud_str[bud].head1 = BUD_CMD_HEAD1;
+    bud_str[bud].head2 = BUD_CMD_HEAD2;
+    bud_str[bud].seq += 1;
+    bud_str[bud].cmd = cmd;
     switch(cmd)
     {
-        case cmd_bat:
-            bud_str->load[0] = get_case_bat();
-            bud_str->load[1] = get_case_charge_status();
-            bud_str->load[2] = get_bud_charge_status(bud);
-            bud_str->load_len= bud_str_load_len_base + 3;
+        case cmd_54_bat:
+            bud_str[bud].load[0] = get_case_bat();
+            bud_str[bud].load[1] = get_case_charge_status();
+            bud_str[bud].load[2] = get_bud_charge_status(bud);
+            bud_str[bud].load_len= bud_str_load_len_base + 3;
             break;
-        case cmd_case_lid:
-            bud_str->load[0] = get_case_lid_status();
-            bud_str->load_len= bud_str_load_len_base + 1;
+        case cmd_56_case_lid:
+            bud_str[bud].load[0] = get_case_lid_status();
+            if(bud_flag[bud]&BUD_FLAG_GET_BUD_INFO)
+            {
+                bud_str[bud].load_len= bud_str_load_len_base + 1 + BUD_INFO_LEN;
+                if(BUD_ID_LFET==bud)
+                {
+                    bytes_copy(&(bud_str[bud].load[1]),&(bud_info[BUD_ID_RIGHT][0]),BUD_INFO_LEN);
+                }
+                else
+                {
+                    bytes_copy(&(bud_str[bud].load[1]),&(bud_info[BUD_ID_LFET][0]),BUD_INFO_LEN);
+                }
+            }
+            else
+            {
+                bud_str[bud].load_len= bud_str_load_len_base + 1;
+            }
             break;
-        case cmd_case_ver:
-            bud_str->load[0] = case_fw_versino[0];
-            bud_str->load[1] = case_fw_versino[1];
-            bud_str->load[2] = case_fw_versino[2];
-            bud_str->load[3] = case_hw_versino[0];
-            bud_str->load[4] = case_hw_versino[1];;
-            bud_str->load[5] = case_hw_versino[2];;
-            bud_str->load_len= bud_str_load_len_base + 6;
+        case cmd_64_case_ver:
+            bud_str[bud].load[0] = case_fw_versino[0];
+            bud_str[bud].load[1] = case_fw_versino[1];
+            bud_str[bud].load[2] = case_fw_versino[2];
+            bud_str[bud].load[3] = case_hw_versino[0];
+            bud_str[bud].load[4] = case_hw_versino[1];;
+            bud_str[bud].load[5] = case_hw_versino[2];;
+            bud_str[bud].load_len= bud_str_load_len_base + 6;
             break;
-        case cmd_ping:
-        case cmd_reset:
+        case cmd_5E_ping:
+        case cmd_5C_reset:
         default://无参数命令集合，直接发送
-            bud_str->load_len= bud_str_load_len_base;
+            bud_str[bud].load_len= bud_str_load_len_base;
             break;
     }
-    bud_str->total_len = bud_str->load_len + bud_str_total_len_base;
-    bud_str->crc = bud_crc((uint8_t *)bud_str,bud_str->total_len -1);
-    uint16ouint8_t(bud_str->total_len,&(bud_str->total_len_h),&(bud_str->total_len_l));
-    uint16ouint8_t(bud_str->load_len,&(bud_str->load_len_h),&(bud_str->load_len_l));
-    if(bud_num_left == bud)
-    {
-        uart_budL_send((uint8_t *)bud_str,(bud_str->total_len) - 1);
-        uart_budL_send((uint8_t *)&bud_str->crc,1);
-    }
-    else
-    {
-        uart_budR_send((uint8_t *)bud_str,(bud_str->total_len) - 1);
-        uart_budR_send((uint8_t *)&bud_str->crc,1);
-    }
+    bud_str[bud].total_len = bud_str[bud].load_len + bud_str_total_len_base;
+    bud_str[bud].crc = bud_crc((uint8_t *)&(bud_str[bud].head1),bud_str[bud].total_len -1);
+    uint16ouint8_t(bud_str[bud].total_len,&(bud_str[bud].total_len_h),&(bud_str[bud].total_len_l));
+    uint16ouint8_t(bud_str[bud].load_len,&(bud_str[bud].load_len_h),&(bud_str[bud].load_len_l));
+
+    uart_bud_send(bud,(uint8_t *)&(bud_str[bud].head1),(bud_str[bud].total_len) - 1);
+    uart_bud_send(bud,(uint8_t *)&bud_str[bud].crc,1);
+    bud_flag[bud] |= BUD_FLAG_WAIT_RX;
 }
 
-void buffer_remove_head(uint8_t *buffer,uint16_t buffer_len)
+void buffer_remove_head(uint8_t *buffer,uint16_t buffer_len,uint16_t remove_len)
 {
     uint16_t i;
     
-    for(i=0;i<buffer_len;i++)
+    for(i=0;i<(buffer_len - remove_len);i++)
     {
-        buffer[i]=buffer[i+1];
+        buffer[i]=buffer[i+remove_len];
     }
 }
 
-void bud_cmd_rx(uint8_t bud)
+uint8_t bud_cmd_rx(uint8_t bud)
 {
-    uint16_t rx_left;
-    uint16_t rx_right;
+    uint16_t rx_len;
     uint16_t i;
     uint16_t temp;
+    BUD_STR_T *p_bud_str;
+    uint8_t err_code = 1;
     
-    if(bud_num_left == bud)
+    p_bud_str = &bud_str[bud];
+    //if(BUD_ID_LFET == bud)
     {
-        if( bud_str_left.rx_buffer_counter < BUD_RX_HEAD_BUFFER_LEN)
+        if( p_bud_str->rx_buffer_counter < BUD_RX_HEAD_BUFFER_LEN)
         {
             //每次固定接收6(BUD_RX_HEAD_BUFFER_LEN)字节，FF BC必须在此长度字节以内，如果FF BC被分割开，会接收失败
             //连续同时串口收发，会丢数据，需避免同时收发，未来考虑是否增加DMA，加快收发效率
-            rx_left = uart_budL_receive_timeout(&(bud_str_left.rx_buffer[bud_str_left.rx_buffer_counter]),BUD_RX_HEAD_BUFFER_LEN,100);
-            bud_str_left.rx_buffer_counter += rx_left;
-            temp = bud_str_left.rx_buffer_counter;
-            for(i=0;i<temp;i++)
+            rx_len = uart_budL_receive_timeout(&(p_bud_str->rx_buffer[p_bud_str->rx_buffer_counter]),BUD_RX_HEAD_BUFFER_LEN,1000);
+            p_bud_str->rx_buffer_counter += rx_len;
+            if(p_bud_str->rx_buffer_counter>=2)
             {
-                if((bud_str_left.rx_buffer[0]==BUD_CMD_HEAD1)&&(bud_str_left.rx_buffer[1]==BUD_CMD_HEAD2))
+                temp = p_bud_str->rx_buffer_counter -1;
+                for(i=0;i<temp;i++)
+                {
+                    if((p_bud_str->rx_buffer[i]==BUD_CMD_HEAD1)&&(p_bud_str->rx_buffer[i+1]==BUD_CMD_HEAD2))
+                    {
+                        buffer_remove_head(p_bud_str->rx_buffer,p_bud_str->rx_buffer_counter,i);
+                        p_bud_str->rx_buffer_counter -= i;
+                    }
+                }
+                if((p_bud_str->rx_buffer[0]==BUD_CMD_HEAD1)&&(p_bud_str->rx_buffer[1]==BUD_CMD_HEAD2))
                 {
                 }
                 else
                 {
-                    //寻找FF BC固定头，删除buffer无用字节
-                    bud_str_left.rx_buffer_counter -= 1;
-                    buffer_remove_head(bud_str_left.rx_buffer,bud_str_left.rx_buffer_counter);
+                    p_bud_str->rx_buffer_counter = 0;
+                    err_code = 1;
                 }
             }
-            if((bud_str_left.rx_buffer[0]==BUD_CMD_HEAD1)&&(bud_str_left.rx_buffer[1]==BUD_CMD_HEAD2))
-            {
-            }
-            else
-            {
-                bud_str_left.rx_buffer_counter = 0;
-            }
         }
-        if( bud_str_left.rx_buffer_counter >= BUD_RX_HEAD_BUFFER_LEN)
+        if( p_bud_str->rx_buffer_counter >= 4)//4 is contain length information
         {
-            uint8touint16(&(bud_str_left.rx_total_len),bud_str_left.rx_buffer[2],bud_str_left.rx_buffer[3]);
-            if(bud_str_left.rx_total_len > BUD_RX_BUFFER_SIZE)
+            uint8touint16(&(p_bud_str->rx_total_len),p_bud_str->rx_buffer[2],p_bud_str->rx_buffer[3]);
+            if(p_bud_str->rx_total_len > BUD_RX_BUFFER_SIZE)
             {
-                bud_str_left.rx_buffer_counter = 0;
-                memset(bud_str_left.rx_buffer,0,sizeof(bud_str_left.rx_buffer));
-                return;
+                p_bud_str->rx_buffer_counter = 0;
+                memset(p_bud_str->rx_buffer,0,sizeof(p_bud_str->rx_buffer));
             }
-            if(bud_str_left.rx_total_len > BUD_RX_HEAD_BUFFER_LEN)
+            if(p_bud_str->rx_total_len > p_bud_str->rx_buffer_counter)
             {
-                rx_left = uart_budL_receive_timeout(&(bud_str_left.rx_buffer[bud_str_left.rx_buffer_counter]),bud_str_left.rx_total_len-BUD_RX_HEAD_BUFFER_LEN,100);
-                bud_str_left.rx_buffer_counter += rx_left;
+                rx_len = uart_budL_receive_timeout(&(p_bud_str->rx_buffer[p_bud_str->rx_buffer_counter]),p_bud_str->rx_total_len-p_bud_str->rx_buffer_counter,100);
+                p_bud_str->rx_buffer_counter += rx_len;
             }
-            if(bud_str_left.rx_buffer_counter >= bud_str_left.rx_total_len)
+            if(p_bud_str->rx_buffer_counter >= p_bud_str->rx_total_len)
             {
-                if(bud_crc(bud_str_left.rx_buffer,bud_str_left.rx_buffer_counter-1)==bud_str_left.rx_buffer[bud_str_left.rx_buffer_counter-1])
+                if(bud_crc(p_bud_str->rx_buffer,p_bud_str->rx_buffer_counter-1)==p_bud_str->rx_buffer[p_bud_str->rx_buffer_counter-1])
                 {
-                    uart_budL_send(bud_str_left.rx_buffer,bud_str_left.rx_total_len);//for debug,测试接收成功
+                    uint8touint16(&(p_bud_str->rx_load_len),p_bud_str->rx_buffer[6],p_bud_str->rx_buffer[7]);
+                    uint8_t bud_rx;
+                    bud_rx = bud|0x10;
+                    uart_debug_send(&bud_rx,1);
+                    uart_debug_send(p_bud_str->rx_buffer,p_bud_str->rx_total_len);//for debug,测试接收成功
+                    bud_rx_cmd_handler(bud,(bud_cmd_t)p_bud_str->rx_buffer[5]);
+                    err_code = 0;
                 }
                 uart_budL_rx_flush();
-                bud_str_left.rx_buffer_counter = 0;
-                bud_str_left.rx_total_len = 0;
+                p_bud_str->rx_buffer_counter = 0;
+                p_bud_str->rx_total_len = 0;
             }
         }
     }
-    else
-    {
-        if( bud_str_right.rx_buffer_counter < BUD_RX_HEAD_BUFFER_LEN)
-        {
-            //每次固定接收6(BUD_RX_HEAD_BUFFER_LEN)字节，FF BC必须在此长度字节以内，如果FF BC被分割开，会接收失败
-            //连续同时串口收发，会丢数据，需避免同时收发，未来考虑是否增加DMA，加快收发效率
-            rx_right = uart_budR_receive_timeout(&(bud_str_right.rx_buffer[bud_str_right.rx_buffer_counter]),BUD_RX_HEAD_BUFFER_LEN,100);
-            bud_str_right.rx_buffer_counter += rx_right;
-            temp = bud_str_right.rx_buffer_counter;
-            for(i=0;i<temp;i++)
-            {
-                if((bud_str_right.rx_buffer[0]==BUD_CMD_HEAD1)&&(bud_str_right.rx_buffer[1]==BUD_CMD_HEAD2))
-                {
-                }
-                else
-                {
-                    //寻找FF BC固定头，删除buffer无用字节
-                    bud_str_right.rx_buffer_counter -= 1;
-                    buffer_remove_head(bud_str_right.rx_buffer,bud_str_right.rx_buffer_counter);
-                }
-            }
-            if((bud_str_right.rx_buffer[0]==BUD_CMD_HEAD1)&&(bud_str_right.rx_buffer[1]==BUD_CMD_HEAD2))
-            {
-            }
-            else
-            {
-                bud_str_right.rx_buffer_counter = 0;
-            }
-        }
-        if( bud_str_right.rx_buffer_counter >= BUD_RX_HEAD_BUFFER_LEN)
-        {
-            uint8touint16(&(bud_str_right.rx_total_len),bud_str_right.rx_buffer[2],bud_str_right.rx_buffer[3]);
-            if(bud_str_right.rx_total_len > BUD_RX_BUFFER_SIZE)
-            {
-                bud_str_right.rx_buffer_counter = 0;
-                return;
-            }
-            if(bud_str_right.rx_total_len > BUD_RX_HEAD_BUFFER_LEN)
-            {
-                rx_right = uart_budR_receive_timeout(&(bud_str_right.rx_buffer[bud_str_right.rx_buffer_counter]),bud_str_right.rx_total_len-BUD_RX_HEAD_BUFFER_LEN,100);
-                bud_str_right.rx_buffer_counter += rx_right;
-            }
-            if(bud_str_right.rx_buffer_counter >= bud_str_right.rx_total_len)
-            {
-                if(bud_crc(bud_str_right.rx_buffer,bud_str_right.rx_buffer_counter-1)==bud_str_right.rx_buffer[bud_str_right.rx_buffer_counter-1])
-                {
-                    uart_debug_send(bud_str_right.rx_buffer,bud_str_right.rx_total_len);//for debug,测试接收成功
-                }
-                uart_budR_rx_flush();
-                bud_str_right.rx_buffer_counter = 0;
-                bud_str_right.rx_total_len = 0;
-            }
-        }
-    }
+    return err_code;
 }
 
 void debugtobudL(void)
@@ -348,6 +310,70 @@ void debugtobudR(void)
     }
 }
 
+void debugtobudLR(void)
+{
+    uint16_t rx_len;
+    uint8_t buffer[100];
+    uint8_t buffer0[5]={0,0,0,0,0};
+    uint8_t buffer1[5]={1,1,1,1,1};
+    
+    gpio_on(DEAD_CASE_L_PORT,DEAD_CASE_L_PIN);//LDO
+    gpio_on(BOOST_EN_PORT,BOOST_EN_PIN);//BOOST 5V
+    gpio_on(BOOST_EN_LEFT_PORT,BOOST_EN_LEFT_PIN);//boost en loadswitch
+    gpio_on(BUD_PRECHG_LEFT_PORT,BUD_PRECHG_LEFT_PIN);//pre charge
+    gpio_on(BUD_EN_LEFT_PORT,BUD_EN_LEFT_PIN);//bud en
+    
+    gpio_on(DEAD_CASE_L_PORT,DEAD_CASE_L_PIN);//LDO
+    gpio_on(BOOST_EN_PORT,BOOST_EN_PIN);//BOOST 5V
+    gpio_on(BOOST_EN_RIGHT_PORT,BOOST_EN_RIGHT_PIN);//boost en loadswitch
+    gpio_on(BUD_PRECHG_RIGHT_PORT,BUD_PRECHG_RIGHT_PIN);//pre charge
+    gpio_on(BUD_EN_RIGHT_PORT,BUD_EN_RIGHT_PIN);//bud en
+    while(1)
+    {
+        rx_len = uart_debug_receive_timeout(buffer, sizeof(buffer), 10);
+        if(rx_len)
+        {
+            if(buffer[0]==0)
+            {
+                buffer_remove_head(buffer,rx_len,1);
+                rx_len--;
+                uart_budL_send(buffer,rx_len);
+            }
+            else if(buffer[0]==1)
+            {
+                buffer_remove_head(buffer,rx_len,1);
+                rx_len--;
+                uart_budR_send(buffer,rx_len);
+            } else
+            {
+                uart_budL_send(buffer,rx_len);
+                uart_budR_send(buffer,rx_len);
+            }
+            if((rx_len==3)&&(buffer[0]==02)&&(buffer[1]==01))
+            {
+                gpio_off(BOOST_EN_LEFT_PORT,BOOST_EN_LEFT_PIN);//boost en loadswitch
+                gpio_off(BOOST_EN_RIGHT_PORT,BOOST_EN_RIGHT_PIN);//boost en loadswitch
+                delay_ms(buffer[2]*10);//10ms 不唤醒，15~16ms是临界值，20ms能唤醒，使用50ms保证唤醒
+                gpio_on(BOOST_EN_LEFT_PORT,BOOST_EN_LEFT_PIN);//boost en loadswitch
+                gpio_on(BOOST_EN_RIGHT_PORT,BOOST_EN_RIGHT_PIN);//boost en loadswitch
+
+            }
+            delay_us(10);
+        }
+        rx_len = uart_budL_receive_timeout(buffer, sizeof(buffer), 20);
+        if(rx_len)
+        {
+            uart_debug_send(buffer0,5);
+            uart_debug_send(buffer,rx_len);
+        }
+        rx_len = uart_budR_receive_timeout(buffer, sizeof(buffer), 20);
+        if(rx_len)
+        {
+            uart_debug_send(buffer1,5);
+            uart_debug_send(buffer,rx_len);
+        }
+    }
+}
 void bud_cmd_test(void)
 {
     uint8_t test_str[]={0xFF, 0xBC, 0x00, 0x09, 0x02, 0x5E, 0x00, 0x03 ,0xB6 };
@@ -357,7 +383,8 @@ void bud_cmd_test(void)
 		
     crc = bud_crc(test_str,8);
 //    debugtobudL();
-    debugtobudR();
+//    debugtobudR();
+    debugtobudLR();
     while(1)
     {
         delay_ms(500);
@@ -366,8 +393,8 @@ void bud_cmd_test(void)
         gpio_on(BOOST_EN_LEFT_PORT,BOOST_EN_LEFT_PIN);//boost en loadswitch
         gpio_on(BUD_PRECHG_LEFT_PORT,BUD_PRECHG_LEFT_PIN);//pre charge
         gpio_on(BUD_EN_LEFT_PORT,BUD_EN_LEFT_PIN);//bud en
-        bud_cmd(bud_num_left,cmd_ping);
-        bud_cmd_rx(bud_num_left);
+        bud_cmd_tx(BUD_ID_LFET,cmd_5E_ping);
+        bud_cmd_rx(BUD_ID_LFET);
     }
     while(1)
     {        
@@ -377,8 +404,8 @@ void bud_cmd_test(void)
         gpio_on(BOOST_EN_RIGHT_PORT,BOOST_EN_RIGHT_PIN);//boost en loadswitch
         gpio_on(BUD_PRECHG_RIGHT_PORT,BUD_PRECHG_RIGHT_PIN);//pre charge
         gpio_on(BUD_EN_RIGHT_PORT,BUD_EN_RIGHT_PIN);//bud en
-        bud_cmd(bud_num_right,cmd_ping);
-        bud_cmd_rx(bud_num_right);
+        bud_cmd_tx(BUD_ID_RIGHT,cmd_5E_ping);
+        bud_cmd_rx(BUD_ID_RIGHT);
     }
     while(1)
     {
@@ -396,9 +423,9 @@ void bud_cmd_test(void)
         gpio_on(BUD_EN_RIGHT_PORT,BUD_EN_RIGHT_PIN);//bud en
         delay_ms(500);
 //        uart_debug_send(test_str,9);
-        //bud_cmd(bud_num_right,cmd_ping);
+        //bud_cmd_tx(BUD_ID_RIGHT,cmd_5E_ping);
         uart_budL_send(test_str_bat,12);
-        bud_cmd_rx(bud_num_right);
+        bud_cmd_rx(BUD_ID_RIGHT);
         
         
         lightning_en_cmd(ACC1_ID0_PORT,ACC1_ID0_PIN);
@@ -415,9 +442,9 @@ void bud_cmd_test(void)
         gpio_on(BUD_EN_LEFT_PORT,BUD_EN_LEFT_PIN);//bud en
 //        delay_ms(500);
 //        uart_debug_send(test_str,9);
-        //bud_cmd(bud_num_left,cmd_ping);
+        //bud_cmd_tx(BUD_ID_LFET,cmd_5E_ping);
         uart_budR_send(test_str_bat,12);
-        bud_cmd_rx(bud_num_left);
+        bud_cmd_rx(BUD_ID_LFET);
     }
     while(1)
     {
@@ -435,8 +462,8 @@ void bud_cmd_test(void)
         gpio_on(BUD_EN_LEFT_PORT,BUD_EN_LEFT_PIN);//bud en
 //        delay_ms(500);
 //        uart_debug_send(test_str,9);
-//        bud_cmd(bud_num_left,cmd_ping);
-        bud_cmd_rx(bud_num_left);
+//        bud_cmd_tx(BUD_ID_LFET,cmd_5E_ping);
+        bud_cmd_rx(BUD_ID_LFET);
     }
     while(1)
     {
@@ -457,8 +484,8 @@ void bud_cmd_test(void)
                 gpio_on(BUD_PRECHG_RIGHT_PORT,BUD_PRECHG_RIGHT_PIN);
                 delay_ms(100);
                 uart_debug_send(test_str,9);
-                bud_cmd(bud_num_left,cmd_ping);
-                bud_cmd_rx(bud_num_left);
+                bud_cmd_tx(BUD_ID_LFET,cmd_5E_ping);
+                bud_cmd_rx(BUD_ID_LFET);
             }
         }
         det_coutn = 0;
@@ -470,8 +497,8 @@ void bud_cmd_test(void)
 //						gpio_on(BUD_PRECHG_RIGHT_PORT,BUD_PRECHG_RIGHT_PIN);
 //						delay_ms(100);
 //						uart_debug_send(test_str,9);
-//						bud_cmd(bud_num_left,cmd_ping);
-//						bud_cmd_rx(bud_num_left);
+//						bud_cmd_tx(BUD_ID_LFET,cmd_5E_ping);
+//						bud_cmd_rx(BUD_ID_LFET);
 //				}
         gpio_off(BUD_PRECHG_LEFT_PORT,BUD_PRECHG_LEFT_PIN);
         gpio_off(BUD_PRECHG_RIGHT_PORT,BUD_PRECHG_RIGHT_PIN);

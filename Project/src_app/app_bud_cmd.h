@@ -1,29 +1,62 @@
-#ifndef __APP_LIGHTNING_CMD_H__
-#define __APP_LIGHTNING_CMD_H__
+#ifndef __APP_BUD_CMD_H__
+#define __APP_BUD_CMD_H__
 
 #ifdef __cplusplus
 extern "C" {
 #endif
 
+#include "app_includes.h"
+
 #define BUD_CMD_HEAD1           0xFF
 #define BUD_CMD_HEAD2           0xBC
 #define BUD_RX_BUFFER_SIZE      100
 #define BUD_TX_LOAD_SIZE        100
-#define BUD_RX_HEAD_BUFFER_LEN  4   //4~(tota_len-1) 实测自收发不丢数据，其他丢失
+#define BUD_RX_HEAD_BUFFER_LEN  8   //4~(tota_len-1) 实测自收发不丢数据，其他丢失
 
 
-#include "app_includes.h"
 typedef enum
 {
-    cmd_bat         = 0x54,
-    cmd_case_lid    = 0x56,
-    cmd_ping        = 0x5E,
-    cmd_reset       = 0x5D,
-    cmd_case_ver    = 0x64,
+    cmd_54_bat         = 0x54,
+    cmd_55             = 0x55,
+    cmd_56_case_lid    = 0x56,
+    cmd_57             = 0x57,
+    cmd_5E_ping        = 0x5E,
+    cmd_5F             = 0x5F,
+    cmd_5C_reset       = 0x5C,
+    cmd_5D             = 0x5D,
+    cmd_64_case_ver    = 0x64,
+    cmd_65             = 0x65,
 } bud_cmd_t;
+
+typedef struct _bud_str
+{
+    uint8_t head1;//0xFF
+    uint8_t head2;//0xBC
+    uint8_t total_len_h;
+    uint8_t total_len_l;
+    uint8_t seq;
+    uint8_t cmd;
+    uint8_t load_len_h;
+    uint8_t load_len_l;
+    uint8_t load[BUD_TX_LOAD_SIZE];
+    uint8_t crc;
+    uint8_t total_len;// load_en + 6
+    uint8_t load_len;//cmd + load_en(2) + load
+    uint8_t rx_buffer[BUD_RX_BUFFER_SIZE];
+    uint16_t rx_total_len;// load_en + 6
+    uint16_t rx_load_len;// load_en + 6
+    uint16_t rx_buffer_counter;// load_en + 6
+} BUD_STR_T;
+
+extern BUD_STR_T bud_str[2];
 
 void bud_cmd_init(void);
 void bud_cmd_test(void);
+void bud_cmd_tx(uint8_t bud,bud_cmd_t cmd);
+uint8_t bud_cmd_rx(uint8_t bud);
+void bud_rx_cmd_handler(uint8_t bud,bud_cmd_t cmd);
+void bytes_copy(uint8_t *target,uint8_t *source,uint16_t len);
+void bud_cmd_tx_retry(uint8_t bud);
 
 #ifdef __cplusplus
 }

@@ -25,6 +25,7 @@ extern "C" {
 #include "drver_adc.h"
 #include "drver_interrupt.h"
 #include "User_Delay_Config.h"
+#include "app_bud_manage.h"
 
 #ifdef __cplusplus
 }

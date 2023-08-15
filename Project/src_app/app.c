@@ -55,6 +55,7 @@ void app_main(void)
 //    USART_budL_test();
 //    USART_budR_test();
 //    USART_debug_test();
+    bud_manage_test();
     bud_cmd_test();
     while(1)
     {
