@@ -1,10 +1,10 @@
 
 #include "app_bud_cmd.h"
 
-#define bud_str_load_len_base 3
-#define bud_str_total_len_base 6
+#define bud_str_load_len_base 3//cmd + load len
+#define bud_str_total_len_base 6//head1, head2,total len 2, seq,crc
 
-const uint8_t case_fw_versino[3]={1,9,4};
+const uint8_t case_fw_versino[3]={1,8,7};
 const uint8_t case_hw_versino[3]={0,0,1};
 
 void uint16ouint8_t(uint16_t data16,uint8_t *datah,uint8_t *datal)
@@ -70,19 +70,19 @@ uint8_t get_case_bat(void)
 
 uint8_t get_case_charge_status(void)
 {
-    return 1;
+    return 2;//[0: unknown, 1: discharging, 2: charging, 3: charged]
 }
 
 uint8_t get_bud_charge_status(uint8_t bud)
 {
-    uint8_t bud_charge_status;
+    uint8_t bud_charge_status; //Bud charging state [0: not charging, 1: charging]
     if(BUD_ID_LFET == bud)
     {
-        bud_charge_status =1;
+        bud_charge_status =0;
     }
     else
     {
-        bud_charge_status =1;
+        bud_charge_status =0;
     }
     return bud_charge_status;
 }
@@ -102,8 +102,6 @@ void bytes_copy(uint8_t *target,uint8_t *source,uint16_t len)
 
 void uart_bud_send(uint8_t bud,uint8_t *p_buff, uint16_t length)
 {
-    uart_debug_send(&bud,1);
-    uart_debug_send(p_buff,length);
     if(BUD_ID_LFET == bud)
     {
         uart_budL_send(p_buff,length);
@@ -118,6 +116,10 @@ void bud_cmd_tx_retry(uint8_t bud)
 {    
     uart_bud_send(bud,(uint8_t *)&(bud_str[bud].head1),(bud_str[bud].total_len) - 1);
     uart_bud_send(bud,(uint8_t *)&bud_str[bud].crc,1);
+    
+    uart_debug_send((uint8_t *)&(bud_str[bud].head1),(bud_str[bud].total_len) - 1);
+    uart_debug_send((uint8_t *)&bud_str[bud].crc,1);
+    uart_debug_send(&bud,1);
 }
 
 void bud_cmd_tx(uint8_t bud,bud_cmd_t cmd)
@@ -172,7 +174,11 @@ void bud_cmd_tx(uint8_t bud,bud_cmd_t cmd)
     bud_str[bud].crc = bud_crc((uint8_t *)&(bud_str[bud].head1),bud_str[bud].total_len -1);
     uint16ouint8_t(bud_str[bud].total_len,&(bud_str[bud].total_len_h),&(bud_str[bud].total_len_l));
     uint16ouint8_t(bud_str[bud].load_len,&(bud_str[bud].load_len_h),&(bud_str[bud].load_len_l));
-
+    
+    uart_debug_send((uint8_t *)&(bud_str[bud].head1),(bud_str[bud].total_len) - 1);
+    uart_debug_send((uint8_t *)&bud_str[bud].crc,1);
+    uart_debug_send(&bud,1);
+    
     uart_bud_send(bud,(uint8_t *)&(bud_str[bud].head1),(bud_str[bud].total_len) - 1);
     uart_bud_send(bud,(uint8_t *)&bud_str[bud].crc,1);
     bud_flag[bud] |= BUD_FLAG_WAIT_RX;
@@ -186,6 +192,19 @@ void buffer_remove_head(uint8_t *buffer,uint16_t buffer_len,uint16_t remove_len)
     {
         buffer[i]=buffer[i+remove_len];
     }
+}
+uint16_t uart_bud_receive_timeout(uint8_t bud,uint8_t *p_buff, uint16_t rx_length, uint16_t timeout_ms)
+{
+    uint16_t rx;
+    if(BUD_ID_LFET == bud)
+    {
+        rx=uart_budL_receive_timeout(p_buff,rx_length,timeout_ms);
+    }
+    else
+    {
+        rx=uart_budR_receive_timeout(p_buff,rx_length,timeout_ms);
+    }
+    return rx;
 }
 
 uint8_t bud_cmd_rx(uint8_t bud)
@@ -203,7 +222,7 @@ uint8_t bud_cmd_rx(uint8_t bud)
         {
             //每次固定接收6(BUD_RX_HEAD_BUFFER_LEN)字节，FF BC必须在此长度字节以内，如果FF BC被分割开，会接收失败
             //连续同时串口收发，会丢数据，需避免同时收发，未来考虑是否增加DMA，加快收发效率
-            rx_len = uart_budL_receive_timeout(&(p_bud_str->rx_buffer[p_bud_str->rx_buffer_counter]),BUD_RX_HEAD_BUFFER_LEN,1000);
+            rx_len = uart_bud_receive_timeout(bud,&(p_bud_str->rx_buffer[p_bud_str->rx_buffer_counter]),BUD_RX_HEAD_BUFFER_LEN,1000);
             p_bud_str->rx_buffer_counter += rx_len;
             if(p_bud_str->rx_buffer_counter>=2)
             {
@@ -236,7 +255,7 @@ uint8_t bud_cmd_rx(uint8_t bud)
             }
             if(p_bud_str->rx_total_len > p_bud_str->rx_buffer_counter)
             {
-                rx_len = uart_budL_receive_timeout(&(p_bud_str->rx_buffer[p_bud_str->rx_buffer_counter]),p_bud_str->rx_total_len-p_bud_str->rx_buffer_counter,100);
+                rx_len = uart_bud_receive_timeout(bud,&(p_bud_str->rx_buffer[p_bud_str->rx_buffer_counter]),p_bud_str->rx_total_len-p_bud_str->rx_buffer_counter,100);
                 p_bud_str->rx_buffer_counter += rx_len;
             }
             if(p_bud_str->rx_buffer_counter >= p_bud_str->rx_total_len)
@@ -245,9 +264,9 @@ uint8_t bud_cmd_rx(uint8_t bud)
                 {
                     uint8touint16(&(p_bud_str->rx_load_len),p_bud_str->rx_buffer[6],p_bud_str->rx_buffer[7]);
                     uint8_t bud_rx;
+                    uart_debug_send(p_bud_str->rx_buffer,p_bud_str->rx_total_len);//for debug,测试接收成功
                     bud_rx = bud|0x10;
                     uart_debug_send(&bud_rx,1);
-                    uart_debug_send(p_bud_str->rx_buffer,p_bud_str->rx_total_len);//for debug,测试接收成功
                     bud_rx_cmd_handler(bud,(bud_cmd_t)p_bud_str->rx_buffer[5]);
                     err_code = 0;
                 }
@@ -382,6 +401,8 @@ void bud_cmd_test(void)
 		uint16_t det_coutn=0;
 		
     crc = bud_crc(test_str,8);
+    bud_wakeup(BUD_ID_LFET);
+    bud_wakeup(BUD_ID_RIGHT);
 //    debugtobudL();
 //    debugtobudR();
     debugtobudLR();

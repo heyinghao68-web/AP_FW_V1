@@ -7,7 +7,7 @@ extern "C" {
 
 #include "app_includes.h"
 
-#define BUD_INFO_LEN                30
+#define BUD_INFO_LEN                29
 #define BUD_TX_RETRY                3//must not 0
 
 #define BUD_ID_LFET                 0
@@ -22,13 +22,15 @@ extern "C" {
 typedef enum
 {
     bud_state_sleep         = 1,
-    bud_state_wakeup        = 2,
-    bud_state_checkbud      = 3,
-    bud_state_5e_ping       = 4,
-    bud_state_64_version    = 5,
-    bud_state_54_case_bat   = 6,
-    bud_state_get_bud_info,   
-    bud_state_56_bud_lid,    
+    bud_state_wakeup,
+    bud_state_checkbud,
+    bud_state_cmd_start,
+    bud_state_open_lid,
+    bud_state_64_version,
+    bud_state_5e_ping,
+    bud_state_54_case_bat,
+    bud_state_get_bud_info,
+    bud_state_56_bud_lid,
 } bud_state_t;
 
 
