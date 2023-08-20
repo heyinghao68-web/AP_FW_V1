@@ -95,6 +95,10 @@ void gpio_test(void);
 void gpio_on(GPIO_Module* GPIOx, uint16_t Pin);
 void gpio_off(GPIO_Module* GPIOx, uint16_t Pin);
 void gpio_toggle(GPIO_Module* GPIOx, uint16_t Pin);
+uint8_t gpio_read(GPIO_Module* GPIOx, uint16_t Pin);
+uint8_t get_key(void);
+uint8_t get_lid(void);
+void bat_charge_en(void);
 
 #ifdef __cplusplus
 }

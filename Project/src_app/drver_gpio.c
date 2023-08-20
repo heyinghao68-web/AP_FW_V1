@@ -6,7 +6,8 @@
 void gpio_init(void)
 {
     GPIO_InitType GPIO_InitStructure;
-  
+    
+    RCC_EnableLsi(DISABLE);
     RCC_EnableAPB2PeriphClk(RCC_APB2_PERIPH_GPIOA, ENABLE);
     RCC_EnableAPB2PeriphClk(RCC_APB2_PERIPH_GPIOB, ENABLE);
     RCC_EnableAPB2PeriphClk(RCC_APB2_PERIPH_GPIOC, ENABLE);
@@ -232,6 +233,31 @@ void gpio_off(GPIO_Module* GPIOx, uint16_t Pin)
 void gpio_toggle(GPIO_Module* GPIOx, uint16_t Pin)
 {
     GPIOx->POD ^= Pin;
+}
+
+uint8_t gpio_read(GPIO_Module* GPIOx, uint16_t Pin)
+{
+    return GPIO_ReadInputDataBit(GPIOx,Pin);
+}
+
+uint8_t get_key(void)
+{
+    return gpio_read(BUTTON_PORT,BUTTON_PIN);
+}
+
+uint8_t get_lid(void)//1 open ,0 close
+{
+    return gpio_read(LID_DETECT_PORT,LID_DETECT_PIN);
+}
+
+void bat_charge_en(void)
+{
+    gpio_on(CHG_DISABLE_PORT,CHG_DISABLE_PIN);
+}
+
+uint8_t get_charging(void)
+{
+    return gpio_read(CHG_CHARGING_L_PORT,CHG_CHARGING_L_PIN);
 }
 
 void gpio_test(void)
