@@ -16,10 +16,16 @@ extern "C" {
 
 typedef enum
 {
+    cmd_50_key         = 0x50,
+    cmd_51             = 0x51,
+    cmd_52_wakeupble   = 0x52,
+    cmd_53             = 0x53,
     cmd_54_bat         = 0x54,
     cmd_55             = 0x55,
     cmd_56_case_lid    = 0x56,
     cmd_57             = 0x57,
+    cmd_5A_set_role    = 0x5A,
+    cmd_5B             = 0x5B,
     cmd_5E_ping        = 0x5E,
     cmd_5F             = 0x5F,
     cmd_5C_reset       = 0x5C,
@@ -57,6 +63,7 @@ uint8_t bud_cmd_rx(uint8_t bud);
 void bud_rx_cmd_handler(uint8_t bud,bud_cmd_t cmd);
 void bytes_copy(uint8_t *target,uint8_t *source,uint16_t len);
 void bud_cmd_tx_retry(uint8_t bud);
+uint8_t get_op_bud_ID(uint8_t bud);//计算相反的耳机ID
 
 #ifdef __cplusplus
 }

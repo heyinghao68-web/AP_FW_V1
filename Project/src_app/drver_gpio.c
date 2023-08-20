@@ -240,7 +240,7 @@ uint8_t gpio_read(GPIO_Module* GPIOx, uint16_t Pin)
     return GPIO_ReadInputDataBit(GPIOx,Pin);
 }
 
-uint8_t get_key(void)
+uint8_t get_key(void)//1 idle ,0 down
 {
     return gpio_read(BUTTON_PORT,BUTTON_PIN);
 }

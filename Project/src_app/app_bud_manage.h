@@ -8,7 +8,7 @@ extern "C" {
 #include "app_includes.h"
 
 #define BUD_INFO_LEN                29
-#define BUD_TX_RETRY                3//must not 0
+#define BUD_TX_RETRY                3//must not 0,原则同一序列号，最多连发3次
 
 #define BUD_ID_LFET                 0
 #define BUD_ID_RIGHT                1
@@ -18,19 +18,29 @@ extern "C" {
 #define BUD_FLAG_WAIT_RX            0x0000001
 #define BUD_FLAG_GET_BUD_INFO       0x0000002
 
+#define BUD_FLAG_B1_POS             21
+#define BUD_FLAG_B1_PAIRING         0x01//手机进行配对中1，手机没有在进行配对0，两个耳机分别进行，先进行主机配对再进行从机配对，已确认
+#define BUD_FLAG_B1_MASTER          0x02//主1，从0，已确认
+#define BUD_FLAG_B1_BLE_CONNECTED   0x08//已连接1，未连接0，待确认
+#define BUD_FLAG_B1_80              0x80//未知
+#define BUD_FLAG_B1_10              0x10//未知，蓝牙已连接?
+
+
+#define BUD_FLAG_B2_BLE_AD          0x01//蓝牙广播1，关闭广播0
+#define BUD_FLAG_B2_80              0x80//未知
+
+#define BUD_FLAG_B3_LID             0x02//开盖1，关盖0，已确认
 
 typedef enum
 {
     bud_state_sleep         = 1,
     bud_state_wakeup,
     bud_state_checkbud,
-    bud_state_cmd_start,
-    bud_state_open_lid,
     bud_state_64_version,
     bud_state_5e_ping,
     bud_state_54_case_bat,
-    bud_state_get_bud_info,
     bud_state_56_bud_lid,
+    bud_state_52_key,
 } bud_state_t;
 
 
@@ -41,6 +51,9 @@ extern uint8_t bud_info[2][BUD_INFO_LEN];
 
 void bud_manage(void);
 void bud_manage_test(void);
+void bud_flag_handler(uint8_t bud);
+void key_check(void);
+void lid_check(void);
 
 
 #ifdef __cplusplus

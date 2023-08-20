@@ -78,7 +78,6 @@ void uart_debug_send(uint8_t *p_buff, uint16_t length)
 {
     uint16_t i = 0;
     
-    uart_debug_rx_flush();
     for(i = 0; i < length; i++)
     {
         /* Send one byte from USART */

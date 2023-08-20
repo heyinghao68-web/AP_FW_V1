@@ -87,11 +87,6 @@ uint8_t get_bud_charge_status(uint8_t bud)
     return bud_charge_status;
 }
 
-uint8_t get_case_lid_status(void)
-{
-    return 1;//1 open,0 close
-}
-
 void bytes_copy(uint8_t *target,uint8_t *source,uint16_t len)
 {
     for(uint16_t i=0;i<len;i++)
@@ -122,6 +117,18 @@ void bud_cmd_tx_retry(uint8_t bud)
     uart_debug_send(&bud,1);
 }
 
+uint8_t get_op_bud_ID(uint8_t bud)//计算相反的耳机ID
+{
+    if(BUD_ID_LFET==bud)
+    {
+        return BUD_ID_RIGHT;
+    }
+    else
+    {
+        return BUD_ID_LFET;
+    }
+}
+
 void bud_cmd_tx(uint8_t bud,bud_cmd_t cmd)
 {
     bud_str[bud].head1 = BUD_CMD_HEAD1;
@@ -130,6 +137,14 @@ void bud_cmd_tx(uint8_t bud,bud_cmd_t cmd)
     bud_str[bud].cmd = cmd;
     switch(cmd)
     {
+        case cmd_50_key:
+            bud_str[bud].load[0] = 1;//get_key();
+            bud_str[bud].load_len= bud_str_load_len_base + 1;
+            break;
+        case cmd_52_wakeupble:
+            bud_str[bud].load[0] = get_lid();
+            bud_str[bud].load_len= bud_str_load_len_base + 1;
+            break;
         case cmd_54_bat:
             bud_str[bud].load[0] = get_case_bat();
             bud_str[bud].load[1] = get_case_charge_status();
@@ -137,18 +152,11 @@ void bud_cmd_tx(uint8_t bud,bud_cmd_t cmd)
             bud_str[bud].load_len= bud_str_load_len_base + 3;
             break;
         case cmd_56_case_lid:
-            bud_str[bud].load[0] = get_case_lid_status();
-            if(bud_flag[bud]&BUD_FLAG_GET_BUD_INFO)
+            bud_str[bud].load[0] = get_lid();
+            if(bud_flag[get_op_bud_ID(bud)]&BUD_FLAG_GET_BUD_INFO)
             {
                 bud_str[bud].load_len= bud_str_load_len_base + 1 + BUD_INFO_LEN;
-                if(BUD_ID_LFET==bud)
-                {
-                    bytes_copy(&(bud_str[bud].load[1]),&(bud_info[BUD_ID_RIGHT][0]),BUD_INFO_LEN);
-                }
-                else
-                {
-                    bytes_copy(&(bud_str[bud].load[1]),&(bud_info[BUD_ID_LFET][0]),BUD_INFO_LEN);
-                }
+                bytes_copy(&(bud_str[bud].load[1]),&(bud_info[get_op_bud_ID(bud)][0]),BUD_INFO_LEN);
             }
             else
             {
@@ -163,6 +171,18 @@ void bud_cmd_tx(uint8_t bud,bud_cmd_t cmd)
             bud_str[bud].load[4] = case_hw_versino[1];;
             bud_str[bud].load[5] = case_hw_versino[2];;
             bud_str[bud].load_len= bud_str_load_len_base + 6;
+            break;
+        case cmd_5A_set_role:
+            if(BUD_ID_LFET==bud)
+            {
+                bud_str[bud].load[0] = 0;//1 role send
+                bud_str[bud].load_len= bud_str_load_len_base + 1;
+            }
+            else
+            {
+                bud_str[bud].load[0] = 1;//1 role pri
+                bud_str[bud].load_len= bud_str_load_len_base + 1;
+            }
             break;
         case cmd_5E_ping:
         case cmd_5C_reset:
@@ -222,7 +242,7 @@ uint8_t bud_cmd_rx(uint8_t bud)
         {
             //每次固定接收6(BUD_RX_HEAD_BUFFER_LEN)字节，FF BC必须在此长度字节以内，如果FF BC被分割开，会接收失败
             //连续同时串口收发，会丢数据，需避免同时收发，未来考虑是否增加DMA，加快收发效率
-            rx_len = uart_bud_receive_timeout(bud,&(p_bud_str->rx_buffer[p_bud_str->rx_buffer_counter]),BUD_RX_HEAD_BUFFER_LEN,1000);
+            rx_len = uart_bud_receive_timeout(bud,&(p_bud_str->rx_buffer[p_bud_str->rx_buffer_counter]),BUD_RX_HEAD_BUFFER_LEN,200);
             p_bud_str->rx_buffer_counter += rx_len;
             if(p_bud_str->rx_buffer_counter>=2)
             {
@@ -393,6 +413,7 @@ void debugtobudLR(void)
         }
     }
 }
+
 void bud_cmd_test(void)
 {
     uint8_t test_str[]={0xFF, 0xBC, 0x00, 0x09, 0x02, 0x5E, 0x00, 0x03 ,0xB6 };

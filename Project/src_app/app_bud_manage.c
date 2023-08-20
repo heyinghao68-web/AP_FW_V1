@@ -6,6 +6,57 @@ uint32_t bud_flag[2];
 uint8_t bud_info[2][BUD_INFO_LEN];//get left ,store to left,send to right
 uint8_t bud_tx_retry_cnt[2];
 
+void key_check(void)
+{
+    static uint8_t last_key=0;
+    uint8_t current_key;
+
+    current_key = get_key();
+    if(current_key!=last_key)//下降沿事件
+    {
+        if(0==current_key)
+        {
+            if(get_lid()==1)
+            {
+                if(bud_info[BUD_ID_LFET][BUD_FLAG_B1_POS]&BUD_FLAG_B1_MASTER)
+                {
+                    bud_cmd_tx(BUD_ID_LFET,cmd_50_key);
+                    bud_flag_handler(BUD_ID_LFET);
+                }
+                if(bud_info[BUD_ID_RIGHT][BUD_FLAG_B1_POS]&BUD_FLAG_B1_MASTER)
+                {
+                    bud_cmd_tx(BUD_ID_RIGHT,cmd_50_key);
+                    bud_flag_handler(BUD_ID_RIGHT);
+                }
+            }
+            else
+            {
+                bud_cmd_tx(BUD_ID_LFET,cmd_50_key);
+                bud_flag_handler(BUD_ID_LFET);
+                bud_cmd_tx(BUD_ID_RIGHT,cmd_50_key);
+                bud_flag_handler(BUD_ID_RIGHT);
+            }
+        }
+        last_key = current_key;
+    }
+}
+
+void lid_check(void)
+{
+    static uint8_t last_lid=0;
+    uint8_t current_lid;
+    
+    current_lid = get_lid();
+    if(last_lid!=current_lid)//lid change
+    {
+        bud_cmd_tx(BUD_ID_LFET,cmd_52_wakeupble);
+        bud_flag_handler(BUD_ID_LFET);
+        bud_cmd_tx(BUD_ID_RIGHT,cmd_52_wakeupble);
+        bud_flag_handler(BUD_ID_RIGHT);
+        last_lid = current_lid;
+    }
+}
+
 void bud_wakeup(uint8_t bud)
 {
     if(BUD_ID_LFET == bud)
@@ -41,9 +92,9 @@ void bud_sleep(uint8_t bud)
     gpio_off(BOOST_EN_LEFT_PORT,BOOST_EN_LEFT_PIN);//boost en loadswitch
 }
 
-void bud_state_manage(bud_state_t *p_bud_state,uint8_t bud)
+void bud_state_manage(uint8_t bud)
 {
-    switch(*p_bud_state)
+    switch(bud_state[bud])
     {
         case bud_state_sleep:
 //            bud_sleep(bud);
@@ -52,10 +103,10 @@ void bud_state_manage(bud_state_t *p_bud_state,uint8_t bud)
             break;
         case bud_state_wakeup:
             bud_wakeup(bud);
-            *p_bud_state = bud_state_checkbud;
+            bud_state[bud]++;
             break;
         case bud_state_checkbud:
-            *p_bud_state = bud_state_64_version;
+            bud_state[bud]++;
             break;
         case bud_state_5e_ping:
             bud_cmd_tx(bud,cmd_5E_ping);
@@ -66,36 +117,46 @@ void bud_state_manage(bud_state_t *p_bud_state,uint8_t bud)
         case bud_state_54_case_bat:
             bud_cmd_tx(bud,cmd_54_bat);
             break;
-        case bud_state_get_bud_info:
-            bud_cmd_tx(bud,cmd_56_case_lid);
-            break;
         case bud_state_56_bud_lid:
             bud_cmd_tx(bud,cmd_56_case_lid);
+            break;
+        case bud_state_52_key:
+            bud_cmd_tx(bud,cmd_52_wakeupble);
             break;
         default:
             break;
     }
 }
 
-void bud_flag_handler(uint32_t *bud_flag,uint8_t bud)
+void bud_flag_handler(uint8_t bud)
 {
-    if(*bud_flag&&BUD_FLAG_WAIT_RX)
+    uint8_t i=0;
+    uint8_t rx_success=0;
+    
+    if(bud_flag[bud]&BUD_FLAG_WAIT_RX)
     {
-        *bud_flag &= ~BUD_FLAG_WAIT_RX;
+        bud_flag[bud] &= ~BUD_FLAG_WAIT_RX;
         if(bud_cmd_rx(bud)==0)
         {
+            rx_success =1;
             return;
         }
         else
         {
-            for(uint8_t i=0;i<(BUD_TX_RETRY-1);i++)
+            for(i=0;i<(BUD_TX_RETRY-1);i++)
             {
-                bud_cmd_tx_retry(bud);
+                bud_cmd_tx(bud,bud_str[bud].cmd);
                 if(bud_cmd_rx(bud)==0)
                 {
+                    rx_success =1;
                     break;
                 }
             }
+        }
+
+        if(0==rx_success)
+        {
+            bud_state[bud] = bud_state_wakeup;
         }
     }
 }
@@ -111,42 +172,32 @@ void bud_rx_cmd_handler(uint8_t bud,bud_cmd_t cmd)
         case cmd_55: 
             bud_info[bud][BUD_INFO_LEN-2] = bud_str[bud].rx_buffer[9];//bat level
             bud_info[bud][BUD_INFO_LEN-1] = bud_str[bud].rx_buffer[8];//bud charge state 02 充电 03 充满
-            if(bud_flag[bud]&BUD_FLAG_GET_BUD_INFO)
-            {
-                bud_state[bud]=bud_state_56_bud_lid;
-            }
-            else
-            {
-                bud_state[bud]=bud_state_get_bud_info;
-            }
+            bud_state[bud]++;
             break;          
         case cmd_57:
-            if(BUD_ID_LFET == bud)
-            {
-                bud_flag[BUD_ID_RIGHT] |= BUD_FLAG_GET_BUD_INFO;
-            }
-            else
-            {
-                bud_flag[BUD_ID_LFET] |= BUD_FLAG_GET_BUD_INFO;
-            }
+            bud_flag[bud] |= BUD_FLAG_GET_BUD_INFO;
             if(bud_str[bud].rx_load_len >4)
             {
                 bytes_copy(&(bud_info[bud][0]),&(bud_str[bud].rx_buffer[8]),bud_str[bud].rx_load_len -3);
             }
-            if(bud_state[bud]==bud_state_56_bud_lid)
+            bud_state[bud]=bud_state_54_case_bat;
+            
+            if((bud_info[BUD_ID_LFET][BUD_FLAG_B1_POS]&BUD_FLAG_B1_MASTER)==(bud_info[BUD_ID_RIGHT][BUD_FLAG_B1_POS]&BUD_FLAG_B1_MASTER))
             {
-                bud_state[bud]=bud_state_sleep;
-            }
-            else
-            {
-                bud_state[bud]=bud_state_56_bud_lid;
+                bud_cmd_tx(BUD_ID_LFET,cmd_5A_set_role);
+                bud_flag_handler(BUD_ID_LFET);
+                bud_cmd_tx(BUD_ID_RIGHT,cmd_5A_set_role);
+                bud_flag_handler(BUD_ID_RIGHT);
             }
             break;
         case cmd_5F:
-            bud_state[bud] = bud_state_54_case_bat;
+            bud_state[bud]++;
             break;
         case cmd_65:
-            bud_state[bud] = bud_state_5e_ping;
+            bud_state[bud]++;
+            break;  
+        case cmd_53:
+            bud_state[bud]=bud_state_64_version;;
             break;  
         default:
             break;
@@ -155,10 +206,10 @@ void bud_rx_cmd_handler(uint8_t bud,bud_cmd_t cmd)
 
 void bud_manage(void)
 {
-    bud_state_manage(&bud_state[BUD_ID_LFET],BUD_ID_LFET);
-    bud_flag_handler(&bud_flag[BUD_ID_LFET],BUD_ID_LFET);
-    bud_state_manage(&bud_state[BUD_ID_RIGHT],BUD_ID_RIGHT);
-    bud_flag_handler(&bud_flag[BUD_ID_RIGHT],BUD_ID_RIGHT);
+    bud_state_manage(BUD_ID_LFET);
+    bud_flag_handler(BUD_ID_LFET);
+    bud_state_manage(BUD_ID_RIGHT);
+    bud_flag_handler(BUD_ID_RIGHT);
 }
 
 void bud_manage_test(void)    
@@ -167,13 +218,15 @@ void bud_manage_test(void)
     bud_state[BUD_ID_RIGHT] = bud_state_wakeup;
     bud_wakeup(BUD_ID_LFET);
     bud_wakeup(BUD_ID_RIGHT);
+    uint8_t get;
     uint8_t str[]={0xFF,0xBC,0x00,0x09,0x7E,0x5E,0x00,0x03,0x9F};
+    
+    bat_charge_en();
     while(1)
     {
+        delay_ms(200);
         bud_manage();
-//        bud_cmd_tx(BUD_ID_LFET,cmd_5E_ping);
-//        bud_cmd_rx(BUD_ID_LFET);
-//        bud_cmd_tx(BUD_ID_RIGHT,cmd_5E_ping);
-//        bud_cmd_rx(BUD_ID_RIGHT);
+        key_check();
+        lid_check();
     }
 }
