@@ -70,7 +70,25 @@ uint8_t get_case_bat(void)
 
 uint8_t get_case_charge_status(void)
 {
-    return 2;//[0: unknown, 1: discharging, 2: charging, 3: charged]
+    //[0: unknown, 1: discharging, 2: charging, 3: charged]
+    if(1==gpio_read(CON_DET_MCU_PORT,CON_DET_MCU_PIN))
+    {
+        return 1;
+    }
+    else
+    {
+        return 2;
+    }
+    //todo
+//    if(1==gpio_read(CHG_CHARGING_L_PORT,CHG_CHARGING_L_PIN))
+//    {
+//        return 2;
+//    }
+//    else
+//    {
+//        return 1;
+//    }
+//    return 2;//[0: unknown, 1: discharging, 2: charging, 3: charged]
 }
 
 uint8_t get_bud_charge_status(uint8_t bud)
@@ -78,11 +96,11 @@ uint8_t get_bud_charge_status(uint8_t bud)
     uint8_t bud_charge_status; //Bud charging state [0: not charging, 1: charging]
     if(BUD_ID_LFET == bud)
     {
-        bud_charge_status =0;
+        bud_charge_status = gpio_read(BOOST_EN_LEFT_PORT,BOOST_EN_LEFT_PIN);
     }
     else
     {
-        bud_charge_status =0;
+        bud_charge_status =gpio_read(BOOST_EN_RIGHT_PORT,BOOST_EN_RIGHT_PIN);
     }
     return bud_charge_status;
 }
@@ -146,7 +164,7 @@ void bud_cmd_tx(uint8_t bud,bud_cmd_t cmd)
             bud_str[bud].load_len= bud_str_load_len_base + 1;
             break;
         case cmd_54_bat:
-            bud_str[bud].load[0] = get_case_bat();
+            bud_str[bud].load[0] = get_bat_percent();
             bud_str[bud].load[1] = get_case_charge_status();
             bud_str[bud].load[2] = get_bud_charge_status(bud);
             bud_str[bud].load_len= bud_str_load_len_base + 3;

@@ -36,6 +36,13 @@ void key_check(void)
                 bud_cmd_tx(BUD_ID_RIGHT,cmd_50_key);
                 bud_flag_handler(BUD_ID_RIGHT);
             }
+            if((bud_info[BUD_ID_LFET][BUD_FLAG_B1_POS]&BUD_FLAG_B1_MASTER)==(bud_info[BUD_ID_RIGHT][BUD_FLAG_B1_POS]&BUD_FLAG_B1_MASTER))
+            {//耳机没配对
+                bud_cmd_tx(BUD_ID_LFET,cmd_50_key);
+                bud_flag_handler(BUD_ID_LFET);
+                bud_cmd_tx(BUD_ID_RIGHT,cmd_50_key);
+                bud_flag_handler(BUD_ID_RIGHT);
+            }
         }
         last_key = current_key;
     }
@@ -220,10 +227,33 @@ void bud_manage_test(void)
     bud_wakeup(BUD_ID_RIGHT);
     uint8_t get;
     uint8_t str[]={0xFF,0xBC,0x00,0x09,0x7E,0x5E,0x00,0x03,0x9F};
-    
+    uint16_t led_cont=0;
     bat_charge_en();
     while(1)
     {
+        led_cont++;
+        lightning_en_cmd(ACC1_ID0_PORT,ACC1_ID0_PIN);
+        lightning_en_cmd(ACC2_ID1_PORT,ACC2_ID1_PIN);
+        if(0==(led_cont%16)){
+            gpio_on(LED_RED_PORT,LED_RED_PIN);
+            gpio_off(LED_BLUE_PORT,LED_BLUE_PIN);
+            gpio_off(LED_GREEN_PORT,LED_GREEN_PIN);
+        }
+        if(4==(led_cont%16)){
+            gpio_off(LED_RED_PORT,LED_RED_PIN);
+            gpio_on(LED_BLUE_PORT,LED_BLUE_PIN);
+            gpio_off(LED_GREEN_PORT,LED_GREEN_PIN);
+        }
+        if(8==(led_cont%16)){
+            gpio_off(LED_RED_PORT,LED_RED_PIN);
+            gpio_off(LED_BLUE_PORT,LED_BLUE_PIN);
+            gpio_on(LED_GREEN_PORT,LED_GREEN_PIN);
+        }
+        if(12==(led_cont%16)){
+            gpio_off(LED_RED_PORT,LED_RED_PIN);
+            gpio_off(LED_BLUE_PORT,LED_BLUE_PIN);
+            gpio_off(LED_GREEN_PORT,LED_GREEN_PIN);
+        }
         delay_ms(200);
         bud_manage();
         key_check();

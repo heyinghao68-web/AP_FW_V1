@@ -59,6 +59,7 @@ void adc_init(void)
 {
     RCC_Configuration();
     GPIO_Configuration();
+    Reference_Voltage_Switch(ADC_REFENCE_Volt_VREFBUFF);//VREFBUFF(2.048V)
     ADC_Initial();
 }
 
@@ -76,14 +77,28 @@ uint16_t ADC_GetData(uint8_t ADC_Channel)
     return dat;
 }
 
-uint16_t get_case_bat_voltage(void)
+uint16_t get_adc_voltage(void)
 {
     __IO uint16_t ADCConvertedValue;
     uint16_t bat_voltage;
     ADCConvertedValue = ADC_GetData(ADC_CH_2_PA1);
     
-    bat_voltage = ((ADCConvertedValue*3300)/0xfff);//ref=3.0V *1000
+    bat_voltage = ((ADCConvertedValue*2048)/0xfff);// VREFBUF_OUT 2.048
     return bat_voltage;
+}
+
+uint8_t get_bat_percent(void)
+{
+    uint8_t percent = 0;
+    uint16_t adc_vol=0;
+    uint16_t bat_vol=0;
+    
+    adc_vol = get_adc_voltage();
+    //bat_vol = adc_vol*1375/375;
+    bat_vol = adc_vol;
+    percent = bat_vol/100;
+    
+    return percent;
 }
 
 uint16_t get_case_charge_current(void)
@@ -108,7 +123,7 @@ uint16_t get_case_boost_voltage(void)
 
 void adc_test(void)
 {
-    get_case_bat_voltage();
+    get_adc_voltage();
     get_case_charge_current();
     get_case_boost_voltage();
 }
