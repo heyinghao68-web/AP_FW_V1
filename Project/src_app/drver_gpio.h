@@ -88,17 +88,23 @@ extern "C" {
 #define I2C_AUTH_PWR_PIN        GPIO_PIN_14
 #define LED_GREEN_PORT          GPIOD
 #define LED_GREEN_PIN           GPIO_PIN_15
-
+#define charg_status_no_charging    0
+#define charg_status_charging       1
+#define charg_status_charge_full    2
 
 void gpio_init(void);
 void gpio_test(void);
+void gpio_sleep(void);
+void gpio_wake_up(void);
 void gpio_on(GPIO_Module* GPIOx, uint16_t Pin);
 void gpio_off(GPIO_Module* GPIOx, uint16_t Pin);
 void gpio_toggle(GPIO_Module* GPIOx, uint16_t Pin);
 uint8_t gpio_read(GPIO_Module* GPIOx, uint16_t Pin);
 uint8_t get_key(void);
 uint8_t get_lid(void);
+void led_blink(void);
 void bat_charge_en(void);
+uint8_t get_charging(void);
 
 #ifdef __cplusplus
 }

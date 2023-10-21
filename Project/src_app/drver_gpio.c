@@ -7,35 +7,42 @@ void gpio_init(void)
 {
     GPIO_InitType GPIO_InitStructure;
     
-    RCC_EnableLsi(DISABLE);
+    RCC_EnableLsi(DISABLE);//disable LSI, PC14 PC15 as GPIO
     RCC_EnableAPB2PeriphClk(RCC_APB2_PERIPH_GPIOA, ENABLE);
     RCC_EnableAPB2PeriphClk(RCC_APB2_PERIPH_GPIOB, ENABLE);
     RCC_EnableAPB2PeriphClk(RCC_APB2_PERIPH_GPIOC, ENABLE);
     RCC_EnableAPB2PeriphClk(RCC_APB2_PERIPH_GPIOD, ENABLE);
 
+    //gpio_sleep();
     //串口IO
     GPIO_InitStruct(&GPIO_InitStructure);
     GPIO_InitStructure.Pin        = TRI_UART1_TX_PIN;//串口TRI
+    GPIO_InitStructure.GPIO_Mode  = GPIO_Mode_Analog;
     GPIO_InitPeripheral(TRI_UART1_TX_PORT, &GPIO_InitStructure);
     
     GPIO_InitStruct(&GPIO_InitStructure);
     GPIO_InitStructure.Pin        = TRI_UART1_RX_PIN;//串口TRI
+    GPIO_InitStructure.GPIO_Mode  = GPIO_Mode_Analog;
     GPIO_InitPeripheral(TRI_UART1_RX_PORT, &GPIO_InitStructure);
     
     GPIO_InitStruct(&GPIO_InitStructure);
     GPIO_InitStructure.Pin        = UART_MCU2BUD_LEFT_PIN;//串口 LEFT
+    GPIO_InitStructure.GPIO_Mode  = GPIO_Mode_Analog;
     GPIO_InitPeripheral(UART_MCU2BUD_LEFT_PORT, &GPIO_InitStructure);
     
     GPIO_InitStruct(&GPIO_InitStructure);
     GPIO_InitStructure.Pin        = UART_BUD2MCU_LEFT_PIN;//串口LEFT
+    GPIO_InitStructure.GPIO_Mode  = GPIO_Mode_Analog;
     GPIO_InitPeripheral(UART_BUD2MCU_LEFT_PORT, &GPIO_InitStructure);
     
     GPIO_InitStruct(&GPIO_InitStructure);    
     GPIO_InitStructure.Pin        = UART_MCU2BUD_RIGHT_PIN;//串口 RIGHT
+    GPIO_InitStructure.GPIO_Mode  = GPIO_Mode_Analog;
     GPIO_InitPeripheral(UART_MCU2BUD_RIGHT_PORT, &GPIO_InitStructure);
     
     GPIO_InitStruct(&GPIO_InitStructure);    
     GPIO_InitStructure.Pin        = UART_BUD2MCU_RIGHT_PIN;//串口RIGHT
+    GPIO_InitStructure.GPIO_Mode  = GPIO_Mode_Analog;
     GPIO_InitPeripheral(UART_BUD2MCU_RIGHT_PORT, &GPIO_InitStructure);
 
     //电池要等MCU初始化，打开MOS再开启
@@ -219,7 +226,31 @@ void gpio_init(void)
     GPIO_InitPeripheral(I2C_AUTH_PWR_PORT, &GPIO_InitStructure);
     gpio_off(I2C_AUTH_PWR_PORT,I2C_AUTH_PWR_PIN);
     
+    led_blink();
 }
+
+void gpio_sleep(void)
+{
+//    GPIO_InitType GPIO_InitStructure;//SWD要设置好
+//    GPIO_InitStruct(&GPIO_InitStructure);
+//    GPIO_InitStructure.GPIO_Mode  = GPIO_Mode_Analog;
+//    GPIO_InitPeripheral(GPIOA, &GPIO_InitStructure);
+//    GPIO_InitPeripheral(GPIOB, &GPIO_InitStructure);
+//    GPIO_InitPeripheral(GPIOC, &GPIO_InitStructure);
+//    GPIO_InitPeripheral(GPIOD, &GPIO_InitStructure);
+}
+
+void gpio_wake_up(void)
+{
+//    GPIO_InitType GPIO_InitStructure;
+//    GPIO_InitStruct(&GPIO_InitStructure);
+//    GPIO_InitStructure.GPIO_Mode  = GPIO_Mode_Analog;
+//    GPIO_InitPeripheral(GPIOA, &GPIO_InitStructure);
+//    GPIO_InitPeripheral(GPIOB, &GPIO_InitStructure);
+//    GPIO_InitPeripheral(GPIOC, &GPIO_InitStructure);
+//    GPIO_InitPeripheral(GPIOD, &GPIO_InitStructure);
+}
+
 void gpio_on(GPIO_Module* GPIOx, uint16_t Pin)
 {
     GPIOx->PBSC = Pin;
@@ -257,7 +288,42 @@ void bat_charge_en(void)
 
 uint8_t get_charging(void)
 {
-    return gpio_read(CHG_CHARGING_L_PORT,CHG_CHARGING_L_PIN);
+    uint8_t charg_status = charg_status_no_charging;
+    if(gpio_read(CHG_PG_L_PORT,CHG_PG_L_PIN))//5V plug in
+    {
+        if(gpio_read(CHG_CHARGING_L_PORT,CHG_CHARGING_L_PIN))
+        {// charge full
+            charg_status = charg_status_charge_full;
+        }
+        else
+        {//charging
+            charg_status = charg_status_charging;
+        }
+    }
+    else
+    {
+        charg_status = charg_status_no_charging;
+    }
+    return charg_status;
+}
+
+void led_blink(void)
+{
+    gpio_off(LED_RED_PORT,LED_RED_PIN);
+    gpio_off(LED_GREEN_PORT,LED_GREEN_PIN);
+    gpio_off(LED_BLUE_PORT,LED_BLUE_PIN);
+    
+    gpio_on(LED_RED_PORT,LED_RED_PIN);
+    delay_ms(1000);
+    gpio_off(LED_RED_PORT,LED_RED_PIN);
+    
+    gpio_on(LED_GREEN_PORT,LED_GREEN_PIN);
+    delay_ms(1000);
+    gpio_off(LED_GREEN_PORT,LED_GREEN_PIN);
+    
+    gpio_on(LED_BLUE_PORT,LED_BLUE_PIN);
+    delay_ms(1000);
+    gpio_off(LED_BLUE_PORT,LED_BLUE_PIN);
 }
 
 void gpio_test(void)
