@@ -7,7 +7,8 @@ void gpio_init(void)
 {
     GPIO_InitType GPIO_InitStructure;
     
-    RCC_EnableLsi(DISABLE);//disable LSI, PC14 PC15 as GPIO
+    RCC_ConfigLse(RCC_LSE_DISABLE,0x28);//disable LSI, PC14 PC15 as GPIO
+    RCC_ConfigHse(RCC_HSE_DISABLE);//disable LSI, PD14 PD15 as GPIO
     RCC_EnableAPB2PeriphClk(RCC_APB2_PERIPH_GPIOA, ENABLE);
     RCC_EnableAPB2PeriphClk(RCC_APB2_PERIPH_GPIOB, ENABLE);
     RCC_EnableAPB2PeriphClk(RCC_APB2_PERIPH_GPIOC, ENABLE);

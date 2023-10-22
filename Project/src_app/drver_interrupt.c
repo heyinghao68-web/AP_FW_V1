@@ -100,9 +100,9 @@ void RTC_init(void)
     {
         BKP_ReadBkpData(BKP_DAT1);
         /* RTC clock source select */
-        //if(SUCCESS==RTC_CLKSourceConfig(RTC_CLK_SRC_TYPE_LSE, true))
+        //if(SUCCESS==RTC_CLKSourceConfig(RTC_CLK_SRC_TYPE_LSI, true))
         {
-           RTC_CLKSourceConfig(RTC_CLK_SRC_TYPE_LSE, true);
+           RTC_CLKSourceConfig(RTC_CLK_SRC_TYPE_LSI, true);
            RTC_PrescalerConfig();
            /* Adjust time by values entered by the user on the hyperterminal */
            RTC_DateRegulate();
@@ -198,6 +198,7 @@ void IntInit(void)
 {
     //IWDG_Init();
     KeyInputExtiInit(BUTTON_PORT,BUTTON_PIN);
+    KeyInputExtiInit(LID_DETECT_PORT,LID_DETECT_PIN);
     RTC_init();
 }
 
