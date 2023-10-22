@@ -8,6 +8,7 @@ extern "C" {
 #include "n32l40x.h"
 
 void adc_init(void);
+void adc_deinit(void);
 uint16_t ADC_GetData(uint8_t ADC_Channel);
 uint16_t get_adc_voltage(void);
 uint8_t get_bat_percent(void);

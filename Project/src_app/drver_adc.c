@@ -55,6 +55,12 @@ void GPIO_Configuration(void)
     GPIO_InitStructure.GPIO_Mode = GPIO_Mode_Analog;
     GPIO_InitPeripheral(AD_BOOST_DIV_PORT, &GPIO_InitStructure);
 }
+
+void adc_deinit(void)
+{
+    ADC_DeInit(ADC);
+}
+
 void adc_init(void)
 {
     RCC_Configuration();
@@ -83,7 +89,7 @@ uint16_t get_adc_voltage(void)
     uint16_t bat_voltage;
     ADCConvertedValue = ADC_GetData(ADC_CH_2_PA1);
     
-    bat_voltage = ((ADCConvertedValue*2048)/0xfff);// VREFBUF_OUT 2.048
+    bat_voltage = ((ADCConvertedValue*2048)/0xfff);//ref=VREFBUF_OUT 2.048
     return bat_voltage;
 }
 
@@ -107,8 +113,8 @@ uint16_t get_case_charge_current(void)
     uint16_t bat_voltage;
     ADCConvertedValue = ADC_GetData(ADC_CH_1_PA0);
     
-    bat_voltage = ((ADCConvertedValue*3300)/0xfff);//ref=3.0V *1000
-    return bat_voltage;
+    bat_voltage = ((ADCConvertedValue*2048)/0xfff);//ref=VREFBUF_OUT 2.048
+    return bat_voltage;//unit 1200 mV
 }
 
 uint16_t get_case_boost_voltage(void)
@@ -117,7 +123,7 @@ uint16_t get_case_boost_voltage(void)
     uint16_t bat_voltage;
     ADCConvertedValue = ADC_GetData(ADC_CH_3_PA2);
     
-    bat_voltage = ((ADCConvertedValue*3300)/0xfff);//ref=3.0V *1000
+    bat_voltage = ((ADCConvertedValue*2048)/0xfff);//ref=VREFBUF_OUT 2.048
     return bat_voltage;
 }
 
