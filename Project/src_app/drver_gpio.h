@@ -9,7 +9,7 @@ extern "C" {
 
 //GPIOA
 #define DEAD_CASE_L_PORT        GPIOA//
-#define DEAD_CASE_L_PIN         GPIO_PIN_0
+#define DEAD_CASE_L_PIN         GPIO_PIN_0// LDO en
 #define AD_BATTERY_DIV_PORT     GPIOA//
 #define AD_BATTERY_DIV_PIN      GPIO_PIN_1
 #define AD_BOOST_DIV_PORT       GPIOA
@@ -59,7 +59,7 @@ extern "C" {
 #define I2C_AUTH_SDA_PORT       GPIOB
 #define I2C_AUTH_SDA_PIN        GPIO_PIN_7
 #define CHG_DISABLE_PORT        GPIOB
-#define CHG_DISABLE_PIN         GPIO_PIN_9
+#define CHG_DISABLE_PIN         GPIO_PIN_9//高电平使能充电，低电平不使能充电
 #define UART_MCU2BUD_LEFT_PORT  GPIOB
 #define UART_MCU2BUD_LEFT_PIN   GPIO_PIN_10
 #define UART_BUD2MCU_LEFT_PORT  GPIOB
@@ -76,6 +76,8 @@ extern "C" {
 //GPIOC
 #define BUD_EN_RIGHT_PORT       GPIOC
 #define BUD_EN_RIGHT_PIN        GPIO_PIN_13
+#define TEST_LED_GREEN_PORT     GPIOC
+#define TEST_LED_GREEN_PIN      GPIO_PIN_13
 #define BUTTON_PORT             GPIOC
 #define BUTTON_PIN              GPIO_PIN_14
 #define LED_BLUE_PORT           GPIOC
@@ -104,7 +106,24 @@ uint8_t get_key(void);
 uint8_t get_lid(void);
 void led_blink(void);
 void bat_charge_en(void);
+void bat_charge_dis(void);
 uint8_t get_charging(void);
+void boost_en(void);
+void boost_dis(void);
+void ldo_en(void);
+void ldo_dis(void);
+void bud_uart_left_en(void);
+void bud_uart_left_dis(void);
+void bud_uart_right_en(void);
+void bud_uart_right_dis(void);
+void bud_prechg_left_en(void);
+void bud_prechg_left_dis(void);
+void bud_prechg_right_en(void);
+void bud_prechg_right_dis(void);
+void bud_boost_left_en(void);
+void bud_boost_left_dis(void);   
+void bud_boost_right_en(void);
+void bud_boost_right_dis(void);
 
 #ifdef __cplusplus
 }

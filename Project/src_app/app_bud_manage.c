@@ -94,6 +94,34 @@ void bud_wakeup(uint8_t bud)
     }
 }
 
+
+void case_sleep(void)
+{
+    RCC_EnableAPB1PeriphClk(RCC_APB1_PERIPH_PWR, ENABLE);
+    adc_deinit();
+    USART_DeInit(USART_budL);
+    USART_DeInit(USART_budR);
+    USART_DeInit(USART_debug);
+    gpio_sleep();
+    PWR_EnterSTOP2Mode(PWR_STOPENTRY_WFI,PWR_CTRL3_RAM1RET|PWR_CTRL3_RAM2RET);//STOP2 自动关闭休眠模块
+}
+
+void case_wake_up(void)
+{
+    gpio_wake_up();
+    adc_init();
+}
+
+void power_manage(void)
+{
+    if(bud_flag[BUD_ID_LFET]&BUD_FLAG_CASE_SLEEP)
+    {
+        bud_flag[BUD_ID_LFET] &= ~BUD_FLAG_WAIT_RX;
+        //case_sleep();        
+        case_wake_up();
+    }
+}
+
 void bud_sleep(uint8_t bud)
 {
     gpio_off(BOOST_EN_LEFT_PORT,BOOST_EN_LEFT_PIN);//boost en loadswitch
@@ -219,6 +247,17 @@ void bud_manage(void)
     bud_flag_handler(BUD_ID_RIGHT);
 }
 
+void sleep_test(void)
+{
+    while(1)
+    {
+        gpio_on(TEST_LED_GREEN_PORT,TEST_LED_GREEN_PIN);
+        case_sleep();
+        gpio_off(TEST_LED_GREEN_PORT,TEST_LED_GREEN_PIN);
+    }
+
+}
+
 void bud_manage_test(void)    
 {
     bud_state[BUD_ID_LFET] = bud_state_wakeup;
@@ -229,6 +268,8 @@ void bud_manage_test(void)
     uint8_t str[]={0xFF,0xBC,0x00,0x09,0x7E,0x5E,0x00,0x03,0x9F};
     uint16_t led_cont=0;
     bat_charge_en();
+    
+    gpio_on(DEAD_CASE_L_PORT,DEAD_CASE_L_PIN);//LDO 量产删除
     while(1)
     {
         led_cont++;
@@ -255,8 +296,9 @@ void bud_manage_test(void)
             gpio_off(LED_GREEN_PORT,LED_GREEN_PIN);
         }
         delay_ms(200);
-        bud_manage();
+        //bud_manage();
         key_check();
         lid_check();
+        get_charging();
     }
 }

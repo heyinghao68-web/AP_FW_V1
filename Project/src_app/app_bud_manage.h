@@ -17,6 +17,8 @@ extern "C" {
 #define BUD_EVEN_FLAG_NONE          0x0000000
 #define BUD_FLAG_WAIT_RX            0x0000001
 #define BUD_FLAG_GET_BUD_INFO       0x0000002
+#define BUD_FLAG_BUD_SLEEP          0x0000004
+#define BUD_FLAG_CASE_SLEEP         0x0000010
 
 #define BUD_FLAG_B1_POS             21
 #define BUD_FLAG_B1_PAIRING         0x01//手机进行配对中1，手机没有在进行配对0，两个耳机分别进行，先进行主机配对再进行从机配对，已确认
@@ -54,6 +56,8 @@ void bud_manage_test(void);
 void bud_flag_handler(uint8_t bud);
 void key_check(void);
 void lid_check(void);
+void case_sleep(void);
+void sleep_test(void);
 
 
 #ifdef __cplusplus
