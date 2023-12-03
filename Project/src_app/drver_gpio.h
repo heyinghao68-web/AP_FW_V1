@@ -93,6 +93,8 @@ extern "C" {
 #define charg_status_no_charging    0
 #define charg_status_charging       1
 #define charg_status_charge_full    2
+#define lid_open                    1
+#define lid_close                   0
 
 void gpio_init(void);
 void gpio_test(void);

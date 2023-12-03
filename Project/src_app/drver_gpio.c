@@ -280,6 +280,11 @@ uint8_t get_lid(void)//1 open ,0 close
     return gpio_read(LID_DETECT_PORT,LID_DETECT_PIN);
 }
 
+uint8_t get_5V(void)//1 open ,0 close
+{
+    return gpio_read(LID_DETECT_PORT,LID_DETECT_PIN);
+}
+
 void bat_charge_en(void)
 {
     GPIO_InitType GPIO_InitStructure;
