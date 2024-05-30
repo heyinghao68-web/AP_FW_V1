@@ -296,7 +296,7 @@ void bud_manage_test(void)
             gpio_off(LED_GREEN_PORT,LED_GREEN_PIN);
         }
         delay_ms(200);
-        //bud_manage();
+        // bud_manage();
         key_check();
         lid_check();
         get_charging();
