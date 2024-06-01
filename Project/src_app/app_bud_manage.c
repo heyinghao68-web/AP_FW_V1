@@ -103,6 +103,7 @@ void case_sleep(void)
     USART_DeInit(USART_budR);
     USART_DeInit(USART_debug);
     gpio_sleep();
+    Exti_Pin_Config();//测试
     PWR_EnterSTOP2Mode(PWR_STOPENTRY_WFI,PWR_CTRL3_RAM1RET|PWR_CTRL3_RAM2RET);//STOP2 自动关闭休眠模块
 }
 
@@ -132,9 +133,9 @@ void bud_state_manage(uint8_t bud)
     switch(bud_state[bud])
     {
         case bud_state_sleep:
-//            bud_sleep(bud);
-//            delay_ms(1000);
-//            *p_bud_state = bud_state_wakeup;
+        //    bud_sleep(bud);
+        //    delay_ms(1000);
+        //    *p_bud_state = bud_state_wakeup;
             break;
         case bud_state_wakeup:
             bud_wakeup(bud);

@@ -435,6 +435,55 @@ void debugtobudLR(void)
     }
 }
 
+
+void send_lid_open_event_to_buds(void)
+{	
+	// bud_wakeup(BUD_ID_LFET);
+	bud_cmd_tx(BUD_ID_LFET, cmd_5E_ping);
+	bud_cmd_rx(BUD_ID_LFET);
+	bud_cmd_tx(BUD_ID_LFET, cmd_64_case_ver);
+	bud_cmd_rx(BUD_ID_LFET);
+	// bud_cmd_tx(BUD_ID_LFET, cmd_96_sn);
+	// bud_cmd_rx(BUD_ID_LFET);	
+	bud_cmd_tx(BUD_ID_LFET, cmd_54_bat);
+	bud_cmd_rx(BUD_ID_LFET);
+	bud_cmd_tx(BUD_ID_LFET, cmd_56_case_lid);
+	bud_cmd_rx(BUD_ID_LFET);
+	bud_cmd_tx(BUD_ID_LFET, cmd_52_wakeupble);
+	bud_cmd_rx(BUD_ID_LFET);	
+
+	bud_cmd_tx(BUD_ID_LFET, cmd_56_case_lid);
+	bud_cmd_rx(BUD_ID_LFET);
+	
+	// bud_wakeup(BUD_ID_RIGHT);
+    delay_ms(10);
+	bud_cmd_tx(BUD_ID_LFET, cmd_5E_ping);
+	bud_cmd_rx(BUD_ID_LFET);
+    delay_ms(10);
+
+	bud_cmd_tx(BUD_ID_RIGHT, cmd_64_case_ver);
+	bud_cmd_rx(BUD_ID_RIGHT);
+	delay_ms(10);
+
+    // bud_cmd_tx(BUD_ID_LFET, cmd_96_sn);
+	// bud_cmd_rx(BUD_ID_LFET);	
+	bud_cmd_tx(BUD_ID_RIGHT, cmd_54_bat);
+	bud_cmd_rx(BUD_ID_RIGHT);
+	delay_ms(10);
+
+    bud_cmd_tx(BUD_ID_RIGHT, cmd_56_case_lid);
+	bud_cmd_rx(BUD_ID_RIGHT);
+	delay_ms(10);
+
+    bud_cmd_tx(BUD_ID_RIGHT, cmd_52_wakeupble);
+	bud_cmd_rx(BUD_ID_RIGHT);	
+    delay_ms(10);
+
+    bud_cmd_tx(BUD_ID_RIGHT, cmd_56_case_lid);
+	bud_cmd_rx(BUD_ID_RIGHT);
+    delay_ms(10);
+}
+
 void bud_cmd_test(void)
 {
     uint8_t test_str[]={0xFF, 0xBC, 0x00, 0x09, 0x02, 0x5E, 0x00, 0x03 ,0xB6 };
@@ -447,7 +496,7 @@ void bud_cmd_test(void)
     bud_wakeup(BUD_ID_RIGHT);
 //    debugtobudL();
 //    debugtobudR();
-    debugtobudLR();
+    // debugtobudLR();
     // while(1)
     // {
     //     delay_ms(500);
@@ -460,32 +509,56 @@ void bud_cmd_test(void)
     //     bud_cmd_rx(BUD_ID_LFET);
     // }
 
+    // //测试IO 
     // while(1)
     // {
-    //     // boost_en();
     //     delay_ms(1000);
+    //     boost_en();
     //     gpio_on(BOOST_EN_PORT,BOOST_EN_PIN);//BOOST 5V
     //     delay_ms(1000);
     //     gpio_off(BOOST_EN_PORT,BOOST_EN_PIN);//BOOST 5V
-        
     // }
 
-    while(1)
+    //全部初始化+拉高
+    ldo_en();
+    boost_en();   
+    // boost_dis(); 
+    bud_boost_right_en();
+    // bud_prechg_right_en();
+    bud_prechg_right_dis();
+    bud_uart_right_dis();
+
+    bud_boost_left_en();
+    // bud_prechg_left_en();
+    bud_prechg_left_dis();
+    bud_uart_left_dis();
+    
+    // while(1)//心跳
+    // {        
+    //     delay_ms(500);
+
+    //     gpio_on(DEAD_CASE_L_PORT,DEAD_CASE_L_PIN);//LDO
+    //     gpio_on(BOOST_EN_PORT,BOOST_EN_PIN);//BOOST 5V
+    //     gpio_on(BOOST_EN_RIGHT_PORT,BOOST_EN_RIGHT_PIN);//boost en loadswitch
+    //     gpio_on(BUD_PRECHG_RIGHT_PORT,BUD_PRECHG_RIGHT_PIN);//pre charge
+    //     gpio_on(BUD_EN_RIGHT_PORT,BUD_EN_RIGHT_PIN);//bud en
+    //     bud_cmd_tx(BUD_ID_RIGHT,cmd_5E_ping);
+    //     bud_cmd_rx(BUD_ID_RIGHT);
+    // }
+
+    // bud_state[BUD_ID_LFET] = bud_state_wakeup;
+    // bud_state[BUD_ID_RIGHT] = bud_state_wakeup;
+    while(1)//开盖
     {        
-        ldo_en();
-        delay_ms(500);
-        gpio_on(DEAD_CASE_L_PORT,DEAD_CASE_L_PIN);//LDO
-        boost_en();
-        gpio_on(BOOST_EN_PORT,BOOST_EN_PIN);//BOOST 5V
-        bud_boost_right_en();
-        gpio_on(BOOST_EN_RIGHT_PORT,BOOST_EN_RIGHT_PIN);//boost en loadswitch
-        bud_prechg_right_en();
-        gpio_on(BUD_PRECHG_RIGHT_PORT,BUD_PRECHG_RIGHT_PIN);//pre charge
-        bud_uart_right_dis();
-        gpio_on(BUD_EN_RIGHT_PORT,BUD_EN_RIGHT_PIN);//bud en
-        bud_cmd_tx(BUD_ID_RIGHT,cmd_5E_ping);
-        bud_cmd_rx(BUD_ID_RIGHT);
+        // delay_ms(10);
+
+        // bud_manage();
+        send_lid_open_event_to_buds();
     }
+
+
+
+
     while(1)
     {//充电
         lightning_en_cmd(ACC1_ID0_PORT,ACC1_ID0_PIN);
