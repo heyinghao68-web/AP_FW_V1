@@ -97,14 +97,16 @@ void bud_wakeup(uint8_t bud)
 
 void case_sleep(void)
 {
-    RCC_EnableAPB1PeriphClk(RCC_APB1_PERIPH_PWR, ENABLE);
+    // RCC_EnableAPB1PeriphClk(RCC_APB1_PERIPH_PWR, ENABLE);
     adc_deinit();
     USART_DeInit(USART_budL);
     USART_DeInit(USART_budR);
     USART_DeInit(USART_debug);
-    gpio_sleep();
+    // gpio_sleep();//降低功耗
     Exti_Pin_Config();//测试
-    PWR_EnterSTOP2Mode(PWR_STOPENTRY_WFI,PWR_CTRL3_RAM1RET|PWR_CTRL3_RAM2RET);//STOP2 自动关闭休眠模块
+    // IntInit();//重新设置中断
+    // PWR_EnterSTOP2Mode(PWR_STOPENTRY_WFI,PWR_CTRL3_RAM1RET|PWR_CTRL3_RAM2RET);//STOP2 自动关闭休眠模块
+     PWR_EnterSTOP2Mode(PWR_STOPENTRY_WFI,PWR_CTRL3_RAM1RET);//STOP2 自动关闭休眠模块
 }
 
 void case_wake_up(void)
@@ -248,12 +250,44 @@ void bud_manage(void)
     bud_flag_handler(BUD_ID_RIGHT);
 }
 
+
+#define SRAM2_START_ADDR   0x20004000
+#define SRAM2_SIZE         (1024*8)
+
+void SRAM2_Reset(void)
+{
+    uint8_t* p_sram2=(uint8_t*)SRAM2_START_ADDR;
+    uint32_t i =0;
+    for(i=0;i<SRAM2_SIZE;i++)
+    {
+        *(p_sram2+i) = 0;
+    }
+}
+
 void sleep_test(void)
 {
+    // case_sleep();
+    // return;
+    DBG_ConfigPeriph(DBG_STOP, ENABLE);
     while(1)
     {
         gpio_on(TEST_LED_GREEN_PORT,TEST_LED_GREEN_PIN);
         case_sleep();
+
+        SRAM2_Reset();
+    //    /*multiply System Clock Frequency*/
+    //    SetSysClockToPLL(SystemCoreClock,SYSCLK_PLLSRC_HSE_PLLDIV2);
+
+    // gpio_init();
+    // Set_System();
+
+        delay_ms(1000);
+        delay_ms(1000);
+        // delay_ms(1000);
+        // delay_ms(1000);
+        // delay_ms(1000);
+        // delay_ms(1000);
+        delay_ms(1000);
         gpio_off(TEST_LED_GREEN_PORT,TEST_LED_GREEN_PIN);
     }
 

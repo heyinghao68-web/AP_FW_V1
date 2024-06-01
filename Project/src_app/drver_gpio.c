@@ -160,7 +160,7 @@ void gpio_init(void)
     GPIO_InitStructure.GPIO_Mode  = GPIO_Mode_Analog;
     GPIO_InitPeripheral(I2C_AUTH_PWR_PORT, &GPIO_InitStructure);
     
-    led_blink();
+    // led_blink();
 }
 
 void gpio_all_pin_analog(void)
@@ -264,9 +264,9 @@ void EXTI0_IRQHandler(void)
  
 void EXTI15_10_IRQHandler(void)
 {
-    if (EXTI_GetITStatus(EXTI_LINE11) != RESET)
+    if (EXTI_GetITStatus(EXTI_LINE14) != RESET)
     {
-		EXTI_ClrITPendBit(EXTI_LINE11);
+		EXTI_ClrITPendBit(EXTI_LINE14);
 		//printf("EXTI_LINE11\r\n");
     }
 	else if (EXTI_GetITStatus(EXTI_LINE13) != RESET)
@@ -283,58 +283,59 @@ void Exti_Pin_Config(void)//测试 -- 电平唤醒
 	GPIO_InitType GPIO_InitStructure;
 	GPIO_InitStruct(&GPIO_InitStructure);
 	
-	RCC_EnableAPB2PeriphClk(RCC_APB2_PERIPH_GPIOA | RCC_APB2_PERIPH_AFIO, ENABLE);
-	RCC_EnableAPB2PeriphClk(RCC_APB2_PERIPH_GPIOB | RCC_APB2_PERIPH_AFIO, ENABLE);
+	// RCC_EnableAPB2PeriphClk(RCC_APB2_PERIPH_GPIOA | RCC_APB2_PERIPH_AFIO, ENABLE);
+	// RCC_EnableAPB2PeriphClk(RCC_APB2_PERIPH_GPIOB | RCC_APB2_PERIPH_AFIO, ENABLE);
 	RCC_EnableAPB2PeriphClk(RCC_APB2_PERIPH_GPIOC | RCC_APB2_PERIPH_AFIO, ENABLE);
 	
-	GPIO_InitStructure.Pin        = GPIO_PIN_0;
-	GPIO_InitStructure.GPIO_Pull  = GPIO_Pull_Up;
-	GPIO_InitStructure.GPIO_Mode  = GPIO_Mode_Input;
-	GPIO_InitPeripheral(GPIOA, &GPIO_InitStructure);
+	// GPIO_InitStructure.Pin        = GPIO_PIN_0;
+	// GPIO_InitStructure.GPIO_Pull  = GPIO_Pull_Up;
+	// GPIO_InitStructure.GPIO_Mode  = GPIO_Mode_Input;
+	// GPIO_InitPeripheral(GPIOA, &GPIO_InitStructure);
  
-	GPIO_InitStructure.Pin        = GPIO_PIN_7;
-	GPIO_InitStructure.GPIO_Pull  = GPIO_Pull_Up;
-	GPIO_InitStructure.GPIO_Mode  = GPIO_Mode_Input;
-	GPIO_InitPeripheral(GPIOA, &GPIO_InitStructure);
+	// GPIO_InitStructure.Pin        = GPIO_PIN_7;
+	// GPIO_InitStructure.GPIO_Pull  = GPIO_Pull_Up;
+	// GPIO_InitStructure.GPIO_Mode  = GPIO_Mode_Input;
+	// GPIO_InitPeripheral(GPIOA, &GPIO_InitStructure);
 	
-	GPIO_InitStructure.Pin        = GPIO_PIN_8;
-	GPIO_InitStructure.GPIO_Pull  = GPIO_Pull_Up;
-	GPIO_InitStructure.GPIO_Mode  = GPIO_Mode_Input;
-	GPIO_InitPeripheral(GPIOA, &GPIO_InitStructure);
+	// GPIO_InitStructure.Pin        = GPIO_PIN_8;
+	// GPIO_InitStructure.GPIO_Pull  = GPIO_Pull_Up;
+	// GPIO_InitStructure.GPIO_Mode  = GPIO_Mode_Input;
+	// GPIO_InitPeripheral(GPIOA, &GPIO_InitStructure);
 	
-	GPIO_InitStructure.Pin        = GPIO_PIN_11;
-	GPIO_InitStructure.GPIO_Pull    = GPIO_Pull_Up;
-	GPIO_InitStructure.GPIO_Mode  = GPIO_Mode_Input;
-	GPIO_InitPeripheral(GPIOB, &GPIO_InitStructure);
+	// GPIO_InitStructure.Pin        = GPIO_PIN_11;
+	// GPIO_InitStructure.GPIO_Pull    = GPIO_Pull_Up;
+	// GPIO_InitStructure.GPIO_Mode  = GPIO_Mode_Input;
+	// GPIO_InitPeripheral(GPIOB, &GPIO_InitStructure);
 	
 	GPIO_InitStructure.Pin        = GPIO_PIN_14;
 	GPIO_InitStructure.GPIO_Pull    = GPIO_Pull_Up;
 	GPIO_InitStructure.GPIO_Mode  = GPIO_Mode_Input;
 	GPIO_InitPeripheral(GPIOC, &GPIO_InitStructure);
  
-	GPIO_ConfigEXTILine(GPIOA_PORT_SOURCE, GPIO_PIN_SOURCE0);
-	GPIO_ConfigEXTILine(GPIOA_PORT_SOURCE, GPIO_PIN_SOURCE7);
-	GPIO_ConfigEXTILine(GPIOA_PORT_SOURCE, GPIO_PIN_SOURCE8);
-	GPIO_ConfigEXTILine(GPIOB_PORT_SOURCE, GPIO_PIN_SOURCE11);
-	GPIO_ConfigEXTILine(GPIOC_PORT_SOURCE, GPIO_PIN_SOURCE13);
+	// GPIO_ConfigEXTILine(GPIOA_PORT_SOURCE, GPIO_PIN_SOURCE0);
+	// GPIO_ConfigEXTILine(GPIOA_PORT_SOURCE, GPIO_PIN_SOURCE7);
+	// GPIO_ConfigEXTILine(GPIOA_PORT_SOURCE, GPIO_PIN_SOURCE8);
+	// GPIO_ConfigEXTILine(GPIOB_PORT_SOURCE, GPIO_PIN_SOURCE11);
+	GPIO_ConfigEXTILine(GPIOC_PORT_SOURCE, GPIO_PIN_SOURCE14);
  
-    EXTI_InitStructure.EXTI_Line = EXTI_LINE0 | EXTI_LINE7 | EXTI_LINE8 | EXTI_LINE11 | EXTI_LINE14;
+    // EXTI_InitStructure.EXTI_Line = EXTI_LINE0 | EXTI_LINE7 | EXTI_LINE8 | EXTI_LINE11 | EXTI_LINE14;
+    EXTI_InitStructure.EXTI_Line =  EXTI_LINE14;
     EXTI_InitStructure.EXTI_Mode = EXTI_Mode_Interrupt;
-    EXTI_InitStructure.EXTI_Trigger = EXTI_Trigger_Rising_Falling;
+    EXTI_InitStructure.EXTI_Trigger = EXTI_Trigger_Falling;
     EXTI_InitStructure.EXTI_LineCmd = ENABLE;
     EXTI_InitPeripheral(&EXTI_InitStructure);
  
-    NVIC_InitStructure.NVIC_IRQChannel                   = EXTI0_IRQn;
-    NVIC_InitStructure.NVIC_IRQChannelPreemptionPriority = 0x01;
-    NVIC_InitStructure.NVIC_IRQChannelSubPriority        = 0x0D;
-    NVIC_InitStructure.NVIC_IRQChannelCmd                = ENABLE;
-    NVIC_Init(&NVIC_InitStructure);
+    // NVIC_InitStructure.NVIC_IRQChannel                   = EXTI0_IRQn;
+    // NVIC_InitStructure.NVIC_IRQChannelPreemptionPriority = 0x01;
+    // NVIC_InitStructure.NVIC_IRQChannelSubPriority        = 0x0D;
+    // NVIC_InitStructure.NVIC_IRQChannelCmd                = ENABLE;
+    // NVIC_Init(&NVIC_InitStructure);
 	
-	NVIC_InitStructure.NVIC_IRQChannel                   = EXTI9_5_IRQn;
-	NVIC_InitStructure.NVIC_IRQChannelPreemptionPriority = 0x02;
-	NVIC_InitStructure.NVIC_IRQChannelSubPriority        = 0x0D;
-	NVIC_InitStructure.NVIC_IRQChannelCmd                = ENABLE;
-	NVIC_Init(&NVIC_InitStructure);
+	// NVIC_InitStructure.NVIC_IRQChannel                   = EXTI9_5_IRQn;
+	// NVIC_InitStructure.NVIC_IRQChannelPreemptionPriority = 0x02;
+	// NVIC_InitStructure.NVIC_IRQChannelSubPriority        = 0x0D;
+	// NVIC_InitStructure.NVIC_IRQChannelCmd                = ENABLE;
+	// NVIC_Init(&NVIC_InitStructure);
 	
 	NVIC_InitStructure.NVIC_IRQChannel                   = EXTI15_10_IRQn;
 	NVIC_InitStructure.NVIC_IRQChannelPreemptionPriority = 0x03;
@@ -342,7 +343,8 @@ void Exti_Pin_Config(void)//测试 -- 电平唤醒
 	NVIC_InitStructure.NVIC_IRQChannelCmd                = ENABLE;
 	NVIC_Init(&NVIC_InitStructure);
 	
-	EXTI_ClrStatusFlag(EXTI_LINE0 | EXTI_LINE7 | EXTI_LINE8 | EXTI_LINE11 | EXTI_LINE14);
+	// EXTI_ClrStatusFlag(EXTI_LINE0 | EXTI_LINE7 | EXTI_LINE8 | EXTI_LINE11 | EXTI_LINE14);
+	EXTI_ClrStatusFlag(EXTI_LINE14);
 }
 
 void gpio_wake_up(void)

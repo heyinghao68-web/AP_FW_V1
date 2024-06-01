@@ -54,7 +54,7 @@ void KeyInputExtiInit(GPIO_Module* GPIOx, uint16_t Pin)
     /*Configure key EXTI line*/
     EXTI_InitStructure.EXTI_Line    = KEY_INPUT_EXTI_LINE;
     EXTI_InitStructure.EXTI_Mode    = EXTI_Mode_Interrupt;
-    EXTI_InitStructure.EXTI_Trigger = EXTI_Trigger_Falling; // EXTI_Trigger_Rising;
+    EXTI_InitStructure.EXTI_Trigger = EXTI_Trigger_Falling; // EXTI_Trigger_Rising; //注意 EXTI_Trigger_Rising_Falling
     EXTI_InitStructure.EXTI_LineCmd = ENABLE;
     EXTI_InitPeripheral(&EXTI_InitStructure);
 
@@ -130,10 +130,10 @@ void RTC_init(void)
     EXTI_ClrITPendBit(EXTI_LINE20);
     EXTI20_RTCWKUP_Configuration(ENABLE);
     /* Enable the RTC Wakeup Interrupt */
-    RTC_ClrIntPendingBit(RTC_INT_WUT);
-    RTC_ConfigInt(RTC_INT_WUT, ENABLE);
-    RTC_EnableWakeUp(ENABLE);
-    DBG_ConfigPeriph(DBG_STOP, ENABLE);
+    // RTC_ClrIntPendingBit(RTC_INT_WUT);
+    // RTC_ConfigInt(RTC_INT_WUT, ENABLE);
+    // RTC_EnableWakeUp(ENABLE);
+    // DBG_ConfigPeriph(DBG_STOP, ENABLE);
 }
 
 /**
