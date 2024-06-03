@@ -142,7 +142,8 @@ ErrorStatus RTC_AlarmRegulate(uint32_t RTC_Alarm)
     /* Set the Alarm X */
     RTC_AlarmStructure.DateWeekValue = 0x31;
     RTC_AlarmStructure.DateWeekMode = RTC_AlarmDefault.DateWeekMode;
-    RTC_AlarmStructure.AlarmMask = RTC_ALARMMASK_WEEKDAY | RTC_ALARMMASK_HOURS | RTC_ALARMMASK_MINUTES;
+    //RTC_AlarmStructure.AlarmMask = RTC_ALARMMASK_WEEKDAY | RTC_ALARMMASK_HOURS | RTC_ALARMMASK_MINUTES;//只会在分钟触发
+		RTC_AlarmStructure.AlarmMask = RTC_ALARMMASK_ALL;
     /* Configure the RTC Alarm A register */
     RTC_SetAlarm(RTC_FORMAT_BIN, RTC_Alarm, &RTC_AlarmStructure);
     log_info("\n\r>> !! RTC Set Alarm_X success. !! <<\n\r");

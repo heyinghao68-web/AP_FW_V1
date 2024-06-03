@@ -78,62 +78,108 @@ void EXTI9_5_IRQHandler(void)
     }
 }
 
+// void RTC_init(void)
+// {
+// //    LEDInit(LED1_PORT,LED1_PIN);
+// //    LEDOff(LED1_PORT,LED1_PIN);
+// //    LEDInit(LED2_PORT,LED2_PIN);
+// //    LEDOff(LED2_PORT,LED2_PIN);
+// //    LEDInit(LED3_PORT,LED3_PIN);
+// //    LEDOff(LED3_PORT,LED3_PIN);
+    
+//     /* Initialize USART,TX: PC10 RX: PC11*/
+//     log_init();
+//     log_info("\r\n RTC Init \r\n");
+//     /* RTC date time alarm default value*/
+//     RTC_DateAndTimeDefaultVale();
+//     /* Enable the PWR clock */
+//     RCC_EnableAPB1PeriphClk(RCC_APB1_PERIPH_PWR, ENABLE);
+//     /* Allow access to RTC */
+//     PWR_BackupAccessEnable(ENABLE);
+//     //if (USER_WRITE_BKP_DAT1_DATA != BKP_ReadBkpData(BKP_DAT1) )
+//     {
+//         BKP_ReadBkpData(BKP_DAT1);
+//         /* RTC clock source select */
+//         //if(SUCCESS==RTC_CLKSourceConfig(RTC_CLK_SRC_TYPE_LSI, true))
+//         {
+//            RTC_CLKSourceConfig(RTC_CLK_SRC_TYPE_LSI, true);
+//            RTC_PrescalerConfig();
+//            /* Adjust time by values entered by the user on the hyperterminal */
+//            RTC_DateRegulate();
+//            RTC_TimeRegulate();
+//            /* wake up clock select */
+//            //RTC_ConfigWakeUpClock(RTC_WKUPCLK_RTCCLK_DIV16);// 1=488us
+//            RTC_ConfigWakeUpClock(RTC_WKUPCLK_CK_SPRE_17BITS);// CK_SPRE 1=1s
+//            /* wake up timer value */
+//            RTC_SetWakeUpCounter(0);//interrupt time = RTC_WakeUpCounter + 1
+//            BKP_WriteBkpData(BKP_DAT1, USER_WRITE_BKP_DAT1_DATA);
+            
+            
+            
+//            /* ALRMASS Value(128) = 500ms / (1 / (32768/128)) */
+//            //RTC_AlarmRegulate(RTC_A_ALARM);
+//            RTC_ConfigAlarmSubSecond(RTC_A_ALARM, 128, RTC_SUBS_MASK_SS14_7);
+            
+//            log_info("\r\n RTC Init Success\r\n");
+//         }
+//     }
+    
+//     RTC_ClrIntPendingBit(RTC_INT_ALRA);
+//     EXTI18_RTCAlarm_Configuration(ENABLE);
+    
+//     EXTI_ClrITPendBit(EXTI_LINE20);
+//     EXTI20_RTCWKUP_Configuration(ENABLE);
+//     /* Enable the RTC Wakeup Interrupt */
+//     // RTC_ClrIntPendingBit(RTC_INT_WUT);
+//     // RTC_ConfigInt(RTC_INT_WUT, ENABLE);
+//     // RTC_EnableWakeUp(ENABLE);
+//     // DBG_ConfigPeriph(DBG_STOP, ENABLE);
+// }
+
+
 void RTC_init(void)
 {
-//    LEDInit(LED1_PORT,LED1_PIN);
-//    LEDOff(LED1_PORT,LED1_PIN);
-//    LEDInit(LED2_PORT,LED2_PIN);
-//    LEDOff(LED2_PORT,LED2_PIN);
-//    LEDInit(LED3_PORT,LED3_PIN);
-//    LEDOff(LED3_PORT,LED3_PIN);
-    
+    /*!< At this stage the microcontroller clock setting is already configured,
+         this is done through SystemInit() function which is called from startup
+         file (startup_n32l40x_xx.s) before to branch to application main.
+         To reconfigure the default setting of SystemInit() function, refer to
+         system_n32l40x.c file
+       */
+    /* Initialize LEDs on n32l40x-EVAL board */
+
     /* Initialize USART,TX: PC10 RX: PC11*/
     log_init();
-    log_info("\r\n RTC Init \r\n");
+    log_info("RTC Init");
     /* RTC date time alarm default value*/
     RTC_DateAndTimeDefaultVale();
-    /* Enable the PWR clock */
+
+    /* RTC clock source select 1:HSE/128 2:LSE 3:LSI*/
+    //RTC_CLKSourceConfig(3, 0, 1);
+    RTC_CLKSourceConfig(RTC_CLK_SRC_TYPE_LSI, true);
+    RTC_PrescalerConfig();
+    log_info("\r\n RTC configured....");
+
+    /* Adjust time by values entered by the user on the hyperterminal */
+    RTC_DateRegulate();
+    RTC_TimeRegulate();
+    /* wake up clock select */
+    //WakeUpClockSelect(2);// 40KHZ/8
+    RTC_ConfigWakeUpClock(RTC_WKUPCLK_RTCCLK_DIV8);
+
+    /* wake up timer value */
+    //500 -- 100ms
+    //500*2.5 = 1250 -- 250ms 定时中断
+    RTC_SetWakeUpCounter(1250);// (499 + 1) / (40KHZ/8) = 100ms 
+
+    /* Enable PWR clock */
     RCC_EnableAPB1PeriphClk(RCC_APB1_PERIPH_PWR, ENABLE);
-    /* Allow access to RTC */
-    PWR_BackupAccessEnable(ENABLE);
-    //if (USER_WRITE_BKP_DAT1_DATA != BKP_ReadBkpData(BKP_DAT1) )
-    {
-        BKP_ReadBkpData(BKP_DAT1);
-        /* RTC clock source select */
-        //if(SUCCESS==RTC_CLKSourceConfig(RTC_CLK_SRC_TYPE_LSI, true))
-        {
-           RTC_CLKSourceConfig(RTC_CLK_SRC_TYPE_LSI, true);
-           RTC_PrescalerConfig();
-           /* Adjust time by values entered by the user on the hyperterminal */
-           RTC_DateRegulate();
-           RTC_TimeRegulate();
-           /* wake up clock select */
-           //RTC_ConfigWakeUpClock(RTC_WKUPCLK_RTCCLK_DIV16);// 1=488us
-           RTC_ConfigWakeUpClock(RTC_WKUPCLK_CK_SPRE_17BITS);// CK_SPRE 1=1s
-           /* wake up timer value */
-           RTC_SetWakeUpCounter(0);//interrupt time = RTC_WakeUpCounter + 1
-           BKP_WriteBkpData(BKP_DAT1, USER_WRITE_BKP_DAT1_DATA);
-            
-            
-            
-           /* ALRMASS Value(128) = 500ms / (1 / (32768/128)) */
-           //RTC_AlarmRegulate(RTC_A_ALARM);
-           RTC_ConfigAlarmSubSecond(RTC_A_ALARM, 128, RTC_SUBS_MASK_SS14_7);
-            
-           log_info("\r\n RTC Init Success\r\n");
-        }
-    }
-    
-    RTC_ClrIntPendingBit(RTC_INT_ALRA);
-    EXTI18_RTCAlarm_Configuration(ENABLE);
-    
-    EXTI_ClrITPendBit(EXTI_LINE20);
+
+    DBG_ConfigPeriph(DBG_STOP, ENABLE);
+
     EXTI20_RTCWKUP_Configuration(ENABLE);
     /* Enable the RTC Wakeup Interrupt */
-    // RTC_ClrIntPendingBit(RTC_INT_WUT);
-    // RTC_ConfigInt(RTC_INT_WUT, ENABLE);
-    // RTC_EnableWakeUp(ENABLE);
-    // DBG_ConfigPeriph(DBG_STOP, ENABLE);
+    RTC_ConfigInt(RTC_INT_WUT, ENABLE);
+    RTC_EnableWakeUp(ENABLE);
 }
 
 /**
