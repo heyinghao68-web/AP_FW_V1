@@ -389,9 +389,9 @@ uint8_t get_lid(void)//1 open ,0 close
     return gpio_read(LID_DETECT_PORT,LID_DETECT_PIN);
 }
 
-uint8_t get_5V(void)//1 open ,0 close
+uint8_t get_5V(void)//1    5V plug in, 0 out 
 {
-    return gpio_read(LID_DETECT_PORT,LID_DETECT_PIN);
+    return gpio_read(CHG_PG_L_PORT,CHG_PG_L_PIN);
 }
 
 void bat_charge_en(void)
@@ -462,6 +462,7 @@ void boost_dis(void)
 
 void bud_uart_left_en(void)
 {
+#if 0
     GPIO_InitType GPIO_InitStructure;
     
     GPIO_InitStruct(&GPIO_InitStructure);
@@ -469,6 +470,16 @@ void bud_uart_left_en(void)
     GPIO_InitStructure.GPIO_Mode    = GPIO_Mode_Analog;//外部无下拉，上拉输出高
     GPIO_InitStructure.GPIO_Pull    = GPIO_Pull_Up;
     GPIO_InitPeripheral(BUD_EN_LEFT_PORT, &GPIO_InitStructure);
+#else
+    GPIO_InitType GPIO_InitStructure;
+
+    GPIO_InitStruct(&GPIO_InitStructure);
+    GPIO_InitStructure.Pin        = BUD_EN_LEFT_PIN;
+    GPIO_InitStructure.GPIO_Pull    = GPIO_Pull_Up;
+    GPIO_InitStructure.GPIO_Mode  = GPIO_Mode_Out_PP;
+    GPIO_InitPeripheral(BUD_EN_LEFT_PORT, &GPIO_InitStructure);
+    gpio_on(BUD_EN_LEFT_PORT,   BUD_EN_LEFT_PIN);
+#endif  
 }
 
 void bud_uart_left_dis(void)
@@ -484,6 +495,7 @@ void bud_uart_left_dis(void)
 
 void bud_uart_right_en(void)
 {    
+#if 0
     GPIO_InitType GPIO_InitStructure;
     
     GPIO_InitStruct(&GPIO_InitStructure);
@@ -491,6 +503,16 @@ void bud_uart_right_en(void)
     GPIO_InitStructure.GPIO_Mode    = GPIO_Mode_Analog;//外部无下拉，上拉输出高
     GPIO_InitStructure.GPIO_Pull    = GPIO_Pull_Up;
     GPIO_InitPeripheral(BUD_EN_RIGHT_PORT, &GPIO_InitStructure);
+#else
+    GPIO_InitType GPIO_InitStructure;
+
+    GPIO_InitStruct(&GPIO_InitStructure);
+    GPIO_InitStructure.Pin        = BUD_EN_RIGHT_PIN;
+    GPIO_InitStructure.GPIO_Pull    = GPIO_Pull_Up;
+    GPIO_InitStructure.GPIO_Mode    = GPIO_Mode_Out_PP;//外部无下拉，上拉输出高
+    GPIO_InitPeripheral(BUD_EN_RIGHT_PORT, &GPIO_InitStructure);    
+    gpio_on(BUD_EN_RIGHT_PORT,  BUD_EN_RIGHT_PIN);
+#endif  
 }
 void bud_uart_right_dis(void)
 {    
@@ -510,7 +532,7 @@ void bud_prechg_left_en(void)
     
     GPIO_InitStruct(&GPIO_InitStructure);
     GPIO_InitStructure.Pin        = BUD_PRECHG_LEFT_PIN;
-    GPIO_InitStructure.GPIO_Pull    = GPIO_No_Pull;
+    GPIO_InitStructure.GPIO_Pull    = GPIO_Pull_Up;         ///GPIO_No_Pull;
     GPIO_InitStructure.GPIO_Mode  = GPIO_Mode_Out_PP;
     GPIO_InitPeripheral(BUD_PRECHG_LEFT_PORT, &GPIO_InitStructure);
     gpio_on(BUD_PRECHG_LEFT_PORT,BUD_PRECHG_LEFT_PIN);
@@ -534,9 +556,9 @@ void bud_prechg_right_en(void)
     GPIO_InitStruct(&GPIO_InitStructure);
     GPIO_InitStructure.Pin        = BUD_PRECHG_RIGHT_PIN;
     GPIO_InitStructure.GPIO_Current = GPIO_DC_2mA;
-    GPIO_InitStructure.GPIO_Pull    = GPIO_No_Pull;
+    GPIO_InitStructure.GPIO_Pull    = GPIO_Pull_Up;         ///GPIO_No_Pull;
     GPIO_InitStructure.GPIO_Mode  = GPIO_Mode_Out_PP;
-    GPIO_InitPeripheral(BOOST_EN_PORT, &GPIO_InitStructure);
+    GPIO_InitPeripheral(BUD_PRECHG_RIGHT_PORT, &GPIO_InitStructure);
     gpio_on(BUD_PRECHG_RIGHT_PORT,BUD_PRECHG_RIGHT_PIN);
 }
 

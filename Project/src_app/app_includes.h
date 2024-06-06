@@ -27,6 +27,8 @@ extern "C" {
 #include "User_Delay_Config.h"
 #include "app_bud_manage.h"
 
+#include   "app_bud.h"
+
 #ifdef __cplusplus
 }
 #endif

@@ -46,28 +46,42 @@ void app_main(void)
     uart_budR_init();
     adc_init();
     IntInit();
+
     sprintf((char *)cmd_rx_buffer, "\nB235 HW EVT FW ver 1.7.5 Application\n");
     uart_debug_send(cmd_rx_buffer, strlen((char *)cmd_rx_buffer));
+
+    bud_init();
+
+    while (1)
+    {
+        bud_update_in_box_state(BUD_ID_LFET);
+        bud_update_in_box_state(BUD_ID_RIGHT);
+        delay_ms(500);
+    }
+    
 //    gpio_test();
 //    int_test();
 //    adc_test();
 //    USART_budL_test();
 //    USART_budR_test();
 //    USART_debug_test();
-    sleep_test();
+    //sleep_test();
     //  bud_manage_test();
-    bud_cmd_test();
-    while(1)
-    {
-        rx_len = uart_debug_receive_timeout(cmd_rx_buffer, sizeof(cmd_rx_buffer), 100);
-        if(rx_len)
-        {
-            rx_len_last= rx_len;
-            //            uart_debug_send("get:", sizeof("get:")-1);
-            //            uart_debug_send(test_str, rx_len);
-            //            uart_debug_send("\r\n", sizeof("\r\n")-1);
-            cmd_handler(cmd_rx_buffer, rx_len);
-            uart_debug_rx_flush();
-        }
-    }
+    // bud_cmd_test();
+    // while(1)
+    // {
+    //     rx_len = uart_debug_receive_timeout(cmd_rx_buffer, sizeof(cmd_rx_buffer), 100);
+    //     if(rx_len)
+    //     {
+    //         rx_len_last= rx_len;
+    //         //            uart_debug_send("get:", sizeof("get:")-1);
+    //         //            uart_debug_send(test_str, rx_len);
+    //         //            uart_debug_send("\r\n", sizeof("\r\n")-1);
+    //         cmd_handler(cmd_rx_buffer, rx_len);
+    //         uart_debug_rx_flush();
+    //     }
+    // }
+
+
+
 }

@@ -738,6 +738,11 @@
               <FileType>5</FileType>
               <FilePath>..\src_app\drver_interrupt.h</FilePath>
             </File>
+            <File>
+              <FileName>app_bud.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\src_app\app_bud.c</FilePath>
+            </File>
           </Files>
         </Group>
       </Groups>

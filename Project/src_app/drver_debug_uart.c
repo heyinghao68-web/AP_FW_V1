@@ -73,7 +73,17 @@ void uart_debug_close(void)
     USART_DeInit(USART_debug);
 }
 
+#if 1
+/* retarget the C library printf function to the USART */
+int fputc(int ch, FILE* f)
+{
+    USART_SendData(USART_debug, (uint8_t)ch);
+    while (USART_GetFlagStatus(USART_debug, USART_FLAG_TXDE) == RESET)
+        ;
 
+    return (ch);
+}
+#endif
 void uart_debug_send(uint8_t *p_buff, uint16_t length)
 {
     uint16_t i = 0;
