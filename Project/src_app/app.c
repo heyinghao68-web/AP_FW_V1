@@ -52,11 +52,12 @@ void app_main(void)
 
     bud_init();
 
+
     while (1)
     {
         bud_update_in_box_state(BUD_ID_LFET);
         bud_update_in_box_state(BUD_ID_RIGHT);
-        delay_ms(500);
+        // delay_ms(500);
     }
     
 //    gpio_test();

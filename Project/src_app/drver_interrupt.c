@@ -192,6 +192,7 @@ void RTC_WKUP_IRQHandler(void)
     if (RTC_GetITStatus(RTC_INT_WUT) != RESET)
     {
        RTC_ClrIntPendingBit(RTC_INT_WUT);
+       DEBUG_LOG("RTC wakeup");
     }
 }
 
@@ -240,11 +241,69 @@ void IWDG_Init(void)
     IWDG_Enable();
 }
 
+
+
+//-----------------------------------------------------------------------
+//按键消抖定时 10ms
+void TIM6_Configuration(void)
+{
+    //Configures the different system clocks.
+    /* PCLK1 = HCLK/4 */
+    ///RCC_ConfigPclk1(RCC_HCLK_DIV4);
+    /* TIM6 clock enable */
+    RCC_EnableAPB1PeriphClk(RCC_APB1_PERIPH_TIM6, ENABLE);
+
+
+    //Configure the nested vectored interrupt controller.
+    NVIC_InitType NVIC_InitStructure;
+    /* Enable the TIM2 global Interrupt */
+    NVIC_InitStructure.NVIC_IRQChannel                   = TIM6_IRQn;
+    NVIC_InitStructure.NVIC_IRQChannelPreemptionPriority = 0;
+    NVIC_InitStructure.NVIC_IRQChannelSubPriority        = 1;
+    NVIC_InitStructure.NVIC_IRQChannelCmd                = ENABLE;
+    NVIC_Init(&NVIC_InitStructure);
+
+
+    uint16_t PrescalerValue = 0;
+    TIM_TimeBaseInitType TIM_TimeBaseStructure;
+
+    /* Compute the prescaler value */
+    PrescalerValue = 9; //(uint16_t) (SystemCoreClock / 12000000) - 1;
+    /* Time base configuration */
+    TIM_InitTimBaseStruct(&TIM_TimeBaseStructure);
+    TIM_TimeBaseStructure.Period    = 32768;    ///32768---10ms,10_PrescalerValue
+    TIM_TimeBaseStructure.Prescaler = 0;
+    TIM_TimeBaseStructure.ClkDiv    = 0;
+    TIM_TimeBaseStructure.CntMode   = TIM_CNT_MODE_UP;
+
+    TIM_InitTimeBase(TIM6, &TIM_TimeBaseStructure);
+    /* Prescaler configuration */
+    TIM_ConfigPrescaler(TIM6, PrescalerValue, TIM_PSC_RELOAD_MODE_IMMEDIATE);
+    /* TIM6 enable update irq */
+    TIM_ConfigInt(TIM6, TIM_INT_UPDATE, ENABLE);
+    /* TIM6 enable counter */
+    //TIM_Enable(TIM6, ENABLE);
+}
+
+
+void TIM6_IRQHandler(void)
+{
+    if (TIM_GetIntStatus(TIM6, TIM_INT_UPDATE) != RESET)
+    {
+        TIM_ClrIntPendingBit(TIM6, TIM_INT_UPDATE);
+        // DEBUG_LOG("TIM6");
+       
+    }
+}
+//-----------------------------------------------------------------------
+
+
 void IntInit(void)
 {
     //IWDG_Init();
     KeyInputExtiInit(BUTTON_PORT,BUTTON_PIN);
     KeyInputExtiInit(LID_DETECT_PORT,LID_DETECT_PIN);
+    TIM6_Configuration();
     RTC_init();
 }
 
@@ -259,6 +318,3 @@ void int_test(void)
     }
 }
 
-
-
-//-----------------------------------------------------------------------
