@@ -164,12 +164,14 @@ void RTC_init(void)
     RTC_TimeRegulate();
     /* wake up clock select */
     //WakeUpClockSelect(2);// 40KHZ/8
-    RTC_ConfigWakeUpClock(RTC_WKUPCLK_RTCCLK_DIV8);
+    // RTC_ConfigWakeUpClock(RTC_WKUPCLK_RTCCLK_DIV8);
+    RTC_ConfigWakeUpClock(RTC_WKUPCLK_RTCCLK_DIV4);
 
     /* wake up timer value */
-    //500 -- 100ms
-    //500*2.5 = 1250 -- 250ms 定时中断
-    RTC_SetWakeUpCounter(1250);// (499 + 1) / (40KHZ/8) = 100ms 
+    //500               -- 100ms
+    //500*2.5 = 1250    -- 250ms 定时中断
+    // RTC_SetWakeUpCounter(500);// (499 + 1) / (40KHZ/8) = 100ms 
+    RTC_SetWakeUpCounter(1250);
 
     /* Enable PWR clock */
     RCC_EnableAPB1PeriphClk(RCC_APB1_PERIPH_PWR, ENABLE);
@@ -182,6 +184,8 @@ void RTC_init(void)
     RTC_EnableWakeUp(ENABLE);
 }
 
+
+
 /**
  * @brief  This function handles RTC WakeUp interrupt request.
  */
@@ -192,7 +196,8 @@ void RTC_WKUP_IRQHandler(void)
     if (RTC_GetITStatus(RTC_INT_WUT) != RESET)
     {
        RTC_ClrIntPendingBit(RTC_INT_WUT);
-       DEBUG_LOG("RTC wakeup");
+    //    DEBUG_LOG("RTC wakeup");
+       event.rtc_timer_event = 1;
     }
 }
 

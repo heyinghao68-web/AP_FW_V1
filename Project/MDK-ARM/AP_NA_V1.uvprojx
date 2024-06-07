@@ -748,6 +748,11 @@
               <FileType>1</FileType>
               <FilePath>..\src_app\app_bud.c</FilePath>
             </File>
+            <File>
+              <FileName>app_comm.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\src_app\app_comm.c</FilePath>
+            </File>
           </Files>
         </Group>
       </Groups>

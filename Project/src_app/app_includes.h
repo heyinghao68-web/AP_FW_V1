@@ -28,6 +28,7 @@ extern "C" {
 #include "app_bud_manage.h"
 
 #include   "app_bud.h"
+#include "app_comm.h"
 
 #ifdef __cplusplus
 }

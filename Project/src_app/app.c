@@ -34,6 +34,21 @@ void only_for_test(void)//remove before release
     dfu_case_rx_prase(test_str_7777,sizeof(test_str_7777));
 }
 
+void app_event_handle()
+{
+    if (event.rtc_timer_event) 
+    {
+        event.rtc_timer_event = 0;
+        bud_update_in_box_state(BUD_ID_LFET);
+        bud_update_in_box_state(BUD_ID_RIGHT);
+    }
+
+    if (event.bud)
+    {
+        DEBUG_LOG("[event-bud:%d]", event.bud);
+        event.bud = 0;
+    }
+}
 
 void app_main(void)
 {
@@ -52,14 +67,11 @@ void app_main(void)
 
     bud_init();
 
-
     while (1)
     {
-        bud_update_in_box_state(BUD_ID_LFET);
-        bud_update_in_box_state(BUD_ID_RIGHT);
-        // delay_ms(500);
+        app_event_handle();
     }
-    
+
 //    gpio_test();
 //    int_test();
 //    adc_test();
