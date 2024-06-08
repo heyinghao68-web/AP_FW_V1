@@ -5,8 +5,8 @@
 
 
 
-void bud_update_in_box_state(uint8_t bud_id);
-void bud_init();
+void app_bud_is_in_box_handle(uint8_t bud_id);
+void app_bud_init();
 
 
 #endif

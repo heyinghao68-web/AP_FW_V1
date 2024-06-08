@@ -304,10 +304,15 @@ uint8_t bud_cmd_rx(uint8_t bud)
                 if(bud_crc(p_bud_str->rx_buffer,p_bud_str->rx_buffer_counter-1)==p_bud_str->rx_buffer[p_bud_str->rx_buffer_counter-1])
                 {
                     uint8touint16(&(p_bud_str->rx_load_len),p_bud_str->rx_buffer[6],p_bud_str->rx_buffer[7]);
+
+                    //--------------------------------------
                     uint8_t bud_rx;
                     uart_debug_send(p_bud_str->rx_buffer,p_bud_str->rx_total_len);//for debug,测试接收成功
                     bud_rx = bud|0x10;
                     uart_debug_send(&bud_rx,1);
+                    //--------------------------------------
+
+
                     bud_rx_cmd_handler(bud,(bud_cmd_t)p_bud_str->rx_buffer[5]);
                     err_code = 0;
                 }
@@ -438,27 +443,32 @@ void debugtobudLR(void)
 
 void send_lid_open_event_to_buds(void)
 {	
-	// bud_wakeup(BUD_ID_LFET);
-	bud_cmd_tx(BUD_ID_LFET, cmd_5E_ping);
-	bud_cmd_rx(BUD_ID_LFET);
-	bud_cmd_tx(BUD_ID_LFET, cmd_64_case_ver);
-	bud_cmd_rx(BUD_ID_LFET);
-	// bud_cmd_tx(BUD_ID_LFET, cmd_96_sn);
+	// // bud_wakeup(BUD_ID_LFET);
+	// bud_cmd_tx(BUD_ID_LFET, cmd_5E_ping);
+	// bud_cmd_rx(BUD_ID_LFET);
+    // delay_ms(10);
+	// bud_cmd_tx(BUD_ID_LFET, cmd_64_case_ver);
+	// bud_cmd_rx(BUD_ID_LFET);
+    // delay_ms(10);
+	// // bud_cmd_tx(BUD_ID_LFET, cmd_96_sn);
+	// // bud_cmd_rx(BUD_ID_LFET);	
+	// bud_cmd_tx(BUD_ID_LFET, cmd_54_bat);
+	// bud_cmd_rx(BUD_ID_LFET);
+    // delay_ms(10);
+	// bud_cmd_tx(BUD_ID_LFET, cmd_56_case_lid);
+	// bud_cmd_rx(BUD_ID_LFET);
+    // delay_ms(10);
+	// bud_cmd_tx(BUD_ID_LFET, cmd_52_wakeupble);
 	// bud_cmd_rx(BUD_ID_LFET);	
-	bud_cmd_tx(BUD_ID_LFET, cmd_54_bat);
-	bud_cmd_rx(BUD_ID_LFET);
-	bud_cmd_tx(BUD_ID_LFET, cmd_56_case_lid);
-	bud_cmd_rx(BUD_ID_LFET);
-	bud_cmd_tx(BUD_ID_LFET, cmd_52_wakeupble);
-	bud_cmd_rx(BUD_ID_LFET);	
+    // delay_ms(10);
 
-	bud_cmd_tx(BUD_ID_LFET, cmd_56_case_lid);
-	bud_cmd_rx(BUD_ID_LFET);
+	// bud_cmd_tx(BUD_ID_LFET, cmd_56_case_lid);
+	// bud_cmd_rx(BUD_ID_LFET);
 	
 	// bud_wakeup(BUD_ID_RIGHT);
     delay_ms(10);
-	bud_cmd_tx(BUD_ID_LFET, cmd_5E_ping);
-	bud_cmd_rx(BUD_ID_LFET);
+	bud_cmd_tx(BUD_ID_RIGHT, cmd_5E_ping);
+	bud_cmd_rx(BUD_ID_RIGHT);
     delay_ms(10);
 
 	bud_cmd_tx(BUD_ID_RIGHT, cmd_64_case_ver);

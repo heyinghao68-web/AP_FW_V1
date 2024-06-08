@@ -36,11 +36,35 @@ void only_for_test(void)//remove before release
 
 void app_event_handle()
 {
+    static uint8_t count = 0;
     if (event.rtc_timer_event) 
     {
         event.rtc_timer_event = 0;
-        bud_update_in_box_state(BUD_ID_LFET);
-        bud_update_in_box_state(BUD_ID_RIGHT);
+
+        // 耳机出入处理
+        if (app_uart_is_running(BUD_ID_LFET) == 1)
+        {
+            app_bud_is_in_box_handle(BUD_ID_LFET);
+        }
+        if (app_uart_is_running(BUD_ID_RIGHT) == 1)
+        {
+            app_bud_is_in_box_handle(BUD_ID_RIGHT);
+        }
+
+        // if(count++ > 10)
+        {
+            // count = 0;
+            //通讯处理
+            app_uart_state_handle(BUD_ID_LFET);
+            app_uart_state_handle(BUD_ID_RIGHT);
+        }
+
+        //wakup处理
+        app_wakeup_update_timer(BUD_ID_LFET);
+        app_wakeup_update_timer(BUD_ID_RIGHT);
+
+        app_wakeup_handle(BUD_ID_LFET);
+        app_wakeup_handle(BUD_ID_RIGHT);
     }
 
     if (event.bud)
@@ -65,11 +89,17 @@ void app_main(void)
     sprintf((char *)cmd_rx_buffer, "\nB235 HW EVT FW ver 1.7.5 Application\n");
     uart_debug_send(cmd_rx_buffer, strlen((char *)cmd_rx_buffer));
 
-    bud_init();
+    app_bud_init();
+
+
+    // app_uart_start(BUD_ID_LFET);
+    // app_uart_start(BUD_ID_RIGHT);
+    app_uart_lid_open();
 
     while (1)
     {
         app_event_handle();
+        // bud_cmd_test();
     }
 
 //    gpio_test();

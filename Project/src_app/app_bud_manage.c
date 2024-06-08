@@ -71,7 +71,7 @@ void bud_wakeup(uint8_t bud)
         gpio_off(BOOST_EN_LEFT_PORT,BOOST_EN_LEFT_PIN);//boost en loadswitch
         gpio_off(BUD_PRECHG_LEFT_PORT,BUD_PRECHG_LEFT_PIN);//pre charge
         gpio_off(BUD_EN_LEFT_PORT,BUD_EN_LEFT_PIN);//bud en
-        delay_ms(1000);//10ms 不唤醒，15~16ms是临界值，20ms能唤醒，使用50ms保证唤醒
+        delay_ms(50);//10ms 不唤醒，15~16ms是临界值，20ms能唤醒，使用50ms保证唤醒
 
         gpio_on(DEAD_CASE_L_PORT,DEAD_CASE_L_PIN);//LDO
         gpio_on(BOOST_EN_PORT,BOOST_EN_PIN);//BOOST 5V
@@ -84,7 +84,7 @@ void bud_wakeup(uint8_t bud)
         gpio_off(BOOST_EN_RIGHT_PORT,BOOST_EN_RIGHT_PIN);//boost en loadswitch
         gpio_off(BUD_PRECHG_RIGHT_PORT,BUD_PRECHG_RIGHT_PIN);//pre charge
         gpio_off(BUD_EN_RIGHT_PORT,BUD_EN_RIGHT_PIN);//bud en
-        delay_ms(1000);//10ms 不唤醒，15~16ms是临界值，20ms能唤  醒，使用50ms保证唤醒
+        delay_ms(50);//10ms 不唤醒，15~16ms是临界值，20ms能唤  醒，使用50ms保证唤醒
 
         gpio_on(DEAD_CASE_L_PORT,DEAD_CASE_L_PIN);//LDO
         gpio_on(BOOST_EN_PORT,BOOST_EN_PIN);//BOOST 5V

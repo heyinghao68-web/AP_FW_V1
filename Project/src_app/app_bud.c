@@ -1,23 +1,20 @@
 #include "app_bud.h"
 
-#include <stdio.h>
-#include <string.h>
-//BUD_ID_LFET 
+
 
 //耳机-
 typedef struct
 {
-    uint8_t _in_box_state_old;
-    uint8_t in_box_state;
-    uint8_t _wait_count;
-    // void (*event)(uint8_t bud_id, uint8_t is_in_box);
+    uint8_t _is_in_box_old;
+    uint8_t is_in_box;//是否在盒
+    uint8_t _wait_count;//跳过检测
 }bud_t;
 
 
 bud_t bud[2];
 
 
-void bud_wakeup_1(uint8_t bud_id)
+void app_bud_wakeup_1(uint8_t bud_id)
 {
     bud_t *p_bud = &bud[bud_id];
     set_boost_en(bud_id, 0);
@@ -37,14 +34,14 @@ void bud_wakeup_1(uint8_t bud_id)
 }
 
 
-void bud_data_init(uint8_t bud_id)
+void app_bud_data_init(uint8_t bud_id)
 {
     bud_t *p_bud = &bud[bud_id];
-    p_bud->_in_box_state_old = -1;
+    p_bud->_is_in_box_old = -1;
     p_bud->_wait_count = 0;
 }
 
-void bud_event_handler(uint8_t bud_id, uint8_t is_in_box)
+void app_bud_event_handler(uint8_t bud_id, uint8_t is_in_box)
 {
     if (bud_id == BUD_ID_LFET)
     {
@@ -66,7 +63,7 @@ void bud_event_handler(uint8_t bud_id, uint8_t is_in_box)
     }
 }
 
-void bud_init()
+void app_bud_init()
 {
     ldo_en();
     boost_en();
@@ -86,25 +83,25 @@ void bud_init()
     set_prechg(BUD_ID_RIGHT, 0);
     // set_bud_en(BUD_ID_LFET, 1);
 
-    bud_data_init(BUD_ID_LFET);
-    bud_data_init(BUD_ID_RIGHT);
+    app_bud_data_init(BUD_ID_LFET);
+    app_bud_data_init(BUD_ID_RIGHT);
 
     TIM_Enable(TIM6, ENABLE);
 }
 
 
 
-void _update_in_box_state(uint8_t bud_id, uint8_t is_in_box)
+void _is_in_box_update(uint8_t bud_id, uint8_t is_in_box)
 {
     bud_t *p_bud = &bud[bud_id];
-    p_bud->in_box_state = is_in_box;
-    if(p_bud->_in_box_state_old != p_bud->in_box_state)
+    p_bud->is_in_box = is_in_box;
+    if(p_bud->_is_in_box_old != p_bud->is_in_box)
     {
         DEBUG_LOG("[%s %s]\n", bud_id == BUD_ID_LFET? "LFET" : "RIGHT", is_in_box? "in box" : "out box");
         // p_bud->event(bud_id, is_in_box);
-        bud_event_handler(bud_id, is_in_box);
+        app_bud_event_handler(bud_id, is_in_box);
     }
-    p_bud->_in_box_state_old = p_bud->in_box_state;
+    p_bud->_is_in_box_old = p_bud->is_in_box;
 }
 
 
@@ -116,17 +113,17 @@ void _update_in_box_state(uint8_t bud_id, uint8_t is_in_box)
 //唤醒？
 //开启prechg -300us
 //检测det
-void bud_update_in_box_state(uint8_t bud_id)
+void app_bud_is_in_box_handle(uint8_t bud_id)
 {
     //先使用阻塞的方式（TODO）
     bud_t *p_bud = &bud[bud_id];
     uint8_t _in ;
-    // bud_wakeup_1(bud_id);
+    // app_bud_wakeup_1(bud_id);
 
     //设置环境 -关闭 左/右耳boost
     set_ldo(1);//需要ldo供电
     // set_boost(1);
-    set_boost_en(bud_id, 0); 
+    set_boost_en(bud_id, 0); //关闭5V
     set_bud_en(bud_id, 0);
 
     //需要延时几百ms在检测
@@ -147,15 +144,12 @@ void bud_update_in_box_state(uint8_t bud_id)
 
         //检测det
         _in = get_det(bud_id);
-        _update_in_box_state(bud_id, _in);
+        _is_in_box_update(bud_id, _in);
     }
     else
     {
         p_bud->_wait_count = 2;
     }
 }
-
-//正常应该检测到det拉低，还要检测它被拉高，可能有误报
-
 
 
