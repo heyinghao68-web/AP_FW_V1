@@ -201,7 +201,8 @@ void app_event_handle()
     {
         // app_uart_lid_open(BUD_ID_LFET);
         // app_uart_lid_open(BUD_ID_RIGHT);
-        app_case_set_event(event.lid);
+        // app_case_event_handle(event.lid);
+        app_case_handle(event);
     }
     // else if(event.lid == LID_EVENT_CLOSE)
     // {
@@ -210,26 +211,39 @@ void app_event_handle()
     // }
     event.lid = 0;
 
+    //det
+    if (event.intr.det[BUD_ID_LFET])
+    {
+        // DEBUG_LOG("[event-int bud:%d]\n", event.intr.det[BUD_ID_LFET]);
+        event.intr.det[BUD_ID_LFET] = 0;
+    }
+    if (event.intr.det[BUD_ID_RIGHT])
+    {
+        // DEBUG_LOG("[event-int bud:%d]\n", event.intr.det[BUD_ID_RIGHT]);
+        event.intr.det[BUD_ID_RIGHT] = 0;
+    }
 
     //250ms
     if (event.rtc_timer_event) 
     {
         // static uint8_t _count = 0;
-        event.rtc_timer_event = 0;
         
         key_handle();
+        get_power_state();
 
-        app_case_update_timer();
+        app_bud_is_in_box_handle(BUD_ID_LFET);
+        app_bud_is_in_box_handle(BUD_ID_RIGHT);
+
+        app_case_handle(event);
 
         //仓 时间更新
         // app_case_update_timer();
-        // app_case_handle();
+        // app_case_manage();
 
         // 耳机出入处理
         // if (app_uart_is_running(BUD_ID_LFET) == 1)//通讯时候不做 耳机在盒检测
         // {
-            app_bud_is_in_box_handle(BUD_ID_LFET);
-            app_bud_is_in_box_handle(BUD_ID_RIGHT);
+
         // }
 
         // if(count++ > 10)
@@ -246,6 +260,7 @@ void app_event_handle()
 
         // app_wakeup_handle(BUD_ID_LFET);
         // app_wakeup_handle(BUD_ID_RIGHT);
+        event.rtc_timer_event = 0;
     }
 
     if (event.bud)

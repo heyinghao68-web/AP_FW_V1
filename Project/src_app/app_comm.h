@@ -1,6 +1,8 @@
 #ifndef __APP_COMM_H__
 #define __APP_COMM_H__
 
+#include "n32l40x.h"
+
 
 #define _DEBUG_DATA_ 1 //串口数据字符串格式
 
@@ -20,6 +22,13 @@ typedef enum
     BUD_EVENT_OUT_BOX_RIGHT,
 }bud_event_t;
 
+typedef enum
+{
+    LID_EVENT_NONE = 0,
+    LID_EVENT_OPEN ,
+    LID_EVENT_CLOSE,
+}lid_event_t;
+
 
 typedef enum
 {
@@ -37,16 +46,21 @@ typedef enum
 
 typedef enum
 {
-    LID_EVENT_NONE = 0,
-    LID_EVENT_OPEN ,
-    LID_EVENT_CLOSE,
-}lid_event_t;
+    DET_INT_EVENT_NONE = 0,
+    DET_INT_EVENT_EXIST ,
+}det_int_event_t;
+
+
+
+
+
 
 
 typedef struct
 {
     key_int_event_t key;
     lid_int_event_t lid;
+    det_int_event_t det[2];//det的中断
 }int_event_t;
 
 typedef enum
@@ -57,20 +71,30 @@ typedef enum
     KEY_EVENT_RESET,
 }key_event_t;
 
-
-//上面是共用的，需要放在最前
-#include "app_includes.h"//TODO 这种包含有点粗暴
-
+typedef enum
+{
+    POWER_EVENT_NONE = 0,
+    POWER_EVENT_IN ,
+    POWER_EVENT_OUT,
+}power_event_t;
 
 typedef struct 
 {
+    power_event_t power;
     lid_event_t lid;//盖子
     key_event_t key;//按键
     int_event_t intr;//中断
     //左/右 --进出
     bud_event_t bud;//耳机（在不在盒）
     uint8_t rtc_timer_event;
+    uint8_t wait_det;
 }app_comm_event_t;
+
+//上面是共用的，需要放在最前
+#include "app_includes.h"//TODO 这种包含有点粗暴
+
+
+
 
 
 extern app_comm_event_t event;
@@ -93,7 +117,7 @@ void app_wakeup_handle(uint8_t bud_id);
 uint8_t app_wakeup_is_running();
 void app_wakeup_start(uint8_t bud_id);
 
-extern   uint8_t rtc_timer_event;//temp
+
 
 
 #endif

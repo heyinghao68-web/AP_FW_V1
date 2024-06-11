@@ -239,12 +239,60 @@ void gpio_sleep(void)
     GPIO_InitPeripheral(SWD_CLOCK_MCU_PORT, &GPIO_InitStructure);
 }
 
+
+//开启探测中断
+void budl_detect_exti_Enable(FunctionalState cmd)
+{
+    EXTI_InitType EXTI_InitStructure;
+
+    EXTI_InitStructure.EXTI_Line    = BUDL_DET_EXTI_LINE;
+    EXTI_InitStructure.EXTI_Mode    = EXTI_Mode_Interrupt;
+    EXTI_InitStructure.EXTI_Trigger = EXTI_Trigger_Falling;
+    EXTI_InitStructure.EXTI_LineCmd = cmd;
+    EXTI_InitPeripheral(&EXTI_InitStructure);
+}
+
+void budr_detect_exti_Enable(FunctionalState cmd)
+{
+    EXTI_InitType EXTI_InitStructure;
+
+    EXTI_InitStructure.EXTI_Line    = BUDR_DET_EXTI_LINE;
+    EXTI_InitStructure.EXTI_Mode    = EXTI_Mode_Interrupt;
+    EXTI_InitStructure.EXTI_Trigger = EXTI_Trigger_Falling;
+    EXTI_InitStructure.EXTI_LineCmd = cmd;
+    EXTI_InitPeripheral(&EXTI_InitStructure);
+}
+
+void bud_detect_exti_Enable(uint8_t bud_id, FunctionalState cmd)
+{
+    if (bud_id == BUD_ID_LFET)
+        budl_detect_exti_Enable(cmd);
+    else
+        budr_detect_exti_Enable(cmd);
+}
+
 void EXTI0_IRQHandler(void)
 {
 	if (EXTI_GetITStatus(EXTI_LINE0) != RESET)
     {
 		EXTI_ClrITPendBit(EXTI_LINE0);
+
+        event.intr.det[BUD_ID_LFET] = DET_INT_EVENT_EXIST;
+        budl_detect_exti_Enable(DISABLE);
 		//printf("EXTI_LINE0\r\n");
+    }
+}
+
+
+
+void EXTI1_IRQHandler(void)
+{
+    if (RESET != EXTI_GetITStatus(BUDR_DET_EXTI_LINE))
+    {
+        EXTI_ClrITPendBit(BUDR_DET_EXTI_LINE);
+        event.intr.det[BUD_ID_RIGHT] = DET_INT_EVENT_EXIST;
+        budr_detect_exti_Enable(DISABLE);
+        //printf("budR int.\n");
     }
 }
  

@@ -327,7 +327,6 @@ void app_uart_cmds_set_LR(uint8_t cmd_id)
 {
     app_uart_cmd_set(BUD_ID_LFET, cmd_id);
     app_uart_cmd_set(BUD_ID_RIGHT, cmd_id);
-
 }
 
 //发送一条指令
@@ -463,6 +462,7 @@ void app_uart_ping()
 
 #define budR_cmd_tx_retry(cmd,try) bud_uart_tx_retry(BUD_ID_RIGHT, cmd, try)
 #define budL_cmd_tx_retry(cmd,try) bud_uart_tx_retry(BUD_ID_LFET, cmd, try)
+
 void send_long2_key_event_to_buds(void)
 {
     // if((OUTBOX == buds_status[BUD_ID_LEFT].locate) || (OUTBOX == buds_status[BUD_ID_RIGHT].locate))
@@ -605,10 +605,10 @@ void send_long2_key_event_to_buds(void)
 
 void app_uart_reset()
 {
-    // app_uart_cmds_set_LR( UART_CMD_RESET);
+    app_uart_cmds_set_LR( UART_CMD_RESET);
     // app_uart_send_cmd_list_LR();
 
-send_long2_key_event_to_buds();
+    send_long2_key_event_to_buds();
     // app_uart_start(BUD_ID_LFET, UART_CMD_RESET);
     // app_uart_start(BUD_ID_RIGHT, UART_CMD_RESET);
 

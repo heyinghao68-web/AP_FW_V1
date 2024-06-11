@@ -135,7 +135,7 @@ uint8_t get_bat_percent(void)
     //     if(_per != percent)
     //     {
     //         _per = percent;
-            printf("[percent: %d]", percent);
+            // printf("[percent: %d]", percent);
     //     }
     // }
     

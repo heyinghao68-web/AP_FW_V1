@@ -13,6 +13,17 @@ extern "C" {
 // #define KEY_INPUT_PIN_SOURCE  GPIO_PIN_SOURCE8
 // #define KEY_INPUT_IRQn        EXTI9_5_IRQn
 
+// #define KEY_INPUT_EXTI_LINE   EXTI_LINE14
+// #define KEY_INPUT_PORT_SOURCE GPIOC_PORT_SOURCE
+// #define KEY_INPUT_PIN_SOURCE  GPIO_PIN_SOURCE14
+// #define KEY_INPUT_IRQn        EXTI15_10_IRQn
+
+// #define LID_DETECT_EXTI_LINE   EXTI_LINE15
+// #define LID_DETECT_PORT_SOURCE GPIOA_PORT_SOURCE
+// #define LID_DETECT_PIN_SOURCE  GPIO_PIN_SOURCE15
+// #define LID_DETECT_IRQn        EXTI15_10_IRQn
+
+
 #define KEY_INPUT_EXTI_LINE   EXTI_LINE14
 #define KEY_INPUT_PORT_SOURCE GPIOC_PORT_SOURCE
 #define KEY_INPUT_PIN_SOURCE  GPIO_PIN_SOURCE14
@@ -23,9 +34,33 @@ extern "C" {
 #define LID_DETECT_PIN_SOURCE  GPIO_PIN_SOURCE15
 #define LID_DETECT_IRQn        EXTI15_10_IRQn
 
+#define CHG_PG_EXTI_LINE        EXTI_LINE8
+#define CHG_PG_PROT_SOURCE      GPIOA_PORT_SOURCE
+#define CHG_PG_PIN_SOURCE       GPIO_PIN_SOURCE8
+#define CHG_PG_IRQn             EXTI9_5_IRQn
+
+#define BUDL_DET_EXTI_LINE      EXTI_LINE0
+#define BUDL_DET_PORT_SOURCE    GPIOB_PORT_SOURCE
+#define BUDL_DET_PIN_SOURCE     GPIO_PIN_SOURCE0
+#define BUDL_DET_IRQn           EXTI0_IRQn
+
+#define BUDR_DET_EXTI_LINE      EXTI_LINE1
+#define BUDR_DET_PORT_SOURCE    GPIOB_PORT_SOURCE
+#define BUDR_DET_PIN_SOURCE     GPIO_PIN_SOURCE1
+#define BUDR_DET_IRQn           EXTI1_IRQn
+
+
 void KeyInputExtiInit(GPIO_Module* GPIOx, uint16_t Pin);
 void IntInit(void);
 void int_test(void);
+
+
+void budl_detect_exti_Enable(FunctionalState cmd);
+void budr_detect_exti_Enable(FunctionalState cmd);
+void bud_detect_exti_Enable(uint8_t bud_id, FunctionalState cmd);
+void buds_detect_timer_enable(void);
+void buds_detect_timer_diable(void);
+
 #ifdef __cplusplus
 }
 #endif

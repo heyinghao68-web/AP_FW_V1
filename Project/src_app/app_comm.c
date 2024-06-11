@@ -78,6 +78,21 @@ uint8_t is_lid_open()
 
 
 
+//---------------------------
+// void get_power_state(void)
+// {
+//     if(gpio_read(CHG_PG_L_PORT,CHG_PG_L_PIN))
+//     {
+        
+//         //gpio_on(CHG_DISABLE_PORT, CHG_DISABLE_PIN);///
+//     }
+//     else
+//     {
+        
+//     }
+// }
+
+
 //----------------------------------
 #define WAKEUP_COUNT 4//结合刷新时钟
 typedef enum

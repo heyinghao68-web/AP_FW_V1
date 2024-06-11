@@ -258,12 +258,12 @@ void bud_cmd_tx(uint8_t bud,bud_cmd_t cmd)
         case cmd_5A_set_role:
             if(BUD_ID_LFET==bud)
             {
-                bud_str[bud].load[0] = 0;//1 role send
+                bud_str[bud].load[0] = 1;//0;//1 role send
                 bud_str[bud].load_len= bud_str_load_len_base + 1;
             }
             else
             {
-                bud_str[bud].load[0] = 1;//1 role pri
+                bud_str[bud].load[0] = 0;//1;//1 role pri
                 bud_str[bud].load_len= bud_str_load_len_base + 1;
             }
             break;

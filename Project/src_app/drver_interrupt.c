@@ -337,6 +337,67 @@ void IWDG_Init(void)
     IWDG_Enable();
 }
 
+//5ms定时
+void TIM7_Configuration(void)
+{
+    RCC_EnableAPB1PeriphClk(RCC_APB1_PERIPH_TIM7, ENABLE);
+
+    //Configure the nested vectored interrupt controller.
+    NVIC_InitType NVIC_InitStructure;
+    /* Enable the TIM2 global Interrupt */
+    NVIC_InitStructure.NVIC_IRQChannel                   = TIM7_IRQn;
+    NVIC_InitStructure.NVIC_IRQChannelPreemptionPriority = 0;
+    NVIC_InitStructure.NVIC_IRQChannelSubPriority        = 1;
+    NVIC_InitStructure.NVIC_IRQChannelCmd                = ENABLE;
+    NVIC_Init(&NVIC_InitStructure);
+
+
+    uint16_t PrescalerValue = 0;
+    TIM_TimeBaseInitType TIM_TimeBaseStructure;
+
+    /* Compute the prescaler value */
+    PrescalerValue = 4; //(uint16_t) (SystemCoreClock / 12000000) - 1;
+    /* Time base configuration */
+    TIM_InitTimBaseStruct(&TIM_TimeBaseStructure);
+    TIM_TimeBaseStructure.Period    = 32768; ///32768,PrescalerValue 5,---5ms
+    TIM_TimeBaseStructure.Prescaler = 0;
+    TIM_TimeBaseStructure.ClkDiv    = 0;
+    TIM_TimeBaseStructure.CntMode   = TIM_CNT_MODE_UP;
+
+    TIM_InitTimeBase(TIM7, &TIM_TimeBaseStructure);
+    /* Prescaler configuration */
+    TIM_ConfigPrescaler(TIM7, PrescalerValue, TIM_PSC_RELOAD_MODE_IMMEDIATE);
+    /* TIM7 enable update irq */
+    TIM_ConfigInt(TIM7, TIM_INT_UPDATE, ENABLE);
+    /* TIM7 enable counter */
+    //TIM_Enable(TIM7, ENABLE);
+
+}
+
+
+void buds_detect_timer_enable(void)
+{
+    TIM_Enable(TIM7, ENABLE);
+}
+
+void buds_detect_timer_diable(void)
+{
+    TIM_Enable(TIM7, DISABLE);
+}
+
+//static volatile uint16_t tim7_cnt = 0;
+void TIM7_IRQHandler(void)
+{
+    if (TIM_GetIntStatus(TIM7, TIM_INT_UPDATE) != RESET)
+    {
+        TIM_ClrIntPendingBit(TIM7, TIM_INT_UPDATE);
+
+        buds_detect_timer_diable();
+        // set_buds_detection_windows_flag();
+        event.wait_det = 1;
+        ///printf("TIM7_IRQ int. 5ms.\n");
+    }
+}
 
 
 //-----------------------------------------------------------------------
@@ -393,14 +454,71 @@ void TIM6_IRQHandler(void)
 }
 //-----------------------------------------------------------------------
 
+void BudDetectExtiInit(void)
+{
+    GPIO_InitType GPIO_InitStructure;
+    EXTI_InitType EXTI_InitStructure;
+    NVIC_InitType NVIC_InitStructure;
+
+
+
+    RCC_EnableAPB2PeriphClk(RCC_APB2_PERIPH_GPIOB | RCC_APB2_PERIPH_AFIO, ENABLE);
+
+    GPIO_InitStruct(&GPIO_InitStructure);
+    GPIO_InitStructure.Pin        = BUD_DET_RET_LEFT_PIN;//耳机识别
+    GPIO_InitStructure.GPIO_Pull    = GPIO_No_Pull;
+    GPIO_InitStructure.GPIO_Mode  = GPIO_Mode_Input;
+    GPIO_InitPeripheral(BUD_DET_RET_LEFT_PORT, &GPIO_InitStructure);
+    
+    GPIO_InitStruct(&GPIO_InitStructure);
+    GPIO_InitStructure.Pin        = BUD_DET_RET_RIGHT_PIN;//耳机识别
+    GPIO_InitStructure.GPIO_Pull    = GPIO_No_Pull;
+    GPIO_InitStructure.GPIO_Mode  = GPIO_Mode_Input;
+    GPIO_InitPeripheral(BUD_DET_RET_RIGHT_PORT, &GPIO_InitStructure);
+    
+    //budL
+    /*Configure key EXTI Line to key input Pin*/
+    GPIO_ConfigEXTILine(BUDL_DET_PORT_SOURCE, BUDL_DET_PIN_SOURCE);
+    /*Configure key EXTI line*/
+    EXTI_InitStructure.EXTI_Line    = BUDL_DET_EXTI_LINE;
+    EXTI_InitStructure.EXTI_Mode    = EXTI_Mode_Interrupt;
+    EXTI_InitStructure.EXTI_Trigger = EXTI_Trigger_Falling;
+    EXTI_InitStructure.EXTI_LineCmd = DISABLE;
+    EXTI_InitPeripheral(&EXTI_InitStructure);
+    /*Set key input interrupt priority*/
+    NVIC_InitStructure.NVIC_IRQChannel                   = BUDL_DET_IRQn;
+    NVIC_InitStructure.NVIC_IRQChannelPreemptionPriority = 0x05;
+    NVIC_InitStructure.NVIC_IRQChannelSubPriority        = 0x0F;
+    NVIC_InitStructure.NVIC_IRQChannelCmd                = ENABLE;
+    NVIC_Init(&NVIC_InitStructure);
+
+    //budR
+    /*Configure key EXTI Line to key input Pin*/
+    GPIO_ConfigEXTILine(BUDR_DET_PORT_SOURCE, BUDR_DET_PIN_SOURCE);
+    /*Configure key EXTI line*/
+    EXTI_InitStructure.EXTI_Line    = BUDR_DET_EXTI_LINE;
+    EXTI_InitStructure.EXTI_Mode    = EXTI_Mode_Interrupt;
+    EXTI_InitStructure.EXTI_Trigger = EXTI_Trigger_Falling;
+    EXTI_InitStructure.EXTI_LineCmd = DISABLE;
+    EXTI_InitPeripheral(&EXTI_InitStructure);
+    /*Set key input interrupt priority*/
+    NVIC_InitStructure.NVIC_IRQChannel                   = BUDR_DET_IRQn;
+    NVIC_InitStructure.NVIC_IRQChannelPreemptionPriority = 0x05;
+    NVIC_InitStructure.NVIC_IRQChannelSubPriority        = 0x0F;
+    NVIC_InitStructure.NVIC_IRQChannelCmd                = ENABLE;
+    NVIC_Init(&NVIC_InitStructure);
+}
+
 
 void IntInit(void)
 {
     //IWDG_Init();
     KeyInputExtiInit(BUTTON_PORT,BUTTON_PIN);
     Lid_detect_ExtiInit(LID_DETECT_PORT, LID_DETECT_PIN);
+    BudDetectExtiInit();
     // KeyInputExtiInit(LID_DETECT_PORT,LID_DETECT_PIN);
     TIM6_Configuration();
+    TIM7_Configuration();
     RTC_init();
 }
 
