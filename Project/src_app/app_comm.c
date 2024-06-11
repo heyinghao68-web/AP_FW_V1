@@ -58,6 +58,18 @@ void set_ldo(uint8_t on_off)
 }
 
 
+//---------------------------
+
+uint8_t is_key_press()
+{
+    return get_key() == 0;
+}
+
+uint8_t is_lid_open()
+{
+    return get_lid() == 1;
+}
+
 
 
 //----------------------------------
@@ -165,3 +177,20 @@ void app_wakeup_handle(uint8_t bud_id)
 }
 
 //----------------------------------
+
+
+char* hex_array_to_string(const unsigned int* hex_array, size_t length) {
+    char* hex_str = malloc((length * 2) + 1); // 每个16进制数字需要2个字符，加上末尾的空字符
+    if (hex_str == NULL) {
+        printf("Memory allocation failed.\n");
+        return NULL;
+    }
+
+    for (size_t i = 0; i < length; i++) {
+        sprintf(&hex_str[i * 2], "%02X", hex_array[i]); // 格式化每个16进制数
+    }
+    hex_str[length * 2] = '\0'; // 添加末尾的空字符
+
+    return hex_str;
+}
+

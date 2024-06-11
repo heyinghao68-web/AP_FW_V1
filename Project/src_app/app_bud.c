@@ -124,7 +124,7 @@ void app_bud_is_in_box_handle(uint8_t bud_id)
     set_ldo(1);//需要ldo供电
     // set_boost(1);
     set_boost_en(bud_id, 0); //关闭5V
-    set_bud_en(bud_id, 0);
+    set_bud_en(bud_id, 0); 
 
     //需要延时几百ms在检测
     if(p_bud->_wait_count)

@@ -262,19 +262,19 @@ void EXTI0_IRQHandler(void)
 //     }
 // }
  
-void EXTI15_10_IRQHandler(void)
-{
-    if (EXTI_GetITStatus(EXTI_LINE14) != RESET)
-    {
-		EXTI_ClrITPendBit(EXTI_LINE14);
-		//printf("EXTI_LINE11\r\n");
-    }
-	else if (EXTI_GetITStatus(EXTI_LINE13) != RESET)
-	{
-		EXTI_ClrITPendBit(EXTI_LINE13);
-		//printf("EXTI_LINE13\r\n");
-	}
-}
+// void EXTI15_10_IRQHandler(void)
+// {
+//     if (EXTI_GetITStatus(EXTI_LINE14) != RESET)
+//     {
+// 		EXTI_ClrITPendBit(EXTI_LINE14);
+// 		//printf("EXTI_LINE11\r\n");
+//     }
+// 	else if (EXTI_GetITStatus(EXTI_LINE13) != RESET)
+// 	{
+// 		EXTI_ClrITPendBit(EXTI_LINE13);
+// 		//printf("EXTI_LINE13\r\n");
+// 	}
+// }
 
 void Exti_Pin_Config(void)//测试 -- 电平唤醒
 {

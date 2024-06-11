@@ -34,22 +34,177 @@ void only_for_test(void)//remove before release
     dfu_case_rx_prase(test_str_7777,sizeof(test_str_7777));
 }
 
+
+//---------------------------------------
+#define KEY_SHORT_TIME 4//250*4 1秒
+
+// #define KEY_5S_LONG_TIME 20//250*4*5 5秒
+// #define KEY_15S_LONG_TIME 60//250*4*15 5秒
+
+//test
+#define KEY_5S_LONG_TIME 10
+#define KEY_15S_LONG_TIME 30
+
+typedef enum
+{
+    KEY_STATE_NONE,
+    KEY_STATE_PRESS,
+    KEY_STATE_15S_PRESS,
+    KEY_STATE_RELAESE,
+} key_state_t;
+
+typedef struct
+{
+    key_state_t state;
+    uint16_t _timer;//250ms 那里
+}key_t;
+
+key_t key;
+
+
+void key_int_handle()
+{
+    DEBUG_LOG("[key int:%d]", event.intr.key);
+    // //平时 -- 检测
+
+    //中断 
+    switch (event.intr.key)
+    {
+    case KEY_INT_EVENT_PRESS:
+        delay_10us(10);
+        if(is_key_press())
+        {
+            key.state = KEY_STATE_PRESS;
+        }
+        break;
+    case KEY_INT_EVENT_RELEASE:
+        delay_10us(10);
+        if(is_key_press() == 0)
+        {
+            key.state = KEY_STATE_RELAESE;
+        }
+        break;
+    default:
+
+        break;
+    }
+}
+
+void key_handle()
+{
+    switch (key.state)
+    {
+    case KEY_STATE_NONE:
+        key._timer = 0;
+        break;
+    case KEY_STATE_PRESS:
+        key._timer++;
+        if(key._timer > KEY_5S_LONG_TIME)
+        {
+            key.state = KEY_STATE_15S_PRESS;
+            DEBUG_LOG("[key press 5s]\n");
+            event.key = KEY_EVENT_PAIRE;
+        }
+        break;
+    
+    case KEY_STATE_15S_PRESS:
+        key._timer++;
+        if(key._timer > KEY_15S_LONG_TIME)
+        {
+            event.key = KEY_EVENT_RESET;
+            DEBUG_LOG("[key press 15s]\n");
+            key.state = KEY_STATE_NONE;
+        }
+        break;
+
+    case KEY_STATE_RELAESE:
+        if(key._timer>0 && key._timer < KEY_SHORT_TIME)
+        {
+            DEBUG_LOG("[key press]\n");
+            event.key = KEY_EVENT_SHORT_PRESS;
+        }
+        key.state = KEY_STATE_NONE;
+        break;
+    default:
+        break;
+    }
+}
+
+//---------------------------------------
+void lid_int_handle()
+{
+    DEBUG_LOG("[lid int:%d]", event.intr.lid);
+    // //平时 -- 检测
+
+
+    //中断 
+    switch (event.intr.lid)
+    {
+    case LID_INT_EVENT_OPEND:
+        delay_10us(10);
+        if(is_lid_open())
+        {
+            DEBUG_LOG("\n------------\n[lid open]\n------------\n");
+            event.lid = LID_EVENT_OPEN;
+        }
+        break;
+    case LID_INT_EVENT_CLOSE:
+        delay_10us(10);
+        if(is_lid_open() == 0)
+        {
+            DEBUG_LOG("\n------------\n[lid close]\n------------\n");
+            event.lid = LID_EVENT_CLOSE;
+        }
+        break;
+    default:
+
+        break;
+    }
+}
+
+//---------------------------------------
+
 void app_event_handle()
 {
     static uint8_t count = 0;
+    if(event.intr.key)
+    {
+        key_int_handle();
+        event.intr.key = 0;
+    }
+
+    if(event.intr.lid)
+    {
+        lid_int_handle();
+        event.intr.lid = 0;
+    }
+
+    if(event.key == KEY_EVENT_PAIRE)
+    {
+        event.key = 0;
+        app_uart_pair();
+    }
+
+    //霍尔
+    if(event.lid == LID_EVENT_OPEN
+        || event.lid == LID_EVENT_CLOSE)
+    {
+        event.lid = 0;
+        app_uart_lid_change(BUD_ID_LFET);
+        app_uart_lid_change(BUD_ID_RIGHT);
+    }
+
     if (event.rtc_timer_event) 
     {
         event.rtc_timer_event = 0;
+        key_handle();
 
         // 耳机出入处理
-        if (app_uart_is_running(BUD_ID_LFET) == 1)
-        {
+        // if (app_uart_is_running(BUD_ID_LFET) == 1)//通讯时候不做 耳机在盒检测
+        // {
             app_bud_is_in_box_handle(BUD_ID_LFET);
-        }
-        if (app_uart_is_running(BUD_ID_RIGHT) == 1)
-        {
             app_bud_is_in_box_handle(BUD_ID_RIGHT);
-        }
+        // }
 
         // if(count++ > 10)
         {
@@ -74,6 +229,225 @@ void app_event_handle()
     }
 }
 
+
+// GPIO_InitType GPIO_InitStructure;
+// RCC_ClocksType RCC_ClockFreq;
+// ErrorStatus HSEStartUpStatus;
+// ErrorStatus HSIStartUpStatus;
+
+// enum
+// {
+//     SYSCLK_PLLSRC_HSI,
+//     SYSCLK_PLLSRC_HSIDIV2,
+//     SYSCLK_PLLSRC_HSI_PLLDIV2,
+//     SYSCLK_PLLSRC_HSIDIV2_PLLDIV2,
+//     SYSCLK_PLLSRC_HSE,
+//     SYSCLK_PLLSRC_HSEDIV2,
+//     SYSCLK_PLLSRC_HSE_PLLDIV2,
+//     SYSCLK_PLLSRC_HSEDIV2_PLLDIV2,
+// };
+
+// void SetSysClockToPLL1(uint32_t freq, uint8_t src)
+// {
+//     uint32_t pllsrcclk;
+//     uint32_t pllsrc;
+//     uint32_t pllmul;
+//     uint32_t plldiv = RCC_PLLDIVCLK_DISABLE;
+//     uint32_t latency;
+//     uint32_t pclk1div, pclk2div;
+//     uint32_t msi_ready_flag = RESET;
+
+//     if (HSE_VALUE != 8000000)
+//     {
+//         /* HSE_VALUE == 8000000 is needed in this project! */
+//         while (1);
+//     }
+
+//     /* SYSCLK, HCLK, PCLK2 and PCLK1 configuration
+//      * -----------------------------*/
+
+//     if ((src == SYSCLK_PLLSRC_HSI)         || (src == SYSCLK_PLLSRC_HSIDIV2) 
+//      || (src == SYSCLK_PLLSRC_HSI_PLLDIV2) || (src == SYSCLK_PLLSRC_HSIDIV2_PLLDIV2))
+//     {
+//         /* Enable HSI */
+//         RCC_ConfigHsi(RCC_HSI_ENABLE);
+
+//         /* Wait till HSI is ready */
+//         HSIStartUpStatus = RCC_WaitHsiStable();
+
+//         if (HSIStartUpStatus != SUCCESS)
+//         {
+//             /* If HSI fails to start-up, the application will have wrong clock
+//                configuration. User can add here some code to deal with this
+//                error */
+
+//             /* Go to infinite loop */
+//             while (1);
+//         }
+
+//         if ((src == SYSCLK_PLLSRC_HSIDIV2) || (src == SYSCLK_PLLSRC_HSIDIV2_PLLDIV2))
+//         {
+//             pllsrc = RCC_PLL_HSI_PRE_DIV2;
+//             pllsrcclk = HSI_VALUE/2;
+
+//             if(src == SYSCLK_PLLSRC_HSIDIV2_PLLDIV2)
+//             {
+//                 plldiv = RCC_PLLDIVCLK_ENABLE;
+//                 pllsrcclk = HSI_VALUE/4;
+//             }
+//         } else if ((src == SYSCLK_PLLSRC_HSI) || (src == SYSCLK_PLLSRC_HSI_PLLDIV2))
+//         {
+//             pllsrc = RCC_PLL_HSI_PRE_DIV1;
+//             pllsrcclk = HSI_VALUE;
+
+//             if(src == SYSCLK_PLLSRC_HSI_PLLDIV2)
+//             {
+//                 plldiv = RCC_PLLDIVCLK_ENABLE;
+//                 pllsrcclk = HSI_VALUE/2;
+//             }
+//         }
+
+//     } else if ((src == SYSCLK_PLLSRC_HSE)         || (src == SYSCLK_PLLSRC_HSEDIV2) 
+//             || (src == SYSCLK_PLLSRC_HSE_PLLDIV2) || (src == SYSCLK_PLLSRC_HSEDIV2_PLLDIV2))
+//     {
+//         /* Enable HSE */
+//         RCC_ConfigHse(RCC_HSE_ENABLE);
+
+//         /* Wait till HSE is ready */
+//         HSEStartUpStatus = RCC_WaitHseStable();
+
+//         if (HSEStartUpStatus != SUCCESS)
+//         {
+//             /* If HSE fails to start-up, the application will have wrong clock
+//                configuration. User can add here some code to deal with this
+//                error */
+
+//             /* Go to infinite loop */
+//             while (1);
+//         }
+
+//         if ((src == SYSCLK_PLLSRC_HSEDIV2) || (src == SYSCLK_PLLSRC_HSEDIV2_PLLDIV2))
+//         {
+//             pllsrc = RCC_PLL_SRC_HSE_DIV2;
+//             pllsrcclk = HSE_VALUE/2;
+
+//             if(src == SYSCLK_PLLSRC_HSEDIV2_PLLDIV2)
+//             {
+//                 plldiv = RCC_PLLDIVCLK_ENABLE;
+//                 pllsrcclk = HSE_VALUE/4;
+//             }
+//         } else if ((src == SYSCLK_PLLSRC_HSE) || (src == SYSCLK_PLLSRC_HSE_PLLDIV2))
+//         {
+//             pllsrc = RCC_PLL_SRC_HSE_DIV1;
+//             pllsrcclk = HSE_VALUE;
+
+//             if(src == SYSCLK_PLLSRC_HSE_PLLDIV2)
+//             {
+//                 plldiv = RCC_PLLDIVCLK_ENABLE;
+//                 pllsrcclk = HSE_VALUE/2;
+//             }
+//         }
+//     }
+
+//     latency = (freq/32000000);
+    
+//     if(freq > 32000000)
+//     {
+//         pclk1div = RCC_HCLK_DIV4;
+//         pclk2div = RCC_HCLK_DIV2;
+//     }
+//     else if(freq > 16000000)
+//     {
+//         pclk1div = RCC_HCLK_DIV2;
+//         pclk2div = RCC_HCLK_DIV1;
+//     }
+//     else
+//     {
+//         pclk1div = RCC_HCLK_DIV1;
+//         pclk2div = RCC_HCLK_DIV1;
+//     }
+    
+//     if(((freq % pllsrcclk) == 0) && ((freq / pllsrcclk) >= 2) && ((freq / pllsrcclk) <= 32))
+//     {
+//         pllmul = (freq / pllsrcclk);
+//         if(pllmul <= 16)
+//         {
+//             pllmul = ((pllmul - 2) << 18);
+//         }
+//         else
+//         {
+//             pllmul = (((pllmul - 17) << 18) | (1 << 27));
+//         }
+//     }
+//     else
+//     {
+//         /* Cannot make a PLL multiply factor to freq. */
+//         // log_info("Cannot make a PLL multiply factor to freq..\n");
+//         while(1);
+//     }
+
+//     /* Cheak if MSI is Ready */
+//     if(RESET == RCC_GetFlagStatus(RCC_CTRLSTS_FLAG_MSIRD))
+//     {
+//         /* Enable MSI and Config Clock */
+//         RCC_ConfigMsi(RCC_MSI_ENABLE, RCC_MSI_RANGE_4M);
+//         /* Waits for MSI start-up */
+//         while(SUCCESS != RCC_WaitMsiStable());
+
+//         msi_ready_flag = SET;
+//     }
+
+//     /* Select MSI as system clock source */
+//     RCC_ConfigSysclk(RCC_SYSCLK_SRC_MSI);
+
+//     FLASH_SetLatency(latency);
+
+//     /* HCLK = SYSCLK */
+//     RCC_ConfigHclk(RCC_SYSCLK_DIV1);
+
+//     /* PCLK2 = HCLK */
+//     RCC_ConfigPclk2(pclk2div);
+
+//     /* PCLK1 = HCLK */
+//     RCC_ConfigPclk1(pclk1div);
+
+//     /* Disable PLL */
+//     RCC_EnablePll(DISABLE);
+
+//     RCC_ConfigPll(pllsrc, pllmul, plldiv);
+
+//     /* Enable PLL */
+//     RCC_EnablePll(ENABLE);
+
+//     /* Wait till PLL is ready */
+//     while (RCC_GetFlagStatus(RCC_CTRL_FLAG_PLLRDF) == RESET);
+
+//     /* Select PLL as system clock source */
+//     RCC_ConfigSysclk(RCC_SYSCLK_SRC_PLLCLK);
+
+//     /* Wait till PLL is used as system clock source */
+//     while (RCC_GetSysclkSrc() != 0x0C);
+
+//     if(msi_ready_flag == SET)
+//     {
+//         /* MSI oscillator OFF */
+//         RCC_ConfigMsi(RCC_MSI_DISABLE, RCC_MSI_RANGE_4M);
+//     }
+// }
+
+void NVIC_Configuration(void)
+{
+    NVIC_InitType NVIC_InitStructure;
+
+    /* Enable and configure RCC global IRQ channel */
+    NVIC_InitStructure.NVIC_IRQChannel                   = RCC_IRQn;
+    NVIC_InitStructure.NVIC_IRQChannelPreemptionPriority = 0;
+    NVIC_InitStructure.NVIC_IRQChannelSubPriority        = 0;
+    NVIC_InitStructure.NVIC_IRQChannelCmd                = ENABLE;
+    NVIC_Init(&NVIC_InitStructure);
+}
+
+
 void app_main(void)
 {
     uint16_t rx_len;
@@ -86,15 +460,38 @@ void app_main(void)
     adc_init();
     IntInit();
 
+// //---------------------------------
+
+//     SetSysClockToPLL1(48000000, SYSCLK_PLLSRC_HSI);
+//     RCC_EnableClockSecuritySystem(ENABLE);
+
+//     /* NVIC configuration
+//      * ------------------------------------------------------*/
+//     NVIC_Configuration();
+
+//     /* Output HSE clock on MCO pin
+//      * ---------------------------------------------*/
+//     RCC_EnableAPB2PeriphClk(RCC_APB2_PERIPH_GPIOA, ENABLE);
+
+//     GPIO_InitStruct(&GPIO_InitStructure);
+//     GPIO_InitStructure.Pin             = GPIO_PIN_8;
+//     GPIO_InitStructure.GPIO_Mode       = GPIO_Mode_AF_PP;
+//     GPIO_InitStructure.GPIO_Alternate  = GPIO_AF8_MCO;
+//     GPIO_InitPeripheral(GPIOA, &GPIO_InitStructure);
+
+//     //RCC_ConfigMcoClkPre(RCC_MCO_CLK_NUM15);
+//     RCC_ConfigMco(RCC_MCO_PLLCLK);
+// //---------------------------------
+
+
+
     sprintf((char *)cmd_rx_buffer, "\nB235 HW EVT FW ver 1.7.5 Application\n");
     uart_debug_send(cmd_rx_buffer, strlen((char *)cmd_rx_buffer));
 
     app_bud_init();
 
 
-    // app_uart_start(BUD_ID_LFET);
-    // app_uart_start(BUD_ID_RIGHT);
-    app_uart_lid_open();
+
 
     while (1)
     {

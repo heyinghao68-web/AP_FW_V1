@@ -129,10 +129,25 @@ void bud_cmd_tx_retry(uint8_t bud)
 {    
     uart_bud_send(bud,(uint8_t *)&(bud_str[bud].head1),(bud_str[bud].total_len) - 1);
     uart_bud_send(bud,(uint8_t *)&bud_str[bud].crc,1);
-    
+
+#if _DEBUG_DATA_
+    {
+        uint8_t _s[50];
+        uint8_t len = bud_str[bud].total_len;
+        if(len>16)len=16;
+        memset(_s,0,50);
+        memcpy(_s,(uint8_t *)&(bud_str[bud].head1), len);
+
+        DEBUG_LOG("[T2][%02X %02X %02X %02X %02X %02X %02X %02X %02X %02X %02X %02X %02X %02X %02X %02X %02X]\n", 
+        _s[0],_s[1],_s[2],_s[3],_s[4],_s[5],_s[6],_s[7],_s[8],_s[9],_s[10],_s[11],_s[12],_s[13],_s[14],_s[15],_s[16],_s[17]
+        );
+    }
+#else
     uart_debug_send((uint8_t *)&(bud_str[bud].head1),(bud_str[bud].total_len) - 1);
     uart_debug_send((uint8_t *)&bud_str[bud].crc,1);
     uart_debug_send(&bud,1);
+
+#endif
 }
 
 uint8_t get_op_bud_ID(uint8_t bud)//计算相反的耳机ID
@@ -216,9 +231,26 @@ void bud_cmd_tx(uint8_t bud,bud_cmd_t cmd)
     uint16ouint8_t(bud_str[bud].load_len,&(bud_str[bud].load_len_h),&(bud_str[bud].load_len_l));
     bud_str[bud].crc = bud_crc((uint8_t *)&(bud_str[bud].head1),bud_str[bud].total_len -1);
     
+#if _DEBUG_DATA_
+    {
+        uint8_t _s[50];
+        uint8_t len = bud_str[bud].total_len;
+        if(len>16)len=16;
+        memset(_s,0,50);
+        memcpy(_s,(uint8_t *)&(bud_str[bud].head1), len);
+
+        DEBUG_LOG("[T1][%02X %02X %02X %02X %02X %02X %02X %02X %02X %02X %02X %02X %02X %02X %02X %02X %02X]\n", 
+        _s[0],_s[1],_s[2],_s[3],_s[4],_s[5],_s[6],_s[7],_s[8],_s[9],_s[10],_s[11],_s[12],_s[13],_s[14],_s[15],_s[16],_s[17]
+        );
+    }
+#else
     uart_debug_send((uint8_t *)&(bud_str[bud].head1),(bud_str[bud].total_len) - 1);
     uart_debug_send((uint8_t *)&bud_str[bud].crc,1);
     uart_debug_send(&bud,1);
+
+#endif
+
+
     
     uart_bud_send(bud,(uint8_t *)&(bud_str[bud].head1),(bud_str[bud].total_len) - 1);
     uart_bud_send(bud,(uint8_t *)&bud_str[bud].crc,1);
@@ -306,10 +338,25 @@ uint8_t bud_cmd_rx(uint8_t bud)
                     uint8touint16(&(p_bud_str->rx_load_len),p_bud_str->rx_buffer[6],p_bud_str->rx_buffer[7]);
 
                     //--------------------------------------
+#if _DEBUG_DATA_
+            {
+                uint8_t _s[50];
+                uint8_t len = p_bud_str->rx_total_len;
+                if(len>16)len=16;
+                memset(_s,0,50);
+                memcpy(_s, p_bud_str->rx_buffer, len);
+
+                DEBUG_LOG("[R1][%02X %02X %02X %02X %02X %02X %02X %02X %02X %02X %02X %02X %02X %02X %02X %02X %02X]\n", 
+                _s[0],_s[1],_s[2],_s[3],_s[4],_s[5],_s[6],_s[7],_s[8],_s[9],_s[10],_s[11],_s[12],_s[13],_s[14],_s[15],_s[16],_s[17]
+                );
+            }
+#else
                     uint8_t bud_rx;
                     uart_debug_send(p_bud_str->rx_buffer,p_bud_str->rx_total_len);//for debug,测试接收成功
                     bud_rx = bud|0x10;
                     uart_debug_send(&bud_rx,1);
+
+#endif
                     //--------------------------------------
 
 

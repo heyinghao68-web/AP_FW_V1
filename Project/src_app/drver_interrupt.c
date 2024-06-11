@@ -54,7 +54,7 @@ void KeyInputExtiInit(GPIO_Module* GPIOx, uint16_t Pin)
     /*Configure key EXTI line*/
     EXTI_InitStructure.EXTI_Line    = KEY_INPUT_EXTI_LINE;
     EXTI_InitStructure.EXTI_Mode    = EXTI_Mode_Interrupt;
-    EXTI_InitStructure.EXTI_Trigger = EXTI_Trigger_Falling; // EXTI_Trigger_Rising; //注意 EXTI_Trigger_Rising_Falling
+    EXTI_InitStructure.EXTI_Trigger = EXTI_Trigger_Rising_Falling; // EXTI_Trigger_Rising; //注意 EXTI_Trigger_Rising_Falling
     EXTI_InitStructure.EXTI_LineCmd = ENABLE;
     EXTI_InitPeripheral(&EXTI_InitStructure);
 
@@ -66,15 +66,106 @@ void KeyInputExtiInit(GPIO_Module* GPIOx, uint16_t Pin)
     NVIC_Init(&NVIC_InitStructure);
 }
 
+
+
+void Lid_detect_ExtiInit(GPIO_Module* GPIOx, uint16_t Pin)
+{
+    GPIO_InitType GPIO_InitStructure;
+    EXTI_InitType EXTI_InitStructure;
+    NVIC_InitType NVIC_InitStructure;
+
+    /* Check the parameters */
+    assert_param(IS_GPIO_ALL_PERIPH(GPIOx));
+
+    /* Enable the GPIO Clock */
+    if (GPIOx == GPIOA)
+    {
+        RCC_EnableAPB2PeriphClk(RCC_APB2_PERIPH_GPIOA | RCC_APB2_PERIPH_AFIO, ENABLE);
+    }
+    else if (GPIOx == GPIOB)
+    {
+        RCC_EnableAPB2PeriphClk(RCC_APB2_PERIPH_GPIOB | RCC_APB2_PERIPH_AFIO, ENABLE);
+    }
+    else if (GPIOx == GPIOC)
+    {
+        RCC_EnableAPB2PeriphClk(RCC_APB2_PERIPH_GPIOC | RCC_APB2_PERIPH_AFIO, ENABLE);
+    }
+    else
+    {
+        if (GPIOx == GPIOD)
+        {
+            RCC_EnableAPB2PeriphClk(RCC_APB2_PERIPH_GPIOD | RCC_APB2_PERIPH_AFIO, ENABLE);
+        }
+    }
+    /*Configure the GPIO pin as input floating*/
+    if (Pin <= GPIO_PIN_ALL)
+    {
+        GPIO_InitStruct(&GPIO_InitStructure);
+        GPIO_InitStructure.Pin        = Pin;
+        GPIO_InitStructure.GPIO_Pull  = GPIO_Pull_Up;
+        GPIO_InitStructure.GPIO_Mode  = GPIO_Mode_Input;
+        GPIO_InitPeripheral(GPIOx, &GPIO_InitStructure);
+    }
+    /*Configure key EXTI Line to key input Pin*/
+    GPIO_ConfigEXTILine(LID_DETECT_PORT_SOURCE, LID_DETECT_PIN_SOURCE);
+
+    /*Configure key EXTI line*/
+    EXTI_InitStructure.EXTI_Line    = LID_DETECT_EXTI_LINE;
+    EXTI_InitStructure.EXTI_Mode    = EXTI_Mode_Interrupt;
+    EXTI_InitStructure.EXTI_Trigger = EXTI_Trigger_Rising_Falling; // EXTI_Trigger_Rising;
+    EXTI_InitStructure.EXTI_LineCmd = ENABLE;
+    EXTI_InitPeripheral(&EXTI_InitStructure);
+
+    /*Set key input interrupt priority*/
+    NVIC_InitStructure.NVIC_IRQChannel                  = LID_DETECT_IRQn;
+    NVIC_InitStructure.NVIC_IRQChannelPreemptionPriority = 0x05;
+    NVIC_InitStructure.NVIC_IRQChannelSubPriority       = 0x0F;
+    NVIC_InitStructure.NVIC_IRQChannelCmd               = ENABLE;
+    NVIC_Init(&NVIC_InitStructure);
+}
+
+
 /**
  * @brief  External lines 5 to 9 interrupt.
  */
-void EXTI9_5_IRQHandler(void)
+// void EXTI9_5_IRQHandler(void)
+// {
+//     if (RESET != EXTI_GetITStatus(KEY_INPUT_EXTI_LINE))
+//     {
+//         //key down do something
+//         EXTI_ClrITPendBit(KEY_INPUT_EXTI_LINE);
+//     }
+// }
+
+
+
+void EXTI15_10_IRQHandler(void)
 {
     if (RESET != EXTI_GetITStatus(KEY_INPUT_EXTI_LINE))
     {
         //key down do something
         EXTI_ClrITPendBit(KEY_INPUT_EXTI_LINE);
+        if(is_key_press())
+        {
+            event.intr.key = KEY_INT_EVENT_PRESS;
+        }
+        else
+        {
+            event.intr.key = KEY_INT_EVENT_RELEASE;
+        }
+    }
+    if (RESET != EXTI_GetITStatus(LID_DETECT_EXTI_LINE))
+    {
+        //key down do something
+        EXTI_ClrITPendBit(LID_DETECT_EXTI_LINE);
+        if(is_lid_open())
+        {
+            event.intr.lid = LID_INT_EVENT_OPEND;
+        }
+        else
+        {
+            event.intr.lid = LID_INT_EVENT_CLOSE;
+        }
     }
 }
 
@@ -164,8 +255,8 @@ void RTC_init(void)
     RTC_TimeRegulate();
     /* wake up clock select */
     //WakeUpClockSelect(2);// 40KHZ/8
-    // RTC_ConfigWakeUpClock(RTC_WKUPCLK_RTCCLK_DIV8);
-    RTC_ConfigWakeUpClock(RTC_WKUPCLK_RTCCLK_DIV4);
+    // RTC_ConfigWakeUpClock(RTC_WKUPCLK_RTCCLK_DIV8);//500ms
+    RTC_ConfigWakeUpClock(RTC_WKUPCLK_RTCCLK_DIV4);//250ms
 
     /* wake up timer value */
     //500               -- 100ms
@@ -307,7 +398,8 @@ void IntInit(void)
 {
     //IWDG_Init();
     KeyInputExtiInit(BUTTON_PORT,BUTTON_PIN);
-    KeyInputExtiInit(LID_DETECT_PORT,LID_DETECT_PIN);
+    Lid_detect_ExtiInit(LID_DETECT_PORT, LID_DETECT_PIN);
+    // KeyInputExtiInit(LID_DETECT_PORT,LID_DETECT_PIN);
     TIM6_Configuration();
     RTC_init();
 }
