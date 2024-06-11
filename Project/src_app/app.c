@@ -122,6 +122,7 @@ void key_handle()
         {
             DEBUG_LOG("[key press]\n");
             event.key = KEY_EVENT_SHORT_PRESS;
+            event.key = KEY_EVENT_RESET;//test
         }
         key.state = KEY_STATE_NONE;
         break;
@@ -162,11 +163,14 @@ void lid_int_handle()
     }
 }
 
-//---------------------------------------
+
+
+
 
 void app_event_handle()
 {
     static uint8_t count = 0;
+    //中断
     if(event.intr.key)
     {
         key_int_handle();
@@ -179,25 +183,47 @@ void app_event_handle()
         event.intr.lid = 0;
     }
 
+    //按键
     if(event.key == KEY_EVENT_PAIRE)
     {
         event.key = 0;
-        app_uart_pair();
+        // app_uart_pair();
     }
 
-    //霍尔
-    if(event.lid == LID_EVENT_OPEN
-        || event.lid == LID_EVENT_CLOSE)
+    if(event.key == KEY_EVENT_RESET)
     {
-        event.lid = 0;
-        app_uart_lid_change(BUD_ID_LFET);
-        app_uart_lid_change(BUD_ID_RIGHT);
+        event.key = 0;
+        app_uart_reset();
     }
 
+    //开关盖  
+    if(event.lid != LID_EVENT_NONE)
+    {
+        // app_uart_lid_open(BUD_ID_LFET);
+        // app_uart_lid_open(BUD_ID_RIGHT);
+        app_case_set_event(event.lid);
+    }
+    // else if(event.lid == LID_EVENT_CLOSE)
+    // {
+    //     app_uart_lid_close(BUD_ID_LFET);
+    //     app_uart_lid_close(BUD_ID_RIGHT);
+    // }
+    event.lid = 0;
+
+
+    //250ms
     if (event.rtc_timer_event) 
     {
+        // static uint8_t _count = 0;
         event.rtc_timer_event = 0;
+        
         key_handle();
+
+        app_case_update_timer();
+
+        //仓 时间更新
+        // app_case_update_timer();
+        // app_case_handle();
 
         // 耳机出入处理
         // if (app_uart_is_running(BUD_ID_LFET) == 1)//通讯时候不做 耳机在盒检测
@@ -207,19 +233,19 @@ void app_event_handle()
         // }
 
         // if(count++ > 10)
-        {
-            // count = 0;
-            //通讯处理
-            app_uart_state_handle(BUD_ID_LFET);
-            app_uart_state_handle(BUD_ID_RIGHT);
-        }
+        // {
+        //     // count = 0;
+        //     //通讯处理
+        //     app_uart_state_handle(BUD_ID_LFET);
+        //     app_uart_state_handle(BUD_ID_RIGHT);
+        // }
 
         //wakup处理
-        app_wakeup_update_timer(BUD_ID_LFET);
-        app_wakeup_update_timer(BUD_ID_RIGHT);
+        // app_wakeup_update_timer(BUD_ID_LFET);
+        // app_wakeup_update_timer(BUD_ID_RIGHT);
 
-        app_wakeup_handle(BUD_ID_LFET);
-        app_wakeup_handle(BUD_ID_RIGHT);
+        // app_wakeup_handle(BUD_ID_LFET);
+        // app_wakeup_handle(BUD_ID_RIGHT);
     }
 
     if (event.bud)
@@ -448,7 +474,7 @@ void NVIC_Configuration(void)
 }
 
 
-void app_main(void)
+ void app_main(void)
 {
     uint16_t rx_len;
     volatile uint16_t rx_len_last;
@@ -489,9 +515,6 @@ void app_main(void)
     uart_debug_send(cmd_rx_buffer, strlen((char *)cmd_rx_buffer));
 
     app_bud_init();
-
-
-
 
     while (1)
     {

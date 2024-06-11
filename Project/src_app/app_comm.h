@@ -1,13 +1,14 @@
 #ifndef __APP_COMM_H__
 #define __APP_COMM_H__
 
-#include "app_includes.h"
 
 #define _DEBUG_DATA_ 1 //串口数据字符串格式
 
+extern unsigned char _debug;
+#define DEBUG_LOG_EN(x)    _debug = x;       
 
 #define DEBUG_LOG(s, ...)           \
-        printf(s, ##__VA_ARGS__);
+        if(_debug){printf(s, ##__VA_ARGS__);}
 
 //-----------------------------------
 typedef enum
@@ -56,13 +57,18 @@ typedef enum
     KEY_EVENT_RESET,
 }key_event_t;
 
+
+//上面是共用的，需要放在最前
+#include "app_includes.h"//TODO 这种包含有点粗暴
+
+
 typedef struct 
 {
-    lid_event_t lid;
-    key_event_t key;
-    int_event_t intr;
+    lid_event_t lid;//盖子
+    key_event_t key;//按键
+    int_event_t intr;//中断
     //左/右 --进出
-    bud_event_t bud;
+    bud_event_t bud;//耳机（在不在盒）
     uint8_t rtc_timer_event;
 }app_comm_event_t;
 

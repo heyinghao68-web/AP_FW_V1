@@ -14,24 +14,24 @@ typedef struct
 bud_t bud[2];
 
 
-void app_bud_wakeup_1(uint8_t bud_id)
-{
-    bud_t *p_bud = &bud[bud_id];
-    set_boost_en(bud_id, 0);
-    set_prechg(bud_id, 0);
-    set_bud_en(bud_id, 0);
+// void app_bud_wakeup_1(uint8_t bud_id)
+// {
+//     bud_t *p_bud = &bud[bud_id];
+//     set_boost_en(bud_id, 0);
+//     set_prechg(bud_id, 0);
+//     set_bud_en(bud_id, 0);
 
-    delay_ms(50);//??
+//     delay_ms(50);//??
 
-    set_ldo(1);
-    set_boost(1);
-    set_boost_en(bud_id, 1);
-    set_prechg(bud_id, 1);
-    set_bud_en(bud_id, 1);
+//     set_ldo(1);
+//     set_boost(1);
+//     set_boost_en(bud_id, 1);
+//     set_prechg(bud_id, 1);
+//     set_bud_en(bud_id, 1);
 
-    delay_ms(50);
-    set_prechg(bud_id, 0);//关闭prechg
-}
+//     delay_ms(50);
+//     set_prechg(bud_id, 0);//关闭prechg
+// }
 
 
 void app_bud_data_init(uint8_t bud_id)
@@ -88,8 +88,6 @@ void app_bud_init()
 
     TIM_Enable(TIM6, ENABLE);
 }
-
-
 
 void _is_in_box_update(uint8_t bud_id, uint8_t is_in_box)
 {

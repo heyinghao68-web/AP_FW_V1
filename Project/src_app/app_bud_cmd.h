@@ -24,6 +24,8 @@ typedef enum
     cmd_55             = 0x55,
     cmd_56_case_lid    = 0x56,
     cmd_57             = 0x57,
+    cmd_58             = 0x58,
+    cmd_59             = 0x59,
     cmd_5A_set_role    = 0x5A,
     cmd_5B             = 0x5B,
     cmd_5E_ping        = 0x5E,
@@ -32,6 +34,12 @@ typedef enum
     cmd_5D             = 0x5D,
     cmd_64_case_ver    = 0x64,
     cmd_65             = 0x65,
+
+    //cmd_58 指令的3种长度，指令还是58，长度不同
+    cmd_58_26h_len             = 0x81,
+    cmd_58_0fh_len             = 0x82,
+    cmd_58_13h_len             = 0x83,
+
 } bud_cmd_t;
 
 typedef struct _bud_str
@@ -55,6 +63,7 @@ typedef struct _bud_str
 } BUD_STR_T;
 
 extern BUD_STR_T bud_str[2];
+extern uint8_t cmd58_str[2][4];
 
 void bud_cmd_init(void);
 void bud_cmd_test(void);

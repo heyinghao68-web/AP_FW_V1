@@ -7,6 +7,9 @@
 const uint8_t case_fw_versino[3]={1,8,7};
 const uint8_t case_hw_versino[3]={0,0,1};
 
+static uint8_t cmd58_len= 0;
+uint8_t cmd58_str[2][4] = {0};
+
 void uint16ouint8_t(uint16_t data16,uint8_t *datah,uint8_t *datal)
 {
     *datah=data16>>8;
@@ -138,8 +141,8 @@ void bud_cmd_tx_retry(uint8_t bud)
         memset(_s,0,50);
         memcpy(_s,(uint8_t *)&(bud_str[bud].head1), len);
 
-        DEBUG_LOG("[T2][%02X %02X %02X %02X %02X %02X %02X %02X %02X %02X %02X %02X %02X %02X %02X %02X %02X]\n", 
-        _s[0],_s[1],_s[2],_s[3],_s[4],_s[5],_s[6],_s[7],_s[8],_s[9],_s[10],_s[11],_s[12],_s[13],_s[14],_s[15],_s[16],_s[17]
+        DEBUG_LOG("[T2(%s)][%02X %02X %02X %02X %02X %02X %02X %02X %02X %02X %02X %02X %02X %02X %02X %02X %02X]\n", 
+        bud==BUD_ID_LFET?"l":"r",_s[0],_s[1],_s[2],_s[3],_s[4],_s[5],_s[6],_s[7],_s[8],_s[9],_s[10],_s[11],_s[12],_s[13],_s[14],_s[15],_s[16]
         );
     }
 #else
@@ -149,6 +152,19 @@ void bud_cmd_tx_retry(uint8_t bud)
 
 #endif
 }
+
+
+//设置发送总长度：0x26,0x0F,0x13
+void set_cmd_58_send_len(uint8_t len)
+{
+    cmd58_len = len;
+}
+
+uint8_t get_cmd_58_send_len(void)
+{
+    return cmd58_len;
+}
+
 
 uint8_t get_op_bud_ID(uint8_t bud)//计算相反的耳机ID
 {
@@ -196,6 +212,40 @@ void bud_cmd_tx(uint8_t bud,bud_cmd_t cmd)
                 bud_str[bud].load_len= bud_str_load_len_base + 1;
             }
             break;
+        case cmd_58:
+            if(0x26 == get_cmd_58_send_len())
+            {
+                bud_str[bud].load_len = 0x20;
+                bytes_copy(&(bud_str[bud].load[0]), &(bud_info[get_op_bud_ID(bud)][0]), BUD_INFO_LEN);
+            }
+            else if(0x0F == get_cmd_58_send_len())
+            {
+                bud_str[bud].load_len = 0x09;
+                bytes_copy(&(bud_str[bud].load[0]), &(bud_info[get_op_bud_ID(bud)][0]), 6);
+            }
+            else if(0x13 == get_cmd_58_send_len())
+            {
+                bud_str[bud].load_len = 0x0D;
+                bytes_copy(&(bud_str[bud].load[0]), &(bud_info[get_op_bud_ID(bud)][0]), 6);
+                bytes_copy(&(bud_str[bud].load[6]), &cmd58_str[bud][0], 4);
+            }
+            break;
+        case cmd_58_26h_len:
+            bud_str[bud].cmd = 0x58;
+            bud_str[bud].load_len = 0x20;
+            bytes_copy(&(bud_str[bud].load[0]), &(bud_info[get_op_bud_ID(bud)][0]), BUD_INFO_LEN);
+            break;
+        case cmd_58_0fh_len:
+            bud_str[bud].cmd = 0x58;
+            bud_str[bud].load_len = 0x20;
+            bytes_copy(&(bud_str[bud].load[0]), &(bud_info[get_op_bud_ID(bud)][0]), BUD_INFO_LEN);
+            break;
+        case cmd_58_13h_len:
+            bud_str[bud].cmd = 0x58;
+            bud_str[bud].load_len = 0x0D;
+            bytes_copy(&(bud_str[bud].load[0]), &(bud_info[get_op_bud_ID(bud)][0]), 6);
+            bytes_copy(&(bud_str[bud].load[6]), &cmd58_str[bud][0], 4);
+            break;
         case cmd_64_case_ver:
             bud_str[bud].load[0] = case_fw_versino[0];
             bud_str[bud].load[1] = case_fw_versino[1];
@@ -239,8 +289,8 @@ void bud_cmd_tx(uint8_t bud,bud_cmd_t cmd)
         memset(_s,0,50);
         memcpy(_s,(uint8_t *)&(bud_str[bud].head1), len);
 
-        DEBUG_LOG("[T1][%02X %02X %02X %02X %02X %02X %02X %02X %02X %02X %02X %02X %02X %02X %02X %02X %02X]\n", 
-        _s[0],_s[1],_s[2],_s[3],_s[4],_s[5],_s[6],_s[7],_s[8],_s[9],_s[10],_s[11],_s[12],_s[13],_s[14],_s[15],_s[16],_s[17]
+        DEBUG_LOG("[T1(%s)][%02X %02X %02X %02X %02X %02X %02X %02X %02X %02X %02X %02X %02X %02X %02X %02X %02X][%02X]\n", 
+        bud==BUD_ID_LFET?"l":"r",_s[0],_s[1],_s[2],_s[3],_s[4],_s[5],_s[6],_s[7],_s[8],_s[9],_s[10],_s[11],_s[12],_s[13],_s[14],_s[15],_s[16],_s[5]
         );
     }
 #else
@@ -346,8 +396,8 @@ uint8_t bud_cmd_rx(uint8_t bud)
                 memset(_s,0,50);
                 memcpy(_s, p_bud_str->rx_buffer, len);
 
-                DEBUG_LOG("[R1][%02X %02X %02X %02X %02X %02X %02X %02X %02X %02X %02X %02X %02X %02X %02X %02X %02X]\n", 
-                _s[0],_s[1],_s[2],_s[3],_s[4],_s[5],_s[6],_s[7],_s[8],_s[9],_s[10],_s[11],_s[12],_s[13],_s[14],_s[15],_s[16],_s[17]
+                DEBUG_LOG("[R1(%s)][%02X %02X %02X %02X %02X %02X %02X %02X %02X %02X %02X %02X %02X %02X %02X %02X %02X]\n", 
+                bud==BUD_ID_LFET?"l":"r",_s[0],_s[1],_s[2],_s[3],_s[4],_s[5],_s[6],_s[7],_s[8],_s[9],_s[10],_s[11],_s[12],_s[13],_s[14],_s[15],_s[16]
                 );
             }
 #else

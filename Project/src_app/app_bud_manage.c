@@ -231,6 +231,12 @@ void bud_rx_cmd_handler(uint8_t bud,bud_cmd_t cmd)
                 bud_flag_handler(BUD_ID_RIGHT);
             }
             break;
+        case cmd_59:
+            if(0x0D == bud_str[bud].rx_buffer[3])
+            {
+                bytes_copy(&(cmd58_str[bud][0]), &(bud_str[bud].rx_buffer[8]), 3);
+            }
+            break;
         case cmd_5F:
             bud_state[bud]++;
             break;

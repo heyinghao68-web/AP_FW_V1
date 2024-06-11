@@ -95,14 +95,49 @@ uint16_t get_adc_voltage(void)
 
 uint8_t get_bat_percent(void)
 {
-    uint8_t percent = 0;
+    // uint8_t percent = 0;
+    // uint16_t adc_vol=0;
+    // uint16_t bat_vol=0;
+    
+    // adc_vol = get_adc_voltage();
+    // //bat_vol = adc_vol*1375/375;
+    // bat_vol = adc_vol;
+    // percent = bat_vol/100;
+    
+    // return percent;
+
+        uint8_t percent = 0;
     uint16_t adc_vol=0;
     uint16_t bat_vol=0;
-    
-    adc_vol = get_adc_voltage();
+    __IO uint16_t ADCConvertedValue;
+	ADCConvertedValue = ADC_GetData(ADC_CH_2_PA1);
+	adc_vol = ADCConvertedValue;
+    //adc_vol = get_adc_voltage();
     //bat_vol = adc_vol*1375/375;
-    bat_vol = adc_vol;
-    percent = bat_vol/100;
+    //bat_vol = adc_vol;
+    //percent = bat_vol/100;
+#ifdef USED_VOLT_VREFBUFF    
+    //bat_vol = adc_vol*2.048/0xfff*1375/375 = 0.00179*adc_vol= 1.83*adc_vol(mV);
+	bat_vol = adc_vol * 1.83; //mV
+#else
+	//bat_vol = adc_vol*3.3/0xfff*1375/375 = 2.95*adc_vol(mV);
+	bat_vol = adc_vol * 2.95;
+#endif
+	percent = bat_vol/100;
+
+	// case_status.bat.vol = bat_vol;
+	// case_status.bat.soc = percent;
+
+	// printf("get_bat_percent, AdcValue:%d, bat_vol: %d, percent: %d.\n", adc_vol, bat_vol, percent);
+
+    // {
+    //     static uint8_t _per = 0;
+    //     if(_per != percent)
+    //     {
+    //         _per = percent;
+            printf("[percent: %d]", percent);
+    //     }
+    // }
     
     return percent;
 }
