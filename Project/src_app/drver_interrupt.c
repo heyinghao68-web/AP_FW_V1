@@ -289,6 +289,14 @@ void RTC_WKUP_IRQHandler(void)
        RTC_ClrIntPendingBit(RTC_INT_WUT);
     //    DEBUG_LOG("RTC wakeup");
        event.rtc_timer_event = 1;
+       {
+           static uint8_t _count = 0;
+           if (_count++ >= 4)
+           {
+               _count = 0;
+               event.timer_1s = 1;
+           }
+       }
     }
 }
 

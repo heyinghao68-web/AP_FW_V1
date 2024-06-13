@@ -687,6 +687,12 @@ uint8_t get_charging(void)
     return charg_status;
 }
 
+
+
+//
+
+
+
 void led_blink(void)
 {
     gpio_off(LED_RED_PORT,LED_RED_PIN);

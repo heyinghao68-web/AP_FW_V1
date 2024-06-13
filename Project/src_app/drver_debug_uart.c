@@ -157,10 +157,50 @@ void USART_debug_APBxClkCmd_IRQHandler(void)
     }
 }
 
+
+
+#define GPIO_PORT_LDO GPIOD
+#define GPIO_PIN_LDO GPIO_PIN_14
+
+#define GPIO_PORT_BOOST_EN GPIOD
+#define GPIO_PIN_BOOST_EN GPIO_PIN_15
+
+#define GPIO_PORT_UART_SEL GPIOB
+#define GPIO_PIN_UART_SEL GPIO_PIN_13
+void gpio_output_init(GPIO_Module* GPIOx, uint16_t Pin)
+{    
+    GPIO_InitType GPIO_InitStructure;
+    
+    GPIO_InitStruct(&GPIO_InitStructure);
+    GPIO_InitStructure.Pin        = Pin;
+    GPIO_InitStructure.GPIO_Pull    = GPIO_No_Pull;
+    GPIO_InitStructure.GPIO_Mode  = GPIO_Mode_Out_PP;
+    GPIO_InitPeripheral(GPIOx, &GPIO_InitStructure);
+}
+
+
+#define TEST_IO_ON_OFF(x, num, port,pin,s)\
+    if(num == x)\
+    {\
+        gpio_output_init(port, pin);\
+        static uint8_t toggle_##num = 0;\
+        if (toggle_##num)\
+        {\
+            DEBUG_LOG("[%s on]\n",s);\
+            gpio_on(port, pin);\
+        }\
+        else\
+        {\
+            DEBUG_LOG("[%s off]\n",s);\
+            gpio_off(port, pin);\
+        }\
+        toggle_##num = !toggle_##num;\
+    }
 void USART_debug_test(void)
 {    
     uint16_t rx_len;
     uint8_t buffer[20];
+
 
     uart_debug_send("USART_debug_test\n", strlen((char *)"USART_debug_test\n")-1);
     while(1)
@@ -168,7 +208,19 @@ void USART_debug_test(void)
         rx_len = uart_debug_receive_timeout(buffer, sizeof(buffer), 100);
         if(rx_len)
         {
+            // 16	LDO使能ON/OFF
+            // 17	BOOST使能ON/OFF
+            // 18	L/R通道选择
+            // 19	进入休眠
+            TEST_IO_ON_OFF(buffer[0],0x16,GPIO_PORT_LDO,GPIO_PIN_LDO,"LDO");
+            TEST_IO_ON_OFF(buffer[0],0x17,GPIO_PORT_BOOST_EN,GPIO_PIN_BOOST_EN,"BOOST");
+            TEST_IO_ON_OFF(buffer[0],0x18,GPIO_PORT_UART_SEL,GPIO_PIN_UART_SEL,"L/R SEL");
+            if(buffer[0] == 20)
+            {
+                case_sleep();
+            }
             uart_debug_send(buffer,rx_len);
+
         }
     }
 }

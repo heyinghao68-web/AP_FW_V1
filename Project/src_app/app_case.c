@@ -20,32 +20,31 @@ typedef enum{
     POWER_SUPPLY,
 }power_state_t;
 
+
 //仓的结构体
 typedef struct
 {
+    bat_level_t bat;
     power_state_t power;
     case_state_t state;
     uint32_t _timer;//250ms 那里
 }case_t;
 case_t case_obj;
 
+void set_case_bat_level(uint8_t _percent)
+{
+    case_obj.bat = convert_case_bat_level(_percent);
+}
 
-static lid_event_t _lid_event;
-void app_case_handle();
-// void app_case_set_event(lid_event_t _event)
-// {
-//     _lid_event = _event;
-//     app_case_handle();
-// }
+bat_level_t get_case_bat_level()
+{
+    return case_obj.bat;
+}
 
-
-//250ms 定时刷新
-// void app_case_update_timer()
-// {
-//     case_obj._timer++;
-//     app_case_handle();
-// }
-
+uint8_t is_case_open()
+{
+    return case_obj.state == CASE_STATE_OPEN;
+}
 
 void get_power_state(void)
 {
@@ -64,40 +63,34 @@ void get_power_state(void)
         _power_old = case_obj.power;
         if(case_obj.power == POWER_SUPPLY)
         {
-            DEBUG_LOG("POWER_SUPPLY\n");
+            DEBUG_LOG("[POWER_SUPPLY]\n");
         }
         else
-            DEBUG_LOG("NO_SUPPLY\n");
-
-        
+            DEBUG_LOG("[NO_SUPPLY]\n");
     }
 } 
 //--------------------------------------------
 #define _BASE_TIME_1s 4
-void app_case_handle(app_comm_event_t _event)
+void app_case_handle(app_event_t _event)
 {
-    if(_event.rtc_timer_event)
-    {
-        case_obj._timer++;
-    }
+    static uint8_t _timer_1s = 0;
+
     //发送串口指令
     if (_event.lid == LID_EVENT_OPEN)
     {
         app_uart_update();
-        app_uart_lid_open(BUD_ID_LFET);
-        // app_uart_lid_open(BUD_ID_RIGHT);
+        app_uart_lid_open();
     }
     else if (_event.lid == LID_EVENT_CLOSE)
     {
         app_uart_update();
-        app_uart_lid_close(BUD_ID_LFET);
-        // app_uart_lid_close(BUD_ID_RIGHT);
+        app_uart_lid_close();
     }
 
     switch (case_obj.state)
     {
     case CASE_STATE_NONE: // 上电
-        case_obj._timer = 0;
+        _timer_1s = 0;
         if (is_lid_open())
         {
             case_obj.state = CASE_STATE_OPEN;
@@ -112,36 +105,24 @@ void app_case_handle(app_comm_event_t _event)
         if (_event.lid == LID_EVENT_CLOSE)
         {
             case_obj.state = CASE_STATE_CLOSE;
-            case_obj._timer = 0;
+            _timer_1s = 0;
         }
         
-        if (case_obj._timer == 2) //
+        if(_event.timer_1s)
         {
-            //case_obj._timer = 0;
-            // app_uart_update();
-            //休眠
-        }
-        // if (case_obj._timer >= (5 * _BASE_TIME_1s)) //
-        // {
-        //     static uint8_t _cnt = 0;
-        //     if(_cnt++ >= 4)
-        //     {
-        //         _cnt = 0;
-        //         app_uart_ping();
-            
-        //     }
-        // }
-
-         if (case_obj._timer >= (1 * _BASE_TIME_1s)) //
-        {
+            app_uart_ping();
             static uint8_t _cnt_1 = 0;
-            if(_cnt_1++ >= 4)
+            if (_cnt_1++ >= 4)
             {
                 _cnt_1 = 0;
-                //更新数据（电池）
+                // 更新数据（电池）
                 app_uart_update();
             }
-            app_uart_ping();
+
+            if(_timer_1s <= 1)//重发一次开盖
+            {
+                app_uart_lid_open();
+            }
         }
         break;
 
@@ -149,25 +130,31 @@ void app_case_handle(app_comm_event_t _event)
         if (_event.lid == CASE_STATE_OPEN)
         {
             case_obj.state = CASE_STATE_OPEN;
-            case_obj._timer = 0;
+            _timer_1s = 0;
         }
 
-        if (case_obj._timer == (4 * _BASE_TIME_1s)) //
+        if(_event.timer_1s)
         {
-            //更新蓝牙状态
-            app_uart_update_bt();
+            if(_timer_1s == 4)
+            {
+                // 更新蓝牙状态
+                app_uart_update_bt();
+            }
         }
-        else
+        if(_event.rtc_timer_event)//250ms
         {
             app_uart_ping();
         }
-
-
         break;
+
     default:
         break;
     }
-    _lid_event = LID_EVENT_NONE;
+
+    if(_event.timer_1s)
+    {
+        _timer_1s ++;
+    }
 }
 
 //---------------------------------------

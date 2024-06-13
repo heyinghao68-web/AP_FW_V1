@@ -2,7 +2,10 @@
 
 
 
-app_comm_event_t event;
+app_event_t event;
+// app_state
+
+
 uint8_t _debug = 1;
 
 
@@ -58,12 +61,37 @@ void set_ldo(uint8_t on_off)
     set_gpio(DEAD_CASE_L_PORT, DEAD_CASE_L_PIN, on_off);
 }
 
+//-----------------
+
 //---------------------------
 //电池电量
-void update_bat_voltage()
+#define CASE_BAT_POWER_EMPTY        5   //
+#define CASE_BAT_POWER_LOW          30  // <30
+#define CASE_BAT_POWER_NORMAL       90  // <90
+#define CASE_BAT_POWER_FULL         95  // >95
+
+// void update_bat_voltage()
+// {
+//     uint8_t percent = 0;
+
+//    percent = get_bat_percent();
+//     bat_level_t level = set_case_bat_level(percent);
+// }
+
+
+bat_level_t convert_case_bat_level(uint8_t percent)
 {
-   get_bat_percent();
+    bat_level_t level;
+    if(percent > CASE_BAT_POWER_NORMAL)
+        level = BAT_FULL;
+    else if(percent > CASE_BAT_POWER_LOW)
+        level = BAT_NORMAL;
+    else
+        level = BAT_LOW;
+
+    return level;
 }
+
 //---------------------------
 
 uint8_t is_key_press()

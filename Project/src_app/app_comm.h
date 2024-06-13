@@ -5,6 +5,7 @@
 
 
 #define _DEBUG_DATA_ 1 //串口数据字符串格式
+#define DEBUG_STATE 1//调试状态
 
 extern unsigned char _debug;
 #define DEBUG_LOG_EN(x)    _debug = x;       
@@ -13,23 +14,8 @@ extern unsigned char _debug;
         if(_debug){printf(s, ##__VA_ARGS__);}
 
 //-----------------------------------
-typedef enum
-{
-    BUD_EVENT_NONE = 0,
-    BUD_EVENT_IN_BOX_LEFT ,
-    BUD_EVENT_OUT_BOX_LEFT ,
-    BUD_EVENT_IN_BOX_RIGHT ,
-    BUD_EVENT_OUT_BOX_RIGHT,
-}bud_event_t;
 
-typedef enum
-{
-    LID_EVENT_NONE = 0,
-    LID_EVENT_OPEN ,
-    LID_EVENT_CLOSE,
-}lid_event_t;
-
-
+// 中断事件
 typedef enum
 {
     KEY_INT_EVENT_NONE = 0,
@@ -50,12 +36,6 @@ typedef enum
     DET_INT_EVENT_EXIST ,
 }det_int_event_t;
 
-
-
-
-
-
-
 typedef struct
 {
     key_int_event_t key;
@@ -63,10 +43,28 @@ typedef struct
     det_int_event_t det[2];//det的中断
 }int_event_t;
 
+//事件
+typedef enum
+{
+    BUD_EVENT_NONE = 0,
+    BUD_EVENT_IN_BOX_LEFT ,
+    BUD_EVENT_OUT_BOX_LEFT ,
+    BUD_EVENT_IN_BOX_RIGHT ,
+    BUD_EVENT_OUT_BOX_RIGHT,
+}bud_event_t;
+
+typedef enum
+{
+    LID_EVENT_NONE = 0,
+    LID_EVENT_OPEN ,
+    LID_EVENT_CLOSE,
+}lid_event_t;
+
 typedef enum
 {
     KEY_EVENT_NONE = 0,
     KEY_EVENT_SHORT_PRESS ,
+    KEY_EVENT_PAIRE_PREPARE,//按下1秒左右，进入白灯
     KEY_EVENT_PAIRE,
     KEY_EVENT_RESET,
 }key_event_t;
@@ -78,6 +76,7 @@ typedef enum
     POWER_EVENT_OUT,
 }power_event_t;
 
+//事件集
 typedef struct 
 {
     power_event_t power;
@@ -87,17 +86,38 @@ typedef struct
     //左/右 --进出
     bud_event_t bud;//耳机（在不在盒）
     uint8_t rtc_timer_event;
+    uint8_t timer_1s;
     uint8_t wait_det;
-}app_comm_event_t;
+}app_event_t;
+////------------------------------------
 
+
+//level:高中低
+typedef enum{
+    BAT_NONE,
+    BAT_EMPTY,
+    BAT_LOW,
+    BAT_NORMAL,
+    BAT_FULL,
+}bat_level_t;
+
+
+typedef struct 
+{
+    power_event_t power;
+}app_state_t;
+
+
+////------------------------------------
 //上面是共用的，需要放在最前
 #include "app_includes.h"//TODO 这种包含有点粗暴
 
+bat_level_t convert_case_bat_level(uint8_t percent);
 
 
 
 
-extern app_comm_event_t event;
+extern app_event_t event;
 
 //-----------------------------------
 

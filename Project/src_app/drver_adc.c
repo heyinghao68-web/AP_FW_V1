@@ -106,7 +106,7 @@ uint8_t get_bat_percent(void)
     
     // return percent;
 
-        uint8_t percent = 0;
+    uint8_t percent = 0;
     uint16_t adc_vol=0;
     uint16_t bat_vol=0;
     __IO uint16_t ADCConvertedValue;
@@ -135,9 +135,11 @@ uint8_t get_bat_percent(void)
     //     if(_per != percent)
     //     {
     //         _per = percent;
-            // printf("[percent: %d]", percent);
     //     }
     // }
+
+    // printf("[percent:%d]", percent);
+    set_case_bat_level(percent);
     
     return percent;
 }

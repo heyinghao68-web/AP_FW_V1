@@ -7,6 +7,9 @@ extern "C" {
 
 #include "n32l40x.h"
 
+#define USED_VOLT_VREFBUFF 1
+
+
 void adc_init(void);
 void adc_deinit(void);
 uint16_t ADC_GetData(uint8_t ADC_Channel);

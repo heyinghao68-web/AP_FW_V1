@@ -763,6 +763,11 @@
               <FileType>1</FileType>
               <FilePath>..\src_app\app_case.c</FilePath>
             </File>
+            <File>
+              <FileName>app_led.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\src_app\app_led.c</FilePath>
+            </File>
           </Files>
         </Group>
       </Groups>

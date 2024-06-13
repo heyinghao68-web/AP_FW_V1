@@ -36,20 +36,20 @@ void only_for_test(void)//remove before release
 
 
 //---------------------------------------
-#define KEY_SHORT_TIME 4//250*4 1秒
+#define BASE_TIME_1S 4
+#define KEY_SHORT_TIME 3//250*4 1秒
 
 // #define KEY_5S_LONG_TIME 20//250*4*5 5秒
 // #define KEY_15S_LONG_TIME 60//250*4*15 5秒
 
-//test
-#define KEY_5S_LONG_TIME 10
-#define KEY_15S_LONG_TIME 30
+#define KEY_1S_LONG_TIME 1*BASE_TIME_1S
+#define KEY_5S_LONG_TIME 3*BASE_TIME_1S
+#define KEY_15S_LONG_TIME 6*BASE_TIME_1S
 
 typedef enum
 {
     KEY_STATE_NONE,
     KEY_STATE_PRESS,
-    KEY_STATE_15S_PRESS,
     KEY_STATE_RELAESE,
 } key_state_t;
 
@@ -99,30 +99,30 @@ void key_handle()
         break;
     case KEY_STATE_PRESS:
         key._timer++;
-        if(key._timer > KEY_5S_LONG_TIME)
+        if (key._timer == KEY_1S_LONG_TIME)
         {
-            key.state = KEY_STATE_15S_PRESS;
-            DEBUG_LOG("[key press 5s]\n");
+            DEBUG_LOG("\n[key press 1s]\n");
+            event.key = KEY_EVENT_PAIRE_PREPARE;
+        }
+        if (key._timer == KEY_5S_LONG_TIME)
+        {
+            DEBUG_LOG("\n[key press 5s]\n");
             event.key = KEY_EVENT_PAIRE;
         }
-        break;
-    
-    case KEY_STATE_15S_PRESS:
-        key._timer++;
-        if(key._timer > KEY_15S_LONG_TIME)
+        if (key._timer > KEY_15S_LONG_TIME)
         {
             event.key = KEY_EVENT_RESET;
-            DEBUG_LOG("[key press 15s]\n");
+            DEBUG_LOG("\n[key press 15s]\n");
             key.state = KEY_STATE_NONE;
         }
         break;
 
     case KEY_STATE_RELAESE:
-        if(key._timer>0 && key._timer < KEY_SHORT_TIME)
+        if( key._timer < KEY_SHORT_TIME)
         {
-            DEBUG_LOG("[key press]\n");
+            DEBUG_LOG("\n[key short press]\n");
             event.key = KEY_EVENT_SHORT_PRESS;
-            event.key = KEY_EVENT_RESET;//test
+            // event.key = KEY_EVENT_RESET;//test
         }
         key.state = KEY_STATE_NONE;
         break;
@@ -165,8 +165,6 @@ void lid_int_handle()
 
 
 
-
-
 void app_event_handle()
 {
     static uint8_t count = 0;
@@ -184,15 +182,19 @@ void app_event_handle()
     }
 
     //按键
+    if(event.key)
+    {
+        led_state_handle(event);
+    }
+    
     if(event.key == KEY_EVENT_PAIRE)
     {
-        event.key = 0;
+
         // app_uart_pair();
     }
 
     if(event.key == KEY_EVENT_RESET)
     {
-        event.key = 0;
         app_uart_reset();
     }
 
@@ -209,7 +211,6 @@ void app_event_handle()
     //     app_uart_lid_close(BUD_ID_LFET);
     //     app_uart_lid_close(BUD_ID_RIGHT);
     // }
-    event.lid = 0;
 
     //det
     if (event.intr.det[BUD_ID_LFET])
@@ -223,18 +224,22 @@ void app_event_handle()
         event.intr.det[BUD_ID_RIGHT] = 0;
     }
 
+
+
     //250ms
     if (event.rtc_timer_event) 
     {
         // static uint8_t _count = 0;
         
         key_handle();
-        get_power_state();
+
 
         app_bud_is_in_box_handle(BUD_ID_LFET);
         app_bud_is_in_box_handle(BUD_ID_RIGHT);
 
         app_case_handle(event);
+        led_state_handle(event);
+
 
         //仓 时间更新
         // app_case_update_timer();
@@ -268,6 +273,13 @@ void app_event_handle()
         DEBUG_LOG("[event-bud:%d]", event.bud);
         event.bud = 0;
     }
+
+    
+
+    event.lid = 0;
+    event.timer_1s = 0;
+    event.key = 0;
+
 }
 
 
@@ -489,6 +501,9 @@ void NVIC_Configuration(void)
 }
 
 
+
+
+
  void app_main(void)
 {
     uint16_t rx_len;
@@ -531,8 +546,10 @@ void NVIC_Configuration(void)
 
     app_bud_init();
 
+
     while (1)
     {
+        // USART_debug_test();
         app_event_handle();
         // bud_cmd_test();
     }

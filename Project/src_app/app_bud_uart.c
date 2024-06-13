@@ -75,8 +75,7 @@ app_bud_uart_t bud_uart[2];
 // }
 
 
-
-
+#if  DEBUG_STATE
 void _debug_uart_state(uint8_t bud_id)
 {
     app_bud_uart_t *p_bud_uart = &bud_uart[bud_id];
@@ -96,6 +95,9 @@ void _debug_uart_state(uint8_t bud_id)
         p_bud_uart->_state_old = p_bud_uart->state;
     }
 }
+#else
+#define  _debug_uart_state(x)
+#endif
 
 
 
@@ -159,6 +161,7 @@ typedef struct
 }app_bud_uart_cmd_t;
 
 
+#if  DEBUG_STATE
 void _debug_cmd(uint8_t cmd)
 {
     char *_s[] = {
@@ -172,6 +175,9 @@ void _debug_cmd(uint8_t cmd)
     };
     DEBUG_LOG("[cmd: %s]\n",  _s[cmd]);
 }
+#else
+#define _debug_cmd(cmd)
+#endif
 
 const uint8_t lid_open_cmd_list[] = {
     cmd_5E_ping, 
@@ -398,7 +404,7 @@ void app_uart_send_cmd_list_LR()
 
 
 //发送开/关盖
-void app_uart_lid_open(uint8_t bud_id)
+void app_uart_lid_open()
 {
     // app_uart_start(bud_id, UART_CMD_LID_OPEN);
     app_uart_cmds_set_LR(UART_CMD_LID_OPEN);
@@ -406,7 +412,7 @@ void app_uart_lid_open(uint8_t bud_id)
     // app_uart_send_cmd_list(bud_id);
 }
 
-void app_uart_lid_close(uint8_t bud_id)
+void app_uart_lid_close()
 {
     // app_uart_start(bud_id, UART_CMD_LID_CLOSE);
     app_uart_cmds_set_LR(UART_CMD_LID_CLOSE);
