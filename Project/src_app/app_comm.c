@@ -58,7 +58,12 @@ uint8_t get_det(uint8_t bud_id)
 
 void set_ldo(uint8_t on_off)
 {
+#if USE_NEW_BORAD
+    on_off = !on_off;
     set_gpio(DEAD_CASE_L_PORT, DEAD_CASE_L_PIN, on_off);
+#else
+    set_gpio(DEAD_CASE_L_PORT, DEAD_CASE_L_PIN, on_off);
+#endif
 }
 
 //-----------------

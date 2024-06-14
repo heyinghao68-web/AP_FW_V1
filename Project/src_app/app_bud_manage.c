@@ -115,14 +115,16 @@ void case_sleep(void)
     gpio_sleep();//降低功耗
     // ldo_en();
 
-    GPIO_InitType GPIO_InitStructure;
+    // GPIO_InitType GPIO_InitStructure;
     
-    GPIO_InitStruct(&GPIO_InitStructure);
-    GPIO_InitStructure.Pin        = DEAD_CASE_L_PIN;
-    GPIO_InitStructure.GPIO_Pull    = GPIO_Pull_Up;
-    GPIO_InitStructure.GPIO_Mode  = GPIO_Mode_Out_PP;
-    GPIO_InitPeripheral(DEAD_CASE_L_PORT, &GPIO_InitStructure);
-    gpio_on(DEAD_CASE_L_PORT,DEAD_CASE_L_PIN);
+    // GPIO_InitStruct(&GPIO_InitStructure);
+    // GPIO_InitStructure.Pin        = DEAD_CASE_L_PIN;
+    // GPIO_InitStructure.GPIO_Pull    = GPIO_Pull_Up;
+    // GPIO_InitStructure.GPIO_Mode  = GPIO_Mode_Out_PP;
+    // GPIO_InitPeripheral(DEAD_CASE_L_PORT, &GPIO_InitStructure);
+    // gpio_on(DEAD_CASE_L_PORT,DEAD_CASE_L_PIN);
+    
+    set_ldo(0);
 
     // //设置为输入，不然没触发
     // GPIO_InitType GPIO_InitStructure;
@@ -149,7 +151,7 @@ void case_sleep(void)
 // EXTI_ClrITPendBit(LID_DETECT_EXTI_LINE);
 
     RTC_EnableWakeUp(DISABLE);//test
-    // RTC_init_1();//重新计时
+    RTC_init_1();//重新计时
 
     // IntInit();//重新设置中断
     PWR_EnterSTOP2Mode(PWR_STOPENTRY_WFI,PWR_CTRL3_RAM1RET|PWR_CTRL3_RAM2RET);//STOP2 自动关闭休眠模块
@@ -158,8 +160,8 @@ void case_sleep(void)
 
 
 
-    // RTC_EnableWakeUp(DISABLE);//test
-    // RTC_init();
+    RTC_EnableWakeUp(DISABLE);//test
+    RTC_init();
     // KeyInputExtiInit(BUTTON_PORT,BUTTON_PIN);
 
     // gpio_init();
@@ -204,7 +206,7 @@ void case_sleep(void)
 // EXTI_ClrITPendBit(LID_DETECT_EXTI_LINE);
 
 
-    RTC_EnableWakeUp(ENABLE);//test
+    // RTC_EnableWakeUp(ENABLE);//test
     //  IntInit();
 }
 

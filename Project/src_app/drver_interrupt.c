@@ -369,7 +369,7 @@ void RTC_init_1(void)
     //500               -- 100ms
     //500*2.5 = 1250    -- 250ms 定时中断
     // RTC_SetWakeUpCounter(500);// (499 + 1) / (40KHZ/8) = 100ms 
-    RTC_SetWakeUpCounter(1250*20);
+    RTC_SetWakeUpCounter(1250*50);
 
     /* Enable PWR clock */
     RCC_EnableAPB1PeriphClk(RCC_APB1_PERIPH_PWR, ENABLE);

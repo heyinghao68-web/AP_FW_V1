@@ -144,6 +144,11 @@ void app_case_handle(app_event_t _event)
             {
                 app_uart_lid_open();
             }
+            else
+            {
+                set_power_mode(POWER_MODE_SLEEP);//test
+                _timer_1s = 0;//
+            }
         }
         break;
 

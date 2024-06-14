@@ -171,7 +171,7 @@ void app_event_handle()
 
     if(get_power_mode() == POWER_MODE_SLEEP)
     {
-        //case_sleep();
+        case_sleep();
         set_power_mode(POWER_MODE_NORAL);
     }
 
@@ -210,17 +210,11 @@ void app_event_handle()
     if(event.lid != LID_EVENT_NONE)
     {
         led_state_handle(event); 
-        // app_uart_lid_open(BUD_ID_LFET);
-        // app_uart_lid_open(BUD_ID_RIGHT);
-        // app_case_event_handle(event.lid);
+
         app_case_handle(event);
     }
 
-    // else if(event.lid == LID_EVENT_CLOSE)
-    // {
-    //     app_uart_lid_close(BUD_ID_LFET);
-    //     app_uart_lid_close(BUD_ID_RIGHT);
-    // }
+
 
     //det
     if (event.intr.det[BUD_ID_LFET])

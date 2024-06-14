@@ -184,7 +184,7 @@ void gpio_sleep(void)
     GPIO_InitStruct(&GPIO_InitStructure);
     GPIO_InitStructure.GPIO_Mode  = GPIO_Mode_Analog;
     GPIO_InitStructure.Pin &= ~LID_DETECT_PIN; //排除
-    // GPIO_InitStructure.Pin &= ~DEAD_CASE_L_PIN; //排除 LDO
+    GPIO_InitStructure.Pin &= ~DEAD_CASE_L_PIN; //排除 LDO
     GPIO_InitPeripheral(GPIOA, &GPIO_InitStructure);
     GPIO_InitPeripheral(GPIOB, &GPIO_InitStructure);
     GPIO_InitStructure.Pin &= ~BUTTON_PIN; //排除
@@ -435,7 +435,12 @@ void ldo_en(void)
     GPIO_InitStructure.GPIO_Pull    = GPIO_No_Pull;
     GPIO_InitStructure.GPIO_Mode  = GPIO_Mode_Out_PP;
     GPIO_InitPeripheral(DEAD_CASE_L_PORT, &GPIO_InitStructure);
-    gpio_on(DEAD_CASE_L_PORT,DEAD_CASE_L_PIN);
+
+#if USE_NEW_BORAD
+    gpio_off(DEAD_CASE_L_PORT, DEAD_CASE_L_PIN);
+#else
+    gpio_on(DEAD_CASE_L_PORT, DEAD_CASE_L_PIN);
+#endif
 }
 
 void ldo_dis(void)

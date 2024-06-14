@@ -76,6 +76,40 @@ typedef enum
 }led_color_t;
 
 
+#if USE_NEW_BORAD
+
+void led_set(led_color_t _color)
+{
+    switch (_color)
+    {
+    case COLOR_R:
+        gpio_off(LED_RED_PORT, LED_RED_PIN);
+        gpio_on(LED_BLUE_PORT, LED_BLUE_PIN);
+        gpio_on(LED_GREEN_PORT, LED_GREEN_PIN);
+        break;
+    case COLOR_G:
+        gpio_on(LED_RED_PORT, LED_RED_PIN);
+        gpio_on(LED_BLUE_PORT, LED_BLUE_PIN);
+        gpio_off(LED_GREEN_PORT, LED_GREEN_PIN);
+        break;
+    case COLOR_B:
+        gpio_on(LED_RED_PORT, LED_RED_PIN);
+        gpio_off(LED_BLUE_PORT, LED_BLUE_PIN);
+        gpio_on(LED_GREEN_PORT, LED_GREEN_PIN);
+        break;
+    case COLOR_WHITE:
+        gpio_off(LED_RED_PORT, LED_RED_PIN);
+        gpio_off(LED_BLUE_PORT, LED_BLUE_PIN);
+        gpio_off(LED_GREEN_PORT, LED_GREEN_PIN);
+        break;
+    case COLOR_OFF:
+        gpio_on(LED_RED_PORT, LED_RED_PIN);
+        gpio_on(LED_BLUE_PORT, LED_BLUE_PIN);
+        gpio_on(LED_GREEN_PORT, LED_GREEN_PIN);
+        break;
+    }
+}
+#else
 void led_set(led_color_t _color)
 {
     switch (_color)
@@ -107,6 +141,7 @@ void led_set(led_color_t _color)
         break;
     }
 }
+#endif
 
 void led_on_case_bat_level()
 {
