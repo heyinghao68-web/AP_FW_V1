@@ -73,15 +73,16 @@ uint8_t get_case_bat(void)
 
 uint8_t get_case_charge_status(void)
 {
+    // return 3;
     //[0: unknown, 1: discharging, 2: charging, 3: charged]
-    if(1==gpio_read(CON_DET_MCU_PORT,CON_DET_MCU_PIN))
-    {
-        return 1;
-    }
-    else
-    {
-        return 2;
-    }
+    // if(1==gpio_read(CON_DET_MCU_PORT,CON_DET_MCU_PIN))
+    // {
+    //     return 1;
+    // }
+    // else
+    // {
+    //     return 2;
+    // }
     //todo
 //    if(1==gpio_read(CHG_CHARGING_L_PORT,CHG_CHARGING_L_PIN))
 //    {
@@ -92,6 +93,33 @@ uint8_t get_case_charge_status(void)
 //        return 1;
 //    }
 //    return 2;//[0: unknown, 1: discharging, 2: charging, 3: charged]
+
+//------------------------
+//  CHG_CHARGING_L  CHG_PG_L    result
+//  0               1           充电
+//  1               1           充满
+//  0               0           没电
+//------------------------
+    uint8_t chg_charging = gpio_read(CHG_CHARGING_L_PORT,CHG_CHARGING_L_PIN);
+    uint8_t chg_pg_l = gpio_read(CHG_PG_L_PORT,CHG_PG_L_PIN);
+    uint8_t state = 0;
+    if(chg_pg_l == 1)
+    {
+        if(chg_charging == 1)
+        {
+            state = 3;//充满
+        }
+        else
+        {
+            state = 2;//充电
+        }
+    }
+    else
+    {
+            state = 1;//断开
+        
+    }
+    return state;
 }
 
 uint8_t get_bud_charge_status(uint8_t bud)

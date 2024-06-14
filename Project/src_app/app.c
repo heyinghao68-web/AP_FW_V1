@@ -168,6 +168,13 @@ void lid_int_handle()
 void app_event_handle()
 {
     static uint8_t count = 0;
+
+    if(get_power_mode() == POWER_MODE_SLEEP)
+    {
+        //case_sleep();
+        set_power_mode(POWER_MODE_NORAL);
+    }
+
     //中断
     if(event.intr.key)
     {
@@ -177,6 +184,7 @@ void app_event_handle()
 
     if(event.intr.lid)
     {
+        led_state_handle(event);
         lid_int_handle();
         event.intr.lid = 0;
     }
@@ -184,28 +192,30 @@ void app_event_handle()
     //按键
     if(event.key)
     {
-        led_state_handle(event);
-    }
-    
-    if(event.key == KEY_EVENT_PAIRE)
-    {
+        led_state_handle(event); 
+        if(event.key == KEY_EVENT_PAIRE)
+        {
 
-        // app_uart_pair();
-    }
+            // app_uart_pair();
+        }
 
-    if(event.key == KEY_EVENT_RESET)
-    {
-        app_uart_reset();
+        if(event.key == KEY_EVENT_RESET)
+        {
+            app_uart_reset();
+        }
+        event.key = 0;
     }
 
     //开关盖  
     if(event.lid != LID_EVENT_NONE)
     {
+        led_state_handle(event); 
         // app_uart_lid_open(BUD_ID_LFET);
         // app_uart_lid_open(BUD_ID_RIGHT);
         // app_case_event_handle(event.lid);
         app_case_handle(event);
     }
+
     // else if(event.lid == LID_EVENT_CLOSE)
     // {
     //     app_uart_lid_close(BUD_ID_LFET);
@@ -224,23 +234,43 @@ void app_event_handle()
         event.intr.det[BUD_ID_RIGHT] = 0;
     }
 
+    if(event.power == POWER_EVENT_IN)
+    {
+        gpio_on(CHG_DISABLE_PORT, CHG_DISABLE_PIN);
+        gpio_on(BOOST_EN_PORT, BOOST_EN_PIN);
+        lightning_en_cmd(ACC1_ID0_PORT,ACC1_ID0_PIN);
+        lightning_en_cmd(ACC2_ID1_PORT,ACC2_ID1_PIN);
+        printf("[POWER_EVENT_IN]\n");
+    }
+    else if(event.power == POWER_EVENT_OUT)
+    {
+         gpio_off(CHG_DISABLE_PORT,CHG_DISABLE_PIN);
+        //case_status.charger = CASE_DISCHARGE;
+        printf("[POWER_EVENT_OUT]\n");
+    }
+    event.power = POWER_EVENT_NONE;
 
 
     //250ms
     if (event.rtc_timer_event) 
     {
         // static uint8_t _count = 0;
+        update_usb_power_state();//尾插状态
         
         key_handle();
 
-
         app_bud_is_in_box_handle(BUD_ID_LFET);
         app_bud_is_in_box_handle(BUD_ID_RIGHT);
+        
+    // set_boost_en(BUD_ID_LFET, 1); 
+    // set_boost_en(BUD_ID_RIGHT, 1); 
+
+
 
         app_case_handle(event);
         led_state_handle(event);
 
-
+   
         //仓 时间更新
         // app_case_update_timer();
         // app_case_manage();
@@ -274,12 +304,8 @@ void app_event_handle()
         event.bud = 0;
     }
 
-    
-
     event.lid = 0;
     event.timer_1s = 0;
-    event.key = 0;
-
 }
 
 

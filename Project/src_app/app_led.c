@@ -7,6 +7,7 @@ typedef enum
     LED_MODE_NOR_ON,
     LED_MODE_PAIR_PREPARE_ON,
     LED_MODE_PAIR_BLINK,
+    LED_MODE_RESET_BLINK,
     LED_MODE_OFF,
 } led_mode_t;
 
@@ -14,6 +15,7 @@ typedef enum
 {
     LED_STATE_NORMAL,
     LED_STATE_PAIR,
+    LED_STATE_RESET,
 } led_state_t;
 
 
@@ -24,9 +26,12 @@ typedef struct
 }led_t;
 led_t led;
 
-uint32_t _timer_250ms;
-uint32_t _timer_1s;//秒计时
+uint16_t _timer_250ms;
+uint16_t _timer_1s;//秒计时
 uint16_t led_on_sec;//亮灯时间
+
+uint16_t _pair_timer_1s = 0;
+
 
 
 
@@ -39,6 +44,7 @@ void _debug_led_mode(led_mode_t mode, uint8_t _time_sec)
     "LED_MODE_NOR_ON",
     "LED_MODE_PAIR_PREPARE_ON",
     "LED_MODE_PAIR_BLINK",
+    "LED_MODE_RESET_BLINK",
     "LED_MODE_OFF",
     };
     if(_mode_old != led.mode)
@@ -70,7 +76,7 @@ typedef enum
 }led_color_t;
 
 
-void led_on(led_color_t _color)
+void led_set(led_color_t _color)
 {
     switch (_color)
     {
@@ -107,20 +113,21 @@ void led_on_case_bat_level()
     switch (get_case_bat_level())
     {
     case BAT_FULL:
-        led_on(COLOR_G);          
+        led_set(COLOR_G);          
         break;
     
     case BAT_NORMAL:
-        led_on(COLOR_B);          
+        led_set(COLOR_B);          
         break;
 
     case BAT_LOW:
     case BAT_EMPTY:
-        led_on(COLOR_R);          
+        led_set(COLOR_R);          
         break;
     }
 }
 
+//处理灯的不同模式下的亮/关灯动作
 void _led_mode_update()
 {         
     _debug_led_mode(led.mode, led_on_sec);
@@ -130,52 +137,108 @@ void _led_mode_update()
         led_on_case_bat_level();
         break;
     case LED_MODE_PAIR_PREPARE_ON:
-        led_on(COLOR_WHITE);
+        led_set(COLOR_WHITE);
         break;
     case LED_MODE_PAIR_BLINK:
         if(_timer_1s % 2 == 0)
-            led_on(COLOR_WHITE);
+            led_set(COLOR_WHITE);
         else
-            led_on(COLOR_OFF);
+            led_set(COLOR_OFF);
+        break;
+    case LED_MODE_RESET_BLINK:
+        if(_timer_1s % 2 == 0)
+            led_set(COLOR_R);
+        else
+            led_set(COLOR_OFF);
         break;
     }
 
     if(_timer_1s >= led_on_sec)
     {
         led.mode = LED_MODE_OFF;
+
+        //这里，可以放在state处理部分
+        if (led.state == LED_STATE_RESET)//reset --> pair
+        {
+            _led_set_mode(LED_MODE_PAIR_BLINK, _pair_timer_1s);
+            led.state = LED_STATE_PAIR;
+        }
     }
 
     if(led.mode == LED_MODE_OFF)
     {
-        led_on(COLOR_OFF);          
+        led_set(COLOR_OFF);          
     }
 }
 
 //led 状态机
 void led_state_handle(app_event_t _event)
 {
+    // static uint16_t _reset_timer_1s = 0;
     if(is_case_open())
     {
-        if(_event.key == KEY_EVENT_SHORT_PRESS)
+        if(led.state != LED_STATE_PAIR)//非配对状态
         {
-            _led_set_mode(LED_MODE_NOR_ON, 3);
+            if(led.state != LED_STATE_RESET)//非reset状态
+            {
+                if(_event.key == KEY_EVENT_SHORT_PRESS)
+                {
+                    _led_set_mode(LED_MODE_NOR_ON, 3);
+                }
+                else if(_event.key == KEY_EVENT_PAIRE_PREPARE)
+                {
+                    _led_set_mode(LED_MODE_PAIR_PREPARE_ON, 3);
+                }
+                else if(_event.key == KEY_EVENT_PAIRE)
+                {
+                    _pair_timer_1s = 60;
+                    _led_set_mode(LED_MODE_PAIR_BLINK, _pair_timer_1s);
+                    led.state = LED_STATE_PAIR;
+                }
+            }
+            if (_event.lid == LID_EVENT_CLOSE)
+            {
+                _led_set_mode(LED_MODE_NOR_ON, 3);
+            }
         }
-        else if(_event.key == KEY_EVENT_PAIRE_PREPARE)
+        else
         {
-            _led_set_mode(LED_MODE_PAIR_PREPARE_ON, 3);
-        }
-        else if(_event.key == KEY_EVENT_PAIRE)
-        {
-            _led_set_mode(LED_MODE_PAIR_BLINK, 10);
-            // led.state = LED_STATE_PAIR;
+            //配对时候，可以接收reset
+            if (_event.key == KEY_EVENT_RESET)
+            {
+                // _reset_timer_1s = 3;
+                _led_set_mode(LED_MODE_RESET_BLINK, 3);
+                led.state = LED_STATE_RESET;
+            }
+            else if (_event.lid == LID_EVENT_OPEN)
+            {
+                _led_set_mode(LED_MODE_NOR_ON, 3);
+            }
         }
     }
     else
     {
-
+        led_set(COLOR_OFF);          
     }
 
     _led_mode_update();
+
+    //配对状态维持60秒，其他动作不能影响它
+    // if (led.state == LED_STATE_RESET)
+    // {
+    //     if(_reset_timer_1s == 0)
+    //     {
+    //         led.state = LED_STATE_PAIR;
+    //     }
+    // }
+    if (led.state == LED_STATE_PAIR)
+    {
+        if(_pair_timer_1s == 0)
+        {
+            led.state = LED_STATE_NORMAL;
+        }
+    }
+
 
     if(_event.rtc_timer_event)
     {
@@ -184,6 +247,14 @@ void led_state_handle(app_event_t _event)
         {
            _timer_250ms = 0; 
            _timer_1s ++; 
+           if(_pair_timer_1s)
+           {
+                _pair_timer_1s --;
+           }
+        //    if(_reset_timer_1s)
+        //    {
+        //        _reset_timer_1s--;
+        //    }
         }
     }
 }

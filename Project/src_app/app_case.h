@@ -4,12 +4,18 @@
 #include "app_comm.h"
 
 
+typedef enum{
+    POWER_MODE_NORAL = 0,
+    POWER_MODE_SLEEP,
+}power_mode_t;
+void set_power_mode(power_mode_t _power_mode);
+power_mode_t get_power_mode();
 
 // void app_case_set_event(lid_event_t _event);
 // void app_case_handle();
 // void app_case_update_timer();
 void app_case_handle(app_event_t _event);
-void get_power_state(void);
+void update_usb_power_state(void);
 
 uint8_t is_case_open();
 void set_case_bat_level(uint8_t _percent);

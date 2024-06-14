@@ -183,8 +183,11 @@ void gpio_sleep(void)
     GPIO_InitType GPIO_InitStructure;//SWD要设置好
     GPIO_InitStruct(&GPIO_InitStructure);
     GPIO_InitStructure.GPIO_Mode  = GPIO_Mode_Analog;
+    GPIO_InitStructure.Pin &= ~LID_DETECT_PIN; //排除
+    // GPIO_InitStructure.Pin &= ~DEAD_CASE_L_PIN; //排除 LDO
     GPIO_InitPeripheral(GPIOA, &GPIO_InitStructure);
     GPIO_InitPeripheral(GPIOB, &GPIO_InitStructure);
+    GPIO_InitStructure.Pin &= ~BUTTON_PIN; //排除
     GPIO_InitPeripheral(GPIOC, &GPIO_InitStructure);
     GPIO_InitPeripheral(GPIOD, &GPIO_InitStructure);
     
@@ -331,67 +334,27 @@ void Exti_Pin_Config(void)//测试 -- 电平唤醒
 	GPIO_InitType GPIO_InitStructure;
 	GPIO_InitStruct(&GPIO_InitStructure);
 	
-	// RCC_EnableAPB2PeriphClk(RCC_APB2_PERIPH_GPIOA | RCC_APB2_PERIPH_AFIO, ENABLE);
-	// RCC_EnableAPB2PeriphClk(RCC_APB2_PERIPH_GPIOB | RCC_APB2_PERIPH_AFIO, ENABLE);
 	RCC_EnableAPB2PeriphClk(RCC_APB2_PERIPH_GPIOC | RCC_APB2_PERIPH_AFIO, ENABLE);
-	
-	// GPIO_InitStructure.Pin        = GPIO_PIN_0;
-	// GPIO_InitStructure.GPIO_Pull  = GPIO_Pull_Up;
-	// GPIO_InitStructure.GPIO_Mode  = GPIO_Mode_Input;
-	// GPIO_InitPeripheral(GPIOA, &GPIO_InitStructure);
- 
-	// GPIO_InitStructure.Pin        = GPIO_PIN_7;
-	// GPIO_InitStructure.GPIO_Pull  = GPIO_Pull_Up;
-	// GPIO_InitStructure.GPIO_Mode  = GPIO_Mode_Input;
-	// GPIO_InitPeripheral(GPIOA, &GPIO_InitStructure);
-	
-	// GPIO_InitStructure.Pin        = GPIO_PIN_8;
-	// GPIO_InitStructure.GPIO_Pull  = GPIO_Pull_Up;
-	// GPIO_InitStructure.GPIO_Mode  = GPIO_Mode_Input;
-	// GPIO_InitPeripheral(GPIOA, &GPIO_InitStructure);
-	
-	// GPIO_InitStructure.Pin        = GPIO_PIN_11;
-	// GPIO_InitStructure.GPIO_Pull    = GPIO_Pull_Up;
-	// GPIO_InitStructure.GPIO_Mode  = GPIO_Mode_Input;
-	// GPIO_InitPeripheral(GPIOB, &GPIO_InitStructure);
 	
 	GPIO_InitStructure.Pin        = GPIO_PIN_14;
 	GPIO_InitStructure.GPIO_Pull    = GPIO_Pull_Up;
 	GPIO_InitStructure.GPIO_Mode  = GPIO_Mode_Input;
 	GPIO_InitPeripheral(GPIOC, &GPIO_InitStructure);
  
-	// GPIO_ConfigEXTILine(GPIOA_PORT_SOURCE, GPIO_PIN_SOURCE0);
-	// GPIO_ConfigEXTILine(GPIOA_PORT_SOURCE, GPIO_PIN_SOURCE7);
-	// GPIO_ConfigEXTILine(GPIOA_PORT_SOURCE, GPIO_PIN_SOURCE8);
-	// GPIO_ConfigEXTILine(GPIOB_PORT_SOURCE, GPIO_PIN_SOURCE11);
 	GPIO_ConfigEXTILine(GPIOC_PORT_SOURCE, GPIO_PIN_SOURCE14);
  
     // EXTI_InitStructure.EXTI_Line = EXTI_LINE0 | EXTI_LINE7 | EXTI_LINE8 | EXTI_LINE11 | EXTI_LINE14;
     EXTI_InitStructure.EXTI_Line =  EXTI_LINE14;
     EXTI_InitStructure.EXTI_Mode = EXTI_Mode_Interrupt;
-    EXTI_InitStructure.EXTI_Trigger = EXTI_Trigger_Falling;
+    EXTI_InitStructure.EXTI_Trigger = EXTI_Trigger_Rising_Falling;
     EXTI_InitStructure.EXTI_LineCmd = ENABLE;
     EXTI_InitPeripheral(&EXTI_InitStructure);
  
-    // NVIC_InitStructure.NVIC_IRQChannel                   = EXTI0_IRQn;
-    // NVIC_InitStructure.NVIC_IRQChannelPreemptionPriority = 0x01;
-    // NVIC_InitStructure.NVIC_IRQChannelSubPriority        = 0x0D;
-    // NVIC_InitStructure.NVIC_IRQChannelCmd                = ENABLE;
-    // NVIC_Init(&NVIC_InitStructure);
-	
-	// NVIC_InitStructure.NVIC_IRQChannel                   = EXTI9_5_IRQn;
-	// NVIC_InitStructure.NVIC_IRQChannelPreemptionPriority = 0x02;
-	// NVIC_InitStructure.NVIC_IRQChannelSubPriority        = 0x0D;
-	// NVIC_InitStructure.NVIC_IRQChannelCmd                = ENABLE;
-	// NVIC_Init(&NVIC_InitStructure);
-	
 	NVIC_InitStructure.NVIC_IRQChannel                   = EXTI15_10_IRQn;
 	NVIC_InitStructure.NVIC_IRQChannelPreemptionPriority = 0x03;
 	NVIC_InitStructure.NVIC_IRQChannelSubPriority        = 0x0D;
 	NVIC_InitStructure.NVIC_IRQChannelCmd                = ENABLE;
 	NVIC_Init(&NVIC_InitStructure);
-	
-	// EXTI_ClrStatusFlag(EXTI_LINE0 | EXTI_LINE7 | EXTI_LINE8 | EXTI_LINE11 | EXTI_LINE14);
 	EXTI_ClrStatusFlag(EXTI_LINE14);
 }
 
@@ -670,6 +633,7 @@ uint8_t get_charging(void)
 {
     uint8_t charg_status = charg_status_no_charging;
     if(gpio_read(CHG_PG_L_PORT,CHG_PG_L_PIN))//5V plug in
+    
     {
         if(gpio_read(CHG_CHARGING_L_PORT,CHG_CHARGING_L_PIN))
         {// charge full

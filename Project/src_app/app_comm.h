@@ -132,10 +132,10 @@ void set_ldo(uint8_t on_off);
 uint8_t is_key_press();
 uint8_t is_lid_open();
 
-void app_wakeup_update_timer(uint8_t bud_id);
-void app_wakeup_handle(uint8_t bud_id);
-uint8_t app_wakeup_is_running();
-void app_wakeup_start(uint8_t bud_id);
+// void app_wakeup_update_timer(uint8_t bud_id);
+// void app_wakeup_handle(uint8_t bud_id);
+// uint8_t app_wakeup_is_running();
+// void app_wakeup_start(uint8_t bud_id);
 
 
 

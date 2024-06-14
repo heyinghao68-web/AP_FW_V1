@@ -18,18 +18,32 @@ typedef enum
 typedef enum{
     NO_SUPPLY,
     POWER_SUPPLY,
-}power_state_t;
+}power_supply_t;
+
+
 
 
 //仓的结构体
 typedef struct
 {
+    power_mode_t power_mode;
     bat_level_t bat;
-    power_state_t power;
+    power_supply_t power_supply;//尾插供电状态
     case_state_t state;
     uint32_t _timer;//250ms 那里
 }case_t;
 case_t case_obj;
+
+void set_power_mode(power_mode_t _power_mode)
+{
+    case_obj.power_mode = _power_mode;
+}
+
+
+power_mode_t get_power_mode()
+{
+    return case_obj.power_mode;
+}
 
 void set_case_bat_level(uint8_t _percent)
 {
@@ -46,27 +60,34 @@ uint8_t is_case_open()
     return case_obj.state == CASE_STATE_OPEN;
 }
 
-void get_power_state(void)
+
+//更新尾插状态
+void update_usb_power_state(void)
 {
-    static power_state_t _power_old = NO_SUPPLY;
-    if(gpio_read(CHG_PG_L_PORT,CHG_PG_L_PIN))
+    static power_supply_t _power_old = NO_SUPPLY;
+    // if(gpio_read(CHG_PG_L_PORT,CHG_PG_L_PIN))
+    if(get_5V())
     {
-        case_obj.power = POWER_SUPPLY;
+        case_obj.power_supply = POWER_SUPPLY;
     }
     else
     {
-        case_obj.power = NO_SUPPLY;
+        case_obj.power_supply = NO_SUPPLY;
     }
 
-    if(case_obj.power != _power_old)
+    if(case_obj.power_supply != _power_old)
     {
-        _power_old = case_obj.power;
-        if(case_obj.power == POWER_SUPPLY)
+        _power_old = case_obj.power_supply;
+        if (case_obj.power_supply == POWER_SUPPLY)
         {
+            event.power = POWER_EVENT_IN;
             DEBUG_LOG("[POWER_SUPPLY]\n");
         }
         else
+        {
+            event.power = POWER_EVENT_OUT;
             DEBUG_LOG("[NO_SUPPLY]\n");
+        }
     }
 } 
 //--------------------------------------------
@@ -139,6 +160,12 @@ void app_case_handle(app_event_t _event)
             {
                 // 更新蓝牙状态
                 app_uart_update_bt();
+            }
+
+            if(_timer_1s == 1)
+            {
+                _timer_1s = 0;
+                set_power_mode(POWER_MODE_SLEEP);
             }
         }
         if(_event.rtc_timer_event)//250ms

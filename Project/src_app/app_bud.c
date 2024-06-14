@@ -86,7 +86,7 @@ void app_bud_init()
     app_bud_data_init(BUD_ID_LFET);
     app_bud_data_init(BUD_ID_RIGHT);
 
-    TIM_Enable(TIM6, ENABLE);
+    // TIM_Enable(TIM6, ENABLE);
 }
 
 void _is_in_box_update(uint8_t bud_id, uint8_t is_in_box)
@@ -118,6 +118,7 @@ void bud_detect_pulse_set(uint8_t bud_id, uint8_t _is_rise)
 //原 check_budr_det_signal
 uint8_t check_bud_det_signal(uint8_t bud_id)
 {
+    uint8_t is_out = 0;
     event.wait_det = 0;
     bud_detect_pulse_set(bud_id,0);
     delay_ms(20); //这个时间可以调整--高电平时间（时间越长，高电平越久）
@@ -130,13 +131,17 @@ uint8_t check_bud_det_signal(uint8_t bud_id)
     {
         if (event.intr.det[bud_id] == DET_INT_EVENT_EXIST)
         {
-            event.wait_det = 0;
+            // event.wait_det = 0;
             // DEBUG_LOG("[bud det ]\n");
-            return 1;
+            is_out = 1;
+            break;
+            // return 1;
         }
     }
     event.wait_det = 0;
-    return 0;
+    set_boost_en(bud_id, 1); //
+    return is_out;
+    // return 0;
 }
 
 void app_bud_is_in_box_handle(uint8_t bud_id)

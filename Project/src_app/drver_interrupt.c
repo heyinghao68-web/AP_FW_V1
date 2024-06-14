@@ -67,6 +67,63 @@ void KeyInputExtiInit(GPIO_Module* GPIOx, uint16_t Pin)
 }
 
 
+void KeyInputExtiInit_sleep(GPIO_Module* GPIOx, uint16_t Pin)
+{
+    GPIO_InitType GPIO_InitStructure;
+    EXTI_InitType EXTI_InitStructure;
+    NVIC_InitType NVIC_InitStructure;
+
+    /* Check the parameters */
+    assert_param(IS_GPIO_ALL_PERIPH(GPIOx));
+
+    /* Enable the GPIO Clock */
+    if (GPIOx == GPIOA)
+    {
+        RCC_EnableAPB2PeriphClk(RCC_APB2_PERIPH_GPIOA | RCC_APB2_PERIPH_AFIO, ENABLE);
+    }
+    else if (GPIOx == GPIOB)
+    {
+        RCC_EnableAPB2PeriphClk(RCC_APB2_PERIPH_GPIOB | RCC_APB2_PERIPH_AFIO, ENABLE);
+    }
+    else if (GPIOx == GPIOC)
+    {
+        RCC_EnableAPB2PeriphClk(RCC_APB2_PERIPH_GPIOC | RCC_APB2_PERIPH_AFIO, ENABLE);
+    }
+    else
+    {
+        if (GPIOx == GPIOD)
+        {
+            RCC_EnableAPB2PeriphClk(RCC_APB2_PERIPH_GPIOD | RCC_APB2_PERIPH_AFIO, ENABLE);
+        }
+    }
+
+    /*Configure the GPIO pin as input floating*/
+    if (Pin <= GPIO_PIN_ALL)
+    {
+        GPIO_InitStruct(&GPIO_InitStructure);
+        GPIO_InitStructure.Pin        = Pin;
+        GPIO_InitStructure.GPIO_Pull  = GPIO_Pull_Up;
+        GPIO_InitStructure.GPIO_Mode  = GPIO_Mode_Input;
+        GPIO_InitPeripheral(GPIOx, &GPIO_InitStructure);
+    }
+    /*Configure key EXTI Line to key input Pin*/
+    GPIO_ConfigEXTILine(KEY_INPUT_PORT_SOURCE, KEY_INPUT_PIN_SOURCE);
+
+    /*Configure key EXTI line*/
+    EXTI_InitStructure.EXTI_Line    = KEY_INPUT_EXTI_LINE;
+    EXTI_InitStructure.EXTI_Mode    = EXTI_Mode_Interrupt;
+    EXTI_InitStructure.EXTI_Trigger = EXTI_Trigger_Falling; // EXTI_Trigger_Rising; //注意 EXTI_Trigger_Rising_Falling
+    EXTI_InitStructure.EXTI_LineCmd = ENABLE;
+    EXTI_InitPeripheral(&EXTI_InitStructure);
+
+    /*Set key input interrupt priority*/
+    NVIC_InitStructure.NVIC_IRQChannel                   = KEY_INPUT_IRQn;
+    NVIC_InitStructure.NVIC_IRQChannelPreemptionPriority = 0x05;
+    NVIC_InitStructure.NVIC_IRQChannelSubPriority        = 0x0F;
+    NVIC_InitStructure.NVIC_IRQChannelCmd                = ENABLE;
+    NVIC_Init(&NVIC_InitStructure);
+}
+
 
 void Lid_detect_ExtiInit(GPIO_Module* GPIOx, uint16_t Pin)
 {
@@ -257,12 +314,62 @@ void RTC_init(void)
     //WakeUpClockSelect(2);// 40KHZ/8
     // RTC_ConfigWakeUpClock(RTC_WKUPCLK_RTCCLK_DIV8);//500ms
     RTC_ConfigWakeUpClock(RTC_WKUPCLK_RTCCLK_DIV4);//250ms
+    // RTC_ConfigWakeUpClock(RTC_WKUPCLK_RTCCLK_DIV16);//1s
 
     /* wake up timer value */
     //500               -- 100ms
     //500*2.5 = 1250    -- 250ms 定时中断
     // RTC_SetWakeUpCounter(500);// (499 + 1) / (40KHZ/8) = 100ms 
     RTC_SetWakeUpCounter(1250);
+
+    /* Enable PWR clock */
+    RCC_EnableAPB1PeriphClk(RCC_APB1_PERIPH_PWR, ENABLE);
+
+    DBG_ConfigPeriph(DBG_STOP, ENABLE);
+
+    EXTI20_RTCWKUP_Configuration(ENABLE);
+    /* Enable the RTC Wakeup Interrupt */
+    RTC_ConfigInt(RTC_INT_WUT, ENABLE);
+    RTC_EnableWakeUp(ENABLE);
+}
+
+
+void RTC_init_1(void)
+{
+    /*!< At this stage the microcontroller clock setting is already configured,
+         this is done through SystemInit() function which is called from startup
+         file (startup_n32l40x_xx.s) before to branch to application main.
+         To reconfigure the default setting of SystemInit() function, refer to
+         system_n32l40x.c file
+       */
+    /* Initialize LEDs on n32l40x-EVAL board */
+
+    /* Initialize USART,TX: PC10 RX: PC11*/
+    log_init();
+    log_info("RTC Init");
+    /* RTC date time alarm default value*/
+    RTC_DateAndTimeDefaultVale();
+
+    /* RTC clock source select 1:HSE/128 2:LSE 3:LSI*/
+    //RTC_CLKSourceConfig(3, 0, 1);
+    RTC_CLKSourceConfig(RTC_CLK_SRC_TYPE_LSI, true);
+    RTC_PrescalerConfig();
+    log_info("\r\n RTC configured....");
+
+    /* Adjust time by values entered by the user on the hyperterminal */
+    RTC_DateRegulate();
+    RTC_TimeRegulate();
+    /* wake up clock select */
+    //WakeUpClockSelect(2);// 40KHZ/8
+    // RTC_ConfigWakeUpClock(RTC_WKUPCLK_RTCCLK_DIV8);//500ms
+    RTC_ConfigWakeUpClock(RTC_WKUPCLK_RTCCLK_DIV4);//250ms
+    // RTC_ConfigWakeUpClock(RTC_WKUPCLK_RTCCLK_DIV16);//1s
+
+    /* wake up timer value */
+    //500               -- 100ms
+    //500*2.5 = 1250    -- 250ms 定时中断
+    // RTC_SetWakeUpCounter(500);// (499 + 1) / (40KHZ/8) = 100ms 
+    RTC_SetWakeUpCounter(1250*20);
 
     /* Enable PWR clock */
     RCC_EnableAPB1PeriphClk(RCC_APB1_PERIPH_PWR, ENABLE);
@@ -524,7 +631,6 @@ void IntInit(void)
     KeyInputExtiInit(BUTTON_PORT,BUTTON_PIN);
     Lid_detect_ExtiInit(LID_DETECT_PORT, LID_DETECT_PIN);
     BudDetectExtiInit();
-    // KeyInputExtiInit(LID_DETECT_PORT,LID_DETECT_PIN);
     TIM6_Configuration();
     TIM7_Configuration();
     RTC_init();
