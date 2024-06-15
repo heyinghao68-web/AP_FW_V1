@@ -103,8 +103,12 @@ uint8_t get_case_charge_status(void)
     uint8_t chg_charging = gpio_read(CHG_CHARGING_L_PORT,CHG_CHARGING_L_PIN);
     uint8_t chg_pg_l = gpio_read(CHG_PG_L_PORT,CHG_PG_L_PIN);
     uint8_t state = 0;
+    // static uint8_t state_old = 0;
+    
     if(chg_pg_l == 1)
     {
+        // bat_level_t bat_level = get_case_bat_level();
+
         if(chg_charging == 1)
         {
             state = 3;//充满
@@ -117,8 +121,14 @@ uint8_t get_case_charge_status(void)
     else
     {
             state = 1;//断开
-        
     }
+    // if(state_old != state)
+    // {
+    //     state_old = state;
+    //     if()
+    //         event.charge = CHARGE_EVENT_FULL;
+        
+    // }
     return state;
 }
 

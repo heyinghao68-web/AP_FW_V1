@@ -21,8 +21,6 @@ typedef enum{
 }power_supply_t;
 
 
-
-
 //仓的结构体
 typedef struct
 {
@@ -38,7 +36,6 @@ void set_power_mode(power_mode_t _power_mode)
 {
     case_obj.power_mode = _power_mode;
 }
-
 
 power_mode_t get_power_mode()
 {
@@ -60,6 +57,31 @@ uint8_t is_case_open()
     return case_obj.state == CASE_STATE_OPEN;
 }
 
+
+
+//充电逻辑 定时更新
+void app_case_charge_handle()
+{
+    // case_obj.bat = BAT_FULL;//test
+    if (case_obj.power_supply == POWER_SUPPLY)
+    {
+        if (case_obj.bat == BAT_FULL)
+        {
+            set_chg_disable(0);
+            DEBUG_LOG("[full no charge]\n");
+        }
+        else
+        {
+            DEBUG_LOG("[charging]\n");
+            set_chg_disable(1);
+        }
+    }
+    else
+    {
+        DEBUG_LOG("[no charge]\n");
+        set_chg_disable(0);
+    }
+}
 
 //更新尾插状态
 void update_usb_power_state(void)
@@ -127,9 +149,31 @@ void app_case_handle(app_event_t _event)
         {
             case_obj.state = CASE_STATE_CLOSE;
             _timer_1s = 0;
+            break;
         }
         
         if(_event.timer_1s)
+        {
+            // app_uart_ping();
+            // static uint8_t _cnt_1 = 0;
+            // if (_cnt_1++ >= 4)
+            // {
+            //     _cnt_1 = 0;
+            //     // 更新数据（电池）
+            //     app_uart_update();
+            // }
+
+            if(_timer_1s <= 1)//重发一次开盖
+            {
+                app_uart_lid_open();
+            }
+            // else
+            // {
+            //     set_power_mode(POWER_MODE_SLEEP);//test
+            //     _timer_1s = 0;//
+            // }
+        }
+        if(_event.rtc_timer_event)//250ms
         {
             app_uart_ping();
             static uint8_t _cnt_1 = 0;
@@ -139,17 +183,8 @@ void app_case_handle(app_event_t _event)
                 // 更新数据（电池）
                 app_uart_update();
             }
-
-            if(_timer_1s <= 1)//重发一次开盖
-            {
-                app_uart_lid_open();
-            }
-            else
-            {
-                set_power_mode(POWER_MODE_SLEEP);//test
-                _timer_1s = 0;//
-            }
         }
+
         break;
 
     case CASE_STATE_CLOSE:
@@ -157,6 +192,7 @@ void app_case_handle(app_event_t _event)
         {
             case_obj.state = CASE_STATE_OPEN;
             _timer_1s = 0;
+            break;
         }
 
         if(_event.timer_1s)
@@ -167,11 +203,11 @@ void app_case_handle(app_event_t _event)
                 app_uart_update_bt();
             }
 
-            if(_timer_1s == 1)
-            {
-                _timer_1s = 0;
-                set_power_mode(POWER_MODE_SLEEP);
-            }
+            // if(_timer_1s == 1)
+            // {
+            //     _timer_1s = 0;
+            //     set_power_mode(POWER_MODE_SLEEP);
+            // }
         }
         if(_event.rtc_timer_event)//250ms
         {

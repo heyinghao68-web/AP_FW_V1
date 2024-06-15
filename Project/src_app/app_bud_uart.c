@@ -439,6 +439,7 @@ void app_uart_update()
     app_uart_send_cmd_list_LR();
     // app_uart_send_cmd_list(BUD_ID_LFET);
     // app_uart_send_cmd_list(BUD_ID_RIGHT);
+
     DEBUG_LOG_EN(1);
 
 }

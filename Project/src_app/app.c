@@ -44,7 +44,7 @@ void only_for_test(void)//remove before release
 
 #define KEY_1S_LONG_TIME 1*BASE_TIME_1S
 #define KEY_5S_LONG_TIME 3*BASE_TIME_1S
-#define KEY_15S_LONG_TIME 6*BASE_TIME_1S
+#define KEY_15S_LONG_TIME 8*BASE_TIME_1S
 
 typedef enum
 {
@@ -101,18 +101,18 @@ void key_handle()
         key._timer++;
         if (key._timer == KEY_1S_LONG_TIME)
         {
-            DEBUG_LOG("\n[key press 1s]\n");
+            DEBUG_LOG("\n---------------\n[key press 1s]\n---------------\n");
             event.key = KEY_EVENT_PAIRE_PREPARE;
         }
         if (key._timer == KEY_5S_LONG_TIME)
         {
-            DEBUG_LOG("\n[key press 5s]\n");
+            DEBUG_LOG("\n---------------\n[key press 5s]\n---------------\n");
             event.key = KEY_EVENT_PAIRE;
         }
         if (key._timer > KEY_15S_LONG_TIME)
         {
             event.key = KEY_EVENT_RESET;
-            DEBUG_LOG("\n[key press 15s]\n");
+            DEBUG_LOG("\n---------------\n[key press 15s]\n---------------\n");
             key.state = KEY_STATE_NONE;
         }
         break;
@@ -120,7 +120,7 @@ void key_handle()
     case KEY_STATE_RELAESE:
         if( key._timer < KEY_SHORT_TIME)
         {
-            DEBUG_LOG("\n[key short press]\n");
+            DEBUG_LOG("\n---------------\n[key short press]\n---------------\n");
             event.key = KEY_EVENT_SHORT_PRESS;
             // event.key = KEY_EVENT_RESET;//test
         }
@@ -171,7 +171,7 @@ void app_event_handle()
 
     if(get_power_mode() == POWER_MODE_SLEEP)
     {
-        case_sleep();
+        // case_sleep();
         set_power_mode(POWER_MODE_NORAL);
     }
 
@@ -195,8 +195,7 @@ void app_event_handle()
         led_state_handle(event); 
         if(event.key == KEY_EVENT_PAIRE)
         {
-
-            // app_uart_pair();
+            app_uart_pair();
         }
 
         if(event.key == KEY_EVENT_RESET)
@@ -230,7 +229,8 @@ void app_event_handle()
 
     if(event.power == POWER_EVENT_IN)
     {
-        gpio_on(CHG_DISABLE_PORT, CHG_DISABLE_PIN);
+        // gpio_on(CHG_DISABLE_PORT, CHG_DISABLE_PIN);//
+        app_case_charge_handle();
         gpio_on(BOOST_EN_PORT, BOOST_EN_PIN);
         lightning_en_cmd(ACC1_ID0_PORT,ACC1_ID0_PIN);
         lightning_en_cmd(ACC2_ID1_PORT,ACC2_ID1_PIN);
@@ -238,7 +238,8 @@ void app_event_handle()
     }
     else if(event.power == POWER_EVENT_OUT)
     {
-         gpio_off(CHG_DISABLE_PORT,CHG_DISABLE_PIN);
+        //  gpio_off(CHG_DISABLE_PORT,CHG_DISABLE_PIN);
+        app_case_charge_handle();
         //case_status.charger = CASE_DISCHARGE;
         printf("[POWER_EVENT_OUT]\n");
     }
@@ -292,6 +293,17 @@ void app_event_handle()
         event.rtc_timer_event = 0;
     }
 
+    if(event.timer_1s)
+    {
+        static uint8_t count = 0;
+        if(count++ > 10)//间隔10秒刷新一次
+        {
+           count = 0;
+           update_usb_power_state(); 
+        }
+        event.timer_1s = 0;
+    }
+
     if (event.bud)
     {
         DEBUG_LOG("[event-bud:%d]", event.bud);
@@ -299,7 +311,6 @@ void app_event_handle()
     }
 
     event.lid = 0;
-    event.timer_1s = 0;
 }
 
 

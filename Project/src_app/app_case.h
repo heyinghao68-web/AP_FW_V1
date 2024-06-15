@@ -16,6 +16,7 @@ power_mode_t get_power_mode();
 // void app_case_update_timer();
 void app_case_handle(app_event_t _event);
 void update_usb_power_state(void);
+void app_case_charge_handle();
 
 uint8_t is_case_open();
 void set_case_bat_level(uint8_t _percent);

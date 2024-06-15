@@ -123,7 +123,7 @@ void case_sleep(void)
     // GPIO_InitStructure.GPIO_Mode  = GPIO_Mode_Out_PP;
     // GPIO_InitPeripheral(DEAD_CASE_L_PORT, &GPIO_InitStructure);
     // gpio_on(DEAD_CASE_L_PORT,DEAD_CASE_L_PIN);
-    
+
     set_ldo(0);
 
     // //设置为输入，不然没触发
@@ -312,6 +312,8 @@ void bud_rx_cmd_handler(uint8_t bud,bud_cmd_t cmd)
             bud_info[bud][BUD_INFO_LEN-2] = bud_str[bud].rx_buffer[9];//bat level
             bud_info[bud][BUD_INFO_LEN-1] = bud_str[bud].rx_buffer[8];//bud charge state 02 充电 03 充满
             bud_state[bud]++;
+
+            app_bud_set_bat_state(bud, bud_info[bud][BUD_INFO_LEN-1] == 3);
             break;          
         case cmd_57:
             bud_flag[bud] |= BUD_FLAG_GET_BUD_INFO;

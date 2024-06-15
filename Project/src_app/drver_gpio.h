@@ -7,100 +7,9 @@ extern "C" {
 
 #include "n32l40x.h"
 
-#if 0//USE_NEW_BORAD
+#include "app_config.h"
 
-//GPIOA
-#define DEAD_CASE_L_PORT        GPIOA//
-#define DEAD_CASE_L_PIN         GPIO_PIN_0// LDO en
-#define AD_BATTERY_DIV_PORT     GPIOA//
-#define AD_BATTERY_DIV_PIN      GPIO_PIN_1
-#define AD_BOOST_DIV_PORT       GPIOA
-#define AD_BOOST_DIV_PIN        GPIO_PIN_2
-#define ACC2_ID1_PORT           GPIOA
-#define ACC2_ID1_PIN            GPIO_PIN_3
-#define TRI_UART1_TX_PORT       GPIOA
-#define TRI_UART1_TX_PIN        GPIO_PIN_4
-#define TRI_UART1_RX_PORT       GPIOA
-#define TRI_UART1_RX_PIN        GPIO_PIN_5
-#define BUD_PRECHG_RIGHT_PORT   GPIOA
-#define BUD_PRECHG_RIGHT_PIN    GPIO_PIN_6
-#define BUD_PRECHG_LEFT_PORT    GPIOA
-#define BUD_PRECHG_LEFT_PIN     GPIO_PIN_7
-#define CHG_PG_L_PORT           GPIOA
-#define CHG_PG_L_PIN            GPIO_PIN_8
-#define BOOST_EN_LEFT_PORT      GPIOA
-#define BOOST_EN_LEFT_PIN       GPIO_PIN_9//FPF2495 High Enable
-#define BOOST_EN_RIGHT_PORT     GPIOA
-#define BOOST_EN_RIGHT_PIN      GPIO_PIN_10
-#define USB_MCU_N_PORT          GPIOA
-#define USB_MCU_N_PIN           GPIO_PIN_11
-#define USB_MCU_P_PORT          GPIOA
-#define USB_MCU_P_PIN           GPIO_PIN_12
-#define SWD_DATA_MCU_PORT       GPIOA
-#define SWD_DATA_MCU_PIN        GPIO_PIN_13
-#define SWD_CLOCK_MCU_PORT      GPIOA
-#define SWD_CLOCK_MCU_PIN       GPIO_PIN_14
-#define LID_DETECT_PORT         GPIOA
-#define LID_DETECT_PIN          GPIO_PIN_15
-
-//GPIOB
-#define BUD_DET_RET_LEFT_PORT   GPIOB
-#define BUD_DET_RET_LEFT_PIN    GPIO_PIN_0
-#define BUD_DET_RET_RIGHT_PORT  GPIOB
-#define BUD_DET_RET_RIGHT_PIN   GPIO_PIN_1
-#define BUD_EN_LEFT_PORT        GPIOB
-#define BUD_EN_LEFT_PIN         GPIO_PIN_2
-#define LED_RED_PORT            GPIOB
-#define LED_RED_PIN             GPIO_PIN_3
-#define UART_MCU2BUD_RIGHT_PORT GPIOB
-#define UART_MCU2BUD_RIGHT_PIN  GPIO_PIN_4
-#define UART_BUD2MCU_RIGHT_PORT GPIOB
-#define UART_BUD2MCU_RIGHT_PIN  GPIO_PIN_5
-#define I2C_AUTH_SCL_PORT       GPIOB
-#define I2C_AUTH_SCL_PIN        GPIO_PIN_6
-#define I2C_AUTH_SDA_PORT       GPIOB
-#define I2C_AUTH_SDA_PIN        GPIO_PIN_7
-#define CHG_DISABLE_PORT        GPIOB
-#define CHG_DISABLE_PIN         GPIO_PIN_9//高电平使能充电，低电平不使能充电
-#define UART_MCU2BUD_LEFT_PORT  GPIOB
-#define UART_MCU2BUD_LEFT_PIN   GPIO_PIN_10
-#define UART_BUD2MCU_LEFT_PORT  GPIOB
-#define UART_BUD2MCU_LEFT_PIN   GPIO_PIN_11
-#define CHG_CHARGING_L_PORT     GPIOB
-#define CHG_CHARGING_L_PIN      GPIO_PIN_12
-#define CON_DET_MCU_PORT        GPIOB
-#define CON_DET_MCU_PIN         GPIO_PIN_13
-#define ACC1_ID0_PORT           GPIOB
-#define ACC1_ID0_PIN            GPIO_PIN_14
-#define BOOST_EN_PORT           GPIOB
-#define BOOST_EN_PIN            GPIO_PIN_15// low = shutdown, high = active.
-
-//GPIOC
-#define BUD_EN_RIGHT_PORT       GPIOC
-#define BUD_EN_RIGHT_PIN        GPIO_PIN_13
-#define TEST_LED_GREEN_PORT     GPIOC
-#define TEST_LED_GREEN_PIN      GPIO_PIN_13
-#define BUTTON_PORT             GPIOC
-#define BUTTON_PIN              GPIO_PIN_14
-#define LED_BLUE_PORT           GPIOC
-#define LED_BLUE_PIN            GPIO_PIN_15
-
-//GPIOD
-#define BOOT0_PORT              GPIOD
-#define BOOT0_PIN               GPIO_PIN_0
-#define I2C_AUTH_PWR_PORT       GPIOD
-#define I2C_AUTH_PWR_PIN        GPIO_PIN_14
-#define LED_GREEN_PORT          GPIOD
-#define LED_GREEN_PIN           GPIO_PIN_15
-#define charg_status_no_charging    0
-#define charg_status_charging       1
-#define charg_status_charge_full    2
-#define lid_open                    1
-#define lid_close                   0
-
-
-#else
-
+#if USE_NEW_BORAD
 
 #define AD_BATTERY_DIV_PORT     GPIOA
 #define AD_BATTERY_DIV_PIN      GPIO_PIN_1
@@ -201,6 +110,100 @@ extern "C" {
 
 
 
+#define charg_status_no_charging    0
+#define charg_status_charging       1
+#define charg_status_charge_full    2
+#define lid_open                    1
+#define lid_close                   0
+
+
+
+#else
+
+
+//GPIOA
+#define DEAD_CASE_L_PORT        GPIOA//
+#define DEAD_CASE_L_PIN         GPIO_PIN_0// LDO en
+#define AD_BATTERY_DIV_PORT     GPIOA//
+#define AD_BATTERY_DIV_PIN      GPIO_PIN_1
+#define AD_BOOST_DIV_PORT       GPIOA
+#define AD_BOOST_DIV_PIN        GPIO_PIN_2
+#define ACC2_ID1_PORT           GPIOA
+#define ACC2_ID1_PIN            GPIO_PIN_3
+#define TRI_UART1_TX_PORT       GPIOA
+#define TRI_UART1_TX_PIN        GPIO_PIN_4
+#define TRI_UART1_RX_PORT       GPIOA
+#define TRI_UART1_RX_PIN        GPIO_PIN_5
+#define BUD_PRECHG_RIGHT_PORT   GPIOA
+#define BUD_PRECHG_RIGHT_PIN    GPIO_PIN_6
+#define BUD_PRECHG_LEFT_PORT    GPIOA
+#define BUD_PRECHG_LEFT_PIN     GPIO_PIN_7
+#define CHG_PG_L_PORT           GPIOA
+#define CHG_PG_L_PIN            GPIO_PIN_8
+#define BOOST_EN_LEFT_PORT      GPIOA
+#define BOOST_EN_LEFT_PIN       GPIO_PIN_9//FPF2495 High Enable
+#define BOOST_EN_RIGHT_PORT     GPIOA
+#define BOOST_EN_RIGHT_PIN      GPIO_PIN_10
+#define USB_MCU_N_PORT          GPIOA
+#define USB_MCU_N_PIN           GPIO_PIN_11
+#define USB_MCU_P_PORT          GPIOA
+#define USB_MCU_P_PIN           GPIO_PIN_12
+#define SWD_DATA_MCU_PORT       GPIOA
+#define SWD_DATA_MCU_PIN        GPIO_PIN_13
+#define SWD_CLOCK_MCU_PORT      GPIOA
+#define SWD_CLOCK_MCU_PIN       GPIO_PIN_14
+#define LID_DETECT_PORT         GPIOA
+#define LID_DETECT_PIN          GPIO_PIN_15
+
+//GPIOB
+#define BUD_DET_RET_LEFT_PORT   GPIOB
+#define BUD_DET_RET_LEFT_PIN    GPIO_PIN_0
+#define BUD_DET_RET_RIGHT_PORT  GPIOB
+#define BUD_DET_RET_RIGHT_PIN   GPIO_PIN_1
+#define BUD_EN_LEFT_PORT        GPIOB
+#define BUD_EN_LEFT_PIN         GPIO_PIN_2
+#define LED_RED_PORT            GPIOB
+#define LED_RED_PIN             GPIO_PIN_3
+#define UART_MCU2BUD_RIGHT_PORT GPIOB
+#define UART_MCU2BUD_RIGHT_PIN  GPIO_PIN_4
+#define UART_BUD2MCU_RIGHT_PORT GPIOB
+#define UART_BUD2MCU_RIGHT_PIN  GPIO_PIN_5
+#define I2C_AUTH_SCL_PORT       GPIOB
+#define I2C_AUTH_SCL_PIN        GPIO_PIN_6
+#define I2C_AUTH_SDA_PORT       GPIOB
+#define I2C_AUTH_SDA_PIN        GPIO_PIN_7
+#define CHG_DISABLE_PORT        GPIOB
+#define CHG_DISABLE_PIN         GPIO_PIN_9//高电平使能充电，低电平不使能充电
+#define UART_MCU2BUD_LEFT_PORT  GPIOB
+#define UART_MCU2BUD_LEFT_PIN   GPIO_PIN_10
+#define UART_BUD2MCU_LEFT_PORT  GPIOB
+#define UART_BUD2MCU_LEFT_PIN   GPIO_PIN_11
+#define CHG_CHARGING_L_PORT     GPIOB
+#define CHG_CHARGING_L_PIN      GPIO_PIN_12
+#define CON_DET_MCU_PORT        GPIOB
+#define CON_DET_MCU_PIN         GPIO_PIN_13
+#define ACC1_ID0_PORT           GPIOB
+#define ACC1_ID0_PIN            GPIO_PIN_14
+#define BOOST_EN_PORT           GPIOB
+#define BOOST_EN_PIN            GPIO_PIN_15// low = shutdown, high = active.
+
+//GPIOC
+#define BUD_EN_RIGHT_PORT       GPIOC
+#define BUD_EN_RIGHT_PIN        GPIO_PIN_13
+#define TEST_LED_GREEN_PORT     GPIOC
+#define TEST_LED_GREEN_PIN      GPIO_PIN_13
+#define BUTTON_PORT             GPIOC
+#define BUTTON_PIN              GPIO_PIN_14
+#define LED_BLUE_PORT           GPIOC
+#define LED_BLUE_PIN            GPIO_PIN_15
+
+//GPIOD
+#define BOOT0_PORT              GPIOD
+#define BOOT0_PIN               GPIO_PIN_0
+#define I2C_AUTH_PWR_PORT       GPIOD
+#define I2C_AUTH_PWR_PIN        GPIO_PIN_14
+#define LED_GREEN_PORT          GPIOD
+#define LED_GREEN_PIN           GPIO_PIN_15
 #define charg_status_no_charging    0
 #define charg_status_charging       1
 #define charg_status_charge_full    2

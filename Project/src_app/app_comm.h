@@ -4,16 +4,7 @@
 #include "n32l40x.h"
 
 
-#define _DEBUG_DATA_ 1 //串口数据字符串格式
-#define DEBUG_STATE 1//调试状态
 
-#define   USE_NEW_BORAD  1//新版子
-
-extern unsigned char _debug;
-#define DEBUG_LOG_EN(x)    _debug = x;       
-
-#define DEBUG_LOG(s, ...)           \
-        if(_debug){printf(s, ##__VA_ARGS__);}
 
 //-----------------------------------
 
@@ -78,9 +69,19 @@ typedef enum
     POWER_EVENT_OUT,
 }power_event_t;
 
+
+typedef enum
+{
+    CHARGE_EVENT_NONE = 0,
+    CHARGE_EVENT_CHARGING ,
+    CHARGE_EVENT_FULL,
+    CHARGE_EVENT_LOST,
+}charge_event_t;
+
 //事件集
 typedef struct 
 {
+    charge_event_t charge;
     power_event_t power;
     lid_event_t lid;//盖子
     key_event_t key;//按键
@@ -122,7 +123,7 @@ bat_level_t convert_case_bat_level(uint8_t percent);
 extern app_event_t event;
 
 //-----------------------------------
-
+void set_chg_disable(uint8_t on_off);
 void set_gpio(GPIO_Module *GPIOx, uint16_t Pin, uint8_t on_off);
 void set_boost(uint8_t on_off);
 void set_boost_en(uint8_t bud_id, uint8_t on_off);

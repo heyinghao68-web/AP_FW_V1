@@ -9,12 +9,18 @@ app_event_t event;
 uint8_t _debug = 1;
 
 
+
 void set_gpio(GPIO_Module *GPIOx, uint16_t Pin, uint8_t on_off)
 {
     if (on_off)
         gpio_on(GPIOx, Pin);
     else
         gpio_off(GPIOx, Pin);
+}
+
+void set_chg_disable(uint8_t on_off)
+{
+    set_gpio(CHG_DISABLE_PORT, CHG_DISABLE_PIN, on_off);
 }
 
 void set_boost(uint8_t on_off)
