@@ -171,7 +171,7 @@ void app_event_handle()
 
     if(get_power_mode() == POWER_MODE_SLEEP)
     {
-        // case_sleep();
+        case_sleep();
         set_power_mode(POWER_MODE_NORAL);
     }
 
@@ -230,10 +230,10 @@ void app_event_handle()
     if(event.power == POWER_EVENT_IN)
     {
         // gpio_on(CHG_DISABLE_PORT, CHG_DISABLE_PIN);//
-        app_case_charge_handle();
         gpio_on(BOOST_EN_PORT, BOOST_EN_PIN);
         lightning_en_cmd(ACC1_ID0_PORT,ACC1_ID0_PIN);
         lightning_en_cmd(ACC2_ID1_PORT,ACC2_ID1_PIN);
+        app_case_charge_handle();//
         printf("[POWER_EVENT_IN]\n");
     }
     else if(event.power == POWER_EVENT_OUT)

@@ -58,6 +58,13 @@ uint8_t is_case_open()
 }
 
 
+//模式：睡眠/睡眠唤醒（发送ping，和查询耳机电量，电量不足，）/
+//首次
+// void app_case_sleep_handle()
+// {
+
+// }
+
 
 //充电逻辑 定时更新
 void app_case_charge_handle()
@@ -203,11 +210,12 @@ void app_case_handle(app_event_t _event)
                 app_uart_update_bt();
             }
 
-            // if(_timer_1s == 1)
-            // {
-            //     _timer_1s = 0;
-            //     set_power_mode(POWER_MODE_SLEEP);
-            // }
+            if(_timer_1s == 6)
+            {
+                set_power_mode(POWER_MODE_SLEEP);
+                app_uart_update();
+                _timer_1s = 5;
+            }
         }
         if(_event.rtc_timer_event)//250ms
         {
@@ -224,6 +232,5 @@ void app_case_handle(app_event_t _event)
         _timer_1s ++;
     }
 }
-
 //---------------------------------------
 

@@ -97,12 +97,13 @@ void bud_wakeup(uint8_t bud)
 
 
 
-
 void case_sleep(void)
 {
     // RTC_EnableWakeUp(DISABLE);//test
 
     DBG_ConfigPeriph(DBG_STOP, ENABLE);
+
+    DEBUG_LOG("\n[enter sleep !]\n");
 
     // RTC_EnableWakeUp(ENABLE);
     // RCC_EnableAPB1PeriphClk(RCC_APB1_PERIPH_PWR, ENABLE);
@@ -169,7 +170,7 @@ void case_sleep(void)
     uart_budL_init();
     uart_budR_init();
 
-    DEBUG_LOG("[wakeup !]\n");
+    DEBUG_LOG("\n[wakeup !]\n");
 // delay_ms(10);
 
     ldo_en();

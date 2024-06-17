@@ -16,12 +16,13 @@ bud_t bud[2];
 
 
 
+
 //电量判断
 void app_bud_set_bat_state(uint8_t bud_id, uint8_t is_full)
 {
     bud_t *p_bud = &bud[bud_id];
     p_bud->bat_is_full =  is_full;
-    DEBUG_LOG("\n[%s bud %s]\n", bud_id == BUD_ID_LFET? "LFET" : "RIGHT", is_full?"full":"not full");
+    DEBUG_LOG("[%s bud %s]\n", bud_id == BUD_ID_LFET? "LFET" : "RIGHT", is_full?"full":"not full");
 
     // set_boost_en(bud_id, is_full?0:1);//TODO
 }

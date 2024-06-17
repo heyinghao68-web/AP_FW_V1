@@ -432,7 +432,7 @@ void app_uart_pair()
 void app_uart_update()
 {
     DEBUG_LOG("[update]");
-    DEBUG_LOG_EN(0);
+    // DEBUG_LOG_EN(0);
     // app_uart_start(BUD_ID_LFET, UART_CMD_UPDATE_BT);//不区分左右 TODO
     // app_uart_start(BUD_ID_RIGHT, UART_CMD_UPDATE_BT);//不区分左右 TODO
     app_uart_cmds_set_LR( UART_CMD_INFO);
@@ -440,7 +440,7 @@ void app_uart_update()
     // app_uart_send_cmd_list(BUD_ID_LFET);
     // app_uart_send_cmd_list(BUD_ID_RIGHT);
 
-    DEBUG_LOG_EN(1);
+    // DEBUG_LOG_EN(1);
 
 }
 
