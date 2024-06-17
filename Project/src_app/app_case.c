@@ -124,15 +124,21 @@ void update_usb_power_state(void)
 void app_case_handle(app_event_t _event)
 {
     static uint8_t _timer_1s = 0;
+    static uint8_t _send_count = 0;
 
     //发送串口指令
     if (_event.lid == LID_EVENT_OPEN)
     {
+        _send_count = 0;
+        //  app_uart_send_cmd_LR_1(cmd_5D);
+
+
         app_uart_update();
         app_uart_lid_open();
     }
     else if (_event.lid == LID_EVENT_CLOSE)
     {
+        _send_count = 0;
         app_uart_update();
         app_uart_lid_close();
     }
@@ -170,10 +176,11 @@ void app_case_handle(app_event_t _event)
             //     app_uart_update();
             // }
 
-            if(_timer_1s <= 1)//重发一次开盖
-            {
-                app_uart_lid_open();
-            }
+            // if(_timer_1s <= 1)//重发一次开盖
+            // {
+            //     app_uart_lid_open();
+            // }
+
             // else
             // {
             //     set_power_mode(POWER_MODE_SLEEP);//test
@@ -184,11 +191,21 @@ void app_case_handle(app_event_t _event)
         {
             app_uart_ping();
             static uint8_t _cnt_1 = 0;
-            if (_cnt_1++ >= 4)
+            if (_cnt_1++ >= 12)
             {
                 _cnt_1 = 0;
                 // 更新数据（电池）
                 app_uart_update();
+            }
+
+
+            if(_send_count++ <4)
+            {
+                app_uart_lid_open();
+            }
+            else
+            {
+                _send_count = 20;
             }
         }
 
@@ -212,14 +229,27 @@ void app_case_handle(app_event_t _event)
 
             if(_timer_1s == 6)
             {
-                set_power_mode(POWER_MODE_SLEEP);
-                app_uart_update();
+                // set_power_mode(POWER_MODE_SLEEP);
+                // app_uart_update();
+                app_uart_send_cmd_LR_1(cmd_54_bat);
                 _timer_1s = 5;
             }
         }
         if(_event.rtc_timer_event)//250ms
         {
             app_uart_ping();
+            // if(_timer_1s <= 2)//重发一次开盖
+            // {
+            //     app_uart_lid_close();
+            // }
+            if(_send_count++ <4)
+            {
+                app_uart_lid_close();
+            }
+            else
+            {
+                _send_count = 20;
+            }
         }
         break;
 

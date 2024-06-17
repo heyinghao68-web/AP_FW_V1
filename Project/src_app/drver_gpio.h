@@ -243,6 +243,7 @@ void bud_boost_left_en(void);
 void bud_boost_left_dis(void);   
 void bud_boost_right_en(void);
 void bud_boost_right_dis(void);
+void COM_GPIO_Configuration(void);
 
 #ifdef __cplusplus
 }

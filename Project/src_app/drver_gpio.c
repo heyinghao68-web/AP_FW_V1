@@ -155,10 +155,11 @@ void gpio_init(void)
     GPIO_InitStructure.GPIO_Mode  = GPIO_Mode_Analog;
     GPIO_InitPeripheral(BOOT0_PORT, &GPIO_InitStructure);
 
-    GPIO_InitStruct(&GPIO_InitStructure);
-    GPIO_InitStructure.Pin        = I2C_AUTH_PWR_PIN;
-    GPIO_InitStructure.GPIO_Mode  = GPIO_Mode_Analog;
-    GPIO_InitPeripheral(I2C_AUTH_PWR_PORT, &GPIO_InitStructure);
+    //不用了
+    // GPIO_InitStruct(&GPIO_InitStructure);
+    // GPIO_InitStructure.Pin        = I2C_AUTH_PWR_PIN;
+    // GPIO_InitStructure.GPIO_Mode  = GPIO_Mode_Analog;
+    // GPIO_InitPeripheral(I2C_AUTH_PWR_PORT, &GPIO_InitStructure);
     
     // led_blink();
 }
@@ -183,11 +184,11 @@ void gpio_sleep(void)
     GPIO_InitType GPIO_InitStructure;//SWD要设置好
     GPIO_InitStruct(&GPIO_InitStructure);
     GPIO_InitStructure.GPIO_Mode  = GPIO_Mode_Analog;
-    GPIO_InitStructure.Pin &= ~LID_DETECT_PIN; //排除
+    GPIO_InitStructure.Pin &= ~LID_DETECT_PIN; //排除 LID
     GPIO_InitStructure.Pin &= ~DEAD_CASE_L_PIN; //排除 LDO
     GPIO_InitPeripheral(GPIOA, &GPIO_InitStructure);
     GPIO_InitPeripheral(GPIOB, &GPIO_InitStructure);
-    GPIO_InitStructure.Pin &= ~BUTTON_PIN; //排除
+    GPIO_InitStructure.Pin &= ~BUTTON_PIN; //排除 KEY
     GPIO_InitPeripheral(GPIOC, &GPIO_InitStructure);
     GPIO_InitPeripheral(GPIOD, &GPIO_InitStructure);
     
@@ -241,6 +242,48 @@ void gpio_sleep(void)
     GPIO_InitStructure.GPIO_Mode  = GPIO_Mode_Analog;
     GPIO_InitPeripheral(SWD_CLOCK_MCU_PORT, &GPIO_InitStructure);
 }
+
+
+#if USE_NEW_BORAD
+void COM_GPIO_Configuration(void)
+{
+    GPIO_InitType GPIO_InitStructure;
+
+    /* Enable COMPE clocks */
+    RCC_EnableAPB1PeriphClk(RCC_APB1_PERIPH_COMP | RCC_APB1_PERIPH_COMP_FILT, ENABLE);
+
+
+    GPIO_InitStruct(&GPIO_InitStructure);
+    // INP
+    GPIO_InitStructure.GPIO_Mode  = GPIO_Mode_Analog;
+    GPIO_InitStructure.GPIO_Current = GPIO_DC_4mA;
+    GPIO_InitStructure.Pin        = GPIO_PIN_0;     //COMP+:PA0
+    GPIO_InitPeripheral(GPIOA, &GPIO_InitStructure);
+    // INM
+    GPIO_InitStructure.Pin = GPIO_PIN_3;            //COMP-:PA2
+    GPIO_InitPeripheral(GPIOA, &GPIO_InitStructure);
+
+
+    //comp1 out PB8
+    GPIO_InitStructure.GPIO_Mode = GPIO_Mode_AF_PP;
+    GPIO_InitStructure.Pin       = GPIO_PIN_8;
+    GPIO_InitStructure.GPIO_Alternate = GPIO_AF7_COMP1;
+    GPIO_InitPeripheral(GPIOB, &GPIO_InitStructure);
+
+    COMP_InitType COMP_Initial;
+    /*Set dac2,dac1. because dac1/PA4 is share pin line,so only PB0 puls 0/1, can find out puls*/
+    COMP_SetRefScl(16, true, 32, true);
+    /*Initial comp*/
+    COMP_StructInit(&COMP_Initial);
+    COMP_Initial.InpSel     = COMP1_CTRL_INPSEL_PA2;
+    COMP_Initial.InmSel     = COMP1_CTRL_INMSEL_PA0;
+    COMP_Initial.SampWindow = 18;           //(0~31)
+    COMP_Initial.Thresh     = 12;           //Thresh should be greater than half of SampWindow and should be less than SampWindow at the same time.
+    COMP_Initial.PolRev     = COMP_POL_MASK;///反转输出极性
+    COMP_Init(COMP1, &COMP_Initial);
+    COMP_Enable(COMP1, ENABLE);
+}
+#endif
 
 
 //开启探测中断

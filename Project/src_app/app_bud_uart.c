@@ -180,16 +180,22 @@ void _debug_cmd(uint8_t cmd)
 #endif
 
 const uint8_t lid_open_cmd_list[] = {
-    cmd_5E_ping, 
+    // cmd_5E_ping, 
     cmd_64_case_ver, 
     cmd_54_bat, 
     cmd_56_case_lid, 
     cmd_52_wakeupble, 
+    cmd_54_bat, 
+    cmd_56_case_lid, 
     };
 
 const uint8_t lid_close_cmd_list[] = {
-    cmd_5E_ping, 
+    // cmd_5E_ping, 
     cmd_64_case_ver, 
+    cmd_54_bat, 
+    cmd_56_case_lid, 
+    cmd_54_bat, 
+    cmd_56_case_lid, 
     cmd_54_bat, 
     cmd_56_case_lid, 
     // cmd_52_wakeupble, 
@@ -215,7 +221,7 @@ const uint8_t update_bt_list[] = {
 
 
 const uint8_t update_info_list[] = {
-    cmd_5E_ping, 
+    // cmd_5E_ping, 
     // cmd_52_wakeupble, 
     cmd_54_bat, //?
     cmd_56_case_lid, //?
@@ -308,6 +314,9 @@ const app_bud_uart_cmd_t _app_bud_uart_cmd_map[] = {
     {UART_CMD_INFO,        sizeof(update_info_list),         update_info_list},
 };
 
+
+
+
 //设置待发送的指令
 void app_uart_cmd_set(uint8_t bud_id, uint8_t cmd_id)
 {
@@ -388,6 +397,31 @@ void app_uart_send_cmd_list_LR()
     }
 }
 
+
+//------------------------------------
+//发送具体指令
+void app_uart_send_cmd_1(uint8_t bud_id, uint8_t cmd)
+{
+    set_boost_en(bud_id, 1); //开启
+    set_bud_en(bud_id, 1);
+    set_boost(1);
+    bat_charge_en();//TODO 
+    ldo_en();
+
+    bud_uart_tx_retry(bud_id, cmd, 3);
+
+    DEBUG_LOG("[%s - cmd: %02x]", bud_id == BUD_ID_LFET ? "LFET" : "RIGHT", cmd);
+    // _debug_cmd(p_bud_uart->_cmds_id);
+}
+
+//发送具体指令
+void app_uart_send_cmd_LR_1(uint8_t cmd)
+{
+    app_uart_send_cmd_1(BUD_ID_LFET, cmd);
+    app_uart_send_cmd_1(BUD_ID_RIGHT, cmd);
+}
+
+//----------------------------------------
 
 // void app_uart_send_LR_by_mode(uint8_t _is_LR_mode)
 // {

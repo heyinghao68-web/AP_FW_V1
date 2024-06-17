@@ -533,8 +533,6 @@ void NVIC_Configuration(void)
 
 
 
-
-
  void app_main(void)
 {
     uint16_t rx_len;
@@ -547,6 +545,9 @@ void NVIC_Configuration(void)
     adc_init();
     IntInit();
 
+#if USE_NEW_BORAD
+    COM_GPIO_Configuration();
+#endif
 // //---------------------------------
 
 //     SetSysClockToPLL1(48000000, SYSCLK_PLLSRC_HSI);
