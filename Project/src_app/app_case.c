@@ -66,57 +66,66 @@ uint8_t is_case_open()
 // }
 
 
+
+void _debug_charge(uint8_t _charge)
+{
+    const char *_s[] = {
+        "full no charge",
+        "charging",
+        "no charge",
+    };
+
+    static uint8_t _charge_old = -1;
+    static uint8_t _count;
+    if (_charge != _charge_old || _count++ >= 10)//变化/间隔显示
+    {
+        _count = 0;
+        _charge_old = _charge;
+        DEBUG_LOG("\n[%s]\n", _s[_charge]);
+    }
+}
+
+
 //充电逻辑 定时更新
 void app_case_charge_handle()
 {
+    static uint8_t _charge = 0;
+    
     // case_obj.bat = BAT_FULL;//test
     if (case_obj.power_supply == POWER_SUPPLY)
     {
         if (case_obj.bat == BAT_FULL)
         {
             set_chg_disable(0);
-            DEBUG_LOG("[full no charge]\n");
+            // DEBUG_LOG("\n[full no charge]\n");
+            _charge = 0;
         }
         else
         {
-            DEBUG_LOG("[charging]\n");
+            // DEBUG_LOG("\n[charging]\n");
             set_chg_disable(1);
+            _charge = 1;
         }
     }
     else
     {
-        DEBUG_LOG("[no charge]\n");
+        // DEBUG_LOG("\n[no charge]\n");
         set_chg_disable(0);
+        _charge = 2;
     }
+    _debug_charge(_charge);
 }
 
 //更新尾插状态
-void update_usb_power_state(void)
+void update_usb_power_state(uint8_t _is_chg_in)
 {
-    static power_supply_t _power_old = NO_SUPPLY;
-    // if(gpio_read(CHG_PG_L_PORT,CHG_PG_L_PIN))
-    if(get_5V())
+    if(_is_chg_in)
     {
         case_obj.power_supply = POWER_SUPPLY;
     }
     else
     {
         case_obj.power_supply = NO_SUPPLY;
-    }
-
-    if(case_obj.power_supply != _power_old)
-    {
-        _power_old = case_obj.power_supply;
-        if (case_obj.power_supply == POWER_SUPPLY)
-        {
-            event.power = POWER_EVENT_IN;
-            DEBUG_LOG("[POWER_SUPPLY]\n");
-        }
-        else
-        {
-            event.power = POWER_EVENT_OUT;
-            DEBUG_LOG("[NO_SUPPLY]\n");
-        }
     }
 } 
 //--------------------------------------------
@@ -126,21 +135,23 @@ void app_case_handle(app_event_t _event)
     static uint8_t _timer_1s = 0;
     static uint8_t _send_count = 0;
 
-    //发送串口指令
+    // 开关盖事件
     if (_event.lid == LID_EVENT_OPEN)
     {
         _send_count = 0;
+        _timer_1s = 0;
+        case_obj.state = CASE_STATE_OPEN;
         //  app_uart_send_cmd_LR_1(cmd_5D);
-
-
         app_uart_update();
         app_uart_lid_open();
     }
     else if (_event.lid == LID_EVENT_CLOSE)
     {
         _send_count = 0;
+        _timer_1s = 0;
         app_uart_update();
         app_uart_lid_close();
+        case_obj.state = CASE_STATE_CLOSE;
     }
 
     switch (case_obj.state)
@@ -158,12 +169,12 @@ void app_case_handle(app_event_t _event)
         break;
 
     case CASE_STATE_OPEN:
-        if (_event.lid == LID_EVENT_CLOSE)
-        {
-            case_obj.state = CASE_STATE_CLOSE;
-            _timer_1s = 0;
-            break;
-        }
+        // if (_event.lid == LID_EVENT_CLOSE)
+        // {
+        //     case_obj.state = CASE_STATE_CLOSE;
+        //     _timer_1s = 0;
+        //     break;
+        // }
         
         if(_event.timer_1s)
         {
@@ -187,19 +198,21 @@ void app_case_handle(app_event_t _event)
             //     _timer_1s = 0;//
             // }
         }
-        if(_event.rtc_timer_event)//250ms
+        if(_event.main_timer)//250ms
         {
             app_uart_ping();
-            static uint8_t _cnt_1 = 0;
-            if (_cnt_1++ >= 12)
-            {
-                _cnt_1 = 0;
-                // 更新数据（电池）
-                app_uart_update();
+
+            {//间隔发送
+                static uint8_t _cnt_1 = 0;
+                if (_cnt_1++ >= 12)
+                {
+                    _cnt_1 = 0;
+                    // 更新数据（电池）
+                    app_uart_update();
+                }
             }
 
-
-            if(_send_count++ <4)
+            if (_send_count++ < 4)
             {
                 app_uart_lid_open();
             }
@@ -212,11 +225,16 @@ void app_case_handle(app_event_t _event)
         break;
 
     case CASE_STATE_CLOSE:
-        if (_event.lid == CASE_STATE_OPEN)
+        // if (_event.lid == CASE_STATE_OPEN)
+        // {
+        //     case_obj.state = CASE_STATE_OPEN;
+        //     _timer_1s = 0;
+        //     break;
+        // }
+
+        if (get_power_mode() == POWER_MODE_TIMER_WAKEUP)
         {
-            case_obj.state = CASE_STATE_OPEN;
-            _timer_1s = 0;
-            break;
+
         }
 
         if(_event.timer_1s)
@@ -229,10 +247,10 @@ void app_case_handle(app_event_t _event)
 
             if(_timer_1s == 6)
             {
-                // set_power_mode(POWER_MODE_SLEEP);
+                set_power_mode(POWER_MODE_SLEEP);
                 // app_uart_update();
                 app_uart_send_cmd_LR_1(cmd_54_bat);
-                _timer_1s = 5;
+                // _timer_1s = 5;
             }
         }
         if(_event.rtc_timer_event)//250ms

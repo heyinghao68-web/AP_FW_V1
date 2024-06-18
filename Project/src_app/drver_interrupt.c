@@ -66,6 +66,63 @@ void KeyInputExtiInit(GPIO_Module* GPIOx, uint16_t Pin)
     NVIC_Init(&NVIC_InitStructure);
 }
 
+void ChargePlugExtiInit(GPIO_Module* GPIOx, uint16_t Pin)
+{
+    GPIO_InitType GPIO_InitStructure;
+    EXTI_InitType EXTI_InitStructure;
+    NVIC_InitType NVIC_InitStructure;
+
+    /* Check the parameters */
+    assert_param(IS_GPIO_ALL_PERIPH(GPIOx));
+
+    /* Enable the GPIO Clock */
+    if (GPIOx == GPIOA)
+    {
+        RCC_EnableAPB2PeriphClk(RCC_APB2_PERIPH_GPIOA | RCC_APB2_PERIPH_AFIO, ENABLE);
+    }
+    else if (GPIOx == GPIOB)
+    {
+        RCC_EnableAPB2PeriphClk(RCC_APB2_PERIPH_GPIOB | RCC_APB2_PERIPH_AFIO, ENABLE);
+    }
+    else if (GPIOx == GPIOC)
+    {
+        RCC_EnableAPB2PeriphClk(RCC_APB2_PERIPH_GPIOC | RCC_APB2_PERIPH_AFIO, ENABLE);
+    }
+    else
+    {
+        if (GPIOx == GPIOD)
+        {
+            RCC_EnableAPB2PeriphClk(RCC_APB2_PERIPH_GPIOD | RCC_APB2_PERIPH_AFIO, ENABLE);
+        }
+    }
+
+    /*Configure the GPIO pin as input floating*/
+    if (Pin <= GPIO_PIN_ALL)
+    {
+        GPIO_InitStruct(&GPIO_InitStructure);
+        GPIO_InitStructure.Pin        = Pin;
+        GPIO_InitStructure.GPIO_Pull  = GPIO_No_Pull;//GPIO_Pull_Up;
+        GPIO_InitStructure.GPIO_Mode  = GPIO_Mode_Input;
+        GPIO_InitPeripheral(GPIOx, &GPIO_InitStructure);
+    }
+    /*Configure key EXTI Line to key input Pin*/
+    GPIO_ConfigEXTILine(CHG_PG_PROT_SOURCE, CHG_PG_PIN_SOURCE);
+
+    /*Configure key EXTI line*/
+    EXTI_InitStructure.EXTI_Line    = CHG_PG_EXTI_LINE;
+    EXTI_InitStructure.EXTI_Mode    = EXTI_Mode_Interrupt;
+    EXTI_InitStructure.EXTI_Trigger = EXTI_Trigger_Rising_Falling; // EXTI_Trigger_Rising;
+    EXTI_InitStructure.EXTI_LineCmd = ENABLE;
+    EXTI_InitPeripheral(&EXTI_InitStructure);
+
+    /*Set key input interrupt priority*/
+    NVIC_InitStructure.NVIC_IRQChannel                   = CHG_PG_IRQn;
+    NVIC_InitStructure.NVIC_IRQChannelPreemptionPriority = 0x05;
+    NVIC_InitStructure.NVIC_IRQChannelSubPriority        = 0x0F;
+    NVIC_InitStructure.NVIC_IRQChannelCmd                = ENABLE;
+    NVIC_Init(&NVIC_InitStructure);
+
+}
 
 void KeyInputExtiInit_sleep(GPIO_Module* GPIOx, uint16_t Pin)
 {
@@ -285,6 +342,27 @@ void EXTI15_10_IRQHandler(void)
 // }
 
 
+
+/**
+ * @brief  External lines 5 to 9 interrupt.
+ */
+void EXTI9_5_IRQHandler(void)
+{
+     if (RESET != EXTI_GetITStatus(CHG_PG_EXTI_LINE))
+    {
+        EXTI_ClrITPendBit(CHG_PG_EXTI_LINE);
+
+        if(get_5V())
+        {
+            event.intr.chg = CHG_INT_EVENT_IN;
+        }
+        else
+        {
+            event.intr.chg = CHG_INT_EVENT_OUT;
+        }
+    }
+}
+
 void RTC_init(void)
 {
     /*!< At this stage the microcontroller clock setting is already configured,
@@ -396,14 +474,14 @@ void RTC_WKUP_IRQHandler(void)
        RTC_ClrIntPendingBit(RTC_INT_WUT);
     //    DEBUG_LOG("RTC wakeup");
        event.rtc_timer_event = 1;
-       {
-           static uint8_t _count = 0;
-           if (_count++ >= 4)
-           {
-               _count = 0;
-               event.timer_1s = 1;
-           }
-       }
+    //    {
+    //        static uint8_t _count = 0;
+    //        if (_count++ >= 4)
+    //        {
+    //            _count = 0;
+    //            event.timer_1s = 1;
+    //        }
+    //    }
     }
 }
 
@@ -569,6 +647,65 @@ void TIM6_IRQHandler(void)
 }
 //-----------------------------------------------------------------------
 
+void TIM2_Configuration(void)
+{
+    //Configures the different system clocks.
+    /* PCLK1 = HCLK/4 */
+    ///RCC_ConfigPclk1(RCC_HCLK_DIV4);
+    /* TIM6 clock enable */
+    RCC_EnableAPB1PeriphClk(RCC_APB1_PERIPH_TIM2, ENABLE);
+
+
+    //Configure the nested vectored interrupt controller.
+    NVIC_InitType NVIC_InitStructure;
+    /* Enable the TIM2 global Interrupt */
+    NVIC_InitStructure.NVIC_IRQChannel                   = TIM2_IRQn;
+    NVIC_InitStructure.NVIC_IRQChannelPreemptionPriority = 0;
+    NVIC_InitStructure.NVIC_IRQChannelSubPriority        = 1;
+    NVIC_InitStructure.NVIC_IRQChannelCmd                = ENABLE;
+    NVIC_Init(&NVIC_InitStructure);
+
+
+    uint16_t PrescalerValue = 0;
+    TIM_TimeBaseInitType TIM_TimeBaseStructure;
+
+    /* Compute the prescaler value */
+    PrescalerValue = 249; //(uint16_t) (SystemCoreClock / 12000000) - 1;
+    /* Time base configuration */
+    TIM_InitTimBaseStruct(&TIM_TimeBaseStructure);
+    TIM_TimeBaseStructure.Period    = 32768;    ///32768---10ms,10_PrescalerValue
+    TIM_TimeBaseStructure.Prescaler = 0;
+    TIM_TimeBaseStructure.ClkDiv    = 0;
+    TIM_TimeBaseStructure.CntMode   = TIM_CNT_MODE_UP;
+
+    TIM_InitTimeBase(TIM2, &TIM_TimeBaseStructure);
+    /* Prescaler configuration */
+    TIM_ConfigPrescaler(TIM2, PrescalerValue, TIM_PSC_RELOAD_MODE_IMMEDIATE);
+    /* TIM6 enable update irq */
+    TIM_ConfigInt(TIM2, TIM_INT_UPDATE, ENABLE);
+    /* TIM2 enable counter */
+    TIM_Enable(TIM2, ENABLE);
+}
+
+
+void TIM2_IRQHandler(void)
+{
+    if (TIM_GetIntStatus(TIM2, TIM_INT_UPDATE) != RESET)
+    {
+        TIM_ClrIntPendingBit(TIM2, TIM_INT_UPDATE);
+        event.main_timer = 1;
+        {
+            static uint8_t _count = 0;
+            if (_count++ >= 4)
+            {
+                _count = 0;
+                event.timer_1s = 1;
+            }
+        }
+    }
+}
+
+//----------------------------------------------------------
 void BudDetectExtiInit(void)
 {
     GPIO_InitType GPIO_InitStructure;
@@ -630,10 +767,12 @@ void IntInit(void)
     //IWDG_Init();
     KeyInputExtiInit(BUTTON_PORT,BUTTON_PIN);
     Lid_detect_ExtiInit(LID_DETECT_PORT, LID_DETECT_PIN);
+    ChargePlugExtiInit(CHG_PG_L_PORT, CHG_PG_L_PIN);
     BudDetectExtiInit();
+    TIM2_Configuration();
     TIM6_Configuration();
     TIM7_Configuration();
-    RTC_init();
+    // RTC_init();
 }
 
 void int_test(void)

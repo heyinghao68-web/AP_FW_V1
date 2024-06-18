@@ -6,6 +6,7 @@
 
 const uint8_t case_fw_versino[3]={1,8,7};
 const uint8_t case_hw_versino[3]={0,0,1};
+uint8_t case_sn[CASE_SN_LEN] = {0x47, 0x4D, 0x56, 0x58, 0x4C, 0x32, 0x50, 0x38, 0x48, 0x38, 0x54, 0x54, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00};
 
 static uint8_t cmd58_len= 0;
 uint8_t cmd58_str[2][4] = {0};
@@ -173,15 +174,18 @@ void bud_cmd_tx_retry(uint8_t bud)
 
 #if _DEBUG_DATA_
     {
+#if DEBUG_UART_SHORT
+        DEBUG_LOG("[T2(%s)]\n",bud==BUD_ID_LFET?"l":"r")
+#else
         uint8_t _s[50];
         uint8_t len = bud_str[bud].total_len;
         if(len>16)len=16;
         memset(_s,0,50);
         memcpy(_s,(uint8_t *)&(bud_str[bud].head1), len);
-
         DEBUG_LOG("[T2(%s)][%02X %02X %02X %02X %02X %02X %02X %02X %02X %02X %02X %02X %02X %02X %02X %02X %02X]\n", 
         bud==BUD_ID_LFET?"l":"r",_s[0],_s[1],_s[2],_s[3],_s[4],_s[5],_s[6],_s[7],_s[8],_s[9],_s[10],_s[11],_s[12],_s[13],_s[14],_s[15],_s[16]
         );
+#endif 
     }
 #else
     uart_debug_send((uint8_t *)&(bud_str[bud].head1),(bud_str[bud].total_len) - 1);
@@ -268,22 +272,22 @@ void bud_cmd_tx(uint8_t bud,bud_cmd_t cmd)
                 bytes_copy(&(bud_str[bud].load[6]), &cmd58_str[bud][0], 4);
             }
             break;
-        case cmd_58_26h_len:
-            bud_str[bud].cmd = 0x58;
-            bud_str[bud].load_len = 0x20;
-            bytes_copy(&(bud_str[bud].load[0]), &(bud_info[get_op_bud_ID(bud)][0]), BUD_INFO_LEN);
-            break;
-        case cmd_58_0fh_len:
-            bud_str[bud].cmd = 0x58;
-            bud_str[bud].load_len = 0x20;
-            bytes_copy(&(bud_str[bud].load[0]), &(bud_info[get_op_bud_ID(bud)][0]), BUD_INFO_LEN);
-            break;
-        case cmd_58_13h_len:
-            bud_str[bud].cmd = 0x58;
-            bud_str[bud].load_len = 0x0D;
-            bytes_copy(&(bud_str[bud].load[0]), &(bud_info[get_op_bud_ID(bud)][0]), 6);
-            bytes_copy(&(bud_str[bud].load[6]), &cmd58_str[bud][0], 4);
-            break;
+        // case cmd_58_26h_len:
+        //     bud_str[bud].cmd = 0x58;
+        //     bud_str[bud].load_len = 0x20;
+        //     bytes_copy(&(bud_str[bud].load[0]), &(bud_info[get_op_bud_ID(bud)][0]), BUD_INFO_LEN);
+        //     break;
+        // case cmd_58_0fh_len:
+        //     bud_str[bud].cmd = 0x58;
+        //     bud_str[bud].load_len = 0x20;
+        //     bytes_copy(&(bud_str[bud].load[0]), &(bud_info[get_op_bud_ID(bud)][0]), BUD_INFO_LEN);
+        //     break;
+        // case cmd_58_13h_len:
+        //     bud_str[bud].cmd = 0x58;
+        //     bud_str[bud].load_len = 0x0D;
+        //     bytes_copy(&(bud_str[bud].load[0]), &(bud_info[get_op_bud_ID(bud)][0]), 6);
+        //     bytes_copy(&(bud_str[bud].load[6]), &cmd58_str[bud][0], 4);
+        //     break;
         case cmd_64_case_ver:
             bud_str[bud].load[0] = case_fw_versino[0];
             bud_str[bud].load[1] = case_fw_versino[1];
@@ -305,6 +309,10 @@ void bud_cmd_tx(uint8_t bud,bud_cmd_t cmd)
                 bud_str[bud].load_len= bud_str_load_len_base + 1;
             }
             break;
+        case cmd_96_sn:
+            bud_str[bud].load_len= bud_str_load_len_base + 20;
+            bytes_copy(&(bud_str[bud].load[0]), &case_sn[0], CASE_SN_LEN);
+            break;
         case cmd_5E_ping:
         case cmd_5C_reset:
         default://无参数命令集合，直接发送
@@ -321,6 +329,9 @@ void bud_cmd_tx(uint8_t bud,bud_cmd_t cmd)
     
 #if _DEBUG_DATA_
     {
+#if DEBUG_UART_SHORT
+        DEBUG_LOG("[T1(%s)][%02X]\n",bud==BUD_ID_LFET?"l":"r", bud_str[bud].cmd);
+#else
         uint8_t _s[50];
         uint8_t len = bud_str[bud].total_len;
         if(len>16)len=16;
@@ -330,6 +341,7 @@ void bud_cmd_tx(uint8_t bud,bud_cmd_t cmd)
         DEBUG_LOG("[T1(%s)][%02X %02X %02X %02X %02X %02X %02X %02X %02X %02X %02X %02X %02X %02X %02X %02X %02X][%02X]\n", 
         bud==BUD_ID_LFET?"l":"r",_s[0],_s[1],_s[2],_s[3],_s[4],_s[5],_s[6],_s[7],_s[8],_s[9],_s[10],_s[11],_s[12],_s[13],_s[14],_s[15],_s[16],_s[5]
         );
+#endif
     }
 #else
     uart_debug_send((uint8_t *)&(bud_str[bud].head1),(bud_str[bud].total_len) - 1);
@@ -383,7 +395,7 @@ uint8_t bud_cmd_rx(uint8_t bud)
         {
             //每次固定接收6(BUD_RX_HEAD_BUFFER_LEN)字节，FF BC必须在此长度字节以内，如果FF BC被分割开，会接收失败
             //连续同时串口收发，会丢数据，需避免同时收发，未来考虑是否增加DMA，加快收发效率
-            rx_len = uart_bud_receive_timeout(bud,&(p_bud_str->rx_buffer[p_bud_str->rx_buffer_counter]),BUD_RX_HEAD_BUFFER_LEN,200);
+            rx_len = uart_bud_receive_timeout(bud,&(p_bud_str->rx_buffer[p_bud_str->rx_buffer_counter]),BUD_RX_HEAD_BUFFER_LEN,50);
             p_bud_str->rx_buffer_counter += rx_len;
             if(p_bud_str->rx_buffer_counter>=2)
             {
@@ -428,6 +440,9 @@ uint8_t bud_cmd_rx(uint8_t bud)
                     //--------------------------------------
 #if _DEBUG_DATA_
             {
+#if DEBUG_UART_SHORT
+                DEBUG_LOG("[R1(%s)][%02X]\n",bud==BUD_ID_LFET?"l":"r", p_bud_str->rx_buffer[5]);
+#else
                 uint8_t _s[50];
                 uint8_t len = p_bud_str->rx_total_len;
                 if(len>16)len=16;
@@ -437,6 +452,7 @@ uint8_t bud_cmd_rx(uint8_t bud)
                 DEBUG_LOG("[R1(%s)][%02X %02X %02X %02X %02X %02X %02X %02X %02X %02X %02X %02X %02X %02X %02X %02X %02X]\n", 
                 bud==BUD_ID_LFET?"l":"r",_s[0],_s[1],_s[2],_s[3],_s[4],_s[5],_s[6],_s[7],_s[8],_s[9],_s[10],_s[11],_s[12],_s[13],_s[14],_s[15],_s[16]
                 );
+#endif
             }
 #else
                     uint8_t bud_rx;

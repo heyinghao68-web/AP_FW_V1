@@ -186,6 +186,7 @@ void gpio_sleep(void)
     GPIO_InitStructure.GPIO_Mode  = GPIO_Mode_Analog;
     GPIO_InitStructure.Pin &= ~LID_DETECT_PIN; //排除 LID
     GPIO_InitStructure.Pin &= ~DEAD_CASE_L_PIN; //排除 LDO
+    GPIO_InitStructure.Pin &= ~CHG_PG_L_PIN; //排除 
     GPIO_InitPeripheral(GPIOA, &GPIO_InitStructure);
     GPIO_InitPeripheral(GPIOB, &GPIO_InitStructure);
     GPIO_InitStructure.Pin &= ~BUTTON_PIN; //排除 KEY

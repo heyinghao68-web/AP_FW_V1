@@ -151,7 +151,7 @@ void case_sleep(void)
 // EXTI_ClrITPendBit(KEY_INPUT_EXTI_LINE);
 // EXTI_ClrITPendBit(LID_DETECT_EXTI_LINE);
 
-    RTC_EnableWakeUp(DISABLE);//test
+    // RTC_EnableWakeUp(DISABLE);//test
     RTC_init_1();//重新计时
 
     // IntInit();//重新设置中断
@@ -162,7 +162,7 @@ void case_sleep(void)
 
 
     RTC_EnableWakeUp(DISABLE);//test
-    RTC_init();
+    // RTC_init();
     // KeyInputExtiInit(BUTTON_PORT,BUTTON_PIN);
 
     // gpio_init();
@@ -198,6 +198,7 @@ void case_sleep(void)
     
     TIM6_Configuration();
     TIM7_Configuration();
+    TIM2_Configuration();
 
     // if (RESET != EXTI_GetITStatus(KEY_INPUT_EXTI_LINE))
     // {
@@ -314,7 +315,9 @@ void bud_rx_cmd_handler(uint8_t bud,bud_cmd_t cmd)
             bud_info[bud][BUD_INFO_LEN-1] = bud_str[bud].rx_buffer[8];//bud charge state 02 充电 03 充满
             bud_state[bud]++;
 
-            app_bud_set_bat_state(bud, bud_info[bud][BUD_INFO_LEN-1] == 3);
+            DEBUG_LOG("[%s-level:%d chg:%d]", bud == BUD_ID_LFET ? "LFET" : "RIGHT", bud_str[bud].rx_buffer[9],bud_str[bud].rx_buffer[8]);
+            
+            app_bud_set_bat_state(bud, bud_info[bud][BUD_INFO_LEN-2] == 100);
             break;          
         case cmd_57:
             bud_flag[bud] |= BUD_FLAG_GET_BUD_INFO;

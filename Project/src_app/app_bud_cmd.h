@@ -12,6 +12,7 @@ extern "C" {
 #define BUD_RX_BUFFER_SIZE      100
 #define BUD_TX_LOAD_SIZE        100
 #define BUD_RX_HEAD_BUFFER_LEN  8   //4~(tota_len-1) 实测自收发不丢数据，其他丢失
+#define CASE_SN_LEN             20
 
 
 typedef enum
@@ -35,10 +36,13 @@ typedef enum
     cmd_64_case_ver    = 0x64,
     cmd_65             = 0x65,
 
+    cmd_96_sn          = 0x96,
+    cmd_97             = 0x97,
+
     //cmd_58 指令的3种长度，指令还是58，长度不同
-    cmd_58_26h_len             = 0x81,
-    cmd_58_0fh_len             = 0x82,
-    cmd_58_13h_len             = 0x83,
+    // cmd_58_26h_len             = 0x81,
+    // cmd_58_0fh_len             = 0x82,
+    // cmd_58_13h_len             = 0x83,
 
 } bud_cmd_t;
 

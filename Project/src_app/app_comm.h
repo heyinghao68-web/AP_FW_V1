@@ -18,6 +18,13 @@ typedef enum
 
 typedef enum
 {
+    CHG_INT_EVENT_NONE = 0,
+    CHG_INT_EVENT_IN ,
+    CHG_INT_EVENT_OUT,
+}chg_int_event_t;
+
+typedef enum
+{
     LID_INT_EVENT_NONE = 0,
     LID_INT_EVENT_OPEND ,
     LID_INT_EVENT_CLOSE,
@@ -31,8 +38,9 @@ typedef enum
 
 typedef struct
 {
-    key_int_event_t key;
-    lid_int_event_t lid;
+    chg_int_event_t chg;//充电口 
+    key_int_event_t key;//按键
+    lid_int_event_t lid;//盖子
     det_int_event_t det[2];//det的中断
 }int_event_t;
 
@@ -62,13 +70,19 @@ typedef enum
     KEY_EVENT_RESET,
 }key_event_t;
 
+// typedef enum
+// {
+//     POWER_EVENT_NONE = 0,
+//     POWER_EVENT_IN ,
+//     POWER_EVENT_OUT,
+// }power_event_t;
+
 typedef enum
 {
-    POWER_EVENT_NONE = 0,
-    POWER_EVENT_IN ,
-    POWER_EVENT_OUT,
-}power_event_t;
-
+    CHG_EVENT_NONE = 0,
+    CHG_EVENT_IN ,
+    CHG_EVENT_OUT,
+}chg_event_t;
 
 typedef enum
 {
@@ -82,13 +96,15 @@ typedef enum
 typedef struct 
 {
     charge_event_t charge;
-    power_event_t power;
+    // power_event_t power;
+    chg_event_t chg;//
     lid_event_t lid;//盖子
     key_event_t key;//按键
     int_event_t intr;//中断
     //左/右 --进出
     bud_event_t bud;//耳机（在不在盒）
     uint8_t rtc_timer_event;
+    uint8_t main_timer;//TIMER2 --250ms或者其他
     uint8_t timer_1s;
     uint8_t wait_det;
 }app_event_t;
@@ -105,10 +121,7 @@ typedef enum{
 }bat_level_t;
 
 
-typedef struct 
-{
-    power_event_t power;
-}app_state_t;
+
 
 
 ////------------------------------------
