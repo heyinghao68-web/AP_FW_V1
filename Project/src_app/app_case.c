@@ -232,10 +232,26 @@ void app_case_handle(app_event_t _event)
         //     break;
         // }
 
-        if (get_power_mode() == POWER_MODE_TIMER_WAKEUP)
-        {
-
+        //定时唤醒 - 发送一包后，继续休眠
+        {//
+            static uint8_t wake_up_count = 0;
+            if (get_power_mode() == POWER_MODE_TIMER_WAKEUP)
+            {
+                if(_event.rtc_timer_event)//250ms
+                {
+                    app_uart_ping();
+                    if(wake_up_count++>4)
+                    {
+                        wake_up_count = 0;
+                        app_uart_update();
+                        set_power_mode(POWER_MODE_SLEEP);
+                    }
+                }
+                break;
+            }
+            wake_up_count = 0;
         }
+
 
         if(_event.timer_1s)
         {

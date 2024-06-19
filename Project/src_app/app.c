@@ -197,16 +197,9 @@ void chg_int_handle()
 
 //定时-唤醒 --检测耳机在盒
 //按键-唤醒 --回到关机模式（延时进入sleep）
-void app_sleep_mode()
+void app_sleep_mode_handle()
 {
-
-}
-
-
-void app_event_handle()
-{
-    static uint8_t count = 0;
-
+    power_mode_t mode = get_power_mode();
     if(get_power_mode() == POWER_MODE_SLEEP)
     {
         case_sleep();
@@ -217,8 +210,22 @@ void app_event_handle()
         else
         {
             set_power_mode(POWER_MODE_NORAL);
-        }
+        }        
     }
+    if(get_power_mode() == POWER_MODE_TIMER_WAKEUP)
+    {
+
+    }
+
+}
+
+
+void app_event_handle()
+{
+    static uint8_t count = 0;
+
+    //低功耗处理
+    app_sleep_mode_handle();
 
     //中断
     if(event.intr.key)//按键

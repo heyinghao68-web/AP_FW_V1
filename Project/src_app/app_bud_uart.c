@@ -166,7 +166,7 @@ const app_bud_uart_cmd_t _app_bud_uart_cmd_map[] = {
     {UART_CMD_PAIR,         sizeof(pair_cmd_list),          pair_cmd_list},
     {UART_CMD_UPDATE_BT,    sizeof(update_bt_list),         update_bt_list},
     {UART_CMD_PING,         sizeof(ping_cmd_list),          ping_cmd_list},
-    {UART_CMD_INFO,        sizeof(update_info_list),         update_info_list},
+    {UART_CMD_INFO,        sizeof(update_info_list),        update_info_list},
 };
 
 
