@@ -135,15 +135,15 @@ void gpio_init(void)
     GPIO_InitStructure.GPIO_Mode  = GPIO_Mode_Input;
     GPIO_InitPeripheral(CHG_CHARGING_L_PORT, &GPIO_InitStructure);
   
-    GPIO_InitStruct(&GPIO_InitStructure);
-    GPIO_InitStructure.Pin        = I2C_AUTH_SCL_PIN;
-    GPIO_InitStructure.GPIO_Mode  = GPIO_Mode_Analog;
-    GPIO_InitPeripheral(I2C_AUTH_SCL_PORT, &GPIO_InitStructure);
+    // GPIO_InitStruct(&GPIO_InitStructure);
+    // GPIO_InitStructure.Pin        = I2C_AUTH_SCL_PIN;
+    // GPIO_InitStructure.GPIO_Mode  = GPIO_Mode_Analog;
+    // GPIO_InitPeripheral(I2C_AUTH_SCL_PORT, &GPIO_InitStructure);
   
-    GPIO_InitStruct(&GPIO_InitStructure);
-    GPIO_InitStructure.Pin        = I2C_AUTH_SDA_PIN;
-    GPIO_InitStructure.GPIO_Mode  = GPIO_Mode_Analog;
-    GPIO_InitPeripheral(I2C_AUTH_SDA_PORT, &GPIO_InitStructure);
+    // GPIO_InitStruct(&GPIO_InitStructure);
+    // GPIO_InitStructure.Pin        = I2C_AUTH_SDA_PIN;
+    // GPIO_InitStructure.GPIO_Mode  = GPIO_Mode_Analog;
+    // GPIO_InitPeripheral(I2C_AUTH_SDA_PORT, &GPIO_InitStructure);
 
     GPIO_InitStruct(&GPIO_InitStructure);
     GPIO_InitStructure.Pin        = CHG_PG_L_PIN;
@@ -183,10 +183,17 @@ void gpio_sleep(void)
 {
     GPIO_InitType GPIO_InitStructure;//SWD要设置好
     GPIO_InitStruct(&GPIO_InitStructure);
-    GPIO_InitStructure.GPIO_Mode  = GPIO_Mode_Analog;
-    GPIO_InitStructure.Pin &= ~LID_DETECT_PIN; //排除 LID
-    GPIO_InitStructure.Pin &= ~DEAD_CASE_L_PIN; //排除 LDO
-    GPIO_InitStructure.Pin &= ~CHG_PG_L_PIN; //排除 
+    GPIO_InitStructure.GPIO_Mode = GPIO_Mode_Analog;
+    GPIO_InitStructure.Pin &= ~LID_DETECT_PIN;  // 排除 LID
+    GPIO_InitStructure.Pin &= ~DEAD_CASE_L_PIN; // 排除 LDO
+    GPIO_InitStructure.Pin &= ~CHG_PG_L_PIN;    // 排除 CHG_PG_L
+    GPIO_InitStructure.Pin &= ~CON_DET_MCU_PIN;    // 排除 CHG_PG_L
+
+#if DEBUG_IN_SLEEP
+    GPIO_InitStructure.Pin &= ~SWD_DATA_MCU_PIN; //排除 LDO
+    GPIO_InitStructure.Pin &= ~SWD_CLOCK_MCU_PIN; //排除 
+#endif
+
     GPIO_InitPeripheral(GPIOA, &GPIO_InitStructure);
     GPIO_InitPeripheral(GPIOB, &GPIO_InitStructure);
     GPIO_InitStructure.Pin &= ~BUTTON_PIN; //排除 KEY
@@ -233,6 +240,9 @@ void gpio_sleep(void)
     GPIO_InitStructure.GPIO_Mode  = GPIO_Mode_Analog;
     GPIO_InitPeripheral(ACC2_ID1_PORT, &GPIO_InitStructure);
     
+#if DEBUG_IN_SLEEP
+
+#else
     GPIO_InitStruct(&GPIO_InitStructure);
     GPIO_InitStructure.Pin        = SWD_DATA_MCU_PIN;
     GPIO_InitStructure.GPIO_Mode  = GPIO_Mode_Analog;
@@ -242,6 +252,7 @@ void gpio_sleep(void)
     GPIO_InitStructure.Pin        = SWD_CLOCK_MCU_PIN;
     GPIO_InitStructure.GPIO_Mode  = GPIO_Mode_Analog;
     GPIO_InitPeripheral(SWD_CLOCK_MCU_PORT, &GPIO_InitStructure);
+#endif
 }
 
 
@@ -284,6 +295,8 @@ void COM_GPIO_Configuration(void)
     COMP_Init(COMP1, &COMP_Initial);
     COMP_Enable(COMP1, ENABLE);
 }
+
+
 #endif
 
 
@@ -447,6 +460,12 @@ uint8_t get_lid(void)//1 open ,0 close
 uint8_t get_5V(void)//1    5V plug in, 0 out 
 {
     return gpio_read(CHG_PG_L_PORT,CHG_PG_L_PIN);
+}
+
+
+uint8_t get_con_0v(void)//0    plug in (拉低), 1 out（ldo上拉） 
+{
+    return gpio_read(CON_DET_MCU_PORT,CON_DET_MCU_PIN)==0?1:0;
 }
 
 void bat_charge_en(void)

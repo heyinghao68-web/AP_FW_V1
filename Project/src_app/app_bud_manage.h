@@ -56,7 +56,7 @@ void bud_manage_test(void);
 void bud_flag_handler(uint8_t bud);
 void key_check(void);
 void lid_check(void);
-void case_sleep(void);
+// void case_sleep(void);
 void sleep_test(void);
 
 

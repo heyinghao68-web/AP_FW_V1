@@ -74,7 +74,6 @@ uint8_t get_case_bat(void)
 
 uint8_t get_case_charge_status(void)
 {
-    // return 3;
     //[0: unknown, 1: discharging, 2: charging, 3: charged]
     // if(1==gpio_read(CON_DET_MCU_PORT,CON_DET_MCU_PIN))
     // {

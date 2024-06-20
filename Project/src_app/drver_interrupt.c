@@ -124,6 +124,66 @@ void ChargePlugExtiInit(GPIO_Module* GPIOx, uint16_t Pin)
 
 }
 
+void ConDetMcuExtiInit(GPIO_Module* GPIOx, uint16_t Pin)
+{
+    GPIO_InitType GPIO_InitStructure;
+    EXTI_InitType EXTI_InitStructure;
+    NVIC_InitType NVIC_InitStructure;
+
+    /* Check the parameters */
+    assert_param(IS_GPIO_ALL_PERIPH(GPIOx));
+
+    /* Enable the GPIO Clock */
+    if (GPIOx == GPIOA)
+    {
+        RCC_EnableAPB2PeriphClk(RCC_APB2_PERIPH_GPIOA | RCC_APB2_PERIPH_AFIO, ENABLE);
+    }
+    else if (GPIOx == GPIOB)
+    {
+        RCC_EnableAPB2PeriphClk(RCC_APB2_PERIPH_GPIOB | RCC_APB2_PERIPH_AFIO, ENABLE);
+    }
+    else if (GPIOx == GPIOC)
+    {
+        RCC_EnableAPB2PeriphClk(RCC_APB2_PERIPH_GPIOC | RCC_APB2_PERIPH_AFIO, ENABLE);
+    }
+    else
+    {
+        if (GPIOx == GPIOD)
+        {
+            RCC_EnableAPB2PeriphClk(RCC_APB2_PERIPH_GPIOD | RCC_APB2_PERIPH_AFIO, ENABLE);
+        }
+    }
+
+    /*Configure the GPIO pin as input floating*/
+    if (Pin <= GPIO_PIN_ALL)
+    {
+        GPIO_InitStruct(&GPIO_InitStructure);
+        GPIO_InitStructure.Pin        = Pin;
+        GPIO_InitStructure.GPIO_Pull  = GPIO_No_Pull;//GPIO_Pull_Up;
+        GPIO_InitStructure.GPIO_Mode  = GPIO_Mode_Input;
+        GPIO_InitPeripheral(GPIOx, &GPIO_InitStructure);
+    }
+    /*Configure key EXTI Line to key input Pin*/
+    GPIO_ConfigEXTILine(CON_DET_MCU_PORT_SOURCE, CON_DET_MCU_PIN_SOURCE);
+
+    /*Configure key EXTI line*/
+    EXTI_InitStructure.EXTI_Line    = CON_DET_MCU_EXTI_LINE;
+    EXTI_InitStructure.EXTI_Mode    = EXTI_Mode_Interrupt;
+    EXTI_InitStructure.EXTI_Trigger = EXTI_Trigger_Rising_Falling; // EXTI_Trigger_Rising;
+    EXTI_InitStructure.EXTI_LineCmd = ENABLE;
+    EXTI_InitPeripheral(&EXTI_InitStructure);
+
+    /*Set key input interrupt priority*/
+    NVIC_InitStructure.NVIC_IRQChannel                   = CON_DET_MCU_IRQn;
+    NVIC_InitStructure.NVIC_IRQChannelPreemptionPriority = 0x05;
+    NVIC_InitStructure.NVIC_IRQChannelSubPriority        = 0x0F;
+    NVIC_InitStructure.NVIC_IRQChannelCmd                = ENABLE;
+    NVIC_Init(&NVIC_InitStructure);
+
+}
+
+
+
 void KeyInputExtiInit_sleep(GPIO_Module* GPIOx, uint16_t Pin)
 {
     GPIO_InitType GPIO_InitStructure;
@@ -239,6 +299,62 @@ void Lid_detect_ExtiInit(GPIO_Module* GPIOx, uint16_t Pin)
 }
 
 
+// void Lid_detect_ExtiInit_1(GPIO_Module* GPIOx, uint16_t Pin)//test
+// {
+//     GPIO_InitType GPIO_InitStructure;
+//     EXTI_InitType EXTI_InitStructure;
+//     NVIC_InitType NVIC_InitStructure;
+
+//     /* Check the parameters */
+//     assert_param(IS_GPIO_ALL_PERIPH(GPIOx));
+
+//     /* Enable the GPIO Clock */
+//     if (GPIOx == GPIOA)
+//     {
+//         RCC_EnableAPB2PeriphClk(RCC_APB2_PERIPH_GPIOA | RCC_APB2_PERIPH_AFIO, ENABLE);
+//     }
+//     else if (GPIOx == GPIOB)
+//     {
+//         RCC_EnableAPB2PeriphClk(RCC_APB2_PERIPH_GPIOB | RCC_APB2_PERIPH_AFIO, ENABLE);
+//     }
+//     else if (GPIOx == GPIOC)
+//     {
+//         RCC_EnableAPB2PeriphClk(RCC_APB2_PERIPH_GPIOC | RCC_APB2_PERIPH_AFIO, ENABLE);
+//     }
+//     else
+//     {
+//         if (GPIOx == GPIOD)
+//         {
+//             RCC_EnableAPB2PeriphClk(RCC_APB2_PERIPH_GPIOD | RCC_APB2_PERIPH_AFIO, ENABLE);
+//         }
+//     }
+//     /*Configure the GPIO pin as input floating*/
+//     if (Pin <= GPIO_PIN_ALL)
+//     {
+//         GPIO_InitStruct(&GPIO_InitStructure);
+//         GPIO_InitStructure.Pin        = Pin;
+//         GPIO_InitStructure.GPIO_Pull  = GPIO_Pull_Up;
+//         GPIO_InitStructure.GPIO_Mode  = GPIO_Mode_Input;
+//         GPIO_InitPeripheral(GPIOx, &GPIO_InitStructure);
+//     }
+//     /*Configure key EXTI Line to key input Pin*/
+//     GPIO_ConfigEXTILine(LID_DETECT_PORT_SOURCE, LID_DETECT_PIN_SOURCE);
+
+//     /*Configure key EXTI line*/
+//     EXTI_InitStructure.EXTI_Line    = LID_DETECT_EXTI_LINE;
+//     EXTI_InitStructure.EXTI_Mode    = EXTI_Mode_Interrupt;
+//     EXTI_InitStructure.EXTI_Trigger = EXTI_Trigger_Rising_Falling; // EXTI_Trigger_Rising;
+//     EXTI_InitStructure.EXTI_LineCmd = DISABLE;
+//     EXTI_InitPeripheral(&EXTI_InitStructure);
+
+//     /*Set key input interrupt priority*/
+//     NVIC_InitStructure.NVIC_IRQChannel                  = LID_DETECT_IRQn;
+//     NVIC_InitStructure.NVIC_IRQChannelPreemptionPriority = 0x05;
+//     NVIC_InitStructure.NVIC_IRQChannelSubPriority       = 0x0F;
+//     NVIC_InitStructure.NVIC_IRQChannelCmd               = DISABLE;
+//     NVIC_Init(&NVIC_InitStructure);
+// }
+
 /**
  * @brief  External lines 5 to 9 interrupt.
  */
@@ -348,11 +464,11 @@ void EXTI15_10_IRQHandler(void)
  */
 void EXTI9_5_IRQHandler(void)
 {
-     if (RESET != EXTI_GetITStatus(CHG_PG_EXTI_LINE))
+    if (RESET != EXTI_GetITStatus(CHG_PG_EXTI_LINE))
     {
         EXTI_ClrITPendBit(CHG_PG_EXTI_LINE);
 
-        if(get_5V())
+        if (get_5V())
         {
             event.intr.chg = CHG_INT_EVENT_IN;
         }
@@ -361,7 +477,27 @@ void EXTI9_5_IRQHandler(void)
             event.intr.chg = CHG_INT_EVENT_OUT;
         }
     }
+     
+
 }
+
+void EXTI3_IRQHandler()
+{
+    if (RESET != EXTI_GetITStatus(CON_DET_MCU_EXTI_LINE))
+    {
+        EXTI_ClrITPendBit(CON_DET_MCU_EXTI_LINE);
+
+        if (get_con_0v())
+        {
+            event.intr.con = CON_INT_EVENT_IN;
+        }
+        else
+        {
+            event.intr.con = CON_INT_EVENT_OUT;
+        }
+    }
+}
+
 
 void RTC_init(void)
 {
@@ -403,7 +539,7 @@ void RTC_init(void)
     /* Enable PWR clock */
     RCC_EnableAPB1PeriphClk(RCC_APB1_PERIPH_PWR, ENABLE);
 
-    DBG_ConfigPeriph(DBG_STOP, ENABLE);
+    // DBG_ConfigPeriph(DBG_STOP, ENABLE);
 
     EXTI20_RTCWKUP_Configuration(ENABLE);
     /* Enable the RTC Wakeup Interrupt */
@@ -452,7 +588,7 @@ void RTC_init_1(void)
     /* Enable PWR clock */
     RCC_EnableAPB1PeriphClk(RCC_APB1_PERIPH_PWR, ENABLE);
 
-    DBG_ConfigPeriph(DBG_STOP, ENABLE);
+    // DBG_ConfigPeriph(DBG_STOP, ENABLE);
 
     EXTI20_RTCWKUP_Configuration(ENABLE);
     /* Enable the RTC Wakeup Interrupt */
@@ -474,6 +610,8 @@ void RTC_WKUP_IRQHandler(void)
        RTC_ClrIntPendingBit(RTC_INT_WUT);
     //    DEBUG_LOG("RTC wakeup");
        event.rtc_timer_event = 1;
+        RTC_EnableWakeUp(DISABLE);//test
+
     //    {
     //        static uint8_t _count = 0;
     //        if (_count++ >= 4)
@@ -768,6 +906,7 @@ void IntInit(void)
     KeyInputExtiInit(BUTTON_PORT,BUTTON_PIN);
     Lid_detect_ExtiInit(LID_DETECT_PORT, LID_DETECT_PIN);
     ChargePlugExtiInit(CHG_PG_L_PORT, CHG_PG_L_PIN);
+    ConDetMcuExtiInit(CON_DET_MCU_PORT, CON_DET_MCU_PIN);
     BudDetectExtiInit();
     TIM2_Configuration();
     TIM6_Configuration();

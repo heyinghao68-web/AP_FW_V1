@@ -97,120 +97,120 @@ void bud_wakeup(uint8_t bud)
 
 
 
-void case_sleep(void)
-{
-    // RTC_EnableWakeUp(DISABLE);//test
+// void case_sleep(void)
+// {
+//     // RTC_EnableWakeUp(DISABLE);//test
 
-    DBG_ConfigPeriph(DBG_STOP, ENABLE);
+//     DBG_ConfigPeriph(DBG_STOP, ENABLE);
 
-    DEBUG_LOG("\n[enter sleep !]\n");
+//     DEBUG_LOG("\n[enter sleep !]\n");
 
-    // RTC_EnableWakeUp(ENABLE);
-    // RCC_EnableAPB1PeriphClk(RCC_APB1_PERIPH_PWR, ENABLE);
-    adc_deinit();
-    USART_DeInit(USART_budL);
-    USART_DeInit(USART_budR);
-    USART_DeInit(USART_debug);
+//     // RTC_EnableWakeUp(ENABLE);
+//     // RCC_EnableAPB1PeriphClk(RCC_APB1_PERIPH_PWR, ENABLE);
+//     adc_deinit();
+//     USART_DeInit(USART_budL);
+//     USART_DeInit(USART_budR);
+//     USART_DeInit(USART_debug);
     
 
-    gpio_sleep();//降低功耗
-    // ldo_en();
+//     gpio_sleep();//降低功耗
+//     // ldo_en();
 
-    // GPIO_InitType GPIO_InitStructure;
+//     // GPIO_InitType GPIO_InitStructure;
     
-    // GPIO_InitStruct(&GPIO_InitStructure);
-    // GPIO_InitStructure.Pin        = DEAD_CASE_L_PIN;
-    // GPIO_InitStructure.GPIO_Pull    = GPIO_Pull_Up;
-    // GPIO_InitStructure.GPIO_Mode  = GPIO_Mode_Out_PP;
-    // GPIO_InitPeripheral(DEAD_CASE_L_PORT, &GPIO_InitStructure);
-    // gpio_on(DEAD_CASE_L_PORT,DEAD_CASE_L_PIN);
+//     // GPIO_InitStruct(&GPIO_InitStructure);
+//     // GPIO_InitStructure.Pin        = DEAD_CASE_L_PIN;
+//     // GPIO_InitStructure.GPIO_Pull    = GPIO_Pull_Up;
+//     // GPIO_InitStructure.GPIO_Mode  = GPIO_Mode_Out_PP;
+//     // GPIO_InitPeripheral(DEAD_CASE_L_PORT, &GPIO_InitStructure);
+//     // gpio_on(DEAD_CASE_L_PORT,DEAD_CASE_L_PIN);
 
-    set_ldo(0);
+//     set_ldo(0);
 
-    // //设置为输入，不然没触发
-    // GPIO_InitType GPIO_InitStructure;
-    // GPIO_InitStruct(&GPIO_InitStructure);
-    // GPIO_InitStructure.Pin        = LID_DETECT_PIN;//霍尔开关
-    // GPIO_InitStructure.GPIO_Current = GPIO_DC_2mA;
-    // GPIO_InitStructure.GPIO_Pull    = GPIO_No_Pull;
-    // GPIO_InitStructure.GPIO_Mode  = GPIO_Mode_Input;
-    // GPIO_InitPeripheral(LID_DETECT_PORT, &GPIO_InitStructure);
+//     // //设置为输入，不然没触发
+//     // GPIO_InitType GPIO_InitStructure;
+//     // GPIO_InitStruct(&GPIO_InitStructure);
+//     // GPIO_InitStructure.Pin        = LID_DETECT_PIN;//霍尔开关
+//     // GPIO_InitStructure.GPIO_Current = GPIO_DC_2mA;
+//     // GPIO_InitStructure.GPIO_Pull    = GPIO_No_Pull;
+//     // GPIO_InitStructure.GPIO_Mode  = GPIO_Mode_Input;
+//     // GPIO_InitPeripheral(LID_DETECT_PORT, &GPIO_InitStructure);
      
-    // // GPIO_InitStruct(&GPIO_InitStructure);
-    // // GPIO_InitStructure.Pin        = BUTTON_PIN;
-    // // GPIO_InitStructure.GPIO_Pull  = GPIO_Pull_Up;
-    // // GPIO_InitStructure.GPIO_Mode  = GPIO_Mode_Input;
-    // // GPIO_InitPeripheral(BUTTON_PORT, &GPIO_InitStructure);
+//     // // GPIO_InitStruct(&GPIO_InitStructure);
+//     // // GPIO_InitStructure.Pin        = BUTTON_PIN;
+//     // // GPIO_InitStructure.GPIO_Pull  = GPIO_Pull_Up;
+//     // // GPIO_InitStructure.GPIO_Mode  = GPIO_Mode_Input;
+//     // // GPIO_InitPeripheral(BUTTON_PORT, &GPIO_InitStructure);
 
-    // // Exti_Pin_Config();//测试
-    // // KeyInputExtiInit(BUTTON_PORT,BUTTON_PIN);
-    // Lid_detect_ExtiInit(LID_DETECT_PORT, LID_DETECT_PIN);
+//     // // Exti_Pin_Config();//测试
+//     // // KeyInputExtiInit(BUTTON_PORT,BUTTON_PIN);
+//     // Lid_detect_ExtiInit(LID_DETECT_PORT, LID_DETECT_PIN);
 
-    // KeyInputExtiInit_sleep(BUTTON_PORT,BUTTON_PIN);
+//     // KeyInputExtiInit_sleep(BUTTON_PORT,BUTTON_PIN);
 
-// EXTI_ClrITPendBit(KEY_INPUT_EXTI_LINE);
-// EXTI_ClrITPendBit(LID_DETECT_EXTI_LINE);
+// // EXTI_ClrITPendBit(KEY_INPUT_EXTI_LINE);
+// // EXTI_ClrITPendBit(LID_DETECT_EXTI_LINE);
 
-    // RTC_EnableWakeUp(DISABLE);//test
-    RTC_init_1();//重新计时
+//     // RTC_EnableWakeUp(DISABLE);//test
+//     RTC_init_1();//重新计时
 
-    // IntInit();//重新设置中断
-    PWR_EnterSTOP2Mode(PWR_STOPENTRY_WFI,PWR_CTRL3_RAM1RET|PWR_CTRL3_RAM2RET);//STOP2 自动关闭休眠模块
-    // PWR_EnterSTOP2Mode(PWR_STOPENTRY_WFI,PWR_CTRL3_RAM1RET);//STOP2 自动关闭休眠模块
-
-
+//     // IntInit();//重新设置中断
+//     PWR_EnterSTOP2Mode(PWR_STOPENTRY_WFI,PWR_CTRL3_RAM1RET|PWR_CTRL3_RAM2RET);//STOP2 自动关闭休眠模块
+//     // PWR_EnterSTOP2Mode(PWR_STOPENTRY_WFI,PWR_CTRL3_RAM1RET);//STOP2 自动关闭休眠模块
 
 
-    RTC_EnableWakeUp(DISABLE);//test
-    // RTC_init();
-    // KeyInputExtiInit(BUTTON_PORT,BUTTON_PIN);
 
-    // gpio_init();
-    uart_debug_init();
-    uart_budL_init();
-    uart_budR_init();
 
-    DEBUG_LOG("\n[wakeup !]\n");
-// delay_ms(10);
+//     // RTC_EnableWakeUp(DISABLE);//test
+//     // RTC_init();
+//     // KeyInputExtiInit(BUTTON_PORT,BUTTON_PIN);
 
-    ldo_en();
-    boost_en();
-    bat_charge_en();
-    bud_boost_left_en();
-    bud_boost_right_en();
-    bud_prechg_left_en();
-    bud_prechg_right_en();
-    bud_uart_left_en();
-    bud_uart_right_en();
+//     // gpio_init();
+//     uart_debug_init();
+//     uart_budL_init();
+//     uart_budR_init();
 
-    set_ldo(0);
-    set_boost(0);
-    set_boost_en(BUD_ID_LFET, 0);
-    set_boost_en(BUD_ID_RIGHT, 0);
-    set_prechg(BUD_ID_LFET, 0);
-    set_prechg(BUD_ID_RIGHT, 0);
+//     DEBUG_LOG("\n[wakeup !]\n");
+// // delay_ms(10);
 
-    adc_init();
+//     ldo_en();
+//     boost_en();
+//     bat_charge_en();
+//     bud_boost_left_en();
+//     bud_boost_right_en();
+//     bud_prechg_left_en();
+//     bud_prechg_right_en();
+//     bud_uart_left_en();
+//     bud_uart_right_en();
 
-    // KeyInputExtiInit(BUTTON_PORT,BUTTON_PIN);
-    // Lid_detect_ExtiInit(LID_DETECT_PORT, LID_DETECT_PIN);
-    // BudDetectExtiInit();
+//     set_ldo(0);
+//     set_boost(0);
+//     set_boost_en(BUD_ID_LFET, 0);
+//     set_boost_en(BUD_ID_RIGHT, 0);
+//     set_prechg(BUD_ID_LFET, 0);
+//     set_prechg(BUD_ID_RIGHT, 0);
+
+//     adc_init();
+
+//     // KeyInputExtiInit(BUTTON_PORT,BUTTON_PIN);
+//     // Lid_detect_ExtiInit(LID_DETECT_PORT, LID_DETECT_PIN);
+//     // BudDetectExtiInit();
     
-    TIM6_Configuration();
-    TIM7_Configuration();
-    TIM2_Configuration();
+//     TIM6_Configuration();
+//     TIM7_Configuration();
+//     TIM2_Configuration();
 
-    // if (RESET != EXTI_GetITStatus(KEY_INPUT_EXTI_LINE))
-    // {
-    //     //key down do something
-    //     EXTI_ClrITPendBit(KEY_INPUT_EXTI_LINE);
-//     EXTI_ClrITPendBit(KEY_INPUT_EXTI_LINE);
-// EXTI_ClrITPendBit(LID_DETECT_EXTI_LINE);
+//     // if (RESET != EXTI_GetITStatus(KEY_INPUT_EXTI_LINE))
+//     // {
+//     //     //key down do something
+//     //     EXTI_ClrITPendBit(KEY_INPUT_EXTI_LINE);
+// //     EXTI_ClrITPendBit(KEY_INPUT_EXTI_LINE);
+// // EXTI_ClrITPendBit(LID_DETECT_EXTI_LINE);
 
 
-    // RTC_EnableWakeUp(ENABLE);//test
-    //  IntInit();
-}
+//     // RTC_EnableWakeUp(ENABLE);//test
+//     //  IntInit();
+// }
 
 void case_wake_up(void)
 {

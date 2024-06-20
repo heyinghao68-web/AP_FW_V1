@@ -16,9 +16,9 @@ extern "C" {
 //#define AD_BOOST_DIV_PORT       GPIOA
 //#define AD_BOOST_DIV_PIN        GPIO_PIN_2  //
 #define ACC2_ID1_PORT           GPIOA
-#define ACC2_ID1_PIN            GPIO_PIN_3
+#define ACC2_ID1_PIN            GPIO_PIN_2
 
-#if 1   ///PA9---tx、PA10---rx
+#if 0   ///PA9---tx、PA10---rx
 #define TRI_UART1_TX_PORT       GPIOA
 #define TRI_UART1_TX_PIN        GPIO_PIN_9
 #define TRI_UART1_RX_PORT       GPIOA
@@ -65,10 +65,10 @@ extern "C" {
 #define UART_MCU2BUD_RIGHT_PIN  GPIO_PIN_4
 #define UART_BUD2MCU_RIGHT_PORT GPIOB
 #define UART_BUD2MCU_RIGHT_PIN  GPIO_PIN_5
-#define I2C_AUTH_SCL_PORT       GPIOB
-#define I2C_AUTH_SCL_PIN        GPIO_PIN_6
-#define I2C_AUTH_SDA_PORT       GPIOB
-#define I2C_AUTH_SDA_PIN        GPIO_PIN_7
+// #define I2C_AUTH_SCL_PORT       GPIOB
+// #define I2C_AUTH_SCL_PIN        GPIO_PIN_6
+// #define I2C_AUTH_SDA_PORT       GPIOB
+// #define I2C_AUTH_SDA_PIN        GPIO_PIN_7
 #define CHG_DISABLE_PORT        GPIOB
 #define CHG_DISABLE_PIN         GPIO_PIN_9//高电平使能充电，低电平不使能充电
 #define UART_MCU2BUD_LEFT_PORT  GPIOB
@@ -168,10 +168,10 @@ extern "C" {
 #define UART_MCU2BUD_RIGHT_PIN  GPIO_PIN_4
 #define UART_BUD2MCU_RIGHT_PORT GPIOB
 #define UART_BUD2MCU_RIGHT_PIN  GPIO_PIN_5
-#define I2C_AUTH_SCL_PORT       GPIOB
-#define I2C_AUTH_SCL_PIN        GPIO_PIN_6
-#define I2C_AUTH_SDA_PORT       GPIOB
-#define I2C_AUTH_SDA_PIN        GPIO_PIN_7
+// #define I2C_AUTH_SCL_PORT       GPIOB
+// #define I2C_AUTH_SCL_PIN        GPIO_PIN_6
+// #define I2C_AUTH_SDA_PORT       GPIOB
+// #define I2C_AUTH_SDA_PIN        GPIO_PIN_7
 #define CHG_DISABLE_PORT        GPIOB
 #define CHG_DISABLE_PIN         GPIO_PIN_9//高电平使能充电，低电平不使能充电
 #define UART_MCU2BUD_LEFT_PORT  GPIOB
@@ -244,6 +244,10 @@ void bud_boost_left_dis(void);
 void bud_boost_right_en(void);
 void bud_boost_right_dis(void);
 void COM_GPIO_Configuration(void);
+void COM_GPIO_ENABLE(uint8_t is_on);
+
+
+uint8_t get_con_0v(void);
 
 #ifdef __cplusplus
 }
