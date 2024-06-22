@@ -8,6 +8,8 @@
 #include "User_LED_Config.h"
 #include "User_RTCBKP_Config.h"
 
+#include "app_config.h"
+
 
 void KeyInputExtiInit(GPIO_Module* GPIOx, uint16_t Pin)
 {
@@ -548,7 +550,15 @@ void RTC_init(void)
 }
 
 
-void RTC_init_1(void)
+//1-65535
+//8分频，数字500 --> (499 + 1) / (40KHZ/8) = 100ms 
+//_time :500 -- 100ms,
+//-----------------------------
+//16分频，500 --> (499 + 1) / (40KHZ/16) = 200ms 
+//_time :65500 --  26s (65500) / (40KHZ/16) = 26.2s
+//_time :62500 --  25s 
+//_time :25000 --  10s 
+void RTC_init_1(uint32_t _time)
 {
     /*!< At this stage the microcontroller clock setting is already configured,
          this is done through SystemInit() function which is called from startup
@@ -575,15 +585,16 @@ void RTC_init_1(void)
     RTC_TimeRegulate();
     /* wake up clock select */
     //WakeUpClockSelect(2);// 40KHZ/8
-    // RTC_ConfigWakeUpClock(RTC_WKUPCLK_RTCCLK_DIV8);//500ms
-    RTC_ConfigWakeUpClock(RTC_WKUPCLK_RTCCLK_DIV4);//250ms
-    // RTC_ConfigWakeUpClock(RTC_WKUPCLK_RTCCLK_DIV16);//1s
+    RTC_ConfigWakeUpClock(RTC_WKUPCLK_RTCCLK_DIV16);//1s     2500
+    // RTC_ConfigWakeUpClock(RTC_WKUPCLK_RTCCLK_DIV8);//500ms   5000
+    // RTC_ConfigWakeUpClock(RTC_WKUPCLK_RTCCLK_DIV4);//250ms      10000
 
     /* wake up timer value */
+    //RTC_WKUPCLK_RTCCLK_DIV4
     //500               -- 100ms
     //500*2.5 = 1250    -- 250ms 定时中断
     // RTC_SetWakeUpCounter(500);// (499 + 1) / (40KHZ/8) = 100ms 
-    RTC_SetWakeUpCounter(1250*50);
+    RTC_SetWakeUpCounter(_time);
 
     /* Enable PWR clock */
     RCC_EnableAPB1PeriphClk(RCC_APB1_PERIPH_PWR, ENABLE);
@@ -608,18 +619,8 @@ void RTC_WKUP_IRQHandler(void)
     if (RTC_GetITStatus(RTC_INT_WUT) != RESET)
     {
        RTC_ClrIntPendingBit(RTC_INT_WUT);
-    //    DEBUG_LOG("RTC wakeup");
        event.rtc_timer_event = 1;
-        RTC_EnableWakeUp(DISABLE);//test
-
-    //    {
-    //        static uint8_t _count = 0;
-    //        if (_count++ >= 4)
-    //        {
-    //            _count = 0;
-    //            event.timer_1s = 1;
-    //        }
-    //    }
+        RTC_EnableWakeUp(DISABLE);
     }
 }
 
@@ -836,8 +837,13 @@ void TIM2_IRQHandler(void)
             static uint8_t _count = 0;
             if (_count++ >= 4)
             {
+                
                 _count = 0;
                 event.timer_1s = 1;
+            }
+            if(_count == 2)
+            {
+                event.timer_500ms = 1;
             }
         }
     }
@@ -846,6 +852,10 @@ void TIM2_IRQHandler(void)
 //----------------------------------------------------------
 void BudDetectExtiInit(void)
 {
+#if DEBUG_NO_USE_BUD_DET
+    return;
+#endif
+
     GPIO_InitType GPIO_InitStructure;
     EXTI_InitType EXTI_InitStructure;
     NVIC_InitType NVIC_InitStructure;

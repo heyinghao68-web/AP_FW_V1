@@ -3,128 +3,138 @@
 
 #include "n32l40x.h"
 
-
-
-
 //-----------------------------------
-
 // 中断事件
+//-----------------------------------
 typedef enum
 {
     KEY_INT_EVENT_NONE = 0,
-    KEY_INT_EVENT_PRESS ,
+    KEY_INT_EVENT_PRESS,
     KEY_INT_EVENT_RELEASE,
-}key_int_event_t;
+} key_int_event_t;
 
 typedef enum
 {
     CHG_INT_EVENT_NONE = 0,
-    CHG_INT_EVENT_IN ,
+    CHG_INT_EVENT_IN,
     CHG_INT_EVENT_OUT,
-}chg_int_event_t;
+} chg_int_event_t;
+
+typedef enum
+{
+    CON_INT_EVENT_NONE = 0,
+    CON_INT_EVENT_IN,
+    CON_INT_EVENT_OUT,
+} con_int_event_t;
 
 typedef enum
 {
     LID_INT_EVENT_NONE = 0,
-    LID_INT_EVENT_OPEND ,
+    LID_INT_EVENT_OPEND,
     LID_INT_EVENT_CLOSE,
-}lid_int_event_t;
+} lid_int_event_t;
 
 typedef enum
 {
     DET_INT_EVENT_NONE = 0,
-    DET_INT_EVENT_EXIST ,
-}det_int_event_t;
+    DET_INT_EVENT_EXIST,
+} det_int_event_t;
 
 typedef struct
 {
-    chg_int_event_t chg;//充电口 
-    key_int_event_t key;//按键
-    lid_int_event_t lid;//盖子
-    det_int_event_t det[2];//det的中断
-}int_event_t;
+    con_int_event_t con;    // 充电口 con-det-mcu
+    chg_int_event_t chg;    // 充电口
+    key_int_event_t key;    // 按键
+    lid_int_event_t lid;    // 盖子
+    det_int_event_t det[2]; // det的中断
+} int_event_t;
 
-//事件
+//-----------------------------------
+// 事件
+//-----------------------------------
 typedef enum
 {
     BUD_EVENT_NONE = 0,
-    BUD_EVENT_IN_BOX_LEFT ,
-    BUD_EVENT_OUT_BOX_LEFT ,
-    BUD_EVENT_IN_BOX_RIGHT ,
+    BUD_EVENT_IN_BOX_LEFT,
+    BUD_EVENT_OUT_BOX_LEFT,
+    BUD_EVENT_IN_BOX_RIGHT,
     BUD_EVENT_OUT_BOX_RIGHT,
-}bud_event_t;
+} bud_event_t;
 
 typedef enum
 {
     LID_EVENT_NONE = 0,
-    LID_EVENT_OPEN ,
+    LID_EVENT_OPEN,
     LID_EVENT_CLOSE,
-}lid_event_t;
+} lid_event_t;
 
 typedef enum
 {
     KEY_EVENT_NONE = 0,
-    KEY_EVENT_SHORT_PRESS ,
-    KEY_EVENT_PAIRE_PREPARE,//按下1秒左右，进入白灯
+    KEY_EVENT_SHORT_PRESS,
+    KEY_EVENT_PAIRE_PREPARE, // 按下1秒左右，进入白灯
     KEY_EVENT_PAIRE,
     KEY_EVENT_RESET,
-}key_event_t;
-
-// typedef enum
-// {
-//     POWER_EVENT_NONE = 0,
-//     POWER_EVENT_IN ,
-//     POWER_EVENT_OUT,
-// }power_event_t;
+} key_event_t;
 
 typedef enum
 {
     CHG_EVENT_NONE = 0,
-    CHG_EVENT_IN ,
+    CHG_EVENT_IN,
     CHG_EVENT_OUT,
-}chg_event_t;
+} chg_event_t;
+
+typedef enum
+{
+    CON_EVENT_NONE = 0,
+    CON_EVENT_IN,
+    CON_EVENT_OUT,
+} con_event_t;
 
 typedef enum
 {
     CHARGE_EVENT_NONE = 0,
-    CHARGE_EVENT_CHARGING ,
+    CHARGE_EVENT_CHARGING,
     CHARGE_EVENT_FULL,
     CHARGE_EVENT_LOST,
-}charge_event_t;
+} charge_event_t;
 
-//事件集
-typedef struct 
+//-----------------------------------
+// 事件集
+//-----------------------------------
+typedef struct
 {
     charge_event_t charge;
-    // power_event_t power;
-    chg_event_t chg;//
-    lid_event_t lid;//盖子
-    key_event_t key;//按键
-    int_event_t intr;//中断
-    //左/右 --进出
-    bud_event_t bud;//耳机（在不在盒）
-    uint8_t rtc_timer_event;
-    uint8_t main_timer;//TIMER2 --250ms或者其他
+    con_event_t con;  // 尾插（插入-低电平）con-det-mcu
+    chg_event_t chg;  // 尾插（插入-高电平）chg-pg-l
+    lid_event_t lid;  // 盖子
+    key_event_t key;  // 按键
+    int_event_t intr; // 中断
+    // 左/右 --进出
+    bud_event_t bud; // 耳机（在不在盒）
+
+    // 定时
+    uint8_t rtc_timer_event; // rtc的定时，可能会比较久，30s
+    uint8_t main_timer;      // TIMER2 --250ms或者其他
+    uint8_t timer_500ms;      // TIMER2 --250ms或者其他
     uint8_t timer_1s;
+
+    //
     uint8_t wait_det;
-}app_event_t;
-////------------------------------------
+} app_event_t;
 
 
-//level:高中低
-typedef enum{
+// level:高中低
+typedef enum
+{
     BAT_NONE,
     BAT_EMPTY,
     BAT_LOW,
     BAT_NORMAL,
     BAT_FULL,
-}bat_level_t;
+} bat_level_t;
 
-
-
-
-
-////------------------------------------
+//------------------------------------
 //上面是共用的，需要放在最前
 #include "app_includes.h"//TODO 这种包含有点粗暴
 
@@ -147,11 +157,11 @@ void set_ldo(uint8_t on_off);
 
 uint8_t is_key_press();
 uint8_t is_lid_open();
-
-// void app_wakeup_update_timer(uint8_t bud_id);
-// void app_wakeup_handle(uint8_t bud_id);
-// uint8_t app_wakeup_is_running();
-// void app_wakeup_start(uint8_t bud_id);
+void key_int_handle();
+void key_handle();
+void lid_int_handle();
+void lightning_cmd();
+void lightning_handle_1s();
 
 
 

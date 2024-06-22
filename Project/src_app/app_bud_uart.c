@@ -28,7 +28,12 @@ typedef struct
 
 app_bud_uart_t bud_uart[2];
 
-
+uint8_t bud_uart_LR_disconnect()
+{
+    uint8_t ret = 0;
+    ret = (bud_uart[BUD_ID_LFET].is_connect == 0 || bud_uart[BUD_ID_RIGHT].is_connect == 0);
+    return ret;
+}
 
 // budR_cmd_tx_retry 
 uint8_t bud_uart_tx_retry(uint8_t bud_id, bud_cmd_t cmd, uint8_t try)
@@ -75,12 +80,13 @@ uint8_t bud_uart_is_connect(uint8_t bud_id)
 
 //-------------------------------------------------
 typedef enum {
-    UART_CMD_LID_OPEN = 0,
+    UART_CMD_LID_OPEN = 1,
     UART_CMD_LID_CLOSE ,
     UART_CMD_PAIR,
     UART_CMD_UPDATE_BT,
     UART_CMD_PING,
     UART_CMD_INFO,
+    UART_CMD_WAKEUP,
 }app_bud_uart_cmd_id_t;
 
 typedef struct 
@@ -101,6 +107,7 @@ void _debug_cmd(uint8_t cmd)
         "UART_CMD_UPDATE_BT",
         "UART_CMD_PING",
         "UART_CMD_INFO",
+        "UART_CMD_WAKEUP",
     };
     DEBUG_LOG("[cmd: %s]\n",  _s[cmd]);
 }
@@ -113,13 +120,16 @@ const uint8_t lid_open_cmd_list[] = {
     cmd_64_case_ver, 
     cmd_54_bat, 
     cmd_56_case_lid, 
+    0,0,0,0,
     cmd_52_wakeupble, 
+    0,0,0,0,
     cmd_54_bat, 
     cmd_56_case_lid, 
     };
 
 const uint8_t lid_close_cmd_list[] = {
     // cmd_5E_ping, 
+    // cmd_52_wakeupble, 
     cmd_64_case_ver, 
     cmd_54_bat, 
     cmd_56_case_lid, 
@@ -132,8 +142,8 @@ const uint8_t lid_close_cmd_list[] = {
 
 const uint8_t update_bt_list[] = {
     cmd_52_wakeupble, 
-    cmd_54_bat, //?
-    cmd_56_case_lid, //?
+    // cmd_54_bat, //?
+    // cmd_56_case_lid, //?
     };
 
 
@@ -157,16 +167,27 @@ const uint8_t ping_cmd_list[] = {
     cmd_5E_ping, 
     };
 
+const uint8_t wakeup_cmd_list[] = {
+    cmd_5E_ping, 
+    cmd_64_case_ver, 
+    cmd_96_sn,
+    cmd_56_case_lid, 
+    cmd_56_case_lid, 
+    };
 
+const uint8_t none[] = {0
+};
 
 //uart指令列表
 const app_bud_uart_cmd_t _app_bud_uart_cmd_map[] = {
+    {0,                     sizeof(none),                   none},
     {UART_CMD_LID_OPEN,     sizeof(lid_open_cmd_list),      lid_open_cmd_list},
     {UART_CMD_LID_CLOSE,    sizeof(lid_close_cmd_list),     lid_close_cmd_list},
     {UART_CMD_PAIR,         sizeof(pair_cmd_list),          pair_cmd_list},
     {UART_CMD_UPDATE_BT,    sizeof(update_bt_list),         update_bt_list},
     {UART_CMD_PING,         sizeof(ping_cmd_list),          ping_cmd_list},
-    {UART_CMD_INFO,        sizeof(update_info_list),        update_info_list},
+    {UART_CMD_INFO,         sizeof(update_info_list),       update_info_list},
+    {UART_CMD_WAKEUP,       sizeof(wakeup_cmd_list),        wakeup_cmd_list},
 };
 
 
@@ -259,6 +280,12 @@ void app_uart_send_one_cmd_in_list(uint8_t bud_id)
     app_bud_uart_t *p_bud_uart = &bud_uart[bud_id];
 
     const app_bud_uart_cmd_t *p_cmd = &_app_bud_uart_cmd_map[p_bud_uart->_cmds_id];
+    if(p_cmd->cmd[p_bud_uart->_cmd_index]==0)
+    {
+        p_bud_uart->_cmd_index++;
+        delay_ms(2);
+        return;
+    }
     if(p_bud_uart->_is_send_done == 1)
         return;
     ret = bud_uart_tx_retry(bud_id, p_cmd->cmd[p_bud_uart->_cmd_index], 3);
@@ -304,6 +331,9 @@ void app_uart_send_cmd_list_LR()
         app_uart_send_one_cmd_in_list(BUD_ID_RIGHT);
     }
 }
+
+
+
 
 
 //------------------------------------
@@ -391,11 +421,30 @@ void app_uart_ping()
 }
 
 
+//一个指令
 void app_uart_set_role_left()
 {
     app_uart_cmd_set(BUD_ID_LFET, 0);
     bud_uart_tx_retry(BUD_ID_LFET, cmd_5A_set_role, 3);
 }
+
+//长时间唤醒，发送
+void app_uart_wakeup()
+{
+    app_uart_cmds_set_LR(UART_CMD_WAKEUP);
+    app_uart_send_cmd_list_LR();
+    app_uart_cmd_set(BUD_ID_LFET, 0);
+    bud_uart_tx_retry(BUD_ID_LFET, cmd_96_sn, 3);
+}
+
+//耳机复位
+void app_uart_buds_reset()
+{
+    app_uart_cmds_set_LR( UART_CMD_PING);//设置io
+    bud_uart_tx_retry(BUD_ID_LFET,cmd_5C_reset,3);
+    bud_uart_tx_retry(BUD_ID_RIGHT,cmd_5C_reset,3);
+}
+
 
 
 #define budR_cmd_tx_retry(cmd,try) if( bud_uart_tx_retry(BUD_ID_RIGHT, cmd, try) != 0 ){goto start;}

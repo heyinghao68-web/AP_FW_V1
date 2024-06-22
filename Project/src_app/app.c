@@ -36,33 +36,93 @@ void only_for_test(void)//remove before release
 
 
 
+void rtc_init_500ms()
+{
+    DEBUG_LOG("\n[rtc_init_500ms]\n");
+    RTC_init_1(1250);//重新计时 --中断后关闭
+}
+
+
+void rtc_init_30s()
+{
+    DEBUG_LOG("\n[rtc_init_30s]\n");
+    RTC_init_1(25000);//重新计时 --中断后关闭
+}
+
+
+void _debug_power_mode(uint8_t _value)
+{
+    const char *_s[] = {
+    "POWER_MODE_NORAL",
+    "POWER_MODE_SLEEP",
+    "POWER_MODE_TIMER_WAKEUP",
+    // "POWER_MODE_LONG_SLEEP",
+    // "POWER_MODE_LONG_TIMER_WAKEUP",
+    };
+
+    static uint8_t _old = -1;
+    if (_value != _old )//变化/间隔显示
+    {
+        _old = _value;
+        DEBUG_LOG("\n[%s]\n", _s[_old]);
+    }
+}
+
+void rtc_init_by_mode()
+{
+#if DEBUG_STATE
+    power_mode_t mode = get_power_mode();
+    switch (mode)
+    {
+    case POWER_MODE_NORAL:
+        break;
+    case POWER_MODE_SLEEP:
+        rtc_init_30s();
+        // rtc_init_500ms();
+        break;
+    // case POWER_MODE_LONG_SLEEP:
+    //     rtc_init_30s();
+    //     break;
+    }
+    _debug_power_mode(mode);
+
+#endif
+}
 
 void case_sleep(void)
 {
-    // RTC_EnableWakeUp(DISABLE);//test
-
-    // DBG_ConfigPeriph(DBG_STOP, ENABLE);
-
-    DEBUG_LOG("\n[enter sleep !]\n");
-
-    // COM_GPIO_ENABLE(0);
 #if USE_NEW_BORAD
     COMP_DeInit();
+      
+    //这是开发板上使用的--低电平驱动
+    gpio_on(LED_RED_PORT, LED_RED_PIN);//test
+    gpio_on(LED_BLUE_PORT, LED_BLUE_PIN);//test
+    gpio_on(LED_GREEN_PORT, LED_GREEN_PIN);//test  
 #endif
 
-    // RTC_EnableWakeUp(ENABLE);
-    // RCC_EnableAPB1PeriphClk(RCC_APB1_PERIPH_PWR, ENABLE);
+    //禁止全部中断
+    EXTI_DeInit();
+    //开启有唤醒中断
+    KeyInputExtiInit(BUTTON_PORT,BUTTON_PIN);
+    Lid_detect_ExtiInit(LID_DETECT_PORT, LID_DETECT_PIN);
+    ChargePlugExtiInit(CHG_PG_L_PORT, CHG_PG_L_PIN);
+    ConDetMcuExtiInit(CON_DET_MCU_PORT, CON_DET_MCU_PIN);
+
+//----------------------------
+#if DEBUG_IN_SLEEP
+    DBG_ConfigPeriph(DBG_STOP, ENABLE);
+#endif
+    rtc_init_by_mode(); 
+
+    DEBUG_LOG("\n[enter sleep !]\n");
+//----------------------------
+
+
     adc_deinit();
     USART_DeInit(USART_budL);
     USART_DeInit(USART_budR);
     USART_DeInit(USART_debug);
     
-    //这是开发板上使用的--低电平驱动
-    gpio_on(LED_RED_PORT, LED_RED_PIN);//test
-    gpio_on(LED_BLUE_PORT, LED_BLUE_PIN);//test
-    gpio_on(LED_GREEN_PORT, LED_GREEN_PIN);//test
-
-
     set_boost_en(BUD_ID_LFET,0);
     set_boost_en(BUD_ID_RIGHT,0);
     set_prechg(BUD_ID_LFET,0);
@@ -70,63 +130,28 @@ void case_sleep(void)
     set_bud_en(BUD_ID_LFET,0);
     set_bud_en(BUD_ID_RIGHT,0);
     set_chg_disable(0);
-    set_boost(0);
+    set_boost(1);
     set_ldo(0);
+
+
+#if USE_NEW_BORAD == 0
+    set_ldo(1); //霍尔需要电源
+#endif
+
 
     gpio_sleep();//降低功耗
-    // ldo_en();
 
-// Lid_detect_ExtiInit_1();
-    // GPIO_InitType GPIO_InitStructure;
-    
-    // GPIO_InitStruct(&GPIO_InitStructure);
-    // GPIO_InitStructure.Pin        = DEAD_CASE_L_PIN;
-    // GPIO_InitStructure.GPIO_Pull    = GPIO_Pull_Up;
-    // GPIO_InitStructure.GPIO_Mode  = GPIO_Mode_Out_PP;
-    // GPIO_InitPeripheral(DEAD_CASE_L_PORT, &GPIO_InitStructure);
-    // gpio_on(DEAD_CASE_L_PORT,DEAD_CASE_L_PIN);
-
-    set_ldo(0);
-
-    // //设置为输入，不然没触发
-    // GPIO_InitType GPIO_InitStructure;
-    // GPIO_InitStruct(&GPIO_InitStructure);
-    // GPIO_InitStructure.Pin        = LID_DETECT_PIN;//霍尔开关
-    // GPIO_InitStructure.GPIO_Current = GPIO_DC_2mA;
-    // GPIO_InitStructure.GPIO_Pull    = GPIO_No_Pull;
-    // GPIO_InitStructure.GPIO_Mode  = GPIO_Mode_Input;
-    // GPIO_InitPeripheral(LID_DETECT_PORT, &GPIO_InitStructure);
-     
-    // // GPIO_InitStruct(&GPIO_InitStructure);
-    // // GPIO_InitStructure.Pin        = BUTTON_PIN;
-    // // GPIO_InitStructure.GPIO_Pull  = GPIO_Pull_Up;
-    // // GPIO_InitStructure.GPIO_Mode  = GPIO_Mode_Input;
-    // // GPIO_InitPeripheral(BUTTON_PORT, &GPIO_InitStructure);
-
-    // // Exti_Pin_Config();//测试
-    // // KeyInputExtiInit(BUTTON_PORT,BUTTON_PIN);
-    // Lid_detect_ExtiInit(LID_DETECT_PORT, LID_DETECT_PIN);
-
-    // KeyInputExtiInit_sleep(BUTTON_PORT,BUTTON_PIN);
-
-// EXTI_ClrITPendBit(KEY_INPUT_EXTI_LINE);
-// EXTI_ClrITPendBit(LID_DETECT_EXTI_LINE);
-
-    // RTC_EnableWakeUp(DISABLE);//test
-    //RTC_init_1();//重新计时
-
-    // IntInit();//重新设置中断
+    // rtc_init_by_mode();
+    //-----------------------------------
+    //  进入休眠
+    //-----------------------------------
     PWR_EnterSTOP2Mode(PWR_STOPENTRY_WFI,PWR_CTRL3_RAM1RET|PWR_CTRL3_RAM2RET);//STOP2 自动关闭休眠模块
-    // PWR_EnterSTOP2Mode(PWR_STOPENTRY_WFI,PWR_CTRL3_RAM1RET);//STOP2 自动关闭休眠模块
 
 #if USE_NEW_BORAD
     COM_GPIO_Configuration();
 #endif
 
-
-    // RTC_EnableWakeUp(DISABLE);//test
-    // RTC_init();
-    // KeyInputExtiInit(BUTTON_PORT,BUTTON_PIN);
+    //开启耳机中断
 
     // gpio_init();
     uart_debug_init();
@@ -134,7 +159,6 @@ void case_sleep(void)
     uart_budR_init();
 
     DEBUG_LOG("\n[wakeup !]\n");
-// delay_ms(10);
 
     ldo_en();
     boost_en();
@@ -153,52 +177,115 @@ void case_sleep(void)
     set_prechg(BUD_ID_LFET, 0);
     set_prechg(BUD_ID_RIGHT, 0);
 
+    BudDetectExtiInit();
+
     adc_init();
 
-    // KeyInputExtiInit(BUTTON_PORT,BUTTON_PIN);
-    // Lid_detect_ExtiInit(LID_DETECT_PORT, LID_DETECT_PIN);
-    // BudDetectExtiInit();
-    
     TIM6_Configuration();
     TIM7_Configuration();
     TIM2_Configuration();
-
-    // if (RESET != EXTI_GetITStatus(KEY_INPUT_EXTI_LINE))
-    // {
-    //     //key down do something
-    //     EXTI_ClrITPendBit(KEY_INPUT_EXTI_LINE);
-//     EXTI_ClrITPendBit(KEY_INPUT_EXTI_LINE);
-// EXTI_ClrITPendBit(LID_DETECT_EXTI_LINE);
-
-
-    // RTC_EnableWakeUp(ENABLE);//test
-    //  IntInit();
 }
 
+//------------------------------------------
 //定时-唤醒 --检测耳机在盒
 //按键-唤醒 --回到关机模式（延时进入sleep）
 void app_sleep_mode_handle()
 {
+    // static uint8_t sleep_count = 0;
+    // if (_event.key || _event.lid || _event.con || _event.chg)
+    // {
+    //     set_power_mode(POWER_MODE_NORAL);
+    // }
+
     power_mode_t mode = get_power_mode();
-    if(get_power_mode() == POWER_MODE_SLEEP)
+    switch (mode)
     {
+    case POWER_MODE_NORAL:
+        // sleep_count = 0;
+        break;
+    case POWER_MODE_SLEEP:
+
+        //--------------------------
+        //  休眠
+        //--------------------------
+        // delay_ms(5000);
+        // DEBUG_LOG("\n[delay]\n");
+        // delay_ms(5000);
+        // DEBUG_LOG("\n[delay]\n");
+        // delay_ms(5000);
+        // DEBUG_LOG("\n[delay]\n");
+
+
         case_sleep();
+
+        // event.rtc_timer_event = 1;
+
         if (event.rtc_timer_event == 1)
         {
-            set_power_mode(POWER_MODE_TIMER_WAKEUP);
+            // DEBUG_LOG("\n[sleep_count %d]\n",sleep_count);
+            // if (sleep_count++ > 3)
+            // {
+            //     sleep_count = 0;
+            //     set_power_mode(POWER_MODE_LONG_SLEEP);
+            // }
+            // else
+            // {
+                // set_power_mode(POWER_MODE_TIMER_WAKEUP);
+            // }
         }
         else
         {
-            set_power_mode(POWER_MODE_NORAL);
-        }        
-    }
-    if(get_power_mode() == POWER_MODE_TIMER_WAKEUP)
-    {
+            if (event.key || event.lid || event.con || event.chg)
+            {
+                DEBUG_LOG("\n[key --wakeup]\n");
+                set_power_mode(POWER_MODE_NORAL);
+            }
+        }           
+        break;
+    // case POWER_MODE_LONG_SLEEP:
+    //     //--------------------------
+    //     //  休眠
+    //     //--------------------------
+    //     // case_sleep();
 
-    }
+    //     // delay_ms(5000);
+    //     // delay_ms(5000);
+    //     // DEBUG_LOG("\n[delay]\n");
+    //     // delay_ms(5000);
+    //     // delay_ms(5000);
+    //     // DEBUG_LOG("\n[delay]\n");
+    //     // delay_ms(5000);
+    //     // delay_ms(5000);
+    //     // DEBUG_LOG("\n[delay]\n");
+    //     // delay_ms(5000);
 
+    //     case_sleep();
+    //     // event.rtc_timer_event = 1;
+
+    //     if (event.rtc_timer_event == 1)
+    //     {
+    //         set_power_mode(POWER_MODE_LONG_TIMER_WAKEUP);
+    //     }
+    //     else
+    //     {
+    //         if (event.key || event.lid || event.con || event.chg)
+    //         {
+    //             DEBUG_LOG("\n[key --wakeup]\n");
+    //             set_power_mode(POWER_MODE_NORAL);
+    //         }
+    //     }  
+    //     break;
+    }
+    _debug_power_mode(mode);
 }
 
+void app_sleep_reset()
+{
+    set_power_mode(POWER_MODE_NORAL);
+}
+
+
+//------------------------------------------
 
 void app_event_handle()
 {
@@ -207,7 +294,7 @@ void app_event_handle()
     //-----------------------
     // 低功耗处理
     //-----------------------
-    app_sleep_mode_handle();
+    app_sleep_mode_handle(); //放在最前，后面要处理唤醒的中断事件
 
     //-----------------------
     // 中断
@@ -242,6 +329,7 @@ void app_event_handle()
     //-----------------------
     if (event.key)
     {
+        app_sleep_reset();
         led_state_handle(event);
         if (event.key == KEY_EVENT_PAIRE)
         {
@@ -260,6 +348,7 @@ void app_event_handle()
     //-----------------------
     if (event.lid)
     {
+        app_sleep_reset();
         led_state_handle(event);
 
         app_case_handle(event);
@@ -271,12 +360,12 @@ void app_event_handle()
     //-----------------------
     if (event.intr.det[BUD_ID_LFET])
     {
-        // DEBUG_LOG("[event-int bud:%d]\n", event.intr.det[BUD_ID_LFET]);
+        DEBUG_LOG("[event-int bud:%d]\n", event.intr.det[BUD_ID_LFET]);
         event.intr.det[BUD_ID_LFET] = 0;
     }
     if (event.intr.det[BUD_ID_RIGHT])
     {
-        // DEBUG_LOG("[event-int bud:%d]\n", event.intr.det[BUD_ID_RIGHT]);
+        DEBUG_LOG("[event-int bud:%d]\n", event.intr.det[BUD_ID_RIGHT]);
         event.intr.det[BUD_ID_RIGHT] = 0;
     }
 
@@ -285,6 +374,7 @@ void app_event_handle()
     //-----------------------
     if (event.con || event.chg)
     {
+        app_sleep_reset();
         // 一个有效
         if (event.chg == CHG_EVENT_IN || event.con == CON_EVENT_IN)
         {
@@ -306,7 +396,7 @@ void app_event_handle()
     }
 
     //-----------------------
-    // 250ms
+    // 250ms -- 500ms
     //-----------------------
     if (event.main_timer)
     {
@@ -319,6 +409,7 @@ void app_event_handle()
         led_state_handle(event);
 
         event.main_timer = 0;
+        event.timer_500ms = 0;
     }
 
     //-----------------------

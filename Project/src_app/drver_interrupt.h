@@ -50,9 +50,20 @@ extern "C" {
 #define BUDR_DET_IRQn           EXTI1_IRQn
 
 
+#define CON_DET_MCU_EXTI_LINE      EXTI_LINE3
+#define CON_DET_MCU_PORT_SOURCE    GPIOB_PORT_SOURCE
+#define CON_DET_MCU_PIN_SOURCE     GPIO_PIN_SOURCE3
+#define CON_DET_MCU_IRQn           EXTI3_IRQn
+
+
+
+
+
 void KeyInputExtiInit(GPIO_Module* GPIOx, uint16_t Pin);
 void IntInit(void);
 void int_test(void);
+
+void RTC_init_1(uint32_t _time);
 
 
 void budl_detect_exti_Enable(FunctionalState cmd);

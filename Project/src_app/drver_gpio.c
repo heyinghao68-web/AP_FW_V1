@@ -187,7 +187,7 @@ void gpio_sleep(void)
     GPIO_InitStructure.Pin &= ~LID_DETECT_PIN;  // 排除 LID
     GPIO_InitStructure.Pin &= ~DEAD_CASE_L_PIN; // 排除 LDO
     GPIO_InitStructure.Pin &= ~CHG_PG_L_PIN;    // 排除 CHG_PG_L
-    GPIO_InitStructure.Pin &= ~CON_DET_MCU_PIN;    // 排除 CHG_PG_L
+    GPIO_InitStructure.Pin &= ~CON_DET_MCU_PIN;    // 排除 CON_DET_MCU_PIN
 
 #if DEBUG_IN_SLEEP
     GPIO_InitStructure.Pin &= ~SWD_DATA_MCU_PIN; //排除 LDO
@@ -483,20 +483,20 @@ void bat_charge_en(void)
 void bat_charge_dis(void)
 {
     GPIO_InitType GPIO_InitStructure;
-    
+
     GPIO_InitStruct(&GPIO_InitStructure);
-    GPIO_InitStructure.Pin        = CHG_DISABLE_PIN;
-    GPIO_InitStructure.GPIO_Mode    = GPIO_Mode_Analog;//外部有下拉电阻，默认下拉
+    GPIO_InitStructure.Pin = CHG_DISABLE_PIN;
+    GPIO_InitStructure.GPIO_Mode = GPIO_Mode_Analog; // 外部有下拉电阻，默认下拉
     GPIO_InitPeripheral(CHG_DISABLE_PORT, &GPIO_InitStructure);
 }
 void ldo_en(void)
 {
     GPIO_InitType GPIO_InitStructure;
-    
+
     GPIO_InitStruct(&GPIO_InitStructure);
-    GPIO_InitStructure.Pin        = DEAD_CASE_L_PIN;
-    GPIO_InitStructure.GPIO_Pull    = GPIO_No_Pull;
-    GPIO_InitStructure.GPIO_Mode  = GPIO_Mode_Out_PP;
+    GPIO_InitStructure.Pin = DEAD_CASE_L_PIN;
+    GPIO_InitStructure.GPIO_Pull = GPIO_No_Pull;
+    GPIO_InitStructure.GPIO_Mode = GPIO_Mode_Out_PP;
     GPIO_InitPeripheral(DEAD_CASE_L_PORT, &GPIO_InitStructure);
 
 #if USE_NEW_BORAD

@@ -171,7 +171,7 @@ void bud_cmd_tx_retry(uint8_t bud)
     uart_bud_send(bud,(uint8_t *)&(bud_str[bud].head1),(bud_str[bud].total_len) - 1);
     uart_bud_send(bud,(uint8_t *)&bud_str[bud].crc,1);
 
-#if _DEBUG_DATA_
+#if DEBUG_UART_DATA
     {
 #if DEBUG_UART_SHORT
         DEBUG_LOG("[T2(%s)]\n",bud==BUD_ID_LFET?"l":"r")
@@ -326,7 +326,7 @@ void bud_cmd_tx(uint8_t bud,bud_cmd_t cmd)
     uint16ouint8_t(bud_str[bud].load_len,&(bud_str[bud].load_len_h),&(bud_str[bud].load_len_l));
     bud_str[bud].crc = bud_crc((uint8_t *)&(bud_str[bud].head1),bud_str[bud].total_len -1);
     
-#if _DEBUG_DATA_
+#if DEBUG_UART_DATA
     {
 #if DEBUG_UART_SHORT
         DEBUG_LOG("[T1(%s)][%02X]\n",bud==BUD_ID_LFET?"l":"r", bud_str[bud].cmd);
@@ -437,7 +437,7 @@ uint8_t bud_cmd_rx(uint8_t bud)
                     uint8touint16(&(p_bud_str->rx_load_len),p_bud_str->rx_buffer[6],p_bud_str->rx_buffer[7]);
 
                     //--------------------------------------
-#if _DEBUG_DATA_
+#if DEBUG_UART_DATA
             {
 #if DEBUG_UART_SHORT
                 DEBUG_LOG("[R1(%s)][%02X]\n",bud==BUD_ID_LFET?"l":"r", p_bud_str->rx_buffer[5]);

@@ -8,6 +8,8 @@ typedef enum{
     POWER_MODE_NORAL = 0,
     POWER_MODE_SLEEP,
     POWER_MODE_TIMER_WAKEUP,
+    // POWER_MODE_LONG_SLEEP,
+    // POWER_MODE_LONG_TIMER_WAKEUP,
 }power_mode_t;
 void set_power_mode(power_mode_t _power_mode);
 power_mode_t get_power_mode();
