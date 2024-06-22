@@ -141,18 +141,18 @@ void key_handle()
         key._timer++;
         if (key._timer == KEY_1S_LONG_TIME)
         {
-            DEBUG_LOG("\n---------------\n[key press 1s]\n---------------\n");
+            DEBUG_LOG("\n--------------------\n[key press 1s]\n--------------------\n");
             event.key = KEY_EVENT_PAIRE_PREPARE;
         }
         if (key._timer == KEY_5S_LONG_TIME)
         {
-            DEBUG_LOG("\n---------------\n[key press 5s]\n---------------\n");
+            DEBUG_LOG("\n--------------------\n[key press 5s]\n--------------------\n");
             event.key = KEY_EVENT_PAIRE;
         }
         if (key._timer > KEY_15S_LONG_TIME)
         {
             event.key = KEY_EVENT_RESET;
-            DEBUG_LOG("\n---------------\n[key press 15s]\n---------------\n");
+            DEBUG_LOG("\n--------------------\n[key press 15s]\n--------------------\n");
             key.state = KEY_STATE_NONE;
         }
         break;
@@ -160,7 +160,7 @@ void key_handle()
     case KEY_STATE_RELAESE:
         if( key._timer < KEY_SHORT_TIME)
         {
-            DEBUG_LOG("\n---------------\n[key short press]\n---------------\n");
+            DEBUG_LOG("\n--------------------\n[key short press]\n--------------------\n");
             event.key = KEY_EVENT_SHORT_PRESS;
             // event.key = KEY_EVENT_RESET;//test
         }
@@ -185,7 +185,7 @@ void lid_int_handle()
         delay_10us(10);
         if(is_lid_open())
         {
-            DEBUG_LOG("\n\n------------\n[intr- lid open]\n------------\n");
+            DEBUG_LOG("\n\n--------------------\n[intr- lid open]\n--------------------\n");
             event.lid = LID_EVENT_OPEN;
         }
         break;
@@ -193,7 +193,7 @@ void lid_int_handle()
         delay_10us(10);
         if(is_lid_open() == 0)
         {
-            DEBUG_LOG("\n\n------------\n[intr- lid close]\n------------\n");
+            DEBUG_LOG("\n\n--------------------\n[intr- lid close]\n--------------------\n");
             event.lid = LID_EVENT_CLOSE;
         }
         break;
@@ -216,7 +216,7 @@ void chg_int_handle()
         delay_10us(10);
         if(get_5V())
         {
-            DEBUG_LOG("\n\n------------\n[intr- chg in]\n------------\n");
+            DEBUG_LOG("\n\n--------------------\n[intr- chg in]\n--------------------\n");
             event.chg = CHG_EVENT_IN;
         }
         break;
@@ -224,7 +224,7 @@ void chg_int_handle()
         delay_10us(10);
         if(get_5V() == 0)
         {
-            DEBUG_LOG("\n\n------------\n[intr- chg out]\n------------\n");
+            DEBUG_LOG("\n\n--------------------\n[intr- chg out]\n--------------------\n");
             event.chg = CHG_EVENT_IN;
         }
         break;
@@ -247,7 +247,7 @@ void con_int_handle()
         delay_10us(10);
         if(get_con_0v())
         {
-            DEBUG_LOG("\n\n------------\n[intr- con in]\n------------\n");
+            DEBUG_LOG("\n\n--------------------\n[intr- con in]\n--------------------\n");
             event.con = CON_EVENT_IN;
         }
         break;
@@ -255,7 +255,7 @@ void con_int_handle()
         delay_10us(10);
         if(get_con_0v() == 0)
         {
-            DEBUG_LOG("\n\n------------\n[intr- con out]\n------------\n");
+            DEBUG_LOG("\n\n--------------------\n[intr- con out]\n--------------------\n");
             event.con = CON_EVENT_IN;
         }
         break;

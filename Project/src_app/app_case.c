@@ -58,12 +58,6 @@ uint8_t is_case_open()
 }
 
 
-//模式：睡眠/睡眠唤醒（发送ping，和查询耳机电量，电量不足，）/
-//首次
-// void app_case_sleep_handle()
-// {
-
-// }
 
 
 //如果通讯失败，发送一次resest
@@ -137,6 +131,8 @@ void update_usb_power_state(uint8_t _is_chg_in)
         case_obj.power_supply = NO_SUPPLY;
     }
 } 
+
+
 //--------------------------------------------
 void app_case_handle(app_event_t _event)
 {
@@ -179,6 +175,8 @@ void app_case_handle(app_event_t _event)
         case_obj.state = CASE_STATE_CLOSE;
         wake_up_count = 0;
         app_case_bud_check();
+
+        buds_closebox_comm_init();//test
     }
 
     switch (case_obj.state)
@@ -215,18 +213,19 @@ void app_case_handle(app_event_t _event)
                 }
             }
 
-            if (_send_count++ < 4)
+            if (_send_count++ < 2)
             {
                 app_uart_lid_open();
             }
             else
             {
-                _send_count = 20;
+                _send_count = 20;//停止
             }
         }
         break;
 
     case CASE_STATE_CLOSE:
+
         //定时唤醒 - 发送一包后，继续休眠
         {//
             power_mode_t mode = get_power_mode();
@@ -236,20 +235,21 @@ void app_case_handle(app_event_t _event)
                 if(_event.rtc_timer_event)//250ms
                 {
                     //发送ping数次，发送update
-                    // if (mode == POWER_MODE_LONG_SLEEP)
-                    // {
-                    //     app_uart_wakeup();//发送特定指令
-                    // }
+                    
+                    app_uart_wakeup();//发送特定指令
+                    
                     app_uart_ping();
-                    if(wake_up_count++>10)
+                    if (wake_up_count++ > 5)
                     {
                         wake_up_count = 0;
                         app_uart_update();
 
                         if (mode == POWER_MODE_TIMER_WAKEUP)
+                        {
                             set_power_mode(POWER_MODE_SLEEP);
-                        // else if (mode == POWER_MODE_LONG_TIMER_WAKEUP)
-                        //     set_power_mode(POWER_MODE_LONG_SLEEP);
+                            app_uart_buds_sleep();
+
+                        }
                     }
                 }
                 break;
@@ -257,93 +257,32 @@ void app_case_handle(app_event_t _event)
             wake_up_count = 0;
         }
 
-        // if(_timer_1s == 10)
-        // {
-        //     app_uart_update();
-        // }
-        if(_timer_1s >= 10)
-        {
-            break;
-        }
 
-        // if(_timer_1s < 4)
+        _send_count++;
+        if(_send_count >= 3)
         {
-            app_uart_ping();       
-        }
-        if(_timer_1s == 0)
-        {
-            if (_timer_250ms <= 1)
+            if(_send_count < 10)
             {
-                app_uart_lid_close();
-            } 
-        }
-        if (_timer_1s == 3)
-        {
-            if (_timer_250ms < 2)
-                app_uart_update();
-        }
-        if (_timer_1s == 4)
-        {
-            if (_timer_250ms == 0)
+                app_uart_ping();
+            }
+            else if(_send_count < 13)
             {
-                // 更新蓝牙状态 --关闭蓝牙
                 app_uart_update_bt();
             }
-            else
+            if(_send_count == 14)
             {
                 app_uart_update();
             }
+            if(_send_count == 20)
+            {
+                set_power_mode(POWER_MODE_SLEEP);
+                app_uart_buds_sleep();
+            }
         }
-        if(_timer_1s > 4)
+        else
         {
-            break;
+            app_uart_lid_close();
         }
-     
-        // if (_timer_1s == 8)
-        // {
-        //     // set_power_mode(POWER_MODE_SLEEP);
-        //     app_uart_send_cmd_LR_1(cmd_54_bat);
-        //     break;
-        // }
-        // if(_event.main_timer)//250ms
-        // {
-        //     app_uart_ping();
-        //     // if (_timer_250ms <= 1)
-        //     // {
-        //     //     app_uart_lid_close();
-        //     // }
-
-        //     // if (_send_count++ < 4)
-        //     // {
-        //     //     app_uart_lid_close();
-        //     // }
-        //     // else
-        //     // {
-        //     //     _send_count = 20;
-        //     // }
-        // }
-        // if(_event.timer_1s)
-        // {
-        //     if(_timer_1s == 4)
-        //     {
-        //         // 更新蓝牙状态 --关闭蓝牙
-        //         app_uart_update_bt();
-                
-        //     }
-        //     if(_timer_1s == 3)
-        //     {
-        //         app_uart_update();
-        //     }
-        //     if(_timer_1s == 8)
-        //     {
-        //         // set_power_mode(POWER_MODE_SLEEP);
-        //         app_uart_send_cmd_LR_1(cmd_54_bat);
-        //         break;
-        //     }
-        // }
-        break;
-
-    default:
         break;
     }
 

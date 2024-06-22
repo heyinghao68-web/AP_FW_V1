@@ -31,7 +31,7 @@ app_bud_uart_t bud_uart[2];
 uint8_t bud_uart_LR_disconnect()
 {
     uint8_t ret = 0;
-    ret = (bud_uart[BUD_ID_LFET].is_connect == 0 || bud_uart[BUD_ID_RIGHT].is_connect == 0);
+    ret = (bud_uart[BUD_ID_LFET].is_connect == 0 && bud_uart[BUD_ID_RIGHT].is_connect == 0);
     return ret;
 }
 
@@ -442,11 +442,17 @@ void app_uart_wakeup()
 //耳机复位
 void app_uart_buds_reset()
 {
-    app_uart_cmds_set_LR( UART_CMD_PING);//设置io
+    app_uart_cmds_set_LR( 0);//设置io
     bud_uart_tx_retry(BUD_ID_LFET,cmd_5C_reset,3);
     bud_uart_tx_retry(BUD_ID_RIGHT,cmd_5C_reset,3);
 }
 
+void app_uart_buds_sleep()
+{
+    app_uart_cmds_set_LR( 0);//设置io
+    bud_uart_tx_retry(BUD_ID_LFET,cmd_7C,3);
+    bud_uart_tx_retry(BUD_ID_RIGHT,cmd_7C,3);
+}
 
 
 #define budR_cmd_tx_retry(cmd,try) if( bud_uart_tx_retry(BUD_ID_RIGHT, cmd, try) != 0 ){goto start;}
@@ -607,8 +613,70 @@ void app_uart_reset()
     send_long2_key_event_to_buds();
 }
 
-uint8_t is_lr_mode = 0;
 
+uint8_t ms250_cnt_lr=0;
+uint8_t snd_cnt_lr=0;
+uint8_t runone=0;
+void buds_closebox_comm_init(void)
+{
+    ms250_cnt_lr = 0;
+    snd_cnt_lr = 0;
+    runone = 0;
+}
+
+
+#define budR_cmd_tx_retry(cmd,try) ( bud_uart_tx_retry(BUD_ID_RIGHT, cmd, try) != 0 )
+#define budL_cmd_tx_retry(cmd,try) ( bud_uart_tx_retry(BUD_ID_LFET, cmd, try) != 0 )
+void buds_closebox_comm(void)
+{
+    ms250_cnt_lr++;
+    if(ms250_cnt_lr >= 2)
+    {
+        //printf("buds_closebox_comm.\n");
+        ms250_cnt_lr = 0;
+        snd_cnt_lr++;
+        if((snd_cnt_lr>=8) && runone==0)  //4秒关蓝牙
+        {
+            budL_cmd_tx_retry(cmd_52_wakeupble, 2);
+            delay_ms(2);
+            budR_cmd_tx_retry(cmd_52_wakeupble, 2);
+            delay_ms(2);
+            runone = 1;
+        }
+        else
+        {
+            if(snd_cnt_lr >= 11)
+            {
+                //此处开启低功耗或休眠，计数，不通讯
+                if(snd_cnt_lr >= 60)
+                    snd_cnt_lr = 0;
+            }
+            else if(snd_cnt_lr >= 10)
+            {
+                budL_cmd_tx_retry(cmd_54_bat, 2);
+                delay_ms(2);
+                budR_cmd_tx_retry(cmd_54_bat, 2);
+                delay_ms(2);
+                budL_cmd_tx_retry(cmd_56_case_lid, 2);
+                delay_ms(2);
+                budR_cmd_tx_retry(cmd_56_case_lid, 2);
+                delay_ms(2);
+
+                //30s 休眠
+                //snd_cnt_lr = 0;
+                //delay_ms(28000);
+            }
+            else
+            {
+                budL_cmd_tx_retry(cmd_5E_ping, 3);
+                delay_ms(2);
+                budR_cmd_tx_retry(cmd_5E_ping, 3);
+                delay_ms(2);
+            }
+        }
+    }
+
+}
 
 
 

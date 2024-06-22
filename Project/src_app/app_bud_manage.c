@@ -350,6 +350,7 @@ void bud_rx_cmd_handler(uint8_t bud,bud_cmd_t cmd)
         case cmd_53:
             bud_state[bud]=bud_state_64_version;;
             break;  
+ 
         default:
             break;
     }

@@ -224,6 +224,8 @@ void bud_cmd_tx(uint8_t bud,bud_cmd_t cmd)
     bud_str[bud].head1 = BUD_CMD_HEAD1;
     bud_str[bud].head2 = BUD_CMD_HEAD2;
     bud_str[bud].seq += 1;
+    if(bud_str[bud].seq == 0x81)
+        bud_str[bud].seq = 1;
     bud_str[bud].cmd = cmd;
     switch(cmd)
     {
@@ -271,22 +273,6 @@ void bud_cmd_tx(uint8_t bud,bud_cmd_t cmd)
                 bytes_copy(&(bud_str[bud].load[6]), &cmd58_str[bud][0], 4);
             }
             break;
-        // case cmd_58_26h_len:
-        //     bud_str[bud].cmd = 0x58;
-        //     bud_str[bud].load_len = 0x20;
-        //     bytes_copy(&(bud_str[bud].load[0]), &(bud_info[get_op_bud_ID(bud)][0]), BUD_INFO_LEN);
-        //     break;
-        // case cmd_58_0fh_len:
-        //     bud_str[bud].cmd = 0x58;
-        //     bud_str[bud].load_len = 0x20;
-        //     bytes_copy(&(bud_str[bud].load[0]), &(bud_info[get_op_bud_ID(bud)][0]), BUD_INFO_LEN);
-        //     break;
-        // case cmd_58_13h_len:
-        //     bud_str[bud].cmd = 0x58;
-        //     bud_str[bud].load_len = 0x0D;
-        //     bytes_copy(&(bud_str[bud].load[0]), &(bud_info[get_op_bud_ID(bud)][0]), 6);
-        //     bytes_copy(&(bud_str[bud].load[6]), &cmd58_str[bud][0], 4);
-        //     break;
         case cmd_64_case_ver:
             bud_str[bud].load[0] = case_fw_versino[0];
             bud_str[bud].load[1] = case_fw_versino[1];
@@ -296,6 +282,11 @@ void bud_cmd_tx(uint8_t bud,bud_cmd_t cmd)
             bud_str[bud].load[5] = case_hw_versino[2];;
             bud_str[bud].load_len= bud_str_load_len_base + 6;
             break;
+
+        case cmd_7C:
+            bud_str[bud].load_len= bud_str_load_len_base;
+            break;
+        
         case cmd_5A_set_role:
             if(BUD_ID_LFET==bud)
             {

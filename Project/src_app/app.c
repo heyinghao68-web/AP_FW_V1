@@ -208,14 +208,6 @@ void app_sleep_mode_handle()
         //--------------------------
         //  休眠
         //--------------------------
-        // delay_ms(5000);
-        // DEBUG_LOG("\n[delay]\n");
-        // delay_ms(5000);
-        // DEBUG_LOG("\n[delay]\n");
-        // delay_ms(5000);
-        // DEBUG_LOG("\n[delay]\n");
-
-
         case_sleep();
 
         // event.rtc_timer_event = 1;
@@ -230,7 +222,7 @@ void app_sleep_mode_handle()
             // }
             // else
             // {
-                // set_power_mode(POWER_MODE_TIMER_WAKEUP);
+                set_power_mode(POWER_MODE_TIMER_WAKEUP);
             // }
         }
         else
@@ -402,8 +394,11 @@ void app_event_handle()
     {
         key_handle();
 
+// #if DEBUG_NO_USE_BUD_DET
+// #else
         app_bud_is_in_box_handle(BUD_ID_LFET);
         app_bud_is_in_box_handle(BUD_ID_RIGHT);
+// #endif
 
         app_case_handle(event);
         led_state_handle(event);
@@ -417,7 +412,7 @@ void app_event_handle()
     //-----------------------
     if (event.timer_1s)
     {
-        app_bud_charge_handle();  // 耳机充电
+        // app_bud_charge_handle();  // 耳机充电
         app_case_charge_handle(); // 仓充电
         lightning_handle_1s();    // 间隔 发送
         event.timer_1s = 0;
