@@ -80,6 +80,7 @@ uint8_t bud_uart_is_connect(uint8_t bud_id)
 
 //-------------------------------------------------
 typedef enum {
+    UART_CMD_NONE = 0,
     UART_CMD_LID_OPEN = 1,
     UART_CMD_LID_CLOSE ,
     UART_CMD_PAIR,
@@ -101,6 +102,7 @@ typedef struct
 void _debug_cmd(uint8_t cmd)
 {
     char *_s[] = {
+        "0",
         "UART_CMD_LID_OPEN",
         "UART_CMD_LID_CLOSE",
         "UART_CMD_PAIR",
