@@ -339,27 +339,106 @@ void app_uart_send_cmd_list_LR()
 
 
 //------------------------------------
-//发送具体指令
-void app_uart_send_cmd_1(uint8_t bud_id, uint8_t cmd)
+//发送一条指令
+uint8_t app_uart_send_one_cmd(uint8_t bud_id, uint8_t cmd)
 {
+    uint8_t ret = 0;
     set_boost_en(bud_id, 1); //开启
     set_bud_en(bud_id, 1);
     set_boost(1);
-    bat_charge_en();//TODO 
+    // bat_charge_en();//TODO 
     ldo_en();
 
-    bud_uart_tx_retry(bud_id, cmd, 3);
+    // DEBUG_LOG("[%s - cmd: %02x]\n", bud_id == BUD_ID_LFET ? "LFET" : "RIGHT", cmd);
+    ret = bud_uart_tx_retry(bud_id, cmd, 3);
 
-    DEBUG_LOG("[%s - cmd: %02x]\n", bud_id == BUD_ID_LFET ? "LFET" : "RIGHT", cmd);
     // _debug_cmd(p_bud_uart->_cmds_id);
+    return ret;
 }
 
-//发送具体指令
-void app_uart_send_cmd_LR_1(uint8_t cmd)
+
+// //发送指令集
+// void _app_uart_send_cmds(uint8_t bud_id, const uint8_t *p_cmd, uint8_t len)
+// {
+//     uint8_t ret = 0;
+//     for (uint8_t i = 0; i < len; i++)
+//     {
+// #if KEEP_SEND_WHEN_ERR
+//         if (ret == 0)
+// #endif
+//             ret = app_uart_send_one_cmd(bud_id, p_cmd[i]);
+//     }
+//     DEBUG_LOG("[%s : %s]\n", bud_id == BUD_ID_LFET ? "LFET" : "RIGHT", ret==0?"OK":"ERR");
+// }
+
+// //发送指令集
+// #define app_uart_send_cmds(bud_id, p_cmd)\
+//     _app_uart_send_cmds(bud_id, p_cmd, sizeof(p_cmd))
+
+//发送指令集到左右耳
+// bud_type: -1:左右耳; 1:BUD_ID_LFET; 2:BUD_ID_RIGHT;
+void _app_uart_send_cmds_LR(uint8_t bud_type, const uint8_t *p_cmd, uint8_t len)
 {
-    app_uart_send_cmd_1(BUD_ID_LFET, cmd);
-    app_uart_send_cmd_1(BUD_ID_RIGHT, cmd);
+    uint8_t ret_l = 0;
+    uint8_t ret_r = 0;
+    for (uint8_t i = 0; i < len; i++)
+    {
+        if (p_cmd[i] == 0)
+            continue;
+#if KEEP_SEND_WHEN_ERR == 0
+        if (ret_l == 0)
+#endif
+        {
+
+            if (bud_type == BUD_ID_LFET || bud_type == (uint8_t)(-1))
+                ret_l = app_uart_send_one_cmd(BUD_ID_LFET, p_cmd[i]);
+        }
+#if KEEP_SEND_WHEN_ERR == 0
+        if (ret_r == 0)
+#endif
+        {
+            if (bud_type == BUD_ID_RIGHT || bud_type == (uint8_t)(-1))
+                ret_r = app_uart_send_one_cmd(BUD_ID_RIGHT, p_cmd[i]);
+        }
+    }
+    if (bud_type == BUD_ID_LFET)
+    {
+        DEBUG_LOG("[left:%s]\n", ret_l == 0 ? "OK" : "ERR");
+    }
+    else if (bud_type == BUD_ID_RIGHT)
+    {
+        DEBUG_LOG("[right:%s]\n", ret_r == 0 ? "OK" : "ERR");
+    }
+    else
+    {
+        DEBUG_LOG("[left:%s  right:%s]\n", ret_l == 0 ? "OK" : "ERR", ret_r == 0 ? "OK" : "ERR");
+    }
 }
+
+
+//发送指令集 (cmds->bud)
+void _app_uart_send_cmds(uint8_t bud_id, const uint8_t *p_cmd, uint8_t len)
+{
+    _app_uart_send_cmds_LR(bud_id, p_cmd, len);
+}
+
+//发送指令集1 (cmds->bud)
+#define app_uart_send_cmds(bud_id, p_cmd)\
+    _app_uart_send_cmds(bud_id, p_cmd, sizeof(p_cmd))
+
+
+//发送指令集到左右耳 (cmds->buds)
+#define app_uart_send_cmds_LR(p_cmd)\
+    _app_uart_send_cmds_LR(-1, p_cmd, sizeof(p_cmd))
+
+
+
+//发送一个指令到左右耳 (cmd->buds)
+#define app_uart_send_one_cmd_LR(cmd)        \
+    {                                        \
+        const uint8_t _cmd[1] = {cmd};       \
+        _app_uart_send_cmds_LR(-1, _cmd, 1); \
+    }
 
 //----------------------------------------
 
@@ -367,8 +446,14 @@ void app_uart_send_cmd_LR_1(uint8_t cmd)
 //发送开/关盖
 void app_uart_lid_open()
 {
-    app_uart_cmds_set_LR(UART_CMD_LID_OPEN);
-    app_uart_send_cmd_list_LR();
+    // app_uart_cmds_set_LR(UART_CMD_LID_OPEN);
+    // app_uart_send_cmd_list_LR();
+
+    DEBUG_LOG("[app_uart_lid_open]\n");
+    app_uart_send_cmds_LR(lid_open_cmd_list);
+
+    // DEBUG_LOG("[cmd_5E_ping]\n");  
+    // app_uart_send_cmds(BUD_ID_RIGHT,lid_open_cmd_list);
 
     // DEBUG_LOG("[lid_open_cmd_list]\n");
     // app_uart_cmds_send_LR(lid_open_cmd_list, sizeof(lid_open_cmd_list));
@@ -376,8 +461,11 @@ void app_uart_lid_open()
 
 void app_uart_lid_close()
 {
-    app_uart_cmds_set_LR(UART_CMD_LID_CLOSE);
-    app_uart_send_cmd_list_LR();
+    DEBUG_LOG("[app_uart_lid_close]\n");
+    app_uart_send_cmds_LR(lid_close_cmd_list);
+
+    // app_uart_cmds_set_LR(UART_CMD_LID_CLOSE);
+    // app_uart_send_cmd_list_LR();
     // DEBUG_LOG("[lid_close_cmd_list]\n");
     // app_uart_cmds_send_LR(lid_close_cmd_list, sizeof(lid_close_cmd_list));   
 }
@@ -386,15 +474,17 @@ void app_uart_lid_close()
 //要两个耳机都在，只发送一次
 void app_uart_pair()
 {
-    app_uart_cmd_set(BUD_ID_LFET, UART_CMD_PAIR);
-    while (bud_uart[BUD_ID_LFET]._is_send_done == 0 )
-    {
-        app_uart_send_one_cmd_in_list(BUD_ID_LFET);
-    }
+    DEBUG_LOG("[app_uart_pair]\n");
+    app_uart_send_cmds(BUD_ID_RIGHT,pair_cmd_list);
+
+    // app_uart_cmd_set(BUD_ID_LFET, UART_CMD_PAIR);
+    // while (bud_uart[BUD_ID_LFET]._is_send_done == 0 )
+    // {
+    //     app_uart_send_one_cmd_in_list(BUD_ID_LFET);
+    // }
 
     // DEBUG_LOG("[lid_close_cmd_list]\n");
     // app_uart_cmds_send(BUD_ID_LFET, pair_cmd_list, sizeof(pair_cmd_list));   
-
 }
 
 //关闭--蓝牙（前提关闭盖子）
@@ -402,23 +492,29 @@ void app_uart_update()
 {
     DEBUG_LOG("[update]");
     DEBUG_LOG_EN(0);
-    app_uart_cmds_set_LR( UART_CMD_INFO);
-    app_uart_send_cmd_list_LR();
+    app_uart_send_cmds_LR(update_info_list);
+
+    // app_uart_cmds_set_LR( UART_CMD_INFO);
+    // app_uart_send_cmd_list_LR();
     DEBUG_LOG_EN(1);
 }
 
 void app_uart_update_bt()
 {
-    app_uart_cmds_set_LR( UART_CMD_UPDATE_BT);
-    app_uart_send_cmd_list_LR();
+    DEBUG_LOG("[app_uart_update_bt]\n");
+    app_uart_send_cmds_LR(update_bt_list);
+
+    // app_uart_cmds_set_LR( UART_CMD_UPDATE_BT);
+    // app_uart_send_cmd_list_LR();
 }
 
 void app_uart_ping()
 {
     DEBUG_LOG("[ping]");
     DEBUG_LOG_EN(0);
-    app_uart_cmds_set_LR( UART_CMD_PING);
-    app_uart_send_cmd_list_LR();
+    // app_uart_cmds_set_LR( UART_CMD_PING);
+    // app_uart_send_cmd_list_LR();
+    app_uart_send_one_cmd_LR(cmd_5E_ping);
     DEBUG_LOG_EN(1);
 }
 
@@ -426,32 +522,44 @@ void app_uart_ping()
 //一个指令
 void app_uart_set_role_left()
 {
-    app_uart_cmd_set(BUD_ID_LFET, 0);
-    bud_uart_tx_retry(BUD_ID_LFET, cmd_5A_set_role, 3);
+    DEBUG_LOG("[app_uart_set_role_left]\n");
+    app_uart_send_one_cmd_LR(cmd_5A_set_role);
+    // app_uart_cmd_set(BUD_ID_LFET, 0);
+    // bud_uart_tx_retry(BUD_ID_LFET, cmd_5A_set_role, 3);
 }
 
 //长时间唤醒，发送
 void app_uart_wakeup()
 {
-    app_uart_cmds_set_LR(UART_CMD_WAKEUP);
-    app_uart_send_cmd_list_LR();
-    app_uart_cmd_set(BUD_ID_LFET, 0);
-    bud_uart_tx_retry(BUD_ID_LFET, cmd_96_sn, 3);
+    DEBUG_LOG("[app_uart_wakeup]\n");
+    app_uart_send_cmds_LR(wakeup_cmd_list);
+    app_uart_send_one_cmd_LR(cmd_96_sn);
+
+    // app_uart_cmds_set_LR(UART_CMD_WAKEUP);
+    // app_uart_send_cmd_list_LR();
+    // app_uart_cmd_set(BUD_ID_LFET, 0);
+    // bud_uart_tx_retry(BUD_ID_LFET, cmd_96_sn, 3);
 }
 
 //耳机复位
 void app_uart_buds_reset()
 {
-    app_uart_cmds_set_LR( 0);//设置io
-    bud_uart_tx_retry(BUD_ID_LFET,cmd_5C_reset,3);
-    bud_uart_tx_retry(BUD_ID_RIGHT,cmd_5C_reset,3);
+    DEBUG_LOG("[app_uart_buds_reset]\n");
+    app_uart_send_one_cmd_LR(cmd_5C_reset);
+
+    // app_uart_cmds_set_LR( 0);//设置io
+    // bud_uart_tx_retry(BUD_ID_LFET,cmd_5C_reset,3);
+    // bud_uart_tx_retry(BUD_ID_RIGHT,cmd_5C_reset,3);
 }
 
 void app_uart_buds_sleep()
 {
-    app_uart_cmds_set_LR( 0);//设置io
-    bud_uart_tx_retry(BUD_ID_LFET,cmd_7C,3);
-    bud_uart_tx_retry(BUD_ID_RIGHT,cmd_7C,3);
+    DEBUG_LOG("[app_uart_buds_sleep]\n");
+    app_uart_send_one_cmd_LR(cmd_7C);
+
+    // app_uart_cmds_set_LR( 0);//设置io
+    // bud_uart_tx_retry(BUD_ID_LFET,cmd_7C,3);
+    // bud_uart_tx_retry(BUD_ID_RIGHT,cmd_7C,3);
 }
 
 

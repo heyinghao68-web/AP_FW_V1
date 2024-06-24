@@ -2,13 +2,14 @@
 #ifndef __APP_CONFIG_H__
 #define __APP_CONFIG_H__
 
+#define KEEP_SEND_WHEN_ERR 1//1：就算发送失败，仍继续发送
 
 #define DEBUG_NO_USE_BUD_DET 1 //禁止bud det部分，（硬件不稳定，影响调试）
 
 #define DEBUG_UART_DATA 1 // 串口数据字符串格式
 #define DEBUG_STATE 1  // 调试-显示灯状态
 
-#define USE_NEW_BORAD 0 // 新版子 1：使用
+#define USE_NEW_BORAD 1 // 新版子 1：使用
 
 #define DEBUG_UART_SHORT 0 // 1：通讯debug数据缩短
 #define DEBUG_BUD_BAT 1    // 1：调试耳机电量
