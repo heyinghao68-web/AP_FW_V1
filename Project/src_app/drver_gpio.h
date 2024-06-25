@@ -13,12 +13,20 @@ extern "C" {
 
 #define AD_BATTERY_DIV_PORT     GPIOA
 #define AD_BATTERY_DIV_PIN      GPIO_PIN_1
+
+#define AD_RIGHT_DET_DIV_PORT       GPIOA
+#define AD_RIGHT_DET_DIV_PIN        GPIO_PIN_6
+#define AD_LEFT_DET_DIV_PORT        GPIOA
+#define AD_LEFT_DET_DIV_PIN         GPIO_PIN_7
+
+#define BUD_EN_LEFT_RIGHT_PORT  GPIOA           //选择左右耳机 0：左
+#define BUD_EN_LEFT_RIGHT_PIN   GPIO_PIN_2      //
 //#define AD_BOOST_DIV_PORT       GPIOA
 //#define AD_BOOST_DIV_PIN        GPIO_PIN_2  //
 #define ACC2_ID1_PORT           GPIOA
 #define ACC2_ID1_PIN            GPIO_PIN_2
 
-#if 0   ///PA9---tx、PA10---rx
+#if 1   ///PA9---tx、PA10---rx
 #define TRI_UART1_TX_PORT       GPIOA
 #define TRI_UART1_TX_PIN        GPIO_PIN_9
 #define TRI_UART1_RX_PORT       GPIOA
@@ -36,10 +44,14 @@ extern "C" {
 #define BUD_PRECHG_LEFT_PIN     GPIO_PIN_7
 #define CHG_PG_L_PORT           GPIOA
 #define CHG_PG_L_PIN            GPIO_PIN_8 //1    5V plug in, 0 out 
+
+//TODO 有冲突，避开
 #define BOOST_EN_LEFT_PORT      GPIOA
 #define BOOST_EN_LEFT_PIN       GPIO_PIN_9//FPF2495 High Enable
 #define BOOST_EN_RIGHT_PORT     GPIOA
 #define BOOST_EN_RIGHT_PIN      GPIO_PIN_10
+
+
 #define USB_MCU_N_PORT          GPIOA
 #define USB_MCU_N_PIN           GPIO_PIN_11
 #define USB_MCU_P_PORT          GPIOA
@@ -115,7 +127,6 @@ extern "C" {
 #define charg_status_charge_full    2
 #define lid_open                    1
 #define lid_close                   0
-
 
 
 #else

@@ -22,7 +22,9 @@ extern "C" {
 
 
 
-#if 0
+//#if 1
+#if USE_LPUART
+
 // #if USE_NEW_BORAD
 
 #define USART_debug            LPUART

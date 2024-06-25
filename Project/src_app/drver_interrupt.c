@@ -835,14 +835,16 @@ void TIM2_IRQHandler(void)
         event.main_timer = 1;
         {
             static uint8_t _count = 0;
+            static uint8_t _count_1 = 0;
             if (_count++ >= 4)
             {
                 
                 _count = 0;
                 event.timer_1s = 1;
             }
-            if(_count == 2)
+            if(_count_1++ == 1)
             {
+                _count_1 = 0;
                 event.timer_500ms = 1;
             }
         }
@@ -915,7 +917,7 @@ void IntInit(void)
     //IWDG_Init();
     KeyInputExtiInit(BUTTON_PORT,BUTTON_PIN);
     Lid_detect_ExtiInit(LID_DETECT_PORT, LID_DETECT_PIN);
-    ChargePlugExtiInit(CHG_PG_L_PORT, CHG_PG_L_PIN);
+    // ChargePlugExtiInit(CHG_PG_L_PORT, CHG_PG_L_PIN);
     ConDetMcuExtiInit(CON_DET_MCU_PORT, CON_DET_MCU_PIN);
     BudDetectExtiInit();
     TIM2_Configuration();

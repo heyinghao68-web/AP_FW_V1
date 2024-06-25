@@ -3,6 +3,52 @@
 #include "app_includes.h"
 
 
+ErrorStatus HSEStartUpStatus;
+ErrorStatus HSIStartUpStatus;
+enum
+{
+    SYSCLK_PLLSRC_HSI,
+    SYSCLK_PLLSRC_HSIDIV2,
+    SYSCLK_PLLSRC_HSI_PLLDIV2,
+    SYSCLK_PLLSRC_HSIDIV2_PLLDIV2,
+    SYSCLK_PLLSRC_HSE,
+    SYSCLK_PLLSRC_HSEDIV2,
+    SYSCLK_PLLSRC_HSE_PLLDIV2,
+    SYSCLK_PLLSRC_HSEDIV2_PLLDIV2,
+};
+
+// /**
+//  * @brief  This function handles NMI exception.
+//  */
+// void NMI_Handler(void)
+// {
+//     /* This interrupt is generated when HSE clock fails */
+//     printf("NMI.\n");
+//     if (RCC_GetIntStatus(RCC_INT_CLKSSIF) != RESET)
+//     {
+//         /* At this stage: HSE, PLL are disabled (but no change on PLL config) and HSI
+//             is selected as system clock source */
+
+//         /* Enable HSE */
+//         RCC_ConfigHse(RCC_HSE_ENABLE);
+
+//         /* Enable HSE Ready interrupt */
+//         RCC_ConfigInt(RCC_INT_HSERDIF, ENABLE);
+
+// #ifndef SYSCLK_HSE
+//         /* Enable PLL Ready interrupt */
+//         RCC_ConfigInt(RCC_INT_PLLRDIF, ENABLE);
+// #endif /* SYSCLK_HSE */
+
+//         /* Clear Clock Security System interrupt pending bit */
+//         RCC_ClrIntPendingBit(RCC_CLR_CLKSSIF);
+
+//         /* Once HSE clock recover, the HSERDY interrupt is generated and in the RCC INTSTS
+//            routine the system clock will be reconfigured to its previous state (before
+//            HSE clock failure) */
+//     }
+// }
+
 void gpio_init(void)
 {
     GPIO_InitType GPIO_InitStructure;
@@ -14,6 +60,7 @@ void gpio_init(void)
     RCC_EnableAPB2PeriphClk(RCC_APB2_PERIPH_GPIOC, ENABLE);
     RCC_EnableAPB2PeriphClk(RCC_APB2_PERIPH_GPIOD, ENABLE);
 
+#if 0
     bat_charge_dis();
     boost_dis();
     ldo_dis();
@@ -23,6 +70,7 @@ void gpio_init(void)
     bud_prechg_right_dis();
     bud_boost_left_dis();
     bud_boost_right_dis();
+#endif
     //串口IO
     GPIO_InitStruct(&GPIO_InitStructure);
     GPIO_InitStructure.Pin        = TRI_UART1_TX_PIN;//串口TRI
@@ -257,6 +305,231 @@ void gpio_sleep(void)
 
 
 #if USE_NEW_BORAD
+static void SetSysClockToPLL(uint32_t freq, uint8_t src)
+{
+    uint32_t pllsrcclk;
+    uint32_t pllsrc;
+    uint32_t pllmul;
+    uint32_t plldiv = RCC_PLLDIVCLK_DISABLE;
+    uint32_t latency;
+    uint32_t pclk1div, pclk2div;
+    uint32_t msi_ready_flag = RESET;
+
+    if (HSE_VALUE != 8000000)
+    {
+        /* HSE_VALUE == 8000000 is needed in this project! */
+        while (1);
+    }
+
+    /* SYSCLK, HCLK, PCLK2 and PCLK1 configuration
+     * -----------------------------*/
+
+    if ((src == SYSCLK_PLLSRC_HSI)         || (src == SYSCLK_PLLSRC_HSIDIV2) 
+     || (src == SYSCLK_PLLSRC_HSI_PLLDIV2) || (src == SYSCLK_PLLSRC_HSIDIV2_PLLDIV2))
+    {
+        /* Enable HSI */
+        RCC_ConfigHsi(RCC_HSI_ENABLE);
+
+        /* Wait till HSI is ready */
+        HSIStartUpStatus = RCC_WaitHsiStable();
+
+        if (HSIStartUpStatus != SUCCESS)
+        {
+            /* If HSI fails to start-up, the application will have wrong clock
+               configuration. User can add here some code to deal with this
+               error */
+
+            /* Go to infinite loop */
+            while (1);
+        }
+
+        if ((src == SYSCLK_PLLSRC_HSIDIV2) || (src == SYSCLK_PLLSRC_HSIDIV2_PLLDIV2))
+        {
+            pllsrc = RCC_PLL_HSI_PRE_DIV2;
+            pllsrcclk = HSI_VALUE/2;
+
+            if(src == SYSCLK_PLLSRC_HSIDIV2_PLLDIV2)
+            {
+                plldiv = RCC_PLLDIVCLK_ENABLE;
+                pllsrcclk = HSI_VALUE/4;
+            }
+        } else if ((src == SYSCLK_PLLSRC_HSI) || (src == SYSCLK_PLLSRC_HSI_PLLDIV2))
+        {
+            pllsrc = RCC_PLL_HSI_PRE_DIV1;
+            pllsrcclk = HSI_VALUE;
+
+            if(src == SYSCLK_PLLSRC_HSI_PLLDIV2)
+            {
+                plldiv = RCC_PLLDIVCLK_ENABLE;
+                pllsrcclk = HSI_VALUE/2;
+            }
+        }
+
+    } else if ((src == SYSCLK_PLLSRC_HSE)         || (src == SYSCLK_PLLSRC_HSEDIV2) 
+            || (src == SYSCLK_PLLSRC_HSE_PLLDIV2) || (src == SYSCLK_PLLSRC_HSEDIV2_PLLDIV2))
+    {
+        /* Enable HSE */
+        RCC_ConfigHse(RCC_HSE_ENABLE);
+
+        /* Wait till HSE is ready */
+        HSEStartUpStatus = RCC_WaitHseStable();
+
+        if (HSEStartUpStatus != SUCCESS)
+        {
+            /* If HSE fails to start-up, the application will have wrong clock
+               configuration. User can add here some code to deal with this
+               error */
+
+            /* Go to infinite loop */
+            while (1);
+        }
+
+        if ((src == SYSCLK_PLLSRC_HSEDIV2) || (src == SYSCLK_PLLSRC_HSEDIV2_PLLDIV2))
+        {
+            pllsrc = RCC_PLL_SRC_HSE_DIV2;
+            pllsrcclk = HSE_VALUE/2;
+
+            if(src == SYSCLK_PLLSRC_HSEDIV2_PLLDIV2)
+            {
+                plldiv = RCC_PLLDIVCLK_ENABLE;
+                pllsrcclk = HSE_VALUE/4;
+            }
+        } else if ((src == SYSCLK_PLLSRC_HSE) || (src == SYSCLK_PLLSRC_HSE_PLLDIV2))
+        {
+            pllsrc = RCC_PLL_SRC_HSE_DIV1;
+            pllsrcclk = HSE_VALUE;
+
+            if(src == SYSCLK_PLLSRC_HSE_PLLDIV2)
+            {
+                plldiv = RCC_PLLDIVCLK_ENABLE;
+                pllsrcclk = HSE_VALUE/2;
+            }
+        }
+    }
+
+    latency = (freq/32000000);
+    
+    if(freq > 32000000)
+    {
+        pclk1div = RCC_HCLK_DIV4;
+        pclk2div = RCC_HCLK_DIV2;
+    }
+    else if(freq > 16000000)
+    {
+        pclk1div = RCC_HCLK_DIV2;
+        pclk2div = RCC_HCLK_DIV1;
+    }
+    else
+    {
+        pclk1div = RCC_HCLK_DIV1;
+        pclk2div = RCC_HCLK_DIV1;
+    }
+    
+    if(((freq % pllsrcclk) == 0) && ((freq / pllsrcclk) >= 2) && ((freq / pllsrcclk) <= 32))
+    {
+        pllmul = (freq / pllsrcclk);
+        if(pllmul <= 16)
+        {
+            pllmul = ((pllmul - 2) << 18);
+        }
+        else
+        {
+            pllmul = (((pllmul - 17) << 18) | (1 << 27));
+        }
+    }
+    else
+    {
+        /* Cannot make a PLL multiply factor to freq. */
+        //log_info("Cannot make a PLL multiply factor to freq..\n");
+        while(1);
+    }
+
+    /* Cheak if MSI is Ready */
+    if(RESET == RCC_GetFlagStatus(RCC_CTRLSTS_FLAG_MSIRD))
+    {
+        /* Enable MSI and Config Clock */
+        RCC_ConfigMsi(RCC_MSI_ENABLE, RCC_MSI_RANGE_4M);
+        /* Waits for MSI start-up */
+        while(SUCCESS != RCC_WaitMsiStable());
+
+        msi_ready_flag = SET;
+    }
+
+    /* Select MSI as system clock source */
+    RCC_ConfigSysclk(RCC_SYSCLK_SRC_MSI);
+
+    FLASH_SetLatency(latency);
+
+    /* HCLK = SYSCLK */
+    RCC_ConfigHclk(RCC_SYSCLK_DIV1);
+
+    /* PCLK2 = HCLK */
+    RCC_ConfigPclk2(pclk2div);
+
+    /* PCLK1 = HCLK */
+    RCC_ConfigPclk1(pclk1div);
+
+    /* Disable PLL */
+    RCC_EnablePll(DISABLE);
+
+    RCC_ConfigPll(pllsrc, pllmul, plldiv);
+
+    /* Enable PLL */
+    RCC_EnablePll(ENABLE);
+
+    /* Wait till PLL is ready */
+    while (RCC_GetFlagStatus(RCC_CTRL_FLAG_PLLRDF) == RESET);
+
+    /* Select PLL as system clock source */
+    RCC_ConfigSysclk(RCC_SYSCLK_SRC_PLLCLK);
+
+    /* Wait till PLL is used as system clock source */
+    while (RCC_GetSysclkSrc() != 0x0C);
+
+    if(msi_ready_flag == SET)
+    {
+        /* MSI oscillator OFF */
+        RCC_ConfigMsi(RCC_MSI_DISABLE, RCC_MSI_RANGE_4M);
+    }
+}
+
+void RCC_MCO_output_init(void)
+{
+    SetSysClockToPLL(48000000, SYSCLK_PLLSRC_HSI);
+    printf("HSI->PLL, 48M.\n");
+
+    /* Enable Clock Security System(CSS): this will generate an NMI exception
+       when HSE clock fails */
+    RCC_EnableClockSecuritySystem(ENABLE);
+
+#if 1
+    /* NVIC configuration
+     * ------------------------------------------------------*/
+    NVIC_InitType NVIC_InitStructure;
+    /* Enable and configure RCC global IRQ channel */
+    NVIC_InitStructure.NVIC_IRQChannel                   = RCC_IRQn;
+    NVIC_InitStructure.NVIC_IRQChannelPreemptionPriority = 0x05;
+    NVIC_InitStructure.NVIC_IRQChannelSubPriority        = 0x0F;
+    NVIC_InitStructure.NVIC_IRQChannelCmd                = DISABLE;
+    NVIC_Init(&NVIC_InitStructure);
+#endif
+
+    /* Output HSE clock on MCO pin
+     * ---------------------------------------------*/
+    RCC_EnableAPB2PeriphClk(RCC_APB2_PERIPH_GPIOA, ENABLE);
+    GPIO_InitType GPIO_InitStructure;
+    GPIO_InitStruct(&GPIO_InitStructure);
+    GPIO_InitStructure.Pin             = GPIO_PIN_8;
+    GPIO_InitStructure.GPIO_Current = GPIO_DC_12mA; ///
+    GPIO_InitStructure.GPIO_Mode       = GPIO_Mode_AF_PP;
+    GPIO_InitStructure.GPIO_Alternate  = GPIO_AF8_MCO;
+    GPIO_InitPeripheral(GPIOA, &GPIO_InitStructure);
+
+    //RCC_ConfigMcoClkPre(RCC_MCO_CLK_NUM15);
+    RCC_ConfigMco(RCC_MCO_PLLCLK);
+}
+
+
 void COM_GPIO_Configuration(void)
 {
     GPIO_InitType GPIO_InitStructure;
@@ -654,6 +927,7 @@ void bud_prechg_right_dis(void)
 
 void bud_boost_left_en(void)
 {    
+#if USE_NEW_BORAD==0
     GPIO_InitType GPIO_InitStructure;
     
     GPIO_InitStruct(&GPIO_InitStructure);
@@ -662,10 +936,12 @@ void bud_boost_left_en(void)
     GPIO_InitStructure.GPIO_Mode  = GPIO_Mode_Out_PP;
     GPIO_InitPeripheral(BOOST_EN_LEFT_PORT, &GPIO_InitStructure);
     gpio_on(BOOST_EN_LEFT_PORT,BOOST_EN_LEFT_PIN);
+#endif
 }
 
 void bud_boost_left_dis(void)
 {    
+#if USE_NEW_BORAD==0
     GPIO_InitType GPIO_InitStructure;
     
     GPIO_InitStruct(&GPIO_InitStructure);
@@ -673,10 +949,12 @@ void bud_boost_left_dis(void)
     GPIO_InitStructure.GPIO_Mode    = GPIO_Mode_Analog;
     GPIO_InitStructure.GPIO_Pull    = GPIO_Pull_Down;
     GPIO_InitPeripheral(BOOST_EN_LEFT_PORT, &GPIO_InitStructure);
+#endif
 }
 
 void bud_boost_right_en(void)
 {    
+#if USE_NEW_BORAD==0
     GPIO_InitType GPIO_InitStructure;
     
     GPIO_InitStruct(&GPIO_InitStructure);
@@ -685,10 +963,12 @@ void bud_boost_right_en(void)
     GPIO_InitStructure.GPIO_Mode  = GPIO_Mode_Out_PP;
     GPIO_InitPeripheral(BOOST_EN_RIGHT_PORT, &GPIO_InitStructure);
     gpio_on(BOOST_EN_RIGHT_PORT,BOOST_EN_RIGHT_PIN);
+#endif
 }
 
 void bud_boost_right_dis(void)
 {    
+#if USE_NEW_BORAD==0
     GPIO_InitType GPIO_InitStructure;
     
     GPIO_InitStruct(&GPIO_InitStructure);
@@ -696,6 +976,7 @@ void bud_boost_right_dis(void)
     GPIO_InitStructure.GPIO_Mode    = GPIO_Mode_Analog;
     GPIO_InitStructure.GPIO_Pull    = GPIO_Pull_Down;
     GPIO_InitPeripheral(BOOST_EN_RIGHT_PORT, &GPIO_InitStructure);
+#endif
 }
 uint8_t get_charging(void)
 {

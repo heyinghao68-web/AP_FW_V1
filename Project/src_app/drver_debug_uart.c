@@ -33,8 +33,9 @@ void uart_debug_gpio_init()
 
 }
 
-#if 0
+// #if 1
 // #if USE_NEW_BORAD
+#if USE_LPUART
 
 void RCC_LPUART_Configuration(uint32_t LPUART_CLK_SRC)
 {

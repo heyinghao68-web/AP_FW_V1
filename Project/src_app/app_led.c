@@ -275,7 +275,7 @@ void led_state_handle(app_event_t _event)
     }
 
 
-    if(_event.rtc_timer_event)
+    if(_event.main_timer)
     {
         _timer_250ms ++;
         if(_timer_250ms >= 4)

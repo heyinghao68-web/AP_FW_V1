@@ -18,6 +18,13 @@ void set_gpio(GPIO_Module *GPIOx, uint16_t Pin, uint8_t on_off)
         gpio_off(GPIOx, Pin);
 }
 
+#if USE_NEW_BORAD
+void set_left_right_en(uint8_t on_off)
+{
+    set_gpio(BUD_EN_LEFT_RIGHT_PORT, BUD_EN_LEFT_RIGHT_PIN, on_off);
+}
+#endif
+
 void set_chg_disable(uint8_t on_off)
 {
     set_gpio(CHG_DISABLE_PORT, CHG_DISABLE_PIN, on_off);
@@ -30,10 +37,12 @@ void set_boost(uint8_t on_off)
 
 void set_boost_en(uint8_t bud_id, uint8_t on_off)
 {
+#if USE_NEW_BORAD==0
     if (bud_id == BUD_ID_LFET)
         set_gpio(BOOST_EN_LEFT_PORT, BOOST_EN_LEFT_PIN, on_off);
     else
         set_gpio(BOOST_EN_RIGHT_PORT, BOOST_EN_RIGHT_PIN, on_off);
+#endif
 }
 
 void set_prechg(uint8_t bud_id, uint8_t on_off)

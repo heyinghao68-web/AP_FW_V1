@@ -154,6 +154,9 @@ void set_prechg(uint8_t bud_id, uint8_t on_off);
 void set_bud_en(uint8_t bud_id, uint8_t on_off);
 uint8_t get_det(uint8_t bud_id);
 void set_ldo(uint8_t on_off);
+#if USE_NEW_BORAD
+void set_left_right_en(uint8_t on_off);
+#endif
 
 uint8_t is_key_press();
 uint8_t is_lid_open();

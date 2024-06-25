@@ -117,12 +117,21 @@ void case_sleep(void)
     DEBUG_LOG("\n[enter sleep !]\n");
 //----------------------------
 
-
     adc_deinit();
+
+#if USE_NEW_BORAD 
+    USART_DeInit(USART_budLR);
+#else
     USART_DeInit(USART_budL);
     USART_DeInit(USART_budR);
+#endif
+
+
+#if USE_LPUART
+    LPUART_DeInit();
+#else
     USART_DeInit(USART_debug);
-    
+#endif
     set_boost_en(BUD_ID_LFET,0);
     set_boost_en(BUD_ID_RIGHT,0);
     set_prechg(BUD_ID_LFET,0);
@@ -155,8 +164,12 @@ void case_sleep(void)
 
     // gpio_init();
     uart_debug_init();
+#if USE_NEW_BORAD
+    uart_budLR_gpio_init();
+#else
     uart_budL_init();
     uart_budR_init();
+#endif
 
     DEBUG_LOG("\n[wakeup !]\n");
 
@@ -451,13 +464,22 @@ void NVIC_Configuration(void)
 
     bud_cmd_init();
     uart_debug_init();
+
+#if USE_NEW_BORAD 
     uart_budL_init();
     uart_budR_init();
+    uart_budLR_init();
+#else
+    uart_budL_init();
+    uart_budR_init();
+#endif
+
     adc_init();
     IntInit();
 
 #if USE_NEW_BORAD
     COM_GPIO_Configuration();
+    RCC_MCO_output_init();
 #endif
 
     sprintf((char *)cmd_rx_buffer, "\nB235 HW EVT FW ver 1.7.5 Application\n");
@@ -466,6 +488,7 @@ void NVIC_Configuration(void)
     app_bud_init();
 
     // app_uart_set_role_left();//设置为左边
+
 
 
     while (1)

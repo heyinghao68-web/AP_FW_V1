@@ -134,6 +134,7 @@ uint8_t get_case_charge_status(void)
 
 uint8_t get_bud_charge_status(uint8_t bud)
 {
+#if USE_NEW_BORAD==0
     uint8_t bud_charge_status; //Bud charging state [0: not charging, 1: charging]
     if(BUD_ID_LFET == bud)
     {
@@ -144,6 +145,7 @@ uint8_t get_bud_charge_status(uint8_t bud)
         bud_charge_status =gpio_read(BOOST_EN_RIGHT_PORT,BOOST_EN_RIGHT_PIN);
     }
     return bud_charge_status;
+#endif
 }
 
 void bytes_copy(uint8_t *target,uint8_t *source,uint16_t len)
@@ -156,14 +158,18 @@ void bytes_copy(uint8_t *target,uint8_t *source,uint16_t len)
 
 void uart_bud_send(uint8_t bud,uint8_t *p_buff, uint16_t length)
 {
-    if(BUD_ID_LFET == bud)
+#if USE_NEW_BORAD
+    uart_budLR_send(p_buff, length);
+#else
+    if (BUD_ID_LFET == bud)
     {
-        uart_budL_send(p_buff,length);
+        uart_budL_send(p_buff, length);
     }
     else
     {
-        uart_budR_send(p_buff,length);
+        uart_budR_send(p_buff, length);
     }
+#endif
 }
 
 void bud_cmd_tx_retry(uint8_t bud)
@@ -347,6 +353,136 @@ void bud_cmd_tx(uint8_t bud,bud_cmd_t cmd)
     bud_flag[bud] |= BUD_FLAG_WAIT_RX;
 }
 
+
+#if USE_NEW_BORAD
+void uart_buds_async_send(uint8_t bud,uint8_t *p_buff, uint16_t length)
+{
+    uart_budLR_send(p_buff, length);
+}
+
+void budLR_cmd_tx(uint8_t bud,bud_cmd_t cmd)
+{
+    bud_str[bud].head1 = BUD_CMD_HEAD1;
+    bud_str[bud].head2 = BUD_CMD_HEAD2;
+    bud_str[bud].seq += 1;
+    if(bud_str[bud].seq == 0x81)
+        bud_str[bud].seq = 1;
+    bud_str[bud].cmd = cmd;
+    switch(cmd)
+    {
+        case cmd_50_key:
+            bud_str[bud].load[0] = 1;//get_key();
+            bud_str[bud].load_len= bud_str_load_len_base + 1;
+            break;
+        case cmd_52_wakeupble:
+            bud_str[bud].load[0] = get_lid();
+            // bud_str[bud].load[0] = get_lid_state();
+            bud_str[bud].load_len= bud_str_load_len_base + 1;
+            break;
+        case cmd_54_bat:
+            bud_str[bud].load[0] = get_bat_percent();
+            bud_str[bud].load[1] = get_case_charge_status();
+            bud_str[bud].load[2] = get_bud_charge_status(bud);
+            bud_str[bud].load_len= bud_str_load_len_base + 3;
+            break;
+        case cmd_56_case_lid:
+            bud_str[bud].load[0] = get_lid(); ///1---开，0---关
+            if(bud_flag[get_op_bud_ID(bud)]&BUD_FLAG_GET_BUD_INFO)
+            {
+                bud_str[bud].load_len= bud_str_load_len_base + 1 + BUD_INFO_LEN;
+                bytes_copy(&(bud_str[bud].load[1]),&(bud_info[get_op_bud_ID(bud)][0]),BUD_INFO_LEN);
+            }
+            else
+            {
+                bud_str[bud].load_len= bud_str_load_len_base + 1;
+            }
+            break;
+        case cmd_58:
+            if(0x26 == get_cmd_58_send_len())
+            {
+                bud_str[bud].load_len = 0x20;
+                bytes_copy(&(bud_str[bud].load[0]), &(bud_info[get_op_bud_ID(bud)][0]), BUD_INFO_LEN);
+            }
+            else if(0x0F == get_cmd_58_send_len())
+            {
+                bud_str[bud].load_len = 0x09;
+                bytes_copy(&(bud_str[bud].load[0]), &(bud_info[get_op_bud_ID(bud)][0]), 6);
+            }
+            else if(0x13 == get_cmd_58_send_len())
+            {
+                bud_str[bud].load_len = 0x0D;
+                bytes_copy(&(bud_str[bud].load[0]), &(bud_info[get_op_bud_ID(bud)][0]), 6);
+                bytes_copy(&(bud_str[bud].load[6]), &cmd58_str[bud][0], 4);
+            }
+            break;
+        case cmd_64_case_ver:
+            bud_str[bud].load[0] = case_fw_versino[0];
+            bud_str[bud].load[1] = case_fw_versino[1];
+            bud_str[bud].load[2] = case_fw_versino[2];
+            bud_str[bud].load[3] = case_hw_versino[0];
+            bud_str[bud].load[4] = case_hw_versino[1];
+            bud_str[bud].load[5] = case_hw_versino[2];
+            bud_str[bud].load_len= bud_str_load_len_base + 6;
+            break;
+        case cmd_5A_set_role:
+            if(BUD_ID_LFET==bud)
+            {
+                bud_str[bud].load[0] = 1;//1 role send
+                bud_str[bud].load_len= bud_str_load_len_base + 1;
+            }
+            else
+            {
+                bud_str[bud].load[0] = 0;//1 role pri
+                bud_str[bud].load_len= bud_str_load_len_base + 1;
+            }
+            break;
+        case cmd_96_sn:
+            bud_str[bud].load_len= bud_str_load_len_base + 20;
+            bytes_copy(&(bud_str[bud].load[0]), &case_sn[0], CASE_SN_LEN);
+            break;
+        case cmd_5E_ping:
+        case cmd_5C_reset:        
+        default://无参数命令集合，直接发送
+            bud_str[bud].load_len= bud_str_load_len_base;
+            break;
+    }
+    bud_str[bud].total_len = bud_str[bud].load_len + bud_str_total_len_base;
+    ///bud_str[bud].crc = bud_crc((uint8_t *)&(bud_str[bud].head1), bud_str[bud].total_len -1);
+    uint16ouint8_t(bud_str[bud].total_len,&(bud_str[bud].total_len_h),&(bud_str[bud].total_len_l));
+    uint16ouint8_t(bud_str[bud].load_len,&(bud_str[bud].load_len_h),&(bud_str[bud].load_len_l));
+    bud_str[bud].crc = bud_crc((uint8_t *)&(bud_str[bud].head1), bud_str[bud].total_len -1);
+
+
+#if DEBUG_UART_DATA
+    {
+#if DEBUG_UART_SHORT
+        DEBUG_LOG("[T1(%s)][%02X]\n",bud==BUD_ID_LFET?"l":"r", bud_str[bud].cmd);
+#else
+        uint8_t _s[50];
+        uint8_t len = bud_str[bud].total_len;
+        if(len>16)len=16;
+        memset(_s,0,50);
+        memcpy(_s,(uint8_t *)&(bud_str[bud].head1), len);
+
+        DEBUG_LOG("[T1(%s)][%02X %02X %02X %02X %02X %02X %02X %02X %02X %02X %02X %02X %02X %02X %02X %02X %02X][%02X]\n", 
+        bud==BUD_ID_LFET?"l":"r",_s[0],_s[1],_s[2],_s[3],_s[4],_s[5],_s[6],_s[7],_s[8],_s[9],_s[10],_s[11],_s[12],_s[13],_s[14],_s[15],_s[16],_s[5]
+        );
+#endif
+    }
+#else
+    uart_debug_send((uint8_t *)&(bud_str[bud].head1),(bud_str[bud].total_len) - 1);
+    uart_debug_send((uint8_t *)&bud_str[bud].crc,1);
+    uart_debug_send(&bud,1);
+
+#endif
+
+
+    uart_buds_async_send(bud,(uint8_t *)&(bud_str[bud].head1),(bud_str[bud].total_len) - 1);
+    uart_buds_async_send(bud,(uint8_t *)&bud_str[bud].crc,1);
+    bud_flag[bud] |= BUD_FLAG_WAIT_RX;
+}
+#endif
+
 void buffer_remove_head(uint8_t *buffer,uint16_t buffer_len,uint16_t remove_len)
 {
     uint16_t i;
@@ -458,6 +594,109 @@ uint8_t bud_cmd_rx(uint8_t bud)
                     err_code = 0;
                 }
                 uart_budL_rx_flush();
+                p_bud_str->rx_buffer_counter = 0;
+                p_bud_str->rx_total_len = 0;
+            }
+        }
+    }
+    return err_code;
+}
+
+uint8_t budLR_cmd_rx(uint8_t bud)
+{
+    uint16_t rx_len;
+    uint16_t i;
+    uint16_t temp;
+    BUD_STR_T *p_bud_str;
+    uint8_t err_code = 1;
+    
+    p_bud_str = &bud_str[bud];
+    //if(BUD_ID_LFET == bud)
+    {
+        if( p_bud_str->rx_buffer_counter < BUD_RX_HEAD_BUFFER_LEN)
+        {
+            //每次固定接收6(BUD_RX_HEAD_BUFFER_LEN)字节，FF BC必须在此长度字节以内，如果FF BC被分割开，会接收失败
+            //连续同时串口收发，会丢数据，需避免同时收发，未来考虑是否增加DMA，加快收发效率
+            //rx_len = uart_bud_receive_timeout(bud,&(p_bud_str->rx_buffer[p_bud_str->rx_buffer_counter]),BUD_RX_HEAD_BUFFER_LEN,200);
+            rx_len = uart_budLR_receive_timeout(&(p_bud_str->rx_buffer[p_bud_str->rx_buffer_counter]), BUD_RX_HEAD_BUFFER_LEN, 200);
+            p_bud_str->rx_buffer_counter += rx_len;
+            if(p_bud_str->rx_buffer_counter>=2)
+            {
+                temp = p_bud_str->rx_buffer_counter -1;
+                for(i=0;i<temp;i++)
+                {
+                    if((p_bud_str->rx_buffer[i]==BUD_CMD_HEAD1)&&(p_bud_str->rx_buffer[i+1]==BUD_CMD_HEAD2))
+                    {
+                        buffer_remove_head(p_bud_str->rx_buffer,p_bud_str->rx_buffer_counter,i);
+                        p_bud_str->rx_buffer_counter -= i;
+                    }
+                }
+                if((p_bud_str->rx_buffer[0]==BUD_CMD_HEAD1)&&(p_bud_str->rx_buffer[1]==BUD_CMD_HEAD2))
+                {
+                }
+                else
+                {
+                    p_bud_str->rx_buffer_counter = 0;
+                    err_code = 1;
+                }
+            }
+        }
+        if( p_bud_str->rx_buffer_counter >= 4)//4 is contain length information
+        {
+            uint8touint16(&(p_bud_str->rx_total_len),p_bud_str->rx_buffer[2],p_bud_str->rx_buffer[3]);
+            if(p_bud_str->rx_total_len > BUD_RX_BUFFER_SIZE)
+            {
+                p_bud_str->rx_buffer_counter = 0;
+                memset(p_bud_str->rx_buffer,0,sizeof(p_bud_str->rx_buffer));
+            }
+            if(p_bud_str->rx_total_len > p_bud_str->rx_buffer_counter)
+            {
+                //rx_len = uart_bud_receive_timeout(bud,&(p_bud_str->rx_buffer[p_bud_str->rx_buffer_counter]),p_bud_str->rx_total_len-p_bud_str->rx_buffer_counter,100);
+                rx_len = uart_budLR_receive_timeout(&(p_bud_str->rx_buffer[p_bud_str->rx_buffer_counter]), p_bud_str->rx_total_len-p_bud_str->rx_buffer_counter, 200);
+                p_bud_str->rx_buffer_counter += rx_len;
+            }
+            if(p_bud_str->rx_buffer_counter >= p_bud_str->rx_total_len)
+            {
+                if(bud_crc(p_bud_str->rx_buffer,p_bud_str->rx_buffer_counter-1)==p_bud_str->rx_buffer[p_bud_str->rx_buffer_counter-1])
+                {
+                    uint8touint16(&(p_bud_str->rx_load_len),p_bud_str->rx_buffer[6],p_bud_str->rx_buffer[7]);
+                    uint8_t bud_rx;
+                    ///uart_debug_send(p_bud_str->rx_buffer,p_bud_str->rx_total_len);//for debug,测试接收成功
+                    bud_rx = bud|0x10;
+                    ///uart_debug_send(&bud_rx,1);
+
+
+                    //--------------------------------------
+#if DEBUG_UART_DATA
+                    {
+#if DEBUG_UART_SHORT
+                        DEBUG_LOG("[R1(%s)][%02X]\n", bud == BUD_ID_LFET ? "l" : "r", p_bud_str->rx_buffer[5]);
+#else
+                        uint8_t _s[50];
+                        uint8_t len = p_bud_str->rx_total_len;
+                        if (len > 16)
+                            len = 16;
+                        memset(_s, 0, 50);
+                        memcpy(_s, p_bud_str->rx_buffer, len);
+
+                        DEBUG_LOG("[R1(%s)][%02X %02X %02X %02X %02X %02X %02X %02X %02X %02X %02X %02X %02X %02X %02X %02X %02X]\n",
+                                  bud == BUD_ID_LFET ? "l" : "r", _s[0], _s[1], _s[2], _s[3], _s[4], _s[5], _s[6], _s[7], _s[8], _s[9], _s[10], _s[11], _s[12], _s[13], _s[14], _s[15], _s[16]);
+#endif
+                    }
+#else
+                    uint8_t bud_rx;
+                    uart_debug_send(p_bud_str->rx_buffer, p_bud_str->rx_total_len); // for debug,测试接收成功
+                    bud_rx = bud | 0x10;
+                    uart_debug_send(&bud_rx, 1);
+
+#endif
+                    //--------------------------------------
+
+                    bud_rx_cmd_handler(bud,(bud_cmd_t)p_bud_str->rx_buffer[5]);
+                    err_code = 0;
+                }
+                // uart_budL_rx_flush();
+                uart_budLR_rx_flush();
                 p_bud_str->rx_buffer_counter = 0;
                 p_bud_str->rx_total_len = 0;
             }

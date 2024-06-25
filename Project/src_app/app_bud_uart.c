@@ -38,6 +38,33 @@ uint8_t bud_uart_LR_disconnect()
 // budR_cmd_tx_retry 
 uint8_t bud_uart_tx_retry(uint8_t bud_id, bud_cmd_t cmd, uint8_t try)
 {
+#if USE_NEW_BORAD
+    uint8_t ret = 0;//0--OK
+    
+    set_left_right_en(BUD_ID_LFET == bud_id?0:1);//左右耳选择，0左
+
+    delay_10us(20);
+    budLR_cmd_tx(bud_id, cmd);
+    ret = budLR_cmd_rx(bud_id);
+    uint8_t cnt = 1;
+    while(cnt < try)
+    {
+        cnt++;
+        if(ret == 1)
+        {
+            bud_uart[bud_id].is_connect = 0;
+            delay_10us(20);
+            bud_cmd_tx_retry(bud_id);
+            ret = budLR_cmd_rx(bud_id);
+        }
+        else
+        {
+            bud_uart[bud_id].is_connect = 1;
+            break;
+        }
+    }
+    return ret;
+#else
     uint8_t ret = 0;//0--OK
     
     // delay_ms(2);//
@@ -71,6 +98,7 @@ uint8_t bud_uart_tx_retry(uint8_t bud_id, bud_cmd_t cmd, uint8_t try)
     }
     USART_ConfigInt(bud_id == BUD_ID_LFET?USART_budL: USART_budR, USART_INT_RXDNE, DISABLE);
     return ret;
+#endif
 }
 
 uint8_t bud_uart_is_connect(uint8_t bud_id)
@@ -351,6 +379,7 @@ uint8_t app_uart_send_one_cmd(uint8_t bud_id, uint8_t cmd)
 
     // DEBUG_LOG("[%s - cmd: %02x]\n", bud_id == BUD_ID_LFET ? "LFET" : "RIGHT", cmd);
     ret = bud_uart_tx_retry(bud_id, cmd, 3);
+    delay_ms(2);//
 
     // _debug_cmd(p_bud_uart->_cmds_id);
     return ret;
@@ -390,14 +419,14 @@ void _app_uart_send_cmds_LR(uint8_t bud_type, const uint8_t *p_cmd, uint8_t len)
 #endif
         {
 
-            if (bud_type == BUD_ID_LFET || bud_type == (uint8_t)(-1))
+            if (bud_type == BUD_ID_LFET || bud_type == 10)
                 ret_l = app_uart_send_one_cmd(BUD_ID_LFET, p_cmd[i]);
         }
 #if KEEP_SEND_WHEN_ERR == 0
         if (ret_r == 0)
 #endif
         {
-            if (bud_type == BUD_ID_RIGHT || bud_type == (uint8_t)(-1))
+            if (bud_type == BUD_ID_RIGHT || bud_type == 10)
                 ret_r = app_uart_send_one_cmd(BUD_ID_RIGHT, p_cmd[i]);
         }
     }
@@ -429,7 +458,7 @@ void _app_uart_send_cmds(uint8_t bud_id, const uint8_t *p_cmd, uint8_t len)
 
 //发送指令集到左右耳 (cmds->buds)
 #define app_uart_send_cmds_LR(p_cmd)\
-    _app_uart_send_cmds_LR(-1, p_cmd, sizeof(p_cmd))
+    _app_uart_send_cmds_LR(10, p_cmd, sizeof(p_cmd))
 
 
 
@@ -437,7 +466,7 @@ void _app_uart_send_cmds(uint8_t bud_id, const uint8_t *p_cmd, uint8_t len)
 #define app_uart_send_one_cmd_LR(cmd)        \
     {                                        \
         const uint8_t _cmd[1] = {cmd};       \
-        _app_uart_send_cmds_LR(-1, _cmd, 1); \
+        _app_uart_send_cmds_LR(10, _cmd, 1); \
     }
 
 //----------------------------------------
@@ -502,7 +531,8 @@ void app_uart_update()
 void app_uart_update_bt()
 {
     DEBUG_LOG("[app_uart_update_bt]\n");
-    app_uart_send_cmds_LR(update_bt_list);
+    // app_uart_send_cmds_LR(update_bt_list);
+    app_uart_send_one_cmd_LR(cmd_52_wakeupble);
 
     // app_uart_cmds_set_LR( UART_CMD_UPDATE_BT);
     // app_uart_send_cmd_list_LR();

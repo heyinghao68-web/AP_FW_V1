@@ -80,6 +80,9 @@ void bytes_copy(uint8_t *target,uint8_t *source,uint16_t len);
 void bud_cmd_tx_retry(uint8_t bud);
 uint8_t get_op_bud_ID(uint8_t bud);//计算相反的耳机ID
 
+void budLR_cmd_tx(uint8_t bud,bud_cmd_t cmd);
+uint8_t budLR_cmd_rx(uint8_t bud);
+
 #ifdef __cplusplus
 }
 #endif

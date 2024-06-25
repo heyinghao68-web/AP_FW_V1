@@ -478,6 +478,11 @@
               <FileType>1</FileType>
               <FilePath>..\..\Nationstech.N32L40x_Library\firmware\n32l40x_std_periph_driver\src\n32l40x_comp.c</FilePath>
             </File>
+            <File>
+              <FileName>n32l40x_lpuart.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\..\Nationstech.N32L40x_Library\firmware\n32l40x_std_periph_driver\src\n32l40x_lpuart.c</FilePath>
+            </File>
           </Files>
         </Group>
         <Group>
@@ -772,6 +777,11 @@
               <FileName>app_led.c</FileName>
               <FileType>1</FileType>
               <FilePath>..\src_app\app_led.c</FilePath>
+            </File>
+            <File>
+              <FileName>drver_budLR_uart.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\src_app\drver_budLR_uart.c</FilePath>
             </File>
           </Files>
         </Group>
