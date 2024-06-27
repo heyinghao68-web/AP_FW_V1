@@ -61,7 +61,8 @@ void case_sleep(void)
 #if DEBUG_IN_SLEEP
     DBG_ConfigPeriph(DBG_STOP, ENABLE);
 #endif
-    rtc_init_500ms();
+    // rtc_init_500ms();
+    rtc_init_30s();
 
     DEBUG_LOG("\n[enter sleep !]\n");
 //----------------------------
@@ -87,7 +88,7 @@ void case_sleep(void)
     set_prechg(BUD_ID_RIGHT,0);
     set_bud_en(BUD_ID_LFET,0);
     set_bud_en(BUD_ID_RIGHT,0);
-    set_chg_disable(0);
+    // set_chg_disable(0);
     set_boost(1);
     set_ldo(0);
 
@@ -125,7 +126,7 @@ void case_sleep(void)
 
     ldo_en();
     boost_en();
-    bat_charge_en();
+    // bat_charge_en();
     bud_boost_left_en();
     bud_boost_right_en();
     bud_prechg_left_en();

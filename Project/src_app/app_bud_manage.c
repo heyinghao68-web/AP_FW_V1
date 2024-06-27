@@ -401,47 +401,47 @@ void sleep_test(void)
 
 }
 
-void bud_manage_test(void)    
-{
-    bud_state[BUD_ID_LFET] = bud_state_wakeup;
-    bud_state[BUD_ID_RIGHT] = bud_state_wakeup;
-    bud_wakeup(BUD_ID_LFET);
-    bud_wakeup(BUD_ID_RIGHT);
-    uint8_t get;
-    uint8_t str[]={0xFF,0xBC,0x00,0x09,0x7E,0x5E,0x00,0x03,0x9F};
-    uint16_t led_cont=0;
-    bat_charge_en();
+// void bud_manage_test(void)    
+// {
+//     bud_state[BUD_ID_LFET] = bud_state_wakeup;
+//     bud_state[BUD_ID_RIGHT] = bud_state_wakeup;
+//     bud_wakeup(BUD_ID_LFET);
+//     bud_wakeup(BUD_ID_RIGHT);
+//     uint8_t get;
+//     uint8_t str[]={0xFF,0xBC,0x00,0x09,0x7E,0x5E,0x00,0x03,0x9F};
+//     uint16_t led_cont=0;
+//     bat_charge_en();
     
-    gpio_on(DEAD_CASE_L_PORT,DEAD_CASE_L_PIN);//LDO 量产删除
-    while(1)
-    {
-        led_cont++;
-        lightning_en_cmd(ACC1_ID0_PORT,ACC1_ID0_PIN);
-        lightning_en_cmd(ACC2_ID1_PORT,ACC2_ID1_PIN);
-        if(0==(led_cont%16)){
-            gpio_on(LED_RED_PORT,LED_RED_PIN);
-            gpio_off(LED_BLUE_PORT,LED_BLUE_PIN);
-            gpio_off(LED_GREEN_PORT,LED_GREEN_PIN);
-        }
-        if(4==(led_cont%16)){
-            gpio_off(LED_RED_PORT,LED_RED_PIN);
-            gpio_on(LED_BLUE_PORT,LED_BLUE_PIN);
-            gpio_off(LED_GREEN_PORT,LED_GREEN_PIN);
-        }
-        if(8==(led_cont%16)){
-            gpio_off(LED_RED_PORT,LED_RED_PIN);
-            gpio_off(LED_BLUE_PORT,LED_BLUE_PIN);
-            gpio_on(LED_GREEN_PORT,LED_GREEN_PIN);
-        }
-        if(12==(led_cont%16)){
-            gpio_off(LED_RED_PORT,LED_RED_PIN);
-            gpio_off(LED_BLUE_PORT,LED_BLUE_PIN);
-            gpio_off(LED_GREEN_PORT,LED_GREEN_PIN);
-        }
-        delay_ms(200);
-        // bud_manage();
-        key_check();
-        lid_check();
-        get_charging();
-    }
-}
+//     gpio_on(DEAD_CASE_L_PORT,DEAD_CASE_L_PIN);//LDO 量产删除
+//     while(1)
+//     {
+//         led_cont++;
+//         lightning_en_cmd(ACC1_ID0_PORT,ACC1_ID0_PIN);
+//         lightning_en_cmd(ACC2_ID1_PORT,ACC2_ID1_PIN);
+//         if(0==(led_cont%16)){
+//             gpio_on(LED_RED_PORT,LED_RED_PIN);
+//             gpio_off(LED_BLUE_PORT,LED_BLUE_PIN);
+//             gpio_off(LED_GREEN_PORT,LED_GREEN_PIN);
+//         }
+//         if(4==(led_cont%16)){
+//             gpio_off(LED_RED_PORT,LED_RED_PIN);
+//             gpio_on(LED_BLUE_PORT,LED_BLUE_PIN);
+//             gpio_off(LED_GREEN_PORT,LED_GREEN_PIN);
+//         }
+//         if(8==(led_cont%16)){
+//             gpio_off(LED_RED_PORT,LED_RED_PIN);
+//             gpio_off(LED_BLUE_PORT,LED_BLUE_PIN);
+//             gpio_on(LED_GREEN_PORT,LED_GREEN_PIN);
+//         }
+//         if(12==(led_cont%16)){
+//             gpio_off(LED_RED_PORT,LED_RED_PIN);
+//             gpio_off(LED_BLUE_PORT,LED_BLUE_PIN);
+//             gpio_off(LED_GREEN_PORT,LED_GREEN_PIN);
+//         }
+//         delay_ms(200);
+//         // bud_manage();
+//         key_check();
+//         lid_check();
+//         get_charging();
+//     }
+// }

@@ -51,12 +51,19 @@ extern "C" {
 #define BUD_PRECHG_LEFT_PIN     GPIO_PIN_7
 #define CHG_PG_L_PORT           GPIOA
 #define CHG_PG_L_PIN            GPIO_PIN_8 //1    5V plug in, 0 out 
+// #define CHG_PG_L_PORT           GPIOA
+// #define CHG_PG_L_PIN            GPIO_PIN_5 //1    5V plug in, 0 out 
 
 //TODO 有冲突，避开
-#define BOOST_EN_LEFT_PORT      GPIOA
-#define BOOST_EN_LEFT_PIN       GPIO_PIN_9//FPF2495 High Enable
-#define BOOST_EN_RIGHT_PORT     GPIOA
-#define BOOST_EN_RIGHT_PIN      GPIO_PIN_10
+// #define BOOST_EN_LEFT_PORT      GPIOA
+// #define BOOST_EN_LEFT_PIN       GPIO_PIN_9//FPF2495 High Enable
+// #define BOOST_EN_RIGHT_PORT     GPIOA
+// #define BOOST_EN_RIGHT_PIN      GPIO_PIN_10
+
+#define BOOST_EN_LEFT_PORT      GPIOB
+#define BOOST_EN_LEFT_PIN       GPIO_PIN_1//FPF2495 High Enable
+#define BOOST_EN_RIGHT_PORT     GPIOB
+#define BOOST_EN_RIGHT_PIN      GPIO_PIN_2
 
 
 #define USB_MCU_N_PORT          GPIOA
@@ -88,8 +95,13 @@ extern "C" {
 // #define I2C_AUTH_SCL_PIN        GPIO_PIN_6
 // #define I2C_AUTH_SDA_PORT       GPIOB
 // #define I2C_AUTH_SDA_PIN        GPIO_PIN_7
-#define CHG_DISABLE_PORT        GPIOB
-#define CHG_DISABLE_PIN         GPIO_PIN_9//高电平使能充电，低电平不使能充电
+
+#define GP0_PORT                GPIOB//充电器反馈
+#define GP0_PIN                 GPIO_PIN_9
+
+// #define CHG_DISABLE_PORT        GPIOB
+// #define CHG_DISABLE_PIN         GPIO_PIN_9//高电平使能充电，低电平不使能充电
+
 
 
 // #define UART_MCU2BUD_LEFT_PORT  GPIOB
@@ -246,7 +258,7 @@ uint8_t get_key(void);
 uint8_t get_lid(void);
 void led_blink(void);
 void bat_charge_en(void);
-void bat_charge_dis(void);
+// void bat_charge_dis(void);
 uint8_t get_charging(void);
 void boost_en(void);
 void boost_dis(void);
@@ -269,6 +281,7 @@ void COM_GPIO_ENABLE(uint8_t is_on);
 
 
 uint8_t get_con_0v(void);
+uint8_t get_charger_gp0();
 
 #ifdef __cplusplus
 }

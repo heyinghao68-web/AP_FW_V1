@@ -113,7 +113,7 @@ void app_bud_init()
 {
     ldo_en();
     boost_en();
-    bat_charge_en();
+    // bat_charge_en();
     bud_boost_left_en();
     bud_boost_right_en();
     bud_prechg_left_en();

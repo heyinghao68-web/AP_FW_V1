@@ -4,7 +4,8 @@
 #define bud_str_load_len_base 3//cmd + load len
 #define bud_str_total_len_base 6//head1, head2,total len 2, seq,crc
 
-const uint8_t case_fw_versino[3]={1,8,7};
+// const uint8_t case_fw_versino[3]={1,8,7};
+const uint8_t case_fw_versino[3]={1,9,4};
 const uint8_t case_hw_versino[3]={0,0,1};
 uint8_t case_sn[CASE_SN_LEN] = {0x47, 0x4D, 0x56, 0x58, 0x4C, 0x32, 0x50, 0x38, 0x48, 0x38, 0x54, 0x54, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00};
 
@@ -72,6 +73,15 @@ uint8_t get_case_bat(void)
     return 50;
 }
 
+//GP0 0:没冲，宽方波：充中，高电平：充满 窄方波：故障（可以改）
+void get_charger_feedback_GP0()
+{
+    uint8_t chg_charging = gpio_read(CHG_CHARGING_L_PORT,CHG_CHARGING_L_PIN);
+
+}
+
+
+//0？/1放电/2充电中/3满
 uint8_t get_case_charge_status(void)
 {
     //[0: unknown, 1: discharging, 2: charging, 3: charged]
@@ -93,6 +103,25 @@ uint8_t get_case_charge_status(void)
 //        return 1;
 //    }
 //    return 2;//[0: unknown, 1: discharging, 2: charging, 3: charged]
+
+    uint8_t charger_state = 0;
+    //0:没电 1：充电 2：充满 3：故障
+    uint8_t dat = get_charger_gp0();
+    switch (dat)
+    {
+    case 0:
+        charger_state = 0;
+        break;
+    case 1:
+        charger_state = 2;
+        break;
+    case 2:
+        charger_state = 3;
+        break;
+    }
+    
+    charger_state = 2;//test
+    return charger_state;
 
 //------------------------
 //  CHG_CHARGING_L  CHG_PG_L    result
@@ -134,7 +163,9 @@ uint8_t get_case_charge_status(void)
 
 uint8_t get_bud_charge_status(uint8_t bud)
 {
-#if USE_NEW_BORAD==0
+// #if USE_NEW_BORAD
+//     return 1;
+// #else
     uint8_t bud_charge_status; //Bud charging state [0: not charging, 1: charging]
     if(BUD_ID_LFET == bud)
     {
@@ -145,7 +176,7 @@ uint8_t get_bud_charge_status(uint8_t bud)
         bud_charge_status =gpio_read(BOOST_EN_RIGHT_PORT,BOOST_EN_RIGHT_PIN);
     }
     return bud_charge_status;
-#endif
+// #endif
 }
 
 void bytes_copy(uint8_t *target,uint8_t *source,uint16_t len)
@@ -380,9 +411,9 @@ void budLR_cmd_tx(uint8_t bud,bud_cmd_t cmd)
             bud_str[bud].load_len= bud_str_load_len_base + 1;
             break;
         case cmd_54_bat:
-            bud_str[bud].load[0] = get_bat_percent();
-            bud_str[bud].load[1] = get_case_charge_status();
-            bud_str[bud].load[2] = get_bud_charge_status(bud);
+            bud_str[bud].load[0] = get_bat_percent();//仓电量
+            bud_str[bud].load[1] = get_case_charge_status();//仓充电状态
+            bud_str[bud].load[2] = get_bud_charge_status(bud);//给耳机的充电状态
             bud_str[bud].load_len= bud_str_load_len_base + 3;
             break;
         case cmd_56_case_lid:

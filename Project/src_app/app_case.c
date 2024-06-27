@@ -59,16 +59,25 @@ uint8_t is_case_open()
 
 
 
-
+//只在开关盖时候使用
 //如果通讯失败，发送一次resest
 void app_case_bud_check()
 {
+    // static uint8_t err_count = 0;
     if(bud_uart_LR_disconnect())
     {
-        set_boost(0);
-        delay_ms(50);
-        app_uart_buds_reset();
+        // if(err_count++ >10)
+        {
+            // err_count = 0;
+            set_boost(0);
+            delay_ms(50);
+            app_uart_buds_reset();
+        }
     }
+    // else
+    // {
+    //     err_count = 1;
+    // }
 }
 
 
@@ -101,21 +110,21 @@ void app_case_charge_handle()
     {
         if (case_obj.bat == BAT_FULL)
         {
-            set_chg_disable(0);
+            // set_chg_disable(0);
             // DEBUG_LOG("\n[full no charge]\n");
             _charge = 0;
         }
         else
         {
             // DEBUG_LOG("\n[charging]\n");
-            set_chg_disable(1);
+            // set_chg_disable(1);
             _charge = 1;
         }
     }
     else
     {
         // DEBUG_LOG("\n[no charge]\n");
-        set_chg_disable(0);
+        // set_chg_disable(0);
         _charge = 2;
     }
     _debug_charge(_charge);
@@ -194,15 +203,18 @@ void app_case_handle(app_event_t _event)
     case CASE_STATE_OPEN:
         if (_event.timer_500ms) // 500ms
         {
+#if 0
+            app_uart_lid_open();
+#else
             if (_send_count < 1)
             {
-                    app_uart_lid_open();
+                app_uart_lid_open();
             }
-            else if(_send_count < 50) //发update
+            else if (_send_count < 50) // 发update
             {
                 app_uart_update();
             }
-            else if (_send_count >= 50) //发ping和update
+            else if (_send_count >= 50) // 发ping和update
             {
                 if (_send_count_1++ > 9)
                 {
@@ -214,11 +226,12 @@ void app_case_handle(app_event_t _event)
                     app_uart_ping();
                 }
             }
-            if (_send_count > 59) //重复
+            if (_send_count > 59) // 重复
             {
                 _timer_1s = 50;
             }
             _send_count++;
+#endif
         }
         break;
 
@@ -299,7 +312,8 @@ void app_case_handle(app_event_t _event)
             _timer_1s ++;
         }
     }
-
+    set_boost_en(BUD_ID_LFET, 0);
+    set_boost_en(BUD_ID_RIGHT, 0);
 }
 //---------------------------------------
 

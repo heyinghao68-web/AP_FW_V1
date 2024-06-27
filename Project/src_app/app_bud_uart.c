@@ -153,6 +153,7 @@ const uint8_t lid_open_cmd_list[] = {
     cmd_52_wakeupble, 
     cmd_54_bat, 
     cmd_56_case_lid, 
+    // cmd_96_sn,
     };
 
 const uint8_t lid_close_cmd_list[] = {
@@ -287,7 +288,7 @@ void app_uart_cmd_set(uint8_t bud_id, uint8_t cmd_id)
     set_boost_en(bud_id, 1); //开启
     set_bud_en(bud_id, 1);
     set_boost(1);
-    bat_charge_en();//TODO 
+    // bat_charge_en();//TODO 
     ldo_en();
 
     DEBUG_LOG("[%s]", bud_id == BUD_ID_LFET ? "LFET" : "RIGHT");
@@ -518,12 +519,12 @@ void app_uart_pair()
 void app_uart_update()
 {
     DEBUG_LOG("[update]");
-    DEBUG_LOG_EN(0);
+    // DEBUG_LOG_EN(0);
     app_uart_send_cmds_LR(update_info_list);
 
     // app_uart_cmds_set_LR( UART_CMD_INFO);
     // app_uart_send_cmd_list_LR();
-    DEBUG_LOG_EN(1);
+    // DEBUG_LOG_EN(1);
 }
 
 void app_uart_update_bt()

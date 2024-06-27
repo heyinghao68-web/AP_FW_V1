@@ -116,10 +116,10 @@ void gpio_init(void)
 #endif
 
     //电池要等MCU初始化，打开MOS再开启
-    GPIO_InitStruct(&GPIO_InitStructure);
-    GPIO_InitStructure.Pin        = CHG_DISABLE_PIN;
-    GPIO_InitStructure.GPIO_Pull    = GPIO_Mode_Analog;
-    GPIO_InitPeripheral(CHG_DISABLE_PORT, &GPIO_InitStructure);
+    // GPIO_InitStruct(&GPIO_InitStructure);
+    // GPIO_InitStructure.Pin        = CHG_DISABLE_PIN;
+    // GPIO_InitStructure.GPIO_Pull    = GPIO_Mode_Analog;
+    // GPIO_InitPeripheral(CHG_DISABLE_PORT, &GPIO_InitStructure);
 
     GPIO_InitStruct(&GPIO_InitStructure);
     GPIO_InitStructure.Pin        = ACC1_ID0_PIN;
@@ -765,27 +765,40 @@ uint8_t get_con_0v(void)//0    plug in (拉低), 1 out（ldo上拉）
     return gpio_read(CON_DET_MCU_PORT,CON_DET_MCU_PIN)==0?1:0;
 }
 
-void bat_charge_en(void)
+
+//TODO
+uint8_t get_charger_gp0()
 {
-    GPIO_InitType GPIO_InitStructure;
+    //定时检测--
+    // gpio_read(GP0_PORT,GP0_PIN);
+    uint8_t ret = 0;
+    ret = 1;//0:没电 1：充电 2：充满 3：故障
+    return ret;
+}
+
+// void bat_charge_en(void)
+// {
+//     GPIO_InitType GPIO_InitStructure;
     
-    GPIO_InitStruct(&GPIO_InitStructure);
-    GPIO_InitStructure.Pin        = CHG_DISABLE_PIN;
-    GPIO_InitStructure.GPIO_Pull    = GPIO_No_Pull;
-    GPIO_InitStructure.GPIO_Mode  = GPIO_Mode_Out_PP;
-    GPIO_InitPeripheral(CHG_DISABLE_PORT, &GPIO_InitStructure);
-    gpio_on(CHG_DISABLE_PORT,CHG_DISABLE_PIN);
-}
+//     GPIO_InitStruct(&GPIO_InitStructure);
+//     GPIO_InitStructure.Pin        = CHG_DISABLE_PIN;
+//     GPIO_InitStructure.GPIO_Pull    = GPIO_No_Pull;
+//     GPIO_InitStructure.GPIO_Mode  = GPIO_Mode_Out_PP;
+//     GPIO_InitPeripheral(CHG_DISABLE_PORT, &GPIO_InitStructure);
+//     gpio_on(CHG_DISABLE_PORT,CHG_DISABLE_PIN);
+// }
 
-void bat_charge_dis(void)
-{
-    GPIO_InitType GPIO_InitStructure;
+// void bat_charge_dis(void)
+// {
+//     GPIO_InitType GPIO_InitStructure;
 
-    GPIO_InitStruct(&GPIO_InitStructure);
-    GPIO_InitStructure.Pin = CHG_DISABLE_PIN;
-    GPIO_InitStructure.GPIO_Mode = GPIO_Mode_Analog; // 外部有下拉电阻，默认下拉
-    GPIO_InitPeripheral(CHG_DISABLE_PORT, &GPIO_InitStructure);
-}
+//     GPIO_InitStruct(&GPIO_InitStructure);
+//     GPIO_InitStructure.Pin = CHG_DISABLE_PIN;
+//     GPIO_InitStructure.GPIO_Mode = GPIO_Mode_Analog; // 外部有下拉电阻，默认下拉
+//     GPIO_InitPeripheral(CHG_DISABLE_PORT, &GPIO_InitStructure);
+// }
+
+
 void ldo_en(void)
 {
     GPIO_InitType GPIO_InitStructure;
