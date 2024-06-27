@@ -35,6 +35,7 @@ extern "C" {
 #include "app_bud_uart.h"
 #include "app_case.h"
 #include "drver_budLR_uart.h"
+#include "app_case_sleep.h"
 
 #ifdef __cplusplus
 }

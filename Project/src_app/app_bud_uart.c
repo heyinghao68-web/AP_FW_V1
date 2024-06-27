@@ -150,9 +150,7 @@ const uint8_t lid_open_cmd_list[] = {
     cmd_64_case_ver, 
     cmd_54_bat, 
     cmd_56_case_lid, 
-    0,0,0,0,
     cmd_52_wakeupble, 
-    0,0,0,0,
     cmd_54_bat, 
     cmd_56_case_lid, 
     };
@@ -563,7 +561,7 @@ void app_uart_wakeup()
 {
     DEBUG_LOG("[app_uart_wakeup]\n");
     app_uart_send_cmds_LR(wakeup_cmd_list);
-    app_uart_send_one_cmd_LR(cmd_96_sn);
+    // app_uart_send_one_cmd_LR(cmd_96_sn);
 
     // app_uart_cmds_set_LR(UART_CMD_WAKEUP);
     // app_uart_send_cmd_list_LR();

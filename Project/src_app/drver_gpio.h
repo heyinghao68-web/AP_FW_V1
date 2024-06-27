@@ -26,11 +26,18 @@ extern "C" {
 #define ACC2_ID1_PORT           GPIOA
 #define ACC2_ID1_PIN            GPIO_PIN_2
 
-#if 1   ///PA9---tx、PA10---rx
-#define TRI_UART1_TX_PORT       GPIOA
-#define TRI_UART1_TX_PIN        GPIO_PIN_9
-#define TRI_UART1_RX_PORT       GPIOA
-#define TRI_UART1_RX_PIN        GPIO_PIN_10
+#if 1   
+
+#define TRI_UART1_TX_PORT       GPIOB
+#define TRI_UART1_TX_PIN        GPIO_PIN_10
+#define TRI_UART1_RX_PORT       GPIOB
+#define TRI_UART1_RX_PIN        GPIO_PIN_11
+
+///PA9---tx、PA10---rx
+// #define TRI_UART1_TX_PORT       GPIOA
+// #define TRI_UART1_TX_PIN        GPIO_PIN_9
+// #define TRI_UART1_RX_PORT       GPIOA
+// #define TRI_UART1_RX_PIN        GPIO_PIN_10
 #else
 #define TRI_UART1_TX_PORT       GPIOA
 #define TRI_UART1_TX_PIN        GPIO_PIN_4
@@ -83,10 +90,13 @@ extern "C" {
 // #define I2C_AUTH_SDA_PIN        GPIO_PIN_7
 #define CHG_DISABLE_PORT        GPIOB
 #define CHG_DISABLE_PIN         GPIO_PIN_9//高电平使能充电，低电平不使能充电
-#define UART_MCU2BUD_LEFT_PORT  GPIOB
-#define UART_MCU2BUD_LEFT_PIN   GPIO_PIN_10
-#define UART_BUD2MCU_LEFT_PORT  GPIOB
-#define UART_BUD2MCU_LEFT_PIN   GPIO_PIN_11
+
+
+// #define UART_MCU2BUD_LEFT_PORT  GPIOB
+// #define UART_MCU2BUD_LEFT_PIN   GPIO_PIN_10
+// #define UART_BUD2MCU_LEFT_PORT  GPIOB
+// #define UART_BUD2MCU_LEFT_PIN   GPIO_PIN_11
+
 #define CHG_CHARGING_L_PORT     GPIOB
 #define CHG_CHARGING_L_PIN      GPIO_PIN_12
 #define TEST_LED_GREEN_PORT     GPIOB

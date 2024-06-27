@@ -73,7 +73,7 @@ void gpio_init(void)
 #endif
     //串口IO
     GPIO_InitStruct(&GPIO_InitStructure);
-    GPIO_InitStructure.Pin        = TRI_UART1_TX_PIN;//串口TRI
+    GPIO_InitStructure.Pin        = TRI_UART1_TX_PIN;//串口TRI  debug
     GPIO_InitStructure.GPIO_Mode  = GPIO_Mode_Analog;
     GPIO_InitPeripheral(TRI_UART1_TX_PORT, &GPIO_InitStructure);
     
@@ -82,6 +82,18 @@ void gpio_init(void)
     GPIO_InitStructure.GPIO_Mode  = GPIO_Mode_Analog;
     GPIO_InitPeripheral(TRI_UART1_RX_PORT, &GPIO_InitStructure);
     
+
+#if USE_NEW_BORAD 
+    GPIO_InitStruct(&GPIO_InitStructure);
+    GPIO_InitStructure.Pin        = USART_budLR_TxPin;//串口 
+    GPIO_InitStructure.GPIO_Mode  = GPIO_Mode_Analog;
+    GPIO_InitPeripheral(USART_budLR_GPIO, &GPIO_InitStructure);
+    
+    GPIO_InitStruct(&GPIO_InitStructure);
+    GPIO_InitStructure.Pin        = USART_budLR_RxPin;//串口 
+    GPIO_InitStructure.GPIO_Mode  = GPIO_Mode_Analog;
+    GPIO_InitPeripheral(USART_budLR_GPIO, &GPIO_InitStructure);
+#else
     GPIO_InitStruct(&GPIO_InitStructure);
     GPIO_InitStructure.Pin        = UART_MCU2BUD_LEFT_PIN;//串口 LEFT
     GPIO_InitStructure.GPIO_Mode  = GPIO_Mode_Analog;
@@ -101,6 +113,7 @@ void gpio_init(void)
     GPIO_InitStructure.Pin        = UART_BUD2MCU_RIGHT_PIN;//串口RIGHT
     GPIO_InitStructure.GPIO_Mode  = GPIO_Mode_Analog;
     GPIO_InitPeripheral(UART_BUD2MCU_RIGHT_PORT, &GPIO_InitStructure);
+#endif
 
     //电池要等MCU初始化，打开MOS再开启
     GPIO_InitStruct(&GPIO_InitStructure);
@@ -258,6 +271,17 @@ void gpio_sleep(void)
     GPIO_InitStructure.GPIO_Mode  = GPIO_Mode_Analog;
     GPIO_InitPeripheral(TRI_UART1_RX_PORT, &GPIO_InitStructure);
     
+#if USE_NEW_BORAD
+    GPIO_InitStruct(&GPIO_InitStructure);
+    GPIO_InitStructure.Pin        = USART_budLR_TxPin;//串口 
+    GPIO_InitStructure.GPIO_Mode  = GPIO_Mode_Analog;
+    GPIO_InitPeripheral(USART_budLR_GPIO, &GPIO_InitStructure);
+    
+    GPIO_InitStruct(&GPIO_InitStructure);
+    GPIO_InitStructure.Pin        = USART_budLR_RxPin;//串口 
+    GPIO_InitStructure.GPIO_Mode  = GPIO_Mode_Analog;
+    GPIO_InitPeripheral(USART_budLR_GPIO, &GPIO_InitStructure);
+#else
     GPIO_InitStruct(&GPIO_InitStructure);
     GPIO_InitStructure.Pin        = UART_MCU2BUD_RIGHT_PIN;//串口
     GPIO_InitStructure.GPIO_Mode  = GPIO_Mode_Analog;
@@ -277,7 +301,7 @@ void gpio_sleep(void)
     GPIO_InitStructure.Pin        = UART_BUD2MCU_LEFT_PIN;//串口
     GPIO_InitStructure.GPIO_Mode  = GPIO_Mode_Analog;
     GPIO_InitPeripheral(UART_BUD2MCU_LEFT_PORT, &GPIO_InitStructure);
-    
+#endif
     GPIO_InitStruct(&GPIO_InitStructure);
     GPIO_InitStructure.Pin        = ACC1_ID0_PIN;
     GPIO_InitStructure.GPIO_Mode  = GPIO_Mode_Analog;

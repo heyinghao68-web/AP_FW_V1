@@ -3,8 +3,6 @@
 #include "app_includes.h"
 
 
-
-
 volatile uint16_t uart_budL_rx_counter = 0;
 uint8_t buffer_uart_budL_tx[UART_DEBUG_TX_BUFFER_ZIZE];// The size of the buffer is always a power of two
 uint8_t buffer_uart_budL_rx[UART_DEBUG_RX_BUFFER_ZIZE];// The size of the buffer is always a power of two
@@ -128,6 +126,9 @@ void uart_budL_rx_flush(void)
     app_fifo_flush(&fifo_uart_budL_rx);
 }
 
+
+#if USE_NEW_BORAD == 0
+
 /**
  * @brief  This function handles global interrupt request.
  */
@@ -141,6 +142,7 @@ void USART_budL_IRQHandler(void)
         app_fifo_put(&fifo_uart_budL_rx,rx_data);
     }
 }
+#endif
 
 void USART_budL_test(void)
 {
@@ -157,3 +159,4 @@ void USART_budL_test(void)
         }
     }
 }
+

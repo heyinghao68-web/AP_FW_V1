@@ -65,6 +65,8 @@ void app_case_bud_check()
 {
     if(bud_uart_LR_disconnect())
     {
+        set_boost(0);
+        delay_ms(50);
         app_uart_buds_reset();
     }
 }
@@ -133,6 +135,7 @@ void update_usb_power_state(uint8_t _is_chg_in)
 } 
 
 
+
 //--------------------------------------------
 void app_case_handle(app_event_t _event)
 {
@@ -140,6 +143,7 @@ void app_case_handle(app_event_t _event)
     static uint8_t _timer_500ms = 0;
 
     static uint8_t _send_count = 0;
+    static uint8_t _send_count_1 = 0;
     static uint8_t wake_up_count = 0;
 
 
@@ -148,6 +152,7 @@ void app_case_handle(app_event_t _event)
     if (_event.lid == LID_EVENT_OPEN)
     {
         _send_count = 0;
+        _send_count_1 = 0;
         _timer_1s = 0;
         _timer_500ms = 0;
         case_obj.state = CASE_STATE_OPEN;
@@ -160,6 +165,7 @@ void app_case_handle(app_event_t _event)
     else if (_event.lid == LID_EVENT_CLOSE)
     {
         _send_count = 0;
+        _send_count_1 = 0;
         _timer_1s = 0;
         _timer_500ms = 0;
         app_uart_update();
@@ -186,25 +192,21 @@ void app_case_handle(app_event_t _event)
         break;
 
     case CASE_STATE_OPEN:
-        // if(_event.main_timer)//250ms
-        if(_event.timer_500ms)//500ms
+        if (_event.timer_500ms) // 500ms
         {
-            if (_timer_1s <= 1)
+            if (_send_count < 1)
             {
-                if (_send_count++ < 2)
-                {
                     app_uart_lid_open();
-                }
             }
-            else if(_timer_1s < 25) //发update
+            else if(_send_count < 50) //发update
             {
                 app_uart_update();
             }
-            else if (_timer_1s >= 25) //发ping和update
+            else if (_send_count >= 50) //发ping和update
             {
-                if (_send_count++ > 9)
+                if (_send_count_1++ > 9)
                 {
-                    _send_count = 0;
+                    _send_count_1 = 0;
                     app_uart_update();
                 }
                 else
@@ -212,10 +214,11 @@ void app_case_handle(app_event_t _event)
                     app_uart_ping();
                 }
             }
-            if (_timer_1s > 100) //重复
+            if (_send_count > 59) //重复
             {
-                _timer_1s = 25;
+                _timer_1s = 50;
             }
+            _send_count++;
         }
         break;
 
@@ -231,15 +234,17 @@ void app_case_handle(app_event_t _event)
                 {
                     //发送ping数次，发送update
                     
-                    app_uart_wakeup();//发送特定指令
-                    
+                    if (wake_up_count==0)
+                    {
+                        app_uart_wakeup();//发送特定指令
+                    }
                     app_uart_ping();
                     if (wake_up_count++ > 5)
                     {
                         wake_up_count = 0;
                         app_uart_update();
 
-                        if (mode == POWER_MODE_TIMER_WAKEUP)
+                        // if (mode == POWER_MODE_TIMER_WAKEUP)
                         {
                             set_power_mode(POWER_MODE_SLEEP);
                             app_uart_buds_sleep();
@@ -251,36 +256,6 @@ void app_case_handle(app_event_t _event)
             }
             wake_up_count = 0;
         }
-
-
-        // if (_event.timer_500ms) // 500ms
-        // {
-        //     if (_timer_1s <= 1)
-        //     {
-        //         app_uart_lid_close();
-        //     }
-        //     else if (_timer_1s <= 15) 
-        //     {
-        //         app_uart_update();
-        //     }
-
-        //     if (_timer_1s > 15 && _timer_1s < 20)
-        //     {
-        //         app_uart_ping();
-        //     }
-
-        //     if (_timer_1s == 4)
-        //     {
-        //         // if (_timer_500ms == 0)
-        //         app_uart_update_bt(); // 发蓝牙更新
-        //     }
-
-        //     if (_timer_1s == 20)
-        //     {
-        //         set_power_mode(POWER_MODE_SLEEP);
-        //         app_uart_buds_sleep();
-        //     }
-        // }
 
         if (_event.timer_500ms) // 500ms
         {

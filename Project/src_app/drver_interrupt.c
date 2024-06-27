@@ -917,7 +917,7 @@ void IntInit(void)
     //IWDG_Init();
     KeyInputExtiInit(BUTTON_PORT,BUTTON_PIN);
     Lid_detect_ExtiInit(LID_DETECT_PORT, LID_DETECT_PIN);
-    // ChargePlugExtiInit(CHG_PG_L_PORT, CHG_PG_L_PIN);
+    // ChargePlugExtiInit(CHG_PG_L_PORT, CHG_PG_L_PIN);//test
     ConDetMcuExtiInit(CON_DET_MCU_PORT, CON_DET_MCU_PIN);
     BudDetectExtiInit();
     TIM2_Configuration();

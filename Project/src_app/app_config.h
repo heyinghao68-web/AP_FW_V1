@@ -3,8 +3,8 @@
 #define __APP_CONFIG_H__
 
 #define USE_48MHZ_SYSCLK 1//1：使用48Mhz 0:64Mhz
-#define KEEP_SEND_WHEN_ERR 0//1：就算发送失败，仍继续发送
-#define USE_LPUART 1//使用lpuasrt
+#define KEEP_SEND_WHEN_ERR 1//1：就算发送失败，仍继续发送
+#define USE_LPUART 0//使用lpuasrt
 
 #define DEBUG_NO_USE_BUD_DET 1 //禁止bud det部分，（硬件不稳定，影响调试）
 

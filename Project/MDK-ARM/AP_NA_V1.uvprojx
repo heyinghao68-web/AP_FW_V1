@@ -634,26 +634,6 @@
               <FilePath>..\src_app\app_bud_cmd.h</FilePath>
             </File>
             <File>
-              <FileName>app_cp_cmd.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>..\src_app\app_cp_cmd.c</FilePath>
-            </File>
-            <File>
-              <FileName>app_cp_cmd.h</FileName>
-              <FileType>5</FileType>
-              <FilePath>..\src_app\app_cp_cmd.h</FilePath>
-            </File>
-            <File>
-              <FileName>app_cp_cmd_dfu_case.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>..\src_app\app_cp_cmd_dfu_case.c</FilePath>
-            </File>
-            <File>
-              <FileName>app_cp_cmd_dfu_case.h</FileName>
-              <FileType>5</FileType>
-              <FilePath>..\src_app\app_cp_cmd_dfu_case.h</FilePath>
-            </File>
-            <File>
               <FileName>app_error.h</FileName>
               <FileType>5</FileType>
               <FilePath>..\src_app\app_error.h</FilePath>
@@ -782,6 +762,11 @@
               <FileName>drver_budLR_uart.c</FileName>
               <FileType>1</FileType>
               <FilePath>..\src_app\drver_budLR_uart.c</FilePath>
+            </File>
+            <File>
+              <FileName>app_case_sleep.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\src_app\app_case_sleep.c</FilePath>
             </File>
           </Files>
         </Group>

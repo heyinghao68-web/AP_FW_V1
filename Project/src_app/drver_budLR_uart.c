@@ -16,18 +16,18 @@ void uart_budLR_gpio_init()
     GPIO_InitStruct(&GPIO_InitStructure);
 
 
-    GPIO_InitStruct(&GPIO_InitStructure);
-    GPIO_InitStructure.Pin        = BUD_EN_LEFT_RIGHT_PIN;
-    GPIO_InitStructure.GPIO_Pull    = GPIO_Pull_Up;
-    GPIO_InitStructure.GPIO_Mode  = GPIO_Mode_Out_PP;
-    GPIO_InitPeripheral(BUD_EN_LEFT_RIGHT_PORT, &GPIO_InitStructure);
-    gpio_on(BUD_EN_LEFT_RIGHT_PORT, BUD_EN_LEFT_RIGHT_PIN);
+    // GPIO_InitStruct(&GPIO_InitStructure);
+    // GPIO_InitStructure.Pin        = BUD_EN_LEFT_RIGHT_PIN;
+    // GPIO_InitStructure.GPIO_Pull    = GPIO_Pull_Up;
+    // GPIO_InitStructure.GPIO_Mode  = GPIO_Mode_Out_PP;
+    // GPIO_InitPeripheral(BUD_EN_LEFT_RIGHT_PORT, &GPIO_InitStructure);
+    // gpio_on(BUD_EN_LEFT_RIGHT_PORT, BUD_EN_LEFT_RIGHT_PIN);
 
 
     /* Configure USARTy Tx as alternate function push-pull */
     GPIO_InitStructure.Pin            = USART_budLR_TxPin;
     GPIO_InitStructure.GPIO_Mode      = GPIO_Mode_AF_PP;
-    GPIO_InitStructure.GPIO_Pull      = GPIO_Pull_Up;   ///
+    //GPIO_InitStructure.GPIO_Pull      = GPIO_Pull_Up;   ///
     GPIO_InitStructure.GPIO_Alternate = USART_budLR_Tx_GPIO_AF;
     GPIO_InitPeripheral(USART_budLR_GPIO, &GPIO_InitStructure);
 
