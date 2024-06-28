@@ -201,6 +201,12 @@ void app_case_handle(app_event_t _event)
         break;
 
     case CASE_STATE_OPEN:
+        //------------------------------
+        // 开盖：
+        // 一次发送54/56/52/64
+        // 然后发送25秒的54/56
+        // 然发送9次5E一次54/56
+        //------------------------------
         if (_event.timer_500ms) // 500ms
         {
 #if 0
@@ -236,6 +242,13 @@ void app_case_handle(app_event_t _event)
         break;
 
     case CASE_STATE_CLOSE:
+        //------------------------------
+        // 发送64/96/54/56
+        // 后面是54/56
+        // 第4秒，发送52指令
+        // 后面是54和56
+        // 20秒后进入休眠，然后是休眠30秒
+        //------------------------------
 
         //定时唤醒 - 发送一包后，继续休眠
         {//
@@ -312,8 +325,7 @@ void app_case_handle(app_event_t _event)
             _timer_1s ++;
         }
     }
-    set_boost_en(BUD_ID_LFET, 0);
-    set_boost_en(BUD_ID_RIGHT, 0);
+
 }
 //---------------------------------------
 

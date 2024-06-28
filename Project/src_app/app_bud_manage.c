@@ -326,13 +326,24 @@ void bud_rx_cmd_handler(uint8_t bud,bud_cmd_t cmd)
                 bytes_copy(&(bud_info[bud][0]),&(bud_str[bud].rx_buffer[8]),bud_str[bud].rx_load_len -3);
             }
             bud_state[bud]=bud_state_54_case_bat;
-            
+
+ #if DEBUG_MASTER           
+            DEBUG_LOG("[master, L(%d),R(%d)]\n",
+            bud_info[BUD_ID_LFET][BUD_FLAG_B1_POS]&BUD_FLAG_B1_MASTER,
+            bud_info[BUD_ID_RIGHT][BUD_FLAG_B1_POS]&BUD_FLAG_B1_MASTER
+            );
+#endif
+
             if((bud_info[BUD_ID_LFET][BUD_FLAG_B1_POS]&BUD_FLAG_B1_MASTER)==(bud_info[BUD_ID_RIGHT][BUD_FLAG_B1_POS]&BUD_FLAG_B1_MASTER))
             {
-                bud_cmd_tx(BUD_ID_LFET,cmd_5A_set_role);
-                bud_flag_handler(BUD_ID_LFET);
-                bud_cmd_tx(BUD_ID_RIGHT,cmd_5A_set_role);
-                bud_flag_handler(BUD_ID_RIGHT);
+
+                bud_uart_tx_retry(BUD_ID_LFET, cmd_5A_set_role, 3); 
+                bud_uart_tx_retry(BUD_ID_RIGHT, cmd_5A_set_role, 3);
+
+                // bud_cmd_tx(BUD_ID_LFET,cmd_5A_set_role);
+                // bud_flag_handler(BUD_ID_LFET);
+                // bud_cmd_tx(BUD_ID_RIGHT,cmd_5A_set_role);
+                // bud_flag_handler(BUD_ID_RIGHT); //？？--BUD_ID_RIGHT没返回
             }
             break;
         case cmd_59:

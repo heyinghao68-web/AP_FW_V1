@@ -336,3 +336,69 @@ uint8_t is_lid_open()
 }
 
 
+//---------------------------
+//充满：高电平
+//充电：连续1/2次的高或低，
+//故障：连续高/低 超过3
+//无：连续低
+
+//开临时的timer检测
+
+typedef enum {
+    
+}charger_gp0_t;
+
+//在中断中检测高电平，
+void set_gp0_intr_handle()
+{
+    uint8_t state = 0;
+    static uint8_t hi_count = 0;
+    state = gpio_read(GP0_PORT, GP0_PIN);
+    if(state == 1)
+    {
+        hi_count++;
+    }
+    else
+    {
+        if(hi_count > 10)
+        {
+
+        }
+        hi_count = 0;
+    }
+}
+
+uint8_t get_gp0_state()
+{
+
+}
+
+void gp0_handle()
+{
+    static uint8_t data[20] = 0;
+    static uint8_t count = 0;
+
+    uint8_t state = get_gp0_state();
+    data[count] = state;
+    if (count++ > 19)
+        count = 0;
+
+
+}
+
+
+//---------------------------
+
+void factory_mode_handle()
+{
+    uint16_t rx_len;
+    uint8_t buffer[20];
+
+    rx_len = uart_debug_receive_timeout(buffer, sizeof(buffer), 0);
+    if(rx_len)
+    {
+        uart_debug_send(buffer,rx_len);
+    }
+}
+
+
