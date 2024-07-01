@@ -66,32 +66,32 @@ int main(void)
     //USB_XtallessIni(RCC_UCDR300M_SRC_OSC300M);
 #endif
     //if(USB_Config(SYSCLK_VALUE_48MHz) == SUCCESS)//USB must use 48MHz
-    {
+    // {
         //USB_Init();
         app_main();
-        while (bDeviceState != CONFIGURED)
-        {
-        }
+        // while (bDeviceState != CONFIGURED)
+        // {
+        // }
 
-        while (1)
-        {
-            if (PrevXferComplete)
-            {
-                if ((GPIOC->PID & GPIO_PIN_7) == 0)
-                {
-                    key_buffer[2] = 0x04;
-                    if (key_buffer[2] != 0)
-                    {
-                        PrevXferComplete = 0;
-                        Ep1DataPtr       = key_buffer;
-                        USB_SilWrite(EP1_IN, Ep1DataPtr, 8);
-                        Ep1DataPtr    = EpInDataPtrTmp;
-                        key_buffer[2] = 0;
-                    }
-                }
-            }
-        }
-    }
+        // while (1)
+        // {
+        //     if (PrevXferComplete)
+        //     {
+        //         if ((GPIOC->PID & GPIO_PIN_7) == 0)
+        //         {
+        //             key_buffer[2] = 0x04;
+        //             if (key_buffer[2] != 0)
+        //             {
+        //                 PrevXferComplete = 0;
+        //                 Ep1DataPtr       = key_buffer;
+        //                 USB_SilWrite(EP1_IN, Ep1DataPtr, 8);
+        //                 Ep1DataPtr    = EpInDataPtrTmp;
+        //                 key_buffer[2] = 0;
+        //             }
+        //         }
+        //     }
+        // }
+    // }
     
     while(1);
 }

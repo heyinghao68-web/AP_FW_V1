@@ -61,15 +61,15 @@ void set_bud_en(uint8_t bud_id, uint8_t on_off)
         set_gpio(BUD_EN_RIGHT_PORT, BUD_EN_RIGHT_PIN, on_off);
 }
 
-uint8_t get_det(uint8_t bud_id)
-{
-    uint8_t ret = -1;
-    if (bud_id == BUD_ID_LFET)
-        ret = GPIO_ReadInputDataBit(BUD_DET_RET_LEFT_PORT, BUD_DET_RET_LEFT_PIN);
-    else
-        ret = GPIO_ReadInputDataBit(BUD_DET_RET_RIGHT_PORT, BUD_DET_RET_RIGHT_PIN);
-    return ret;
-}
+// uint8_t get_det(uint8_t bud_id)
+// {
+//     uint8_t ret = -1;
+//     if (bud_id == BUD_ID_LFET)
+//         ret = GPIO_ReadInputDataBit(BUD_DET_RET_LEFT_PORT, BUD_DET_RET_LEFT_PIN);
+//     else
+//         ret = GPIO_ReadInputDataBit(BUD_DET_RET_RIGHT_PORT, BUD_DET_RET_RIGHT_PIN);
+//     return ret;
+// }
 
 void set_ldo(uint8_t on_off)
 {
@@ -85,7 +85,7 @@ void set_ldo(uint8_t on_off)
 
 
 //---------------------------------------
-#define BASE_TIME_1S 4
+#define BASE_TIME_1S 20//20-50ms 4-250ms
 #define KEY_SHORT_TIME 3//250*4 1秒
 
 // #define KEY_5S_LONG_TIME 20//250*4*5 5秒
@@ -113,13 +113,13 @@ key_t key;
 
 void key_int_handle()
 {
-    DEBUG_LOG("[key int:%d]", event.intr.key);
     // //平时 -- 检测
 
     //中断 
     switch (event.intr.key)
     {
     case KEY_INT_EVENT_PRESS:
+        DEBUG_LOG("\n\n--------------------\n[intr- key press]\n--------------------\n");
         delay_10us(10);
         if(is_key_press())
         {
@@ -127,6 +127,7 @@ void key_int_handle()
         }
         break;
     case KEY_INT_EVENT_RELEASE:
+        DEBUG_LOG("\n\n--------------------\n[intr- key release]\n--------------------\n");
         delay_10us(10);
         if(is_key_press() == 0)
         {
@@ -183,7 +184,7 @@ void key_handle()
 //---------------------------------------
 void lid_int_handle()
 {
-    DEBUG_LOG("[lid int:%d]", event.intr.lid);
+    // DEBUG_LOG("[lid int:%d]", event.intr.lid);
     // //平时 -- 检测
 
 
@@ -214,7 +215,7 @@ void lid_int_handle()
 
 void chg_int_handle()
 {
-    DEBUG_LOG("[chg int:%d]", event.intr.lid);
+    // DEBUG_LOG("[chg int:%d]", event.intr.lid);
     // //平时 -- 检测
 
 
@@ -245,7 +246,7 @@ void chg_int_handle()
 
 void con_int_handle()
 {
-    DEBUG_LOG("[con int:%d]", event.intr.lid);
+    // DEBUG_LOG("[con int:%d]", event.intr.lid);
     // //平时 -- 检测
 
 
@@ -336,6 +337,7 @@ uint8_t is_lid_open()
 }
 
 
+
 //---------------------------
 //充满：高电平
 //充电：连续1/2次的高或低，
@@ -344,50 +346,10 @@ uint8_t is_lid_open()
 
 //开临时的timer检测
 
-typedef enum {
-    
-}charger_gp0_t;
-
-//在中断中检测高电平，
-void set_gp0_intr_handle()
-{
-    uint8_t state = 0;
-    static uint8_t hi_count = 0;
-    state = gpio_read(GP0_PORT, GP0_PIN);
-    if(state == 1)
-    {
-        hi_count++;
-    }
-    else
-    {
-        if(hi_count > 10)
-        {
-
-        }
-        hi_count = 0;
-    }
-}
-
-uint8_t get_gp0_state()
-{
-
-}
-
-void gp0_handle()
-{
-    static uint8_t data[20] = 0;
-    static uint8_t count = 0;
-
-    uint8_t state = get_gp0_state();
-    data[count] = state;
-    if (count++ > 19)
-        count = 0;
 
 
-}
 
 
-//---------------------------
 
 void factory_mode_handle()
 {
@@ -400,5 +362,7 @@ void factory_mode_handle()
         uart_debug_send(buffer,rx_len);
     }
 }
+
+
 
 

@@ -574,11 +574,6 @@
               <FilePath>..\..\Nationstech.N32L40x_Library\firmware\n32l40x_usbfs_driver\src\usb_core.c</FilePath>
             </File>
             <File>
-              <FileName>usb_init.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>..\..\Nationstech.N32L40x_Library\firmware\n32l40x_usbfs_driver\src\usb_init.c</FilePath>
-            </File>
-            <File>
               <FileName>usb_int.c</FileName>
               <FileType>1</FileType>
               <FilePath>..\..\Nationstech.N32L40x_Library\firmware\n32l40x_usbfs_driver\src\usb_int.c</FilePath>
@@ -662,6 +657,11 @@
               <FileName>drver_debug_uart.h</FileName>
               <FileType>5</FileType>
               <FilePath>..\src_app\drver_debug_uart.h</FilePath>
+            </File>
+            <File>
+              <FileName>usb_init.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\..\Nationstech.N32L40x_Library\firmware\n32l40x_usbfs_driver\src\usb_init.c</FilePath>
             </File>
             <File>
               <FileName>drver_delay.c</FileName>

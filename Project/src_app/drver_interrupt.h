@@ -34,9 +34,9 @@ extern "C" {
 #define LID_DETECT_PIN_SOURCE  GPIO_PIN_SOURCE15
 #define LID_DETECT_IRQn        EXTI15_10_IRQn
 
-#define CHG_PG_EXTI_LINE        EXTI_LINE8
+#define CHG_PG_EXTI_LINE        EXTI_LINE5
 #define CHG_PG_PROT_SOURCE      GPIOA_PORT_SOURCE
-#define CHG_PG_PIN_SOURCE       GPIO_PIN_SOURCE8
+#define CHG_PG_PIN_SOURCE       GPIO_PIN_SOURCE5
 #define CHG_PG_IRQn             EXTI9_5_IRQn
 
 #define BUDL_DET_EXTI_LINE      EXTI_LINE0
@@ -66,11 +66,12 @@ void int_test(void);
 void RTC_init_1(uint32_t _time);
 
 
-void budl_detect_exti_Enable(FunctionalState cmd);
-void budr_detect_exti_Enable(FunctionalState cmd);
-void bud_detect_exti_Enable(uint8_t bud_id, FunctionalState cmd);
+// void budl_detect_exti_Enable(FunctionalState cmd);
+// void budr_detect_exti_Enable(FunctionalState cmd);
+// void bud_detect_exti_Enable(uint8_t bud_id, FunctionalState cmd);
 void buds_detect_timer_enable(void);
 void buds_detect_timer_diable(void);
+uint8_t is_lid_event();
 
 #ifdef __cplusplus
 }

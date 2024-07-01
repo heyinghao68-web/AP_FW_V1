@@ -159,36 +159,36 @@ void USART_budLR_APBxClkCmd_IRQHandler(void)
     }
 }
 
-void USART_budLR_test(void)
-{    
-    uint16_t rx_len;
-    uint8_t buffer[20];
-    uint8_t i = 0;
+// void USART_budLR_test(void)
+// {    
+//     uint16_t rx_len;
+//     uint8_t buffer[20];
+//     uint8_t i = 0;
 
-    uart_budLR_send("USART_budLR_test\n", strlen((char *)"USART_budLR_test\n")-1);
-    while(1)
-    {
-        rx_len = uart_budLR_receive_timeout(buffer, sizeof(buffer), 500);
-        if(rx_len)
-        {
-            //uart_debug_send(buffer,rx_len);
-#if 1
-            //if((cmd_59 == cmd) || (cmd_5B == cmd))
-            {
-                //uint8_t i = 0;
-                printf("\nbudLR: rx_buff: ");
-                for(i=0; i< buffer[3]; i++)
-                    printf("%02x ", buffer[i]);
-                printf("\n");
-            }
-#endif
+//     uart_budLR_send("USART_budLR_test\n", strlen((char *)"USART_budLR_test\n")-1);
+//     while(1)
+//     {
+//         rx_len = uart_budLR_receive_timeout(buffer, sizeof(buffer), 500);
+//         if(rx_len)
+//         {
+//             //uart_debug_send(buffer,rx_len);
+// #if 1
+//             //if((cmd_59 == cmd) || (cmd_5B == cmd))
+//             {
+//                 //uint8_t i = 0;
+//                 printf("\nbudLR: rx_buff: ");
+//                 for(i=0; i< buffer[3]; i++)
+//                     printf("%02x ", buffer[i]);
+//                 printf("\n");
+//             }
+// #endif
 
-        }
-        printf("debug.\n");
-        delay_ms(500);
-        bud_cmd_tx(BUD_ID_LFET, cmd_5E_ping);
-    }
-}
+//         }
+//         printf("debug.\n");
+//         delay_ms(500);
+//         bud_cmd_tx(BUD_ID_LFET, cmd_5E_ping);
+//     }
+// }
 
 
 

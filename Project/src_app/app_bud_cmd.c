@@ -72,16 +72,6 @@ uint8_t get_case_bat(void)
 {
     return 50;
 }
-
-//GP0 0:没冲，宽方波：充中，高电平：充满 窄方波：故障（可以改）
-void get_charger_feedback_GP0()
-{
-    uint8_t chg_charging = gpio_read(CHG_CHARGING_L_PORT,CHG_CHARGING_L_PIN);
-
-}
-
-
-//0？/1放电/2充电中/3满
 uint8_t get_case_charge_status(void)
 {
     //[0: unknown, 1: discharging, 2: charging, 3: charged]
@@ -104,61 +94,71 @@ uint8_t get_case_charge_status(void)
 //    }
 //    return 2;//[0: unknown, 1: discharging, 2: charging, 3: charged]
 
+    enum
+    {
+        _CHARGE_UNKNOWN = 0,
+        _CHARGE_DISCHARGING = 1,
+        _CHARGE_CHARGING = 2,
+        _CHARGE_FULL = 3,
+    };
+    // 0？/1放电/2充电中/3满
+
     uint8_t charger_state = 0;
     //0:没电 1：充电 2：充满 3：故障
-    uint8_t dat = get_charger_gp0();
-    switch (dat)
+    charger_t state = get_charger_state();
+
+    switch (state)
     {
-    case 0:
-        charger_state = 0;
+    case CHARGE_IDLE:
+        charger_state = _CHARGE_DISCHARGING;
         break;
-    case 1:
-        charger_state = 2;
+    case CHARGE_CHARGING:
+        charger_state = _CHARGE_CHARGING;
         break;
-    case 2:
-        charger_state = 3;
+    case CHARGE_FULL:
+        charger_state = _CHARGE_FULL;
         break;
     }
     
     charger_state = 2;//test
     return charger_state;
 
-//------------------------
-//  CHG_CHARGING_L  CHG_PG_L    result
-//  0               1           充电
-//  1               1           充满
-//  0               0           没电
-//------------------------
-    uint8_t chg_charging = gpio_read(CHG_CHARGING_L_PORT,CHG_CHARGING_L_PIN);
-    uint8_t chg_pg_l = gpio_read(CHG_PG_L_PORT,CHG_PG_L_PIN);
-    uint8_t state = 0;
-    // static uint8_t state_old = 0;
+// //------------------------
+// //  CHG_CHARGING_L  CHG_PG_L    result
+// //  0               1           充电
+// //  1               1           充满
+// //  0               0           没电
+// //------------------------
+//     uint8_t chg_charging = gpio_read(CHG_CHARGING_L_PORT,CHG_CHARGING_L_PIN);
+//     uint8_t chg_pg_l = gpio_read(CHG_PG_L_PORT,CHG_PG_L_PIN);
+//     uint8_t state = 0;
+//     // static uint8_t state_old = 0;
     
-    if(chg_pg_l == 1)
-    {
-        // bat_level_t bat_level = get_case_bat_level();
+//     if(chg_pg_l == 1)
+//     {
+//         // bat_level_t bat_level = get_case_bat_level();
 
-        if(chg_charging == 1)
-        {
-            state = 3;//充满
-        }
-        else
-        {
-            state = 2;//充电
-        }
-    }
-    else
-    {
-            state = 1;//断开
-    }
-    // if(state_old != state)
-    // {
-    //     state_old = state;
-    //     if()
-    //         event.charge = CHARGE_EVENT_FULL;
+//         if(chg_charging == 1)
+//         {
+//             state = 3;//充满
+//         }
+//         else
+//         {
+//             state = 2;//充电
+//         }
+//     }
+//     else
+//     {
+//             state = 1;//断开
+//     }
+//     // if(state_old != state)
+//     // {
+//     //     state_old = state;
+//     //     if()
+//     //         event.charge = CHARGE_EVENT_FULL;
         
-    // }
-    return state;
+//     // }
+//     return state;
 }
 
 uint8_t get_bud_charge_status(uint8_t bud)
@@ -224,9 +224,9 @@ void bud_cmd_tx_retry(uint8_t bud)
 #endif 
     }
 #else
-    uart_debug_send((uint8_t *)&(bud_str[bud].head1),(bud_str[bud].total_len) - 1);
-    uart_debug_send((uint8_t *)&bud_str[bud].crc,1);
-    uart_debug_send(&bud,1);
+    // uart_debug_send((uint8_t *)&(bud_str[bud].head1),(bud_str[bud].total_len) - 1);
+    // uart_debug_send((uint8_t *)&bud_str[bud].crc,1);
+    // uart_debug_send(&bud,1);
 
 #endif
 }
@@ -279,6 +279,7 @@ void bud_cmd_tx(uint8_t bud,bud_cmd_t cmd)
             bud_str[bud].load[1] = get_case_charge_status();
             bud_str[bud].load[2] = get_bud_charge_status(bud);
             bud_str[bud].load_len= bud_str_load_len_base + 3;
+
             break;
         case cmd_56_case_lid:
             bud_str[bud].load[0] = get_lid();
@@ -371,9 +372,9 @@ void bud_cmd_tx(uint8_t bud,bud_cmd_t cmd)
 #endif
     }
 #else
-    uart_debug_send((uint8_t *)&(bud_str[bud].head1),(bud_str[bud].total_len) - 1);
-    uart_debug_send((uint8_t *)&bud_str[bud].crc,1);
-    uart_debug_send(&bud,1);
+    // uart_debug_send((uint8_t *)&(bud_str[bud].head1),(bud_str[bud].total_len) - 1);
+    // uart_debug_send((uint8_t *)&bud_str[bud].crc,1);
+    // uart_debug_send(&bud,1);
 
 #endif
 
@@ -415,6 +416,13 @@ void budLR_cmd_tx(uint8_t bud,bud_cmd_t cmd)
             bud_str[bud].load[1] = get_case_charge_status();//仓充电状态
             bud_str[bud].load[2] = get_bud_charge_status(bud);//给耳机的充电状态
             bud_str[bud].load_len= bud_str_load_len_base + 3;
+
+#if DEBUG_54_CMD
+            DEBUG_LOG("[54- %s bat:%d, case:%d, bud:%d]\n", 
+            bud == BUD_ID_LFET ? "LFET" : "RIGHT",
+            bud_str[bud].load[0], bud_str[bud].load[1], bud_str[bud].load[2]);
+#endif
+
             break;
         case cmd_56_case_lid:
             bud_str[bud].load[0] = get_lid(); ///1---开，0---关
@@ -501,9 +509,9 @@ void budLR_cmd_tx(uint8_t bud,bud_cmd_t cmd)
 #endif
     }
 #else
-    uart_debug_send((uint8_t *)&(bud_str[bud].head1),(bud_str[bud].total_len) - 1);
-    uart_debug_send((uint8_t *)&bud_str[bud].crc,1);
-    uart_debug_send(&bud,1);
+    // uart_debug_send((uint8_t *)&(bud_str[bud].head1),(bud_str[bud].total_len) - 1);
+    // uart_debug_send((uint8_t *)&bud_str[bud].crc,1);
+    // uart_debug_send(&bud,1);
 
 #endif
 
@@ -612,10 +620,10 @@ uint8_t bud_cmd_rx(uint8_t bud)
 #endif
             }
 #else
-                    uint8_t bud_rx;
-                    uart_debug_send(p_bud_str->rx_buffer,p_bud_str->rx_total_len);//for debug,测试接收成功
-                    bud_rx = bud|0x10;
-                    uart_debug_send(&bud_rx,1);
+                    // uint8_t bud_rx;
+                    // uart_debug_send(p_bud_str->rx_buffer,p_bud_str->rx_total_len);//for debug,测试接收成功
+                    // bud_rx = bud|0x10;
+                    // uart_debug_send(&bud_rx,1);
 
 #endif
                     //--------------------------------------
@@ -649,7 +657,7 @@ uint8_t budLR_cmd_rx(uint8_t bud)
             //每次固定接收6(BUD_RX_HEAD_BUFFER_LEN)字节，FF BC必须在此长度字节以内，如果FF BC被分割开，会接收失败
             //连续同时串口收发，会丢数据，需避免同时收发，未来考虑是否增加DMA，加快收发效率
             //rx_len = uart_bud_receive_timeout(bud,&(p_bud_str->rx_buffer[p_bud_str->rx_buffer_counter]),BUD_RX_HEAD_BUFFER_LEN,200);
-            rx_len = uart_budLR_receive_timeout(&(p_bud_str->rx_buffer[p_bud_str->rx_buffer_counter]), BUD_RX_HEAD_BUFFER_LEN, 20);
+            rx_len = uart_budLR_receive_timeout(&(p_bud_str->rx_buffer[p_bud_str->rx_buffer_counter]), BUD_RX_HEAD_BUFFER_LEN, 10);
             p_bud_str->rx_buffer_counter += rx_len;
             if(p_bud_str->rx_buffer_counter>=2)
             {
@@ -683,7 +691,7 @@ uint8_t budLR_cmd_rx(uint8_t bud)
             if(p_bud_str->rx_total_len > p_bud_str->rx_buffer_counter)
             {
                 //rx_len = uart_bud_receive_timeout(bud,&(p_bud_str->rx_buffer[p_bud_str->rx_buffer_counter]),p_bud_str->rx_total_len-p_bud_str->rx_buffer_counter,100);
-                rx_len = uart_budLR_receive_timeout(&(p_bud_str->rx_buffer[p_bud_str->rx_buffer_counter]), p_bud_str->rx_total_len-p_bud_str->rx_buffer_counter, 20);
+                rx_len = uart_budLR_receive_timeout(&(p_bud_str->rx_buffer[p_bud_str->rx_buffer_counter]), p_bud_str->rx_total_len-p_bud_str->rx_buffer_counter, 10);
                 p_bud_str->rx_buffer_counter += rx_len;
             }
             if(p_bud_str->rx_buffer_counter >= p_bud_str->rx_total_len)
@@ -715,10 +723,10 @@ uint8_t budLR_cmd_rx(uint8_t bud)
 #endif
                     }
 #else
-                    uint8_t bud_rx;
-                    uart_debug_send(p_bud_str->rx_buffer, p_bud_str->rx_total_len); // for debug,测试接收成功
-                    bud_rx = bud | 0x10;
-                    uart_debug_send(&bud_rx, 1);
+//                    uint8_t bud_rx;
+//                    uart_debug_send(p_bud_str->rx_buffer, p_bud_str->rx_total_len); // for debug,测试接收成功
+//                    bud_rx = bud | 0x10;
+//                    uart_debug_send(&bud_rx, 1);
 
 #endif
                     //--------------------------------------
@@ -905,6 +913,7 @@ void send_lid_open_event_to_buds(void)
     delay_ms(10);
 }
 
+#if 0
 void bud_cmd_test(void)
 {
     uint8_t test_str[]={0xFF, 0xBC, 0x00, 0x09, 0x02, 0x5E, 0x00, 0x03 ,0xB6 };
@@ -1078,3 +1087,5 @@ void bud_cmd_test(void)
         delay_ms(250);
     }
 }
+
+#endif

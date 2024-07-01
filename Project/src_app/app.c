@@ -4,18 +4,6 @@
 
 
 
-void factory_mode_handle()
-{
-    uint16_t rx_len;
-    uint8_t buffer[20];
-
-    rx_len = uart_debug_receive_timeout(buffer, sizeof(buffer), 0);
-    if(rx_len)
-    {
-        uart_debug_send(buffer,rx_len);
-    }
-}
-
 //------------------------------------------
 
 void app_event_handle()
@@ -91,7 +79,7 @@ void app_event_handle()
     }
 
     //-----------------------
-    // det
+    // det 耳机在盒中断
     //-----------------------
     if (event.intr.det[BUD_ID_LFET])
     {
@@ -116,13 +104,13 @@ void app_event_handle()
             gpio_on(BOOST_EN_PORT, BOOST_EN_PIN);
             lightning_en_cmd(ACC1_ID0_PORT, ACC1_ID0_PIN);
             lightning_en_cmd(ACC2_ID1_PORT, ACC2_ID1_PIN);
-            app_case_charge_handle(); //
+            // app_case_charge_handle(); //
             printf("[chg event in]\n");
         }
         // 一个有效
         else if (event.chg == CHG_EVENT_OUT || event.con == CON_EVENT_OUT)
         {
-            app_case_charge_handle();
+            // app_case_charge_handle();
             printf("[chg event out]\n");
         }
         update_usb_power_state(event.chg == CHG_EVENT_IN); // 尾插状态
@@ -131,7 +119,7 @@ void app_event_handle()
     }
 
     //-----------------------
-    // 250ms -- 500ms
+    // 50ms-  500ms
     //-----------------------
     if (event.main_timer)
     {
@@ -143,6 +131,8 @@ void app_event_handle()
         app_case_handle(event);
         led_state_handle(event);
 
+        _debug_charger_gp0();
+
         event.main_timer = 0;
         event.timer_500ms = 0;
     }
@@ -152,14 +142,15 @@ void app_event_handle()
     //-----------------------
     if (event.timer_1s)
     {
+        charger_check_once();//开启一次充电器状态检测
         // app_bud_charge_handle();  // 耳机充电
-        app_case_charge_handle(); // 仓充电
+        // app_case_charge_handle(); // 仓充电
         lightning_handle_1s();    // 间隔 发送
         event.timer_1s = 0;
     }
 
     //-----------------------
-    //
+    // 耳机在盒事件
     //-----------------------
     if (event.bud)
     {

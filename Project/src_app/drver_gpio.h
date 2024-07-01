@@ -49,10 +49,10 @@ extern "C" {
 #define BUD_PRECHG_RIGHT_PIN    GPIO_PIN_6
 #define BUD_PRECHG_LEFT_PORT    GPIOA
 #define BUD_PRECHG_LEFT_PIN     GPIO_PIN_7
-#define CHG_PG_L_PORT           GPIOA
-#define CHG_PG_L_PIN            GPIO_PIN_8 //1    5V plug in, 0 out 
 // #define CHG_PG_L_PORT           GPIOA
-// #define CHG_PG_L_PIN            GPIO_PIN_5 //1    5V plug in, 0 out 
+// #define CHG_PG_L_PIN            GPIO_PIN_8 //1    5V plug in, 0 out 
+#define CHG_PG_L_PORT           GPIOA
+#define CHG_PG_L_PIN            GPIO_PIN_5 //1    5V plug in, 0 out 
 
 //TODO 有冲突，避开
 // #define BOOST_EN_LEFT_PORT      GPIOA
@@ -84,13 +84,21 @@ extern "C" {
 #define BUD_DET_RET_RIGHT_PIN   GPIO_PIN_1
 #define BUD_EN_LEFT_PORT        GPIOB
 #define BUD_EN_LEFT_PIN         GPIO_PIN_2
+
 #define CON_DET_MCU_PORT        GPIOB
 #define CON_DET_MCU_PIN         GPIO_PIN_3   ///PB3
 
-#define UART_MCU2BUD_RIGHT_PORT GPIOB
-#define UART_MCU2BUD_RIGHT_PIN  GPIO_PIN_4
-#define UART_BUD2MCU_RIGHT_PORT GPIOB
-#define UART_BUD2MCU_RIGHT_PIN  GPIO_PIN_5
+// #define UART_MCU2BUD_RIGHT_PORT GPIOB
+// #define UART_MCU2BUD_RIGHT_PIN  GPIO_PIN_4
+// #define UART_BUD2MCU_RIGHT_PORT GPIOB
+// #define UART_BUD2MCU_RIGHT_PIN  GPIO_PIN_5
+
+#define FAULT_L_OUT_PORT GPIOB //耳机出错
+#define FAULT_L_OUT_PIN  GPIO_PIN_4
+#define FAULT_R_OUT_PORT GPIOB //耳机出错
+#define FAULT_R_OUT_PIN  GPIO_PIN_5
+
+
 // #define I2C_AUTH_SCL_PORT       GPIOB
 // #define I2C_AUTH_SCL_PIN        GPIO_PIN_6
 // #define I2C_AUTH_SDA_PORT       GPIOB
@@ -111,8 +119,8 @@ extern "C" {
 
 #define CHG_CHARGING_L_PORT     GPIOB
 #define CHG_CHARGING_L_PIN      GPIO_PIN_12
-#define TEST_LED_GREEN_PORT     GPIOB
-#define TEST_LED_GREEN_PIN      GPIO_PIN_13
+// #define TEST_LED_GREEN_PORT     GPIOB
+// #define TEST_LED_GREEN_PIN      GPIO_PIN_13
 #define LED_GREEN_PORT          GPIOB
 #define LED_GREEN_PIN           GPIO_PIN_13 ///PB13
 #define LED_BLUE_PORT           GPIOB

@@ -54,7 +54,7 @@ void case_sleep(void)
     //开启有唤醒中断
     KeyInputExtiInit(BUTTON_PORT,BUTTON_PIN);
     Lid_detect_ExtiInit(LID_DETECT_PORT, LID_DETECT_PIN);
-    // ChargePlugExtiInit(CHG_PG_L_PORT, CHG_PG_L_PIN);//test
+    ChargePlugExtiInit(CHG_PG_L_PORT, CHG_PG_L_PIN);//test
     ConDetMcuExtiInit(CON_DET_MCU_PORT, CON_DET_MCU_PIN);
 
 //----------------------------
@@ -134,6 +134,13 @@ void case_sleep(void)
     bud_uart_left_en();
     bud_uart_right_en();
 
+    //设置GP0
+    GPIO_InitType GPIO_InitStructure;
+    GPIO_InitStruct(&GPIO_InitStructure);
+    GPIO_InitStructure.Pin        = GP0_PIN;
+    GPIO_InitStructure.GPIO_Mode  = GPIO_Mode_Input;
+    GPIO_InitPeripheral(GP0_PORT, &GPIO_InitStructure);
+    
     set_ldo(0);
     set_boost(0);
     set_boost_en(BUD_ID_LFET, 0);
@@ -141,11 +148,11 @@ void case_sleep(void)
     set_prechg(BUD_ID_LFET, 0);
     set_prechg(BUD_ID_RIGHT, 0);
 
-    BudDetectExtiInit();
+    // BudDetectExtiInit();
 
     adc_init();
 
-    TIM6_Configuration();
+    // TIM6_Configuration();
     TIM7_Configuration();
     TIM2_Configuration();
 }
@@ -162,6 +169,13 @@ void app_sleep_mode_handle()
         // sleep_count = 0;
         break;
     case POWER_MODE_SLEEP:
+        if (is_usb_power_supply() == 1 || is_case_charging() == 1) // 无线充电或有线插入
+        {
+            set_power_mode(POWER_MODE_NORAL);
+            break;
+        }
+
+        app_uart_buds_sleep();
 
         //--------------------------
         //  休眠
@@ -179,7 +193,7 @@ void app_sleep_mode_handle()
                 DEBUG_LOG("\n[key --wakeup]\n");
                 set_power_mode(POWER_MODE_NORAL);
             }
-        }           
+        }
         break;
     }
     _debug_power_mode(mode);

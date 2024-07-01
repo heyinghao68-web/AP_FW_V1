@@ -40,6 +40,9 @@ uint8_t bud_uart_tx_retry(uint8_t bud_id, bud_cmd_t cmd, uint8_t try)
 {
 #if USE_NEW_BORAD
     uint8_t ret = 0;//0--OK
+
+    if(is_lid_event())//
+        return 2;
     
     set_left_right_en(BUD_ID_LFET == bud_id?0:1);//左右耳选择，0左
 
@@ -168,23 +171,8 @@ const uint8_t wakeup_cmd_list[] = {
     };
 
 //------------------------------------
-//发送一条指令
-uint8_t app_uart_send_one_cmd(uint8_t bud_id, uint8_t cmd)
-{
-    uint8_t ret = 0;
-    set_boost_en(bud_id, 1); //开启
-    set_bud_en(bud_id, 1);
-    set_boost(1);
-    // bat_charge_en();//TODO 
-    ldo_en();
+uint8_t app_uart_send_one_cmd(uint8_t bud_id, uint8_t cmd);
 
-    // DEBUG_LOG("[%s - cmd: %02x]\n", bud_id == BUD_ID_LFET ? "LFET" : "RIGHT", cmd);
-    ret = bud_uart_tx_retry(bud_id, cmd, 3);
-    delay_ms(2);//
-
-    // _debug_cmd(p_bud_uart->_cmds_id);
-    return ret;
-}
 
 
 //发送指令集到左右耳
@@ -227,30 +215,48 @@ void _app_uart_send_cmds_LR(uint8_t bud_type, const uint8_t *p_cmd, uint8_t len)
     }
 }
 
-
-//发送指令集 (cmds->bud)
-void _app_uart_send_cmds(uint8_t bud_id, const uint8_t *p_cmd, uint8_t len)
+//1.发送一条指令到一个耳机(cmd->bud)
+uint8_t app_uart_send_one_cmd(uint8_t bud_id, uint8_t cmd)
 {
-    _app_uart_send_cmds_LR(bud_id, p_cmd, len);
+    uint8_t ret = 0;
+    set_boost_en(bud_id, 1); //开启
+    set_bud_en(bud_id, 1);
+    set_boost(1);
+    // bat_charge_en();//TODO 
+    ldo_en();
+
+    // DEBUG_LOG("[%s - cmd: %02x]\n", bud_id == BUD_ID_LFET ? "LFET" : "RIGHT", cmd);
+    ret = bud_uart_tx_retry(bud_id, cmd, 3);
+    delay_ms(2);//
+
+    // _debug_cmd(p_bud_uart->_cmds_id);
+    return ret;
 }
 
-//发送指令集1 (cmds->bud)
-#define app_uart_send_cmds(bud_id, p_cmd)\
-    _app_uart_send_cmds(bud_id, p_cmd, sizeof(p_cmd))
-
-
-//发送指令集到左右耳 (cmds->buds)
-#define app_uart_send_cmds_LR(p_cmd)\
-    _app_uart_send_cmds_LR(10, p_cmd, sizeof(p_cmd))
-
-
-
-//发送一个指令到左右耳 (cmd->buds)
+//2.发送一个指令到左右耳 (cmd->buds)
 #define app_uart_send_one_cmd_LR(cmd)        \
     {                                        \
         const uint8_t _cmd[1] = {cmd};       \
         _app_uart_send_cmds_LR(10, _cmd, 1); \
     }
+
+//发送指令集到一个耳机 (cmds->bud) 外部使用 app_uart_send_cmds
+void _app_uart_send_cmds(uint8_t bud_id, const uint8_t *p_cmd, uint8_t len)
+{
+    _app_uart_send_cmds_LR(bud_id, p_cmd, len);
+}
+
+//3.发送指令集到一个耳机 (cmds->bud)
+#define app_uart_send_cmds(bud_id, p_cmd)\
+    _app_uart_send_cmds(bud_id, p_cmd, sizeof(p_cmd))
+
+
+//4.发送指令集到左右耳 (cmds->buds)
+#define app_uart_send_cmds_LR(p_cmd)\
+    _app_uart_send_cmds_LR(10, p_cmd, sizeof(p_cmd))
+
+
+
 
 //----------------------------------------
 

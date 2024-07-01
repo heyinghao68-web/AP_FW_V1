@@ -3,35 +3,26 @@
 // #include "app_case.h"
 
 
-//---------------------------------------
-//仓的状态
-//开启
-//关闭
-typedef enum
-{
-    CASE_STATE_NONE,
-    CASE_STATE_OPEN,
-    CASE_STATE_CLOSE,
-} case_state_t;
-
-
-typedef enum{
-    NO_SUPPLY,
-    POWER_SUPPLY,
-}power_supply_t;
 
 
 //仓的结构体
 typedef struct
 {
-    power_mode_t power_mode;
-    bat_level_t bat;
-    power_supply_t power_supply;//尾插供电状态
+    charger_t charger;           // 充电器
+    power_mode_t power_mode;     // 正常-休眠-定时唤醒
+    bat_level_t bat;             // 电池
+    power_supply_t power_supply; // 尾插状态
     case_state_t state;
-    uint32_t _timer;//250ms 那里
 }case_t;
 case_t case_obj;
 
+//------------------------------------
+charger_t get_charger_state()
+{
+    return case_obj.charger;
+}
+
+//------------------------------------
 void set_power_mode(power_mode_t _power_mode)
 {
     case_obj.power_mode = _power_mode;
@@ -41,6 +32,7 @@ power_mode_t get_power_mode()
 {
     return case_obj.power_mode;
 }
+//------------------------------------
 
 void set_case_bat_level(uint8_t _percent)
 {
@@ -52,83 +44,204 @@ bat_level_t get_case_bat_level()
     return case_obj.bat;
 }
 
+//------------------------------------
 uint8_t is_case_open()
 {
     return case_obj.state == CASE_STATE_OPEN;
 }
+//------------------------------------
 
-
-
-//只在开关盖时候使用
-//如果通讯失败，发送一次resest
+// 只在开关盖时候使用
+// 如果通讯失败，发送一次resest
 void app_case_bud_check()
 {
-    // static uint8_t err_count = 0;
-    if(bud_uart_LR_disconnect())
+    if (bud_uart_LR_disconnect())
     {
-        // if(err_count++ >10)
-        {
-            // err_count = 0;
-            set_boost(0);
-            delay_ms(50);
-            app_uart_buds_reset();
-        }
-    }
-    // else
-    // {
-    //     err_count = 1;
-    // }
-}
-
-
-void _debug_charge(uint8_t _charge)
-{
-    const char *_s[] = {
-        "full no charge",
-        "charging",
-        "no charge",
-    };
-
-    static uint8_t _charge_old = -1;
-    static uint8_t _count;
-    if (_charge != _charge_old || _count++ >= 10)//变化/间隔显示
-    {
-        _count = 0;
-        _charge_old = _charge;
-        DEBUG_LOG("\n[%s]\n", _s[_charge]);
+        set_boost(0);
+        delay_ms(50);
+        app_uart_buds_reset();
     }
 }
-
-
-//充电逻辑 定时更新
-void app_case_charge_handle()
+//------------------------------------
+uint8_t is_case_charging()
 {
-    static uint8_t _charge = 0;
-    
-    // case_obj.bat = BAT_FULL;//test
-    if (case_obj.power_supply == POWER_SUPPLY)
+    return case_obj.charger == CHARGE_CHARGING;
+}
+
+uint8_t is_case_charging_err()
+{
+    return case_obj.charger == CHARGE_ERR;
+}
+//------------------------------------
+
+
+
+//------------------------------------
+// 充电器 - 无线/有线
+//------------------------------------
+
+static uint8_t check_charger_once = 0;
+static uint8_t run_count = 0;
+
+void charger_check_once()
+{
+    check_charger_once = 1;
+    run_count = 0;
+}
+
+//使用TM2 ，50ms中断
+//在中断中检测高电平，
+void charger_gp0_intr()//不需要一直检测
+{
+    static uint8_t hi_count = 0;
+    static uint8_t low_count = 0;
+    uint8_t state = 0;
+
+    if(check_charger_once == 0)
+        return;
+
+    if(run_count++ > 50)
     {
-        if (case_obj.bat == BAT_FULL)
+        run_count = 0;
+        check_charger_once = 0;
+        return;
+    }
+
+    state = gpio_read(GP0_PORT, GP0_PIN);
+    if(state == 1)
+    {
+        hi_count++;
+        low_count = 0;
+        if (hi_count > 12 )
         {
-            // set_chg_disable(0);
-            // DEBUG_LOG("\n[full no charge]\n");
-            _charge = 0;
-        }
-        else
-        {
-            // DEBUG_LOG("\n[charging]\n");
-            // set_chg_disable(1);
-            _charge = 1;
+            case_obj.charger = CHARGE_FULL;
+            event.charge = CHARGE_EVENT_FULL;
+            hi_count = 30;
         }
     }
     else
     {
-        // DEBUG_LOG("\n[no charge]\n");
-        // set_chg_disable(0);
-        _charge = 2;
+        if (hi_count <= 11 && hi_count >= 9) // 1s = 50ms * 20
+        {
+            case_obj.charger = CHARGE_CHARGING;
+            event.charge = CHARGE_EVENT_CHARGING;
+        }
+        else if (hi_count <= 6 && hi_count >= 4) // 500ms = 50ms * 10
+        {
+            case_obj.charger = CHARGE_ERR;
+            event.charge = CHARGE_EVENT_ERR;
+        }
+        hi_count = 0;
+
+        //
+        low_count++;
+        if (low_count > 12)
+        {
+            case_obj.charger = CHARGE_IDLE;
+            event.charge = CHARGE_EVENT_IDLE;
+            low_count = 20;
+        }
     }
-    _debug_charge(_charge);
 }
+
+void _debug_charger_gp0()
+{
+    static charger_t _mode_old = -1;
+    const char *_s[] = {
+    "CHARGE_IDLE",
+    "CHARGE_CHARGING",
+    "CHARGE_FULL",
+    "CHARGE_ERR",
+    };
+    if(_mode_old != case_obj.charger)
+    {
+        DEBUG_LOG("[charger gp0:%s]\n",  _s[case_obj.charger]);
+        _mode_old = case_obj.charger;
+    }
+}
+
+
+#if 0
+//测试-GP0
+//在开发板上，放在50ms，中断中测试，关闭主逻辑
+void test_io_out()
+{
+    static uint8_t timer = 0;
+    static uint8_t toggle = 0;
+
+    if (timer >= 10)//10//5
+    {
+        timer = 0;
+        if (toggle)
+        {
+            set_boost(1);
+        }
+        else
+        {
+            set_boost(0);
+        }
+        toggle = !toggle;
+    }
+    timer++;
+
+    charger_gp0_intr();
+    _debug_charger_gp0();
+}
+#endif
+
+//------------------------------------
+
+
+
+
+// void _debug_charge(uint8_t _charge)
+// {
+//     const char *_s[] = {
+//         "full no charge",
+//         "charging",
+//         "no charge",
+//     };
+
+//     static uint8_t _charge_old = -1;
+//     static uint8_t _count;
+//     if (_charge != _charge_old || _count++ >= 10)//变化/间隔显示
+//     {
+//         _count = 0;
+//         _charge_old = _charge;
+//         DEBUG_LOG("\n[%s]\n", _s[_charge]);
+//     }
+// }
+
+
+// //充电逻辑 定时更新
+// void app_case_charge_handle()
+// {
+//     static uint8_t _charge = 0;
+    
+//     // case_obj.bat = BAT_FULL;//test
+//     if (case_obj.power_supply == POWER_SUPPLY)
+//     {
+//         if (case_obj.bat == BAT_FULL)
+//         {
+//             // set_chg_disable(0);
+//             // DEBUG_LOG("\n[full no charge]\n");
+//             _charge = 0;
+//         }
+//         else
+//         {
+//             // DEBUG_LOG("\n[charging]\n");
+//             // set_chg_disable(1);
+//             _charge = 1;
+//         }
+//     }
+//     else
+//     {
+//         // DEBUG_LOG("\n[no charge]\n");
+//         // set_chg_disable(0);
+//         _charge = 2;
+//     }
+//     _debug_charge(_charge);
+// }
 
 //更新尾插状态
 void update_usb_power_state(uint8_t _is_chg_in)
@@ -143,6 +256,11 @@ void update_usb_power_state(uint8_t _is_chg_in)
     }
 } 
 
+uint8_t is_usb_power_supply()
+{
+    return case_obj.power_supply == POWER_SUPPLY;
+}
+
 
 
 //--------------------------------------------
@@ -154,8 +272,6 @@ void app_case_handle(app_event_t _event)
     static uint8_t _send_count = 0;
     static uint8_t _send_count_1 = 0;
     static uint8_t wake_up_count = 0;
-
-
 
     // 开关盖事件
     if (_event.lid == LID_EVENT_OPEN)
@@ -273,8 +389,6 @@ void app_case_handle(app_event_t _event)
                         // if (mode == POWER_MODE_TIMER_WAKEUP)
                         {
                             set_power_mode(POWER_MODE_SLEEP);
-                            app_uart_buds_sleep();
-
                         }
                     }
                 }
@@ -307,8 +421,10 @@ void app_case_handle(app_event_t _event)
             }
             if (_send_count == 20)
             {
-                set_power_mode(POWER_MODE_SLEEP);
-                app_uart_buds_sleep();
+                if(is_usb_power_supply() == 0 && is_case_charging() == 0)//没有-无线充电或有线插入
+                {
+                    set_power_mode(POWER_MODE_SLEEP);
+                }
             }
 
             _send_count++;

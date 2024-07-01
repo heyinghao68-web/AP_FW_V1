@@ -8,7 +8,7 @@ typedef struct
     uint8_t bat_is_full;
     uint8_t _is_in_box_old;
     uint8_t is_in_box;//是否在盒
-    uint8_t _wait_count;//跳过检测
+    // uint8_t _wait_count;//跳过检测
 }bud_t;
 
 
@@ -84,7 +84,7 @@ void app_bud_data_init(uint8_t bud_id)
 {
     bud_t *p_bud = &bud[bud_id];
     p_bud->_is_in_box_old = -1;
-    p_bud->_wait_count = 0;
+    //p_bud->_wait_count = 0;
 }
 
 void app_bud_event_handler(uint8_t bud_id, uint8_t is_in_box)
@@ -116,17 +116,17 @@ void app_bud_init()
     // bat_charge_en();
     bud_boost_left_en();
     bud_boost_right_en();
-    bud_prechg_left_en();
-    bud_prechg_right_en();
-    bud_uart_left_en();
-    bud_uart_right_en();
+    // bud_prechg_left_en();
+    // bud_prechg_right_en();
+    // bud_uart_left_en();
+    // bud_uart_right_en();
 
     set_ldo(0);
     set_boost(0);
     set_boost_en(BUD_ID_LFET, 0);
     set_boost_en(BUD_ID_RIGHT, 0);
-    set_prechg(BUD_ID_LFET, 0);
-    set_prechg(BUD_ID_RIGHT, 0);
+    // set_prechg(BUD_ID_LFET, 0);
+    // set_prechg(BUD_ID_RIGHT, 0);
     // set_bud_en(BUD_ID_LFET, 1);
 
     app_bud_data_init(BUD_ID_LFET);
@@ -150,50 +150,50 @@ void _is_in_box_update(uint8_t bud_id, uint8_t is_in_box)
 
 
 
-//_is_rise：1--拉高
-void bud_detect_pulse_set(uint8_t bud_id, uint8_t _is_rise)
-{
-    set_boost_en(bud_id, 0); //关闭5V
-    bud_detect_exti_Enable(bud_id, ENABLE);
-    set_prechg(bud_id, _is_rise);
-}
+// //_is_rise：1--拉高
+// void bud_detect_pulse_set(uint8_t bud_id, uint8_t _is_rise)
+// {
+//     set_boost_en(bud_id, 0); //关闭5V
+//     bud_detect_exti_Enable(bud_id, ENABLE);
+//     set_prechg(bud_id, _is_rise);
+// }
 
 
-//这个函数需要关闭boost一段时间的，直到检测到det信号，所以一样要
-//1---out, 0---in
-//原 check_budr_det_signal
-uint8_t check_bud_det_signal(uint8_t bud_id)
-{
-    uint8_t is_out = 0;
-    event.wait_det = 0;
-    bud_detect_pulse_set(bud_id,0);
-    delay_ms(20); //这个时间可以调整--高电平时间（时间越长，高电平越久）
-    bud_detect_pulse_set(bud_id,1);
-    buds_detect_timer_enable(); 
-    delay_10us(10);//300us
-    bud_detect_pulse_set(bud_id,0);
+// //这个函数需要关闭boost一段时间的，直到检测到det信号，所以一样要
+// //1---out, 0---in
+// //原 check_budr_det_signal
+// uint8_t check_bud_det_signal(uint8_t bud_id)
+// {
+//     uint8_t is_out = 0;
+//     event.wait_det = 0;
+//     bud_detect_pulse_set(bud_id,0);
+//     delay_ms(20); //这个时间可以调整--高电平时间（时间越长，高电平越久）
+//     bud_detect_pulse_set(bud_id,1);
+//     buds_detect_timer_enable(); 
+//     delay_10us(10);//300us
+//     bud_detect_pulse_set(bud_id,0);
 
-    while (event.wait_det == 0)
-    {
-        if (event.intr.det[bud_id] == DET_INT_EVENT_EXIST)
-        {
-            // event.wait_det = 0;
-            // DEBUG_LOG("[bud det ]\n");
-            is_out = 1;
-            break;
-            // return 1;
-        }
-    }
-    event.wait_det = 0;
-    set_boost_en(bud_id, 1); //
-    return is_out;
-    // return 0;
-}
+//     while (event.wait_det == 0)
+//     {
+//         if (event.intr.det[bud_id] == DET_INT_EVENT_EXIST)
+//         {
+//             // event.wait_det = 0;
+//             // DEBUG_LOG("[bud det ]\n");
+//             is_out = 1;
+//             break;
+//             // return 1;
+//         }
+//     }
+//     event.wait_det = 0;
+//     set_boost_en(bud_id, 1); //
+//     return is_out;
+//     // return 0;
+// }
 
 void app_bud_is_in_box_handle(uint8_t bud_id)
 {
     uint8_t _is_out ;
-    _is_out = check_bud_det_signal(bud_id);
+    // _is_out = check_bud_det_signal(bud_id);
     _is_in_box_update(bud_id, _is_out? 0 : 1);
     return;
 }

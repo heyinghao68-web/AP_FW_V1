@@ -59,3 +59,7 @@ Project/MDK-ARM/bin/*
 *.uvoptx
 *.P870KM1-G
 Project/MDK-ARM/EventRecorderStub.scvd
+/Project/bak/app_cp_cmd_dfu_case.c
+/Project/bak/app_cp_cmd_dfu_case.h
+/Project/bak/app_cp_cmd.c
+/Project/bak/app_cp_cmd.h

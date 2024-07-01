@@ -94,9 +94,10 @@ typedef enum
 typedef enum
 {
     CHARGE_EVENT_NONE = 0,
+    CHARGE_EVENT_IDLE,
     CHARGE_EVENT_CHARGING,
+    CHARGE_EVENT_ERR,
     CHARGE_EVENT_FULL,
-    CHARGE_EVENT_LOST,
 } charge_event_t;
 
 //-----------------------------------
@@ -115,12 +116,13 @@ typedef struct
 
     // 定时
     uint8_t rtc_timer_event; // rtc的定时，可能会比较久，30s
+    // uint8_t timer_50ms;      // TIMER2 --
     uint8_t main_timer;      // TIMER2 --250ms或者其他
-    uint8_t timer_500ms;      // TIMER2 --250ms或者其他
-    uint8_t timer_1s;
+    uint8_t timer_500ms;     // TIMER2 --
+    uint8_t timer_1s;       // TIMER2 --
 
     //
-    uint8_t wait_det;
+    // uint8_t wait_det;
 } app_event_t;
 
 
@@ -167,6 +169,10 @@ void lightning_cmd();
 void lightning_handle_1s();
 
 
+void gp0_handle();
+void factory_mode_handle();
 
 
+void _debug_charger_gp0();
+void charger_gp0_intr();
 #endif
