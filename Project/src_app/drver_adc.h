@@ -7,6 +7,21 @@ extern "C" {
 
 #include "n32l40x.h"
 
+
+#define CASE_BAT_EMPTY      3300
+#define CASE_BAT_LOW        3600
+#define CASE_BAT_NORMAL     4100
+#define CASE_BAT_FULL       4200    //701540-400电池---4200mV; 黑色电池---4350
+
+#define AD_BUDS_DET_VALUE   3300    /// defined USED_VOLT_VREFBUFF---3300
+
+#define ADC_CH_AD_LEFT_DET_DIV      ADC_CH_7_PA6
+#define ADC_CH_AD_RIGHT_DET_DIV     ADC_CH_8_PA7
+#define ADC_CH_AD_BATTERY_DIV       ADC_CH_2_PA1
+#define ADC_CH_AD_BOOST_DIV         ADC_CH_3_PA2
+
+
+
 #define USED_VOLT_VREFBUFF 1
 
 

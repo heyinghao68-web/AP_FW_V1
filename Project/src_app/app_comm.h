@@ -130,7 +130,7 @@ typedef struct
 typedef enum
 {
     BAT_NONE,
-    BAT_EMPTY,
+    BAT_EMPTY,//3.1v 只能维持检测和亮灯
     BAT_LOW,
     BAT_NORMAL,
     BAT_FULL,
@@ -148,17 +148,7 @@ bat_level_t convert_case_bat_level(uint8_t percent);
 extern app_event_t event;
 
 //-----------------------------------
-void set_chg_disable(uint8_t on_off);
-void set_gpio(GPIO_Module *GPIOx, uint16_t Pin, uint8_t on_off);
-void set_boost(uint8_t on_off);
-void set_boost_en(uint8_t bud_id, uint8_t on_off);
-void set_prechg(uint8_t bud_id, uint8_t on_off);
-void set_bud_en(uint8_t bud_id, uint8_t on_off);
-uint8_t get_det(uint8_t bud_id);
-void set_ldo(uint8_t on_off);
-#if USE_NEW_BORAD
-void set_left_right_en(uint8_t on_off);
-#endif
+
 
 uint8_t is_key_press();
 uint8_t is_lid_open();
@@ -175,4 +165,7 @@ void factory_mode_handle();
 
 void _debug_charger_gp0();
 void charger_gp0_intr();
+
+void io_store_before_send();
+void io_restore_after_send();
 #endif

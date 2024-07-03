@@ -17,16 +17,20 @@
 typedef struct
 {
     uint8_t is_connect;
+
+    uint8_t test_once;//
     // app_uart_state_t state;
     // app_uart_state_t _state_old;
-    uint8_t _cmd_index;//命令序列的指令的索引
-    uint8_t _cmds_id;//命令序列的ID
+    // uint8_t _cmd_index;//命令序列的指令的索引
+    // uint8_t _cmds_id;//命令序列的ID
     // uint8_t _retry_count;
-    uint8_t _delay_count;//命令发送 间隔计数-不精准
-    uint8_t _is_send_done;
+    // uint8_t _delay_count;//命令发送 间隔计数-不精准
+    // uint8_t _is_send_done;
 }app_bud_uart_t;
 
 app_bud_uart_t bud_uart[2];
+
+
 
 uint8_t bud_uart_LR_disconnect()
 {
@@ -39,12 +43,12 @@ uint8_t bud_uart_LR_disconnect()
 uint8_t bud_uart_tx_retry(uint8_t bud_id, bud_cmd_t cmd, uint8_t try)
 {
 #if USE_NEW_BORAD
-    uint8_t ret = 0;//0--OK
+    uint8_t ret = 1;//0--OK
 
     if(is_lid_event())//
         return 2;
     
-    set_left_right_en(BUD_ID_LFET == bud_id?0:1);//左右耳选择，0左
+    set_bud_en_left_right(BUD_ID_LFET == bud_id?0:1);//左右耳选择，0左
 
     delay_10us(20);
     budLR_cmd_tx(bud_id, cmd);
@@ -68,7 +72,7 @@ uint8_t bud_uart_tx_retry(uint8_t bud_id, bud_cmd_t cmd, uint8_t try)
     }
     return ret;
 #else
-    uint8_t ret = 0;//0--OK
+    uint8_t ret = 1;//0--OK
     
     // delay_ms(2);//
     set_bud_en(bud_id == BUD_ID_LFET?BUD_ID_RIGHT:BUD_ID_LFET,0);//关闭另一个的bud_en
@@ -106,6 +110,7 @@ uint8_t bud_uart_tx_retry(uint8_t bud_id, bud_cmd_t cmd, uint8_t try)
 
 uint8_t bud_uart_is_connect(uint8_t bud_id)
 {
+    return 1;
     return bud_uart[bud_id].is_connect;
 }
 
@@ -175,10 +180,18 @@ uint8_t app_uart_send_one_cmd(uint8_t bud_id, uint8_t cmd);
 
 
 
+
+
 //发送指令集到左右耳
 // bud_type: -1:左右耳; 1:BUD_ID_LFET; 2:BUD_ID_RIGHT;
 void _app_uart_send_cmds_LR(uint8_t bud_type, const uint8_t *p_cmd, uint8_t len)
 {
+    const char *_s[] = {
+    "OK",
+    "ERR",
+    "ERR(no bud)",
+    };
+
     uint8_t ret_l = 0;
     uint8_t ret_r = 0;
     for (uint8_t i = 0; i < len; i++)
@@ -189,7 +202,6 @@ void _app_uart_send_cmds_LR(uint8_t bud_type, const uint8_t *p_cmd, uint8_t len)
         if (ret_l == 0)
 #endif
         {
-
             if (bud_type == BUD_ID_LFET || bud_type == 10)
                 ret_l = app_uart_send_one_cmd(BUD_ID_LFET, p_cmd[i]);
         }
@@ -203,32 +215,69 @@ void _app_uart_send_cmds_LR(uint8_t bud_type, const uint8_t *p_cmd, uint8_t len)
     }
     if (bud_type == BUD_ID_LFET)
     {
-        DEBUG_LOG("[left:%s]\n", ret_l == 0 ? "OK" : "ERR");
+        DEBUG_LOG("[left:%s]\n", _s[ret_l]);
     }
     else if (bud_type == BUD_ID_RIGHT)
     {
-        DEBUG_LOG("[right:%s]\n", ret_r == 0 ? "OK" : "ERR");
+        DEBUG_LOG("[right:%s]\n", _s[ret_r]);
     }
     else
     {
-        DEBUG_LOG("[left:%s  right:%s]\n", ret_l == 0 ? "OK" : "ERR", ret_r == 0 ? "OK" : "ERR");
+        DEBUG_LOG("[left:%s  right:%s]\n", _s[ret_l], _s[ret_r]);
     }
 }
 
-//1.发送一条指令到一个耳机(cmd->bud)
+//1.发送一条指令到一个耳机(cmd->bud)  //ret：0正常 1出错 2不在盒 
 uint8_t app_uart_send_one_cmd(uint8_t bud_id, uint8_t cmd)
 {
-    uint8_t ret = 0;
-    set_boost_en(bud_id, 1); //开启
-    set_bud_en(bud_id, 1);
-    set_boost(1);
-    // bat_charge_en();//TODO 
-    ldo_en();
+    uint8_t ret = 1;
+    if (get_case_bat_level() == BAT_EMPTY)//低电量不发送
+    {
+        DEBUG_LOG("[case bat empty]\n");
+        return;
+    }
 
-    // DEBUG_LOG("[%s - cmd: %02x]\n", bud_id == BUD_ID_LFET ? "LFET" : "RIGHT", cmd);
-    ret = bud_uart_tx_retry(bud_id, cmd, 3);
-    delay_ms(2);//
+    if (app_bud_is_inbox(bud_id) 
+    || bud_uart[BUD_ID_LFET].is_connect
+    || bud_uart[BUD_ID_LFET].test_once
+    )
+    {
+		// 备份boost/boost_en
+		// 开启DEAD_CASE_L/MCO/选择BUD_EN_LEFT_RIGHT
+		// tx-rx
+		// 关闭DEAD_CASE_L/MCO/
+		// 恢复boost/boost_en
+        io_store_before_send();
+        set_ldo(1);
+        // RCC_MCO_output_init();//设置MCO
+        MCO_set(1);//MCO
+        COM_GPIO_Configuration(); //比较器
 
+        bud_uart[BUD_ID_LFET].test_once = 0;
+        set_boost_en(bud_id, 1); // 开启
+        // set_bud_en(bud_id, 1);
+        set_boost(1);
+        // bat_charge_en();//TODO
+        // ldo_en();
+
+        // DEBUG_LOG("[%s - cmd: %02x]\n", bud_id == BUD_ID_LFET ? "LFET" : "RIGHT", cmd);
+
+        // 耳机在盒，或者通讯正常，发送指令
+        ret = bud_uart_tx_retry(bud_id, cmd, 3);
+
+        set_ldo(0);
+        delay_us(2);
+        MCO_set(0);//MCO
+        COMP_DeInit();//看有否影响
+        io_store_before_send();   
+
+        delay_ms(2); //
+    }
+    else
+    {
+        set_boost_en(bud_id, 0); 
+        ret = 2;//不在盒   
+    }
     // _debug_cmd(p_bud_uart->_cmds_id);
     return ret;
 }
@@ -260,6 +309,15 @@ void _app_uart_send_cmds(uint8_t bud_id, const uint8_t *p_cmd, uint8_t len)
 
 //----------------------------------------
 
+//断开/耳机不在 ，发送一次测试包
+void bud_uart_test_once(uint8_t bud_id)
+{
+    // if (app_bud_is_inbox() == 0)
+    // {
+        bud_uart[bud_id].test_once = 1;
+        app_uart_send_one_cmd_LR(cmd_5E_ping);
+    // }
+}
 
 //发送开/关盖
 void app_uart_lid_open()
@@ -371,8 +429,8 @@ start:  //出错3次则退出
 
     set_boost_en(BUD_ID_LFET, 1); //开启
     set_boost_en(BUD_ID_RIGHT, 1); //开启
-    set_bud_en(BUD_ID_LFET, 1);
-    set_bud_en(BUD_ID_RIGHT, 1);
+    // set_bud_en(BUD_ID_LFET, 1);
+    // set_bud_en(BUD_ID_RIGHT, 1);
     set_boost(1);
 
 
@@ -512,75 +570,74 @@ start:  //出错3次则退出
 
 
 void app_uart_reset()
-{
-    
+{ 
     send_long2_key_event_to_buds();
 }
 
 
-uint8_t ms250_cnt_lr=0;
-uint8_t snd_cnt_lr=0;
-uint8_t runone=0;
-void buds_closebox_comm_init(void)
-{
-    ms250_cnt_lr = 0;
-    snd_cnt_lr = 0;
-    runone = 0;
-}
+// uint8_t ms250_cnt_lr=0;
+// uint8_t snd_cnt_lr=0;
+// uint8_t runone=0;
+// void buds_closebox_comm_init(void)
+// {
+//     ms250_cnt_lr = 0;
+//     snd_cnt_lr = 0;
+//     runone = 0;
+// }
 
 
-#define budR_cmd_tx_retry(cmd,try) ( bud_uart_tx_retry(BUD_ID_RIGHT, cmd, try) != 0 )
-#define budL_cmd_tx_retry(cmd,try) ( bud_uart_tx_retry(BUD_ID_LFET, cmd, try) != 0 )
-void buds_closebox_comm(void)
-{
-    ms250_cnt_lr++;
-    if(ms250_cnt_lr >= 2)
-    {
-        //printf("buds_closebox_comm.\n");
-        ms250_cnt_lr = 0;
-        snd_cnt_lr++;
-        if((snd_cnt_lr>=8) && runone==0)  //4秒关蓝牙
-        {
-            budL_cmd_tx_retry(cmd_52_wakeupble, 2);
-            delay_ms(2);
-            budR_cmd_tx_retry(cmd_52_wakeupble, 2);
-            delay_ms(2);
-            runone = 1;
-        }
-        else
-        {
-            if(snd_cnt_lr >= 11)
-            {
-                //此处开启低功耗或休眠，计数，不通讯
-                if(snd_cnt_lr >= 60)
-                    snd_cnt_lr = 0;
-            }
-            else if(snd_cnt_lr >= 10)
-            {
-                budL_cmd_tx_retry(cmd_54_bat, 2);
-                delay_ms(2);
-                budR_cmd_tx_retry(cmd_54_bat, 2);
-                delay_ms(2);
-                budL_cmd_tx_retry(cmd_56_case_lid, 2);
-                delay_ms(2);
-                budR_cmd_tx_retry(cmd_56_case_lid, 2);
-                delay_ms(2);
+// #define budR_cmd_tx_retry(cmd,try) ( bud_uart_tx_retry(BUD_ID_RIGHT, cmd, try) != 0 )
+// #define budL_cmd_tx_retry(cmd,try) ( bud_uart_tx_retry(BUD_ID_LFET, cmd, try) != 0 )
+// void buds_closebox_comm(void)
+// {
+//     ms250_cnt_lr++;
+//     if(ms250_cnt_lr >= 2)
+//     {
+//         //printf("buds_closebox_comm.\n");
+//         ms250_cnt_lr = 0;
+//         snd_cnt_lr++;
+//         if((snd_cnt_lr>=8) && runone==0)  //4秒关蓝牙
+//         {
+//             budL_cmd_tx_retry(cmd_52_wakeupble, 2);
+//             delay_ms(2);
+//             budR_cmd_tx_retry(cmd_52_wakeupble, 2);
+//             delay_ms(2);
+//             runone = 1;
+//         }
+//         else
+//         {
+//             if(snd_cnt_lr >= 11)
+//             {
+//                 //此处开启低功耗或休眠，计数，不通讯
+//                 if(snd_cnt_lr >= 60)
+//                     snd_cnt_lr = 0;
+//             }
+//             else if(snd_cnt_lr >= 10)
+//             {
+//                 budL_cmd_tx_retry(cmd_54_bat, 2);
+//                 delay_ms(2);
+//                 budR_cmd_tx_retry(cmd_54_bat, 2);
+//                 delay_ms(2);
+//                 budL_cmd_tx_retry(cmd_56_case_lid, 2);
+//                 delay_ms(2);
+//                 budR_cmd_tx_retry(cmd_56_case_lid, 2);
+//                 delay_ms(2);
 
-                //30s 休眠
-                //snd_cnt_lr = 0;
-                //delay_ms(28000);
-            }
-            else
-            {
-                budL_cmd_tx_retry(cmd_5E_ping, 3);
-                delay_ms(2);
-                budR_cmd_tx_retry(cmd_5E_ping, 3);
-                delay_ms(2);
-            }
-        }
-    }
+//                 //30s 休眠
+//                 //snd_cnt_lr = 0;
+//                 //delay_ms(28000);
+//             }
+//             else
+//             {
+//                 budL_cmd_tx_retry(cmd_5E_ping, 3);
+//                 delay_ms(2);
+//                 budR_cmd_tx_retry(cmd_5E_ping, 3);
+//                 delay_ms(2);
+//             }
+//         }
+//     }
 
-}
+// }
 
 
 

@@ -12,10 +12,13 @@ extern "C" {
 #define USART_budLR            USART1
 #define USART_budLR_IRQ        USART1_IRQn
 
-#if 1   ///PA9---tx、PA10---rx, 硬件测试
-#define USART_budLR_GPIO       GPIOA
-#define USART_budLR_TxPin      GPIO_PIN_9// mcu TX ,PC RX
-#define USART_budLR_RxPin      GPIO_PIN_10
+#if 1   ///PA9---tx、PA10---rx, 硬件测试 
+#define USART_budLR_GPIO       UART_MCU2BUD_PORT
+#define USART_budLR_TxPin      UART_MCU2BUD_PIN// mcu TX ,PC RX
+#define USART_budLR_RxPin      UART_BUD2MCU_PIN
+// #define USART_budLR_GPIO       GPIOA
+// #define USART_budLR_TxPin      GPIO_PIN_9// mcu TX ,PC RX
+// #define USART_budLR_RxPin      GPIO_PIN_10
 #define USART_budLR_Tx_GPIO_AF GPIO_AF4_USART1//更换IO 需要更换AFn
 #define USART_budLR_Rx_GPIO_AF GPIO_AF4_USART1//更换IO 需要更换AFn
 #endif

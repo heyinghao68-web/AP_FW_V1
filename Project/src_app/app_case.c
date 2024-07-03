@@ -298,8 +298,6 @@ void app_case_handle(app_event_t _event)
         case_obj.state = CASE_STATE_CLOSE;
         wake_up_count = 0;
         app_case_bud_check();
-
-        buds_closebox_comm_init();//test
     }
 
     switch (case_obj.state)
@@ -405,6 +403,7 @@ void app_case_handle(app_event_t _event)
             }
             else if (_send_count < 5)
             {
+                    set_power_mode(POWER_MODE_SLEEP);//test
                 app_uart_update();
             }
             else if (_send_count == 5)
@@ -421,7 +420,7 @@ void app_case_handle(app_event_t _event)
             }
             if (_send_count == 20)
             {
-                if(is_usb_power_supply() == 0 && is_case_charging() == 0)//没有-无线充电或有线插入
+                if(is_usb_power_supply() == 0 && is_case_charging() == 0)//没有无线充电或有线插入时候
                 {
                     set_power_mode(POWER_MODE_SLEEP);
                 }

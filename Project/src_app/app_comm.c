@@ -10,78 +10,42 @@ uint8_t _debug = 1;
 
 
 
-void set_gpio(GPIO_Module *GPIOx, uint16_t Pin, uint8_t on_off)
+
+
+//----------------------------------------------------
+// IO 状态保护
+typedef  struct 
 {
-    if (on_off)
-        gpio_on(GPIOx, Pin);
-    else
-        gpio_off(GPIOx, Pin);
+    uint8_t boost_en:1;
+    uint8_t boost_en_l:1;
+    uint8_t boost_en_r:1;
+}io_save_t;
+
+io_save_t io_save;
+
+//发送前保存io设置
+void io_store_before_send()
+{
+    uint8_t boost_en = gpio_read(BOOST_EN_PORT, BOOST_EN_PIN);
+    uint8_t boost_en_l = gpio_read(BOOST_EN_LEFT_PORT, BOOST_EN_LEFT_PIN);
+    uint8_t boost_en_r = gpio_read(BOOST_EN_RIGHT_PORT, BOOST_EN_RIGHT_PIN);
+    io_save.boost_en = boost_en;
+    io_save.boost_en_l = boost_en_l;
+    io_save.boost_en_r = boost_en_r;
+
+    // DEBUG_LOG("\n[store en:%d en_l:%d en_r:%d]\n", boost_en, boost_en_l, boost_en_r,    );
 }
 
-#if USE_NEW_BORAD
-void set_left_right_en(uint8_t on_off)
+//发送后恢复io设置
+void io_restore_after_send()
 {
-    set_gpio(BUD_EN_LEFT_RIGHT_PORT, BUD_EN_LEFT_RIGHT_PIN, on_off);
+    set_boost(io_save.boost_en);
+    set_boost_en(BUD_ID_LFET, io_save.boost_en_l);
+    set_boost_en(BUD_ID_RIGHT, io_save.boost_en_r);
+    // DEBUG_LOG("\n[restore en:%d en_l:%d en_r:%d]\n", boost_en, boost_en_l, boost_en_r,    );
 }
-#endif
+//----------------------------------------------------
 
-// void set_chg_disable(uint8_t on_off)
-// {
-//     set_gpio(CHG_DISABLE_PORT, CHG_DISABLE_PIN, on_off);
-// }
-
-void set_boost(uint8_t on_off)
-{
-    set_gpio(BOOST_EN_PORT, BOOST_EN_PIN, on_off);
-}
-
-void set_boost_en(uint8_t bud_id, uint8_t on_off)
-{
-// #if USE_NEW_BORAD==0//test
-    if (bud_id == BUD_ID_LFET)
-        set_gpio(BOOST_EN_LEFT_PORT, BOOST_EN_LEFT_PIN, on_off);
-    else
-        set_gpio(BOOST_EN_RIGHT_PORT, BOOST_EN_RIGHT_PIN, on_off);
-// #endif
-}
-
-void set_prechg(uint8_t bud_id, uint8_t on_off)
-{
-    if (bud_id == BUD_ID_LFET)
-        set_gpio(BUD_PRECHG_LEFT_PORT, BUD_PRECHG_LEFT_PIN, on_off);
-    else
-        set_gpio(BUD_PRECHG_RIGHT_PORT, BUD_PRECHG_RIGHT_PIN, on_off);
-}
-
-void set_bud_en(uint8_t bud_id, uint8_t on_off)
-{
-    if (bud_id == BUD_ID_LFET)
-        set_gpio(BUD_EN_LEFT_PORT, BUD_EN_LEFT_PIN, on_off);
-    else
-        set_gpio(BUD_EN_RIGHT_PORT, BUD_EN_RIGHT_PIN, on_off);
-}
-
-// uint8_t get_det(uint8_t bud_id)
-// {
-//     uint8_t ret = -1;
-//     if (bud_id == BUD_ID_LFET)
-//         ret = GPIO_ReadInputDataBit(BUD_DET_RET_LEFT_PORT, BUD_DET_RET_LEFT_PIN);
-//     else
-//         ret = GPIO_ReadInputDataBit(BUD_DET_RET_RIGHT_PORT, BUD_DET_RET_RIGHT_PIN);
-//     return ret;
-// }
-
-void set_ldo(uint8_t on_off)
-{
-#if USE_NEW_BORAD
-    // on_off = !on_off;
-    set_gpio(DEAD_CASE_L_PORT, DEAD_CASE_L_PIN, on_off);
-#else
-    set_gpio(DEAD_CASE_L_PORT, DEAD_CASE_L_PIN, on_off);
-#endif
-}
-
-//-----------------
 
 
 //---------------------------------------
@@ -318,8 +282,10 @@ bat_level_t convert_case_bat_level(uint8_t percent)
         level = BAT_FULL;
     else if(percent > CASE_BAT_POWER_LOW)
         level = BAT_NORMAL;
-    else
+    else if(percent > CASE_BAT_POWER_LOW)
         level = BAT_LOW;
+    else
+        level = BAT_EMPTY;
 
     return level;
 }

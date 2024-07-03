@@ -744,6 +744,7 @@ uint8_t budLR_cmd_rx(uint8_t bud)
     return err_code;
 }
 
+#if 0
 void debugtobudL(void)
 {
     uint16_t rx_len;
@@ -793,6 +794,7 @@ void debugtobudR(void)
         }
     }
 }
+
 
 void debugtobudLR(void)
 {
@@ -858,7 +860,7 @@ void debugtobudLR(void)
         }
     }
 }
-
+#endif
 
 void send_lid_open_event_to_buds(void)
 {	

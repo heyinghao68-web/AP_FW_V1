@@ -36,18 +36,108 @@ void _debug_power_mode(uint8_t _value)
     }
 }
 
+void gpio_sleep(void)
+{
+    GPIO_InitType GPIO_InitStructure;//SWD要设置好
+    GPIO_InitStruct(&GPIO_InitStructure);
+    GPIO_InitStructure.GPIO_Mode = GPIO_Mode_Analog;
+    uint16_t Pin = GPIO_InitStructure.Pin;
+    GPIO_InitStructure.Pin &= ~LID_DETECT_PIN;  // 排除 LID
+    // GPIO_InitStructure.Pin &= ~DEAD_CASE_L_PIN; // 排除 LDO //output --200ua
+    GPIO_InitStructure.Pin &= ~CHG_PG_L_PIN;    // 排除 CHG_PG_L
+    GPIO_InitStructure.Pin &= ~CON_DET_MCU_PIN;    // 排除 CON_DET_MCU_PIN
+
+#if DEBUG_IN_SLEEP  
+    GPIO_InitStructure.Pin &= ~SWD_DATA_MCU_PIN; //排除 LDO
+    GPIO_InitStructure.Pin &= ~SWD_CLOCK_MCU_PIN; //排除 
+#endif
+    GPIO_InitPeripheral(GPIOA, &GPIO_InitStructure);
+
+    GPIO_InitStructure.Pin = Pin;
+    GPIO_InitPeripheral(GPIOB, &GPIO_InitStructure);
+
+    GPIO_InitStructure.Pin = Pin;
+    GPIO_InitStructure.Pin &= ~BUTTON_PIN; //排除 KEY
+    GPIO_InitPeripheral(GPIOC, &GPIO_InitStructure);
+
+    GPIO_InitStructure.Pin = Pin;
+    GPIO_InitPeripheral(GPIOD, &GPIO_InitStructure);
+
+
+    
+    GPIO_InitStruct(&GPIO_InitStructure);
+    GPIO_InitStructure.Pin        = TRI_UART1_TX_PIN;//串口TRI
+    GPIO_InitStructure.GPIO_Mode  = GPIO_Mode_Analog;
+    GPIO_InitPeripheral(TRI_UART1_TX_PORT, &GPIO_InitStructure);
+    
+    GPIO_InitStruct(&GPIO_InitStructure);
+    GPIO_InitStructure.Pin        = TRI_UART1_RX_PIN;//串口TRI
+    GPIO_InitStructure.GPIO_Mode  = GPIO_Mode_Analog;
+    GPIO_InitPeripheral(TRI_UART1_RX_PORT, &GPIO_InitStructure);
+    
+#if USE_NEW_BORAD
+    GPIO_InitStruct(&GPIO_InitStructure);
+    GPIO_InitStructure.Pin        = UART_MCU2BUD_PIN;//串口 
+    GPIO_InitStructure.GPIO_Mode  = GPIO_Mode_Analog;
+    GPIO_InitPeripheral(UART_MCU2BUD_PORT, &GPIO_InitStructure);
+    
+    GPIO_InitStruct(&GPIO_InitStructure);
+    GPIO_InitStructure.Pin        = UART_BUD2MCU_PIN;//串口 
+    GPIO_InitStructure.GPIO_Mode  = GPIO_Mode_Analog;
+    GPIO_InitPeripheral(UART_BUD2MCU_PORT, &GPIO_InitStructure);
+#else
+    GPIO_InitStruct(&GPIO_InitStructure);
+    GPIO_InitStructure.Pin        = UART_MCU2BUD_RIGHT_PIN;//串口
+    GPIO_InitStructure.GPIO_Mode  = GPIO_Mode_Analog;
+    GPIO_InitPeripheral(UART_BUD2MCU_RIGHT_PORT, &GPIO_InitStructure);
+    
+    GPIO_InitStruct(&GPIO_InitStructure);
+    GPIO_InitStructure.Pin        = UART_BUD2MCU_RIGHT_PIN;//串口
+    GPIO_InitStructure.GPIO_Mode  = GPIO_Mode_Analog;
+    GPIO_InitPeripheral(UART_BUD2MCU_RIGHT_PORT, &GPIO_InitStructure);
+    
+    GPIO_InitStruct(&GPIO_InitStructure);
+    GPIO_InitStructure.Pin        = UART_MCU2BUD_LEFT_PIN;//串口
+    GPIO_InitStructure.GPIO_Mode  = GPIO_Mode_Analog;
+    GPIO_InitPeripheral(UART_BUD2MCU_LEFT_PORT, &GPIO_InitStructure);
+    
+    GPIO_InitStruct(&GPIO_InitStructure);
+    GPIO_InitStructure.Pin        = UART_BUD2MCU_LEFT_PIN;//串口
+    GPIO_InitStructure.GPIO_Mode  = GPIO_Mode_Analog;
+    GPIO_InitPeripheral(UART_BUD2MCU_LEFT_PORT, &GPIO_InitStructure);
+#endif
+    GPIO_InitStruct(&GPIO_InitStructure);
+    GPIO_InitStructure.Pin        = ACC1_ID0_PIN;
+    GPIO_InitStructure.GPIO_Mode  = GPIO_Mode_Analog;
+    GPIO_InitPeripheral(ACC1_ID0_PORT, &GPIO_InitStructure);
+
+    GPIO_InitStruct(&GPIO_InitStructure);
+    GPIO_InitStructure.Pin        = ACC2_ID1_PIN;
+    GPIO_InitStructure.GPIO_Mode  = GPIO_Mode_Analog;
+    GPIO_InitPeripheral(ACC2_ID1_PORT, &GPIO_InitStructure);
+    
+#if DEBUG_IN_SLEEP
+
+#else
+    GPIO_InitStruct(&GPIO_InitStructure);
+    GPIO_InitStructure.Pin        = SWD_DATA_MCU_PIN;
+    GPIO_InitStructure.GPIO_Mode  = GPIO_Mode_Analog;
+    GPIO_InitPeripheral(SWD_DATA_MCU_PORT, &GPIO_InitStructure);
+    
+    GPIO_InitStruct(&GPIO_InitStructure);
+    GPIO_InitStructure.Pin        = SWD_CLOCK_MCU_PIN;
+    GPIO_InitStructure.GPIO_Mode  = GPIO_Mode_Analog;
+    GPIO_InitPeripheral(SWD_CLOCK_MCU_PORT, &GPIO_InitStructure);
+#endif
+}
 
 
 void case_sleep(void)
 {
-#if USE_NEW_BORAD
+// #if USE_NEW_BORAD
     COMP_DeInit();
       
-    //这是开发板上使用的--低电平驱动
-    gpio_on(LED_RED_PORT, LED_RED_PIN);//test
-    gpio_on(LED_BLUE_PORT, LED_BLUE_PIN);//test
-    gpio_on(LED_GREEN_PORT, LED_GREEN_PIN);//test  
-#endif
+// #endif
 
     //禁止全部中断
     EXTI_DeInit();
@@ -82,15 +172,20 @@ void case_sleep(void)
 #else
     USART_DeInit(USART_debug);
 #endif
-    set_boost_en(BUD_ID_LFET,0);
-    set_boost_en(BUD_ID_RIGHT,0);
-    set_prechg(BUD_ID_LFET,0);
-    set_prechg(BUD_ID_RIGHT,0);
-    set_bud_en(BUD_ID_LFET,0);
-    set_bud_en(BUD_ID_RIGHT,0);
-    // set_chg_disable(0);
-    set_boost(1);
-    set_ldo(0);
+
+
+    // set_boost_en(BUD_ID_LFET,0);
+    // set_boost_en(BUD_ID_RIGHT,0);
+    // set_io_cricket(0);
+    // set_bud_en_left_right(0);
+    // // set_prechg(BUD_ID_LFET,0);
+    // // set_prechg(BUD_ID_RIGHT,0);
+    // // set_bud_en(BUD_ID_LFET,0);
+    // // set_bud_en(BUD_ID_RIGHT,0);
+    // // set_chg_disable(0);
+    // set_boost(0);
+    // set_ldo(0);
+
 
 
 #if USE_NEW_BORAD == 0
@@ -99,6 +194,9 @@ void case_sleep(void)
 
 
     gpio_sleep();//降低功耗
+
+    // gpio_all_pin_analog();//test
+
 
     // rtc_init_by_mode();
     //-----------------------------------
@@ -111,44 +209,59 @@ void case_sleep(void)
 
     // gpio_init();
     uart_debug_init();
-#if USE_NEW_BORAD
+// #if USE_NEW_BORAD
     uart_budLR_init();
-#else
-    uart_budL_init();
-    uart_budR_init();
-#endif
+// #else
+//     uart_budL_init();
+//     uart_budR_init();
+// #endif
 
-#if USE_NEW_BORAD
-    COM_GPIO_Configuration();
-#endif
+// #if USE_NEW_BORAD
+//     // COM_GPIO_Configuration();
+// #endif
 
     DEBUG_LOG("\n[wakeup !]\n");
 
-    ldo_en();
-    boost_en();
-    // bat_charge_en();
-    bud_boost_left_en();
-    bud_boost_right_en();
-    bud_prechg_left_en();
-    bud_prechg_right_en();
-    bud_uart_left_en();
-    bud_uart_right_en();
+
+    // ldo_en();
+    // boost_en();
+    // bud_boost_left_en();
+    // bud_boost_right_en();
+    // io_cricket_en();
+
+    // set_ldo(0);
+    // set_boost(0);
+    // set_boost_en(BUD_ID_LFET, 0);
+    // set_boost_en(BUD_ID_RIGHT, 0);
+    // set_io_cricket(0);
+
+    // //
+    // app_bud_data_init(BUD_ID_LFET);
+    // app_bud_data_init(BUD_ID_RIGHT);
+    app_bud_init();
+
 
     //设置GP0
     GPIO_InitType GPIO_InitStructure;
+
     GPIO_InitStruct(&GPIO_InitStructure);
-    GPIO_InitStructure.Pin        = GP0_PIN;
+    GPIO_InitStructure.Pin        = GP0_PIN;//GP0
+    GPIO_InitStructure.GPIO_Pull  = GPIO_Pull_Down;
     GPIO_InitStructure.GPIO_Mode  = GPIO_Mode_Input;
     GPIO_InitPeripheral(GP0_PORT, &GPIO_InitStructure);
-    
-    set_ldo(0);
-    set_boost(0);
-    set_boost_en(BUD_ID_LFET, 0);
-    set_boost_en(BUD_ID_RIGHT, 0);
-    set_prechg(BUD_ID_LFET, 0);
-    set_prechg(BUD_ID_RIGHT, 0);
 
-    // BudDetectExtiInit();
+    GPIO_InitStruct(&GPIO_InitStructure);
+    GPIO_InitStructure.Pin        = FAULT_L_OUT_PIN;//FAULT_L_OUT
+    GPIO_InitStructure.GPIO_Pull  = GPIO_Pull_Up;
+    GPIO_InitStructure.GPIO_Mode  = GPIO_Mode_Input;
+    GPIO_InitPeripheral(FAULT_L_OUT_PORT, &GPIO_InitStructure);
+
+    GPIO_InitStruct(&GPIO_InitStructure);
+    GPIO_InitStructure.Pin        = FAULT_R_OUT_PIN;//FAULT_L_OUT
+    GPIO_InitStructure.GPIO_Pull  = GPIO_Pull_Up;
+    GPIO_InitStructure.GPIO_Mode  = GPIO_Mode_Input;
+    GPIO_InitPeripheral(FAULT_R_OUT_PORT, &GPIO_InitStructure);
+
 
     adc_init();
 
@@ -167,6 +280,10 @@ void app_sleep_mode_handle()
     {
     case POWER_MODE_NORAL:
         // sleep_count = 0;
+        if(get_case_bat_level() == BAT_EMPTY)
+        {
+            set_power_mode(POWER_MODE_SLEEP);
+        }
         break;
     case POWER_MODE_SLEEP:
         if (is_usb_power_supply() == 1 || is_case_charging() == 1) // 无线充电或有线插入
@@ -203,3 +320,23 @@ void app_sleep_reset()
 {
     set_power_mode(POWER_MODE_NORAL);
 }
+
+
+//验证最低功耗--2.4ua
+void sleep_test1()
+{
+    RCC_ConfigLse(RCC_LSE_DISABLE, 0x28); // disable LSI, PC14 PC15 as GPIO  //外部晶振
+    RCC_ConfigHse(RCC_HSE_DISABLE);       // disable LSI, PD14 PD15 as GPIO //外部晶振
+    RCC_EnableAPB2PeriphClk(RCC_APB2_PERIPH_GPIOA, ENABLE);
+    RCC_EnableAPB2PeriphClk(RCC_APB2_PERIPH_GPIOB, ENABLE);
+    RCC_EnableAPB2PeriphClk(RCC_APB2_PERIPH_GPIOC, ENABLE);
+    RCC_EnableAPB2PeriphClk(RCC_APB2_PERIPH_GPIOD, ENABLE);
+
+    //void gpio_all_pin_analog(void);
+    delay_ms(1000);
+    delay_ms(1000);
+    delay_ms(1000);
+    gpio_all_pin_analog();
+    PWR_EnterSTOP2Mode(PWR_STOPENTRY_WFI, PWR_CTRL3_RAM1RET | PWR_CTRL3_RAM2RET); // STOP2 自动关闭休眠模块
+}
+

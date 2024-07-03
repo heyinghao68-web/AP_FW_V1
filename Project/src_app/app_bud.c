@@ -8,6 +8,11 @@ typedef struct
     uint8_t bat_is_full;
     uint8_t _is_in_box_old;
     uint8_t is_in_box;//是否在盒
+
+    uint8_t charge_when_no_power_timer;//掉电预充
+    uint8_t is_charge_when_no_power;//掉电预充
+
+    uint8_t send_when_no_bud_timer;
     // uint8_t _wait_count;//跳过检测
 }bud_t;
 
@@ -20,8 +25,7 @@ bud_t bud[2];
 //电量判断
 void app_bud_set_bat_state(uint8_t bud_id, uint8_t is_full)
 {
-    bud_t *p_bud = &bud[bud_id];
-    p_bud->bat_is_full =  is_full;
+    bud[bud_id].bat_is_full =  is_full;
 
 #if DEBUG_BUD_BAT
     DEBUG_LOG("[%s bud %s]\n", bud_id == BUD_ID_LFET? "LFET" : "RIGHT", is_full?"full":"not full");
@@ -29,35 +33,6 @@ void app_bud_set_bat_state(uint8_t bud_id, uint8_t is_full)
     // set_boost_en(bud_id, is_full?0:1);//TODO
 }
 
-
-//耳机充电管理
-void app_bud_charge_handle()
-{
-    uint8_t _is_on = 0;
-    if (bud[BUD_ID_LFET].bat_is_full == 0)
-    {
-        _is_on = 1;
-    }
-    set_boost_en(BUD_ID_LFET, _is_on);
-    set_bud_en(BUD_ID_LFET, _is_on);
-
-    _is_on = 0;
-    if (bud[BUD_ID_RIGHT].bat_is_full == 0)
-    {
-        _is_on = 1;
-    }
-    set_boost_en(BUD_ID_RIGHT, _is_on);
-    set_bud_en(BUD_ID_RIGHT, _is_on);
-
-    if (bud[BUD_ID_LFET].bat_is_full == 1 && bud[BUD_ID_RIGHT].bat_is_full == 1)
-    {
-        set_boost(0);
-    }
-    else
-    {
-        set_boost(1);
-    }
-}
 
 
 // void app_bud_wakeup_1(uint8_t bud_id)
@@ -82,8 +57,8 @@ void app_bud_charge_handle()
 
 void app_bud_data_init(uint8_t bud_id)
 {
-    bud_t *p_bud = &bud[bud_id];
-    p_bud->_is_in_box_old = -1;
+    // bud_t *p_bud = &bud[bud_id];
+    bud[bud_id]._is_in_box_old = -1;
     //p_bud->_wait_count = 0;
 }
 
@@ -109,43 +84,73 @@ void app_bud_event_handler(uint8_t bud_id, uint8_t is_in_box)
     }
 }
 
+uint8_t app_bud_is_inbox(uint8_t bud_id)
+{
+    // return 0;//test
+    return bud[bud_id].is_in_box;
+}
+
+
+// XM-D_01-
 void app_bud_init()
 {
     ldo_en();
     boost_en();
-    // bat_charge_en();
     bud_boost_left_en();
     bud_boost_right_en();
-    // bud_prechg_left_en();
-    // bud_prechg_right_en();
-    // bud_uart_left_en();
-    // bud_uart_right_en();
+    io_cricket_en();
 
     set_ldo(0);
     set_boost(0);
     set_boost_en(BUD_ID_LFET, 0);
     set_boost_en(BUD_ID_RIGHT, 0);
-    // set_prechg(BUD_ID_LFET, 0);
-    // set_prechg(BUD_ID_RIGHT, 0);
-    // set_bud_en(BUD_ID_LFET, 1);
+    set_io_cricket(0);
 
+    //
     app_bud_data_init(BUD_ID_LFET);
     app_bud_data_init(BUD_ID_RIGHT);
 
     // TIM_Enable(TIM6, ENABLE);
 }
 
-void _is_in_box_update(uint8_t bud_id, uint8_t is_in_box)
+// void _is_in_box_update(uint8_t bud_id, uint8_t is_in_box)
+// {
+//     p_bud->is_in_box = is_in_box;//更新状态
+//     if(p_bud->_is_in_box_old != p_bud->is_in_box)
+//     {
+//         DEBUG_LOG("[%s %s]\n", bud_id == BUD_ID_LFET? "LFET" : "RIGHT", is_in_box? "in box" : "out box");
+//         // p_bud->event(bud_id, is_in_box);
+//         app_bud_event_handler(bud_id, is_in_box);
+//     }
+//     p_bud->_is_in_box_old = p_bud->is_in_box;
+// }
+
+
+//0---不在盒，1---在盒
+void update_bud_in_box(uint8_t bud_id)
 {
-    bud_t *p_bud = &bud[bud_id];
-    p_bud->is_in_box = is_in_box;//更新状态
-    if(p_bud->_is_in_box_old != p_bud->is_in_box)
+    // bud_t *p_bud = &bud[bud_id];
+
+    __IO uint16_t ADCConvertedValue;
+    uint8_t is_in_box = 0;
+
+    set_boost_en(bud_id, 0);
+    set_io_cricket(1);
+
+    if (bud_id == BUD_ID_LFET)
+        ADCConvertedValue = ADC_GetData(ADC_CH_AD_LEFT_DET_DIV);
+    else
+        ADCConvertedValue = ADC_GetData(ADC_CH_AD_RIGHT_DET_DIV);
+    is_in_box = ((ADCConvertedValue > AD_BUDS_DET_VALUE) ? (0) : (1));
+
+    bud[bud_id].is_in_box = is_in_box;//更新状态
+    if(bud[bud_id]._is_in_box_old != bud[bud_id].is_in_box)
     {
-        DEBUG_LOG("[%s %s]\n", bud_id == BUD_ID_LFET? "LFET" : "RIGHT", is_in_box? "in box" : "out box");
+        DEBUG_LOG("[%s %s(%d)]\n", bud_id == BUD_ID_LFET? "LFET" : "RIGHT", is_in_box? "in box" : "out box",ADCConvertedValue);
         // p_bud->event(bud_id, is_in_box);
         app_bud_event_handler(bud_id, is_in_box);
     }
-    p_bud->_is_in_box_old = p_bud->is_in_box;
+    bud[bud_id]._is_in_box_old = bud[bud_id].is_in_box;
 }
 
 
@@ -192,8 +197,136 @@ void _is_in_box_update(uint8_t bud_id, uint8_t is_in_box)
 
 void app_bud_is_in_box_handle(uint8_t bud_id)
 {
-    uint8_t _is_out ;
+    // uint8_t _is_in ;
     // _is_out = check_bud_det_signal(bud_id);
-    _is_in_box_update(bud_id, _is_out? 0 : 1);
+    update_bud_in_box(bud_id);
+    // _is_in_box_update(bud_id, _is_in);
     return;
 }
+
+
+//充电处理
+void app_bud_charge_handle(uint8_t bud_id,app_event_t _event)
+{
+    if (_event.timer_1s)
+    {
+        // 耳机在
+        if (app_bud_is_inbox(bud_id))
+        {
+            if (bud_uart_is_connect(bud_id))
+            {
+                bud[bud_id].is_charge_when_no_power = 0;
+
+                if (bud[bud_id].bat_is_full)
+                {
+                    set_boost_en(bud_id, 0);
+                }
+                else
+                {
+                    set_boost(1);
+                    set_boost_en(bud_id, 1);
+                }
+            }
+            else
+            // 串口出错 -- 可能是没电
+            {
+                //是否在预充
+                if (bud[bud_id].is_charge_when_no_power == 0)
+                {
+                    // 开启60s充电
+                    bud[bud_id].is_charge_when_no_power == 1;
+                    bud[bud_id].charge_when_no_power_timer = 60;
+                }
+                else
+                {
+                    if (bud[bud_id].charge_when_no_power_timer > 0)
+                    {
+                        bud[bud_id].charge_when_no_power_timer--;
+                        set_boost_en(bud_id, 1);
+                        DEBUG_LOG("[%s bud charge timer %d]\n", bud_id == BUD_ID_LFET ? "LFET" : "RIGHT",bud[bud_id].charge_when_no_power_timer);
+                    }
+                }
+            }
+        }
+        else
+        // 耳机不在，定时发送一包
+        {
+            if (bud[bud_id].send_when_no_bud_timer++ > 10)
+            {
+                bud[bud_id].send_when_no_bud_timer = 0;
+                DEBUG_LOG("[%s bud send once]\n", bud_id == BUD_ID_LFET ? "LFET" : "RIGHT");
+                bud_uart_test_once(bud_id);
+            }
+        }
+
+        //出错保护，等待它恢复
+        if(get_fault(bud_id))
+        {
+            set_boost_en(bud_id, 0);
+        }
+    }
+}
+
+
+void app_bud_close_LR_boost()
+{
+    set_boost(0);
+    set_boost_en(BUD_ID_LFET, 0);
+    set_boost_en(BUD_ID_RIGHT, 0);
+}
+
+void app_buds_charge_handle(app_event_t _event)
+{
+    app_bud_charge_handle(BUD_ID_LFET, _event);
+    app_bud_charge_handle(BUD_ID_RIGHT, _event);
+
+    //不在盒，关闭boost
+    if (app_bud_is_inbox(BUD_ID_LFET) == 0 && app_bud_is_inbox(BUD_ID_RIGHT) == 0)
+    {
+        app_bud_close_LR_boost();
+    }
+
+    //在盒，正常通讯，充满，关闭boost
+    if (app_bud_is_inbox(BUD_ID_LFET) && app_bud_is_inbox(BUD_ID_RIGHT) &&
+        bud_uart_is_connect(BUD_ID_LFET) && bud_uart_is_connect(BUD_ID_RIGHT) &&
+        bud[BUD_ID_LFET].bat_is_full == 0 && bud[BUD_ID_RIGHT].bat_is_full == 0)
+    {
+        app_bud_close_LR_boost();
+    }
+
+    //有尾插，不用考虑电量
+    if(get_con_0v() || get_5V())
+    {
+        
+    }
+    else
+    {
+        //仓电量过低，关闭boost
+        bat_level_t level = get_case_bat_level();
+        if (level == BAT_LOW || level == BAT_EMPTY)
+        {
+            app_bud_close_LR_boost();
+        }
+    }
+}
+
+//测试-读取io
+void _debug_all_boost_io()
+{
+    uint8_t boost_en = gpio_read(BOOST_EN_PORT, BOOST_EN_PIN);
+    uint8_t boost_en_l = gpio_read(BOOST_EN_LEFT_PORT, BOOST_EN_LEFT_PIN);
+    uint8_t boost_en_r = gpio_read(BOOST_EN_RIGHT_PORT, BOOST_EN_RIGHT_PIN);
+    DEBUG_LOG("\n[en:%d en_l:%d en_r:%d in_l:%d in_r:%d ur_l:%d ur_r:%d]\n",    
+    boost_en, boost_en_l, boost_en_r,    
+    app_bud_is_inbox(BUD_ID_LFET),app_bud_is_inbox(BUD_ID_RIGHT), 
+    bud_uart_is_connect(BUD_ID_LFET) , bud_uart_is_connect(BUD_ID_RIGHT));
+}
+
+
+
+
+
+
+
+
+

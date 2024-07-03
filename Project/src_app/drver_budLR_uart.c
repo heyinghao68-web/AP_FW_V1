@@ -15,7 +15,7 @@ void uart_budLR_gpio_init()
     /* Initialize GPIO_InitStructure */
     GPIO_InitStruct(&GPIO_InitStructure);
 
-
+    //初始化左右耳使能引脚
     GPIO_InitStruct(&GPIO_InitStructure);
     GPIO_InitStructure.Pin        = BUD_EN_LEFT_RIGHT_PIN;
     GPIO_InitStructure.GPIO_Pull    = GPIO_Pull_Up;
@@ -25,18 +25,18 @@ void uart_budLR_gpio_init()
 
 
     /* Configure USARTy Tx as alternate function push-pull */
-    GPIO_InitStructure.Pin            = USART_budLR_TxPin;
+    GPIO_InitStructure.Pin            = UART_MCU2BUD_PIN;
     GPIO_InitStructure.GPIO_Mode      = GPIO_Mode_AF_PP;
     //GPIO_InitStructure.GPIO_Pull      = GPIO_Pull_Up;   ///
     GPIO_InitStructure.GPIO_Alternate = USART_budLR_Tx_GPIO_AF;
-    GPIO_InitPeripheral(USART_budLR_GPIO, &GPIO_InitStructure);
+    GPIO_InitPeripheral(UART_MCU2BUD_PORT, &GPIO_InitStructure);
 
 
     /* Configure USARTy Rx as alternate function push-pull and pull-up */
-    GPIO_InitStructure.Pin            = USART_budLR_RxPin;
+    GPIO_InitStructure.Pin            = UART_BUD2MCU_PIN;
     GPIO_InitStructure.GPIO_Pull      = GPIO_Pull_Up;
     GPIO_InitStructure.GPIO_Alternate = USART_budLR_Rx_GPIO_AF;
-    GPIO_InitPeripheral(USART_budLR_GPIO, &GPIO_InitStructure);
+    GPIO_InitPeripheral(UART_BUD2MCU_PORT, &GPIO_InitStructure);
 }
 
 //左右耳共用串口

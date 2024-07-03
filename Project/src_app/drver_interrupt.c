@@ -36,11 +36,11 @@ typedef struct
 //有三个参数可以简化 TODO
 const interrupt_setting_t interrupt_setting_map[] = {
     // *GPIOx      Pin                      GPIO_Pull,      PortSource              PinSource               EXTI_Line               EXTI_Trigger                NVIC_IRQChannel
-    {BUTTON_PORT,   BUTTON_PIN,             GPIO_Pull_Up,   KEY_INPUT_PORT_SOURCE,  KEY_INPUT_PIN_SOURCE,   KEY_INPUT_EXTI_LINE,    EXTI_Trigger_Rising_Falling, KEY_INPUT_IRQn}, // key
-    {CHG_PG_L_PORT, CHG_PG_L_PIN,           GPIO_Pull_Down, CHG_PG_PROT_SOURCE,     CHG_PG_PIN_SOURCE,      CHG_PG_EXTI_LINE,       EXTI_Trigger_Rising_Falling, CHG_PG_IRQn},
+    {BUTTON_PORT,   BUTTON_PIN,             GPIO_No_Pull,   KEY_INPUT_PORT_SOURCE,  KEY_INPUT_PIN_SOURCE,   KEY_INPUT_EXTI_LINE,    EXTI_Trigger_Rising_Falling, KEY_INPUT_IRQn}, // key
+    {CHG_PG_L_PORT, CHG_PG_L_PIN,           GPIO_No_Pull,   CHG_PG_PROT_SOURCE,     CHG_PG_PIN_SOURCE,      CHG_PG_EXTI_LINE,       EXTI_Trigger_Rising_Falling, CHG_PG_IRQn},
 
 // {CHG_PG_L_PORT, CHG_PG_L_PIN,            GPIO_No_Pull,   CHG_PG_PROT_SOURCE,     CHG_PG_PIN_SOURCE,      CHG_PG_EXTI_LINE,       EXTI_Trigger_Rising_Falling, CHG_PG_IRQn},
-    {LID_DETECT_PORT, LID_DETECT_PIN,       GPIO_Pull_Up,   LID_DETECT_PORT_SOURCE, LID_DETECT_PIN_SOURCE,  LID_DETECT_EXTI_LINE,   EXTI_Trigger_Rising_Falling, LID_DETECT_IRQn},
+    {LID_DETECT_PORT, LID_DETECT_PIN,       GPIO_No_Pull,   LID_DETECT_PORT_SOURCE, LID_DETECT_PIN_SOURCE,  LID_DETECT_EXTI_LINE,   EXTI_Trigger_Rising_Falling, LID_DETECT_IRQn},
 
 // {CON_DET_MCU_PORT, CON_DET_MCU_PIN,      GPIO_No_Pull,   CON_DET_MCU_PORT_SOURCE,CON_DET_MCU_PIN_SOURCE, CON_DET_MCU_EXTI_LINE,  EXTI_Trigger_Rising_Falling, CON_DET_MCU_IRQn},
     {CON_DET_MCU_PORT, CON_DET_MCU_PIN,     GPIO_Pull_Up,   CON_DET_MCU_PORT_SOURCE,CON_DET_MCU_PIN_SOURCE, CON_DET_MCU_EXTI_LINE,  EXTI_Trigger_Rising_Falling, CON_DET_MCU_IRQn},

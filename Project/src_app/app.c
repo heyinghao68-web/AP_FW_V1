@@ -119,6 +119,16 @@ void app_event_handle()
     }
 
     //-----------------------
+    // 耳机在盒事件
+    //-----------------------
+    if (event.bud)
+    {
+        app_case_handle(event);
+        DEBUG_LOG("[event-bud:%d]", event.bud);
+        event.bud = 0;
+    }
+
+    //-----------------------
     // 50ms-  500ms
     //-----------------------
     if (event.main_timer)
@@ -133,6 +143,7 @@ void app_event_handle()
 
         _debug_charger_gp0();
 
+
         event.main_timer = 0;
         event.timer_500ms = 0;
     }
@@ -142,20 +153,14 @@ void app_event_handle()
     //-----------------------
     if (event.timer_1s)
     {
+        app_buds_charge_handle(event);
         charger_check_once();//开启一次充电器状态检测
         // app_bud_charge_handle();  // 耳机充电
         // app_case_charge_handle(); // 仓充电
         lightning_handle_1s();    // 间隔 发送
-        event.timer_1s = 0;
-    }
 
-    //-----------------------
-    // 耳机在盒事件
-    //-----------------------
-    if (event.bud)
-    {
-        DEBUG_LOG("[event-bud:%d]", event.bud);
-        event.bud = 0;
+        _debug_all_boost_io();
+        event.timer_1s = 0;
     }
 }
 
@@ -182,31 +187,52 @@ void NVIC_Configuration(void)
     uint16_t rx_len;
     volatile uint16_t rx_len_last;
 
+    gpio_init_power_on();
+
+    //发送指令
+    if(get_con_0v() || get_5V())
+    {
+        for (uint8_t i = 0; i < 3; i++)
+        {
+            lightning_cmd();
+            delay_ms(2);
+        }
+    }
+
+    //等待-让电流平缓
+    delay_ms(100);
+
     bud_cmd_init();
+
     uart_debug_init();
 
-#if USE_NEW_BORAD 
+// #if USE_NEW_BORAD 
     // uart_budL_init();
     // uart_budR_init();
     uart_budLR_init();
-#else
-    uart_budL_init();
-    uart_budR_init();
-#endif
+// #else
+//     uart_budL_init();
+//     uart_budR_init();
+// #endif
 
-    adc_init();
-    IntInit();
+    IntInit();//中断和按键输入
 
-#if USE_NEW_BORAD
-    COM_GPIO_Configuration();
-    RCC_MCO_output_init();
-#endif
+    delay_ms(100);
+
+    adc_init();//800ua
+    //检测电池电量
+    get_bat_percent();
+
+
+
+// #if USE_NEW_BORAD
+    // COM_GPIO_Configuration(); //比较器
+     RCC_MCO_output_init();//设置MCO -不耗电
+// #endif
 
     DEBUG_LOG("\nB235 HW EVT FW ver 1.7.5 Application\n");
 
     app_bud_init();
-
-    // app_uart_set_role_left();//设置为左边
 
     while (1)
     {
