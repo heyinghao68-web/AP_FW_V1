@@ -45,7 +45,6 @@ void gpio_sleep(void)
     GPIO_InitStructure.Pin &= ~LID_DETECT_PIN;  // 排除 LID
     // GPIO_InitStructure.Pin &= ~DEAD_CASE_L_PIN; // 排除 LDO //output --200ua
     GPIO_InitStructure.Pin &= ~CHG_PG_L_PIN;    // 排除 CHG_PG_L
-    GPIO_InitStructure.Pin &= ~CON_DET_MCU_PIN;    // 排除 CON_DET_MCU_PIN
 
 #if DEBUG_IN_SLEEP  
     GPIO_InitStructure.Pin &= ~SWD_DATA_MCU_PIN; //排除 LDO
@@ -54,6 +53,7 @@ void gpio_sleep(void)
     GPIO_InitPeripheral(GPIOA, &GPIO_InitStructure);
 
     GPIO_InitStructure.Pin = Pin;
+    GPIO_InitStructure.Pin &= ~CON_DET_MCU_PIN;    // 排除 CON_DET_MCU_PIN
     GPIO_InitPeripheral(GPIOB, &GPIO_InitStructure);
 
     GPIO_InitStructure.Pin = Pin;
@@ -240,33 +240,35 @@ void case_sleep(void)
     // app_bud_data_init(BUD_ID_RIGHT);
     app_bud_init();
 
+    gpio_init();
 
-    //设置GP0
-    GPIO_InitType GPIO_InitStructure;
+    test_io();
+    // //设置GP0
+    // GPIO_InitType GPIO_InitStructure;
 
-    GPIO_InitStruct(&GPIO_InitStructure);
-    GPIO_InitStructure.Pin        = GP0_PIN;//GP0
-    GPIO_InitStructure.GPIO_Pull  = GPIO_Pull_Down;
-    GPIO_InitStructure.GPIO_Mode  = GPIO_Mode_Input;
-    GPIO_InitPeripheral(GP0_PORT, &GPIO_InitStructure);
+    // GPIO_InitStruct(&GPIO_InitStructure);
+    // GPIO_InitStructure.Pin        = GP0_PIN;//GP0
+    // GPIO_InitStructure.GPIO_Pull  = GPIO_Pull_Down;
+    // GPIO_InitStructure.GPIO_Mode  = GPIO_Mode_Input;
+    // GPIO_InitPeripheral(GP0_PORT, &GPIO_InitStructure);
 
-    GPIO_InitStruct(&GPIO_InitStructure);
-    GPIO_InitStructure.Pin        = FAULT_L_OUT_PIN;//FAULT_L_OUT
-    GPIO_InitStructure.GPIO_Pull  = GPIO_Pull_Up;
-    GPIO_InitStructure.GPIO_Mode  = GPIO_Mode_Input;
-    GPIO_InitPeripheral(FAULT_L_OUT_PORT, &GPIO_InitStructure);
+    // GPIO_InitStruct(&GPIO_InitStructure);
+    // GPIO_InitStructure.Pin        = FAULT_L_OUT_PIN;//FAULT_L_OUT
+    // GPIO_InitStructure.GPIO_Pull  = GPIO_Pull_Up;
+    // GPIO_InitStructure.GPIO_Mode  = GPIO_Mode_Input;
+    // GPIO_InitPeripheral(FAULT_L_OUT_PORT, &GPIO_InitStructure);
 
-    GPIO_InitStruct(&GPIO_InitStructure);
-    GPIO_InitStructure.Pin        = FAULT_R_OUT_PIN;//FAULT_L_OUT
-    GPIO_InitStructure.GPIO_Pull  = GPIO_Pull_Up;
-    GPIO_InitStructure.GPIO_Mode  = GPIO_Mode_Input;
-    GPIO_InitPeripheral(FAULT_R_OUT_PORT, &GPIO_InitStructure);
+    // GPIO_InitStruct(&GPIO_InitStructure);
+    // GPIO_InitStructure.Pin        = FAULT_R_OUT_PIN;//FAULT_L_OUT
+    // GPIO_InitStructure.GPIO_Pull  = GPIO_Pull_Up;
+    // GPIO_InitStructure.GPIO_Mode  = GPIO_Mode_Input;
+    // GPIO_InitPeripheral(FAULT_R_OUT_PORT, &GPIO_InitStructure);
 
 
-    adc_init();
+    // adc_init();
 
     // TIM6_Configuration();
-    TIM7_Configuration();
+    // TIM7_Configuration();
     TIM2_Configuration();
 }
 
@@ -282,11 +284,12 @@ void app_sleep_mode_handle()
         // sleep_count = 0;
         if(get_case_bat_level() == BAT_EMPTY)
         {
+            DEBUG_LOG("[LOW-POWER !]\n");
             set_power_mode(POWER_MODE_SLEEP);
         }
         break;
     case POWER_MODE_SLEEP:
-        if (is_usb_power_supply() == 1 || is_case_charging() == 1) // 无线充电或有线插入
+        if (is_case_power_supply() == 1 || is_case_charging() == 1) // 无线充电或有线插入
         {
             set_power_mode(POWER_MODE_NORAL);
             break;
@@ -305,10 +308,11 @@ void app_sleep_mode_handle()
         }
         else
         {
-            if (event.key || event.lid || event.con || event.chg)
+            if(is_key_press() || is_lid_open() || is_case_power_supply())
             {
-                DEBUG_LOG("\n[key --wakeup]\n");
-                set_power_mode(POWER_MODE_NORAL);
+                DEBUG_LOG ("[key:%d,lid:%d,con:%d,chg:%d -]\n",is_key_press(), is_lid_open(), is_con_in(), is_chg_in());
+                DEBUG_LOG("\n[wakeup]\n");
+                set_power_mode(POWER_MODE_NORAL);                
             }
         }
         break;

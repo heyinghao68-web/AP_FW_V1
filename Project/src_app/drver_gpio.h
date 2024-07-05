@@ -73,7 +73,6 @@ extern "C" {
 #define BUD_EN_LEFT_RIGHT_PORT  GPIOB           //选择左右耳机 0：左
 #define BUD_EN_LEFT_RIGHT_PIN   GPIO_PIN_6      //
 
-
 #define AD_BATTERY_DIV_EN_PORT  GPIOB
 #define AD_BATTERY_DIV_EN_PIN   GPIO_PIN_7
 
@@ -125,7 +124,7 @@ extern "C" {
 
 
 
-void gpio_init_power_on();
+
 
 void gpio_init(void);
 void gpio_test(void);
@@ -168,7 +167,7 @@ void RCC_MCO_output_init(void);
 void MCO_set(uint8_t on_off);
 
 
-void set_chg_disable(uint8_t on_off);
+// void set_chg_disable(uint8_t on_off);
 void _set_gpio(GPIO_Module *GPIOx, uint16_t Pin, uint8_t on_off);
 void set_boost(uint8_t on_off);
 void set_boost_en(uint8_t bud_id, uint8_t on_off);
@@ -177,9 +176,12 @@ void set_boost_en(uint8_t bud_id, uint8_t on_off);
 uint8_t get_det(uint8_t bud_id);
 void set_ldo(uint8_t on_off);
 void set_io_cricket(uint8_t on_off);
-#if USE_NEW_BORAD
+// #if USE_NEW_BORAD
 void set_bud_en_left_right(uint8_t on_off);
-#endif
+// #endif
+
+void ad_battery_div_en();
+void ad_battery_div_dis();
 void set_ad_battery_div_en( uint8_t on_off);
 
 uint8_t get_con_0v(void);

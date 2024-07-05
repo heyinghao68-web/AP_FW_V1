@@ -11,6 +11,7 @@ typedef struct
     charger_t charger;           // 充电器
     power_mode_t power_mode;     // 正常-休眠-定时唤醒
     bat_level_t bat;             // 电池
+    uint8_t percent;             // 电池百分比
     power_supply_t power_supply; // 尾插状态
     case_state_t state;
 }case_t;
@@ -36,12 +37,21 @@ power_mode_t get_power_mode()
 
 void set_case_bat_level(uint8_t _percent)
 {
+    case_obj.percent = _percent;
     case_obj.bat = convert_case_bat_level(_percent);
 }
 
 bat_level_t get_case_bat_level()
 {
+#if DEBUG_NOR_BAT
+    case_obj.bat = BAT_FULL;
+#endif
     return case_obj.bat;
+}
+
+uint8_t get_case_bat_percent()
+{
+    return case_obj.percent;
 }
 
 //------------------------------------
@@ -89,6 +99,24 @@ void charger_check_once()
     run_count = 0;
 }
 
+
+void charger_gp0_check_power_on()
+{
+    uint8_t state = 0;
+    uint8_t count = 8;
+    while (count--)
+    {
+        state = get_charger_gp0();
+        if(state == 1)
+            break;
+        delay_ms(100);
+    }
+    if(state)
+    {
+        case_obj.charger = CHARGE_CHARGING;//暂定充电中，后面更新
+    }
+}
+
 //使用TM2 ，50ms中断
 //在中断中检测高电平，
 void charger_gp0_intr()//不需要一直检测
@@ -107,7 +135,7 @@ void charger_gp0_intr()//不需要一直检测
         return;
     }
 
-    state = gpio_read(GP0_PORT, GP0_PIN);
+    state = get_charger_gp0();
     if(state == 1)
     {
         hi_count++;
@@ -244,9 +272,18 @@ void test_io_out()
 // }
 
 //更新尾插状态
-void update_usb_power_state(uint8_t _is_chg_in)
+void set_case_power_supply(uint8_t _is_in)
 {
-    if(_is_chg_in)
+    static uint8_t power_supply_old = -1;
+    if(power_supply_old != case_obj.power_supply)
+    {
+        DEBUG_LOG("[power supply:%s]\n", _is_in ? "in" : "out");
+        power_supply_old = case_obj.power_supply;
+        
+        event.power_supply = _is_in?POWER_SUPPLY_EVENT_IN:POWER_SUPPLY_EVENT_OUT;
+    }
+
+    if(_is_in)
     {
         case_obj.power_supply = POWER_SUPPLY;
     }
@@ -256,7 +293,7 @@ void update_usb_power_state(uint8_t _is_chg_in)
     }
 } 
 
-uint8_t is_usb_power_supply()
+uint8_t is_case_power_supply()
 {
     return case_obj.power_supply == POWER_SUPPLY;
 }
@@ -385,8 +422,13 @@ void app_case_handle(app_event_t _event)
                         app_uart_update();
 
                         // if (mode == POWER_MODE_TIMER_WAKEUP)
+                        if(is_key_press() == 0 && is_lid_open()== 0 && is_case_power_supply() ==0)
                         {
                             set_power_mode(POWER_MODE_SLEEP);
+                        }
+                        else
+                        {
+                            set_power_mode(POWER_MODE_NORAL);
                         }
                     }
                 }
@@ -403,7 +445,7 @@ void app_case_handle(app_event_t _event)
             }
             else if (_send_count < 5)
             {
-                    set_power_mode(POWER_MODE_SLEEP);//test
+                // set_power_mode(POWER_MODE_SLEEP);//test
                 app_uart_update();
             }
             else if (_send_count == 5)
@@ -420,10 +462,17 @@ void app_case_handle(app_event_t _event)
             }
             if (_send_count == 20)
             {
-                if(is_usb_power_supply() == 0 && is_case_charging() == 0)//没有无线充电或有线插入时候
+                
+                if(is_key_press() == 0 && is_lid_open()== 0 && is_case_power_supply() ==0)
                 {
                     set_power_mode(POWER_MODE_SLEEP);
+										//_send_count = 0;
                 }
+                else
+                {
+                    set_power_mode(POWER_MODE_NORAL);
+                }
+                 _send_count = 6;//重复发送
             }
 
             _send_count++;

@@ -393,24 +393,24 @@ void test_init_green()
 }
 
 
-void sleep_test(void)
-{
-    delay_ms(2000); //可以上电时候，有足够时间（非休眠态）烧录程序
-    DBG_ConfigPeriph(DBG_STOP, ENABLE);
-    while(1)
-    {
-        test_init_green();
-        //gpio_on(TEST_LED_GREEN_PORT,TEST_LED_GREEN_PIN);
-        gpio_off(LED_GREEN_PORT,LED_GREEN_PIN);
-        gpio_on(LED_GREEN_PORT,LED_GREEN_PIN);
-        delay_ms(10);
-        gpio_off(LED_GREEN_PORT,LED_GREEN_PIN);
+// void sleep_test(void)
+// {
+//     delay_ms(2000); //可以上电时候，有足够时间（非休眠态）烧录程序
+//     DBG_ConfigPeriph(DBG_STOP, ENABLE);
+//     while(1)
+//     {
+//         test_init_green();
+//         //gpio_on(TEST_LED_GREEN_PORT,TEST_LED_GREEN_PIN);
+//         gpio_off(LED_GREEN_PORT,LED_GREEN_PIN);
+//         gpio_on(LED_GREEN_PORT,LED_GREEN_PIN);
+//         delay_ms(10);
+//         gpio_off(LED_GREEN_PORT,LED_GREEN_PIN);
 
-        case_sleep();
+//         case_sleep();
         
-    }
+//     }
 
-}
+// }
 
 // void bud_manage_test(void)    
 // {

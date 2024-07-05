@@ -190,10 +190,10 @@ uint16_t get_case_boost_voltage(void)
     return bat_voltage;
 }
 
-uint16_t get_case_adc_voltage(void)
-{
-    get_bat_percent();
-}
+// uint16_t get_case_adc_voltage(void)
+// {
+//     get_bat_percent();
+// }
 
 // uint16_t get_case_bat_vol(void)
 // {

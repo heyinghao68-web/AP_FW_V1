@@ -40,12 +40,14 @@ power_mode_t get_power_mode();
 // void app_case_handle();
 // void app_case_update_timer();
 void app_case_handle(app_event_t _event);
-void update_usb_power_state(uint8_t _is_chg_in);
+void set_case_power_supply(uint8_t _is_chg_in);
 // void app_case_charge_handle();
 
 uint8_t is_case_open();
 void set_case_bat_level(uint8_t _percent);
 bat_level_t get_case_bat_level();
+uint8_t get_case_bat_percent();
+
 
 
 uint8_t is_case_charging();
@@ -53,7 +55,7 @@ uint8_t is_case_charging_err();
 
 void charger_check_once();
 charger_t get_charger_state();
-uint8_t is_usb_power_supply();
+uint8_t is_case_power_supply();
 
 #endif /* __H__ */
 

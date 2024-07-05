@@ -188,7 +188,7 @@ void chg_int_handle()
     {
     case CHG_INT_EVENT_IN:
         delay_10us(10);
-        if(get_5V())
+        if(is_chg_in())
         {
             DEBUG_LOG("\n\n--------------------\n[intr- chg in]\n--------------------\n");
             event.chg = CHG_EVENT_IN;
@@ -196,7 +196,7 @@ void chg_int_handle()
         break;
     case CHG_INT_EVENT_OUT:
         delay_10us(10);
-        if(get_5V() == 0)
+        if(is_chg_in() == 0)
         {
             DEBUG_LOG("\n\n--------------------\n[intr- chg out]\n--------------------\n");
             event.chg = CHG_EVENT_IN;
@@ -219,7 +219,7 @@ void con_int_handle()
     {
     case CON_INT_EVENT_IN:
         delay_10us(10);
-        if(get_con_0v())
+        if(is_con_in())
         {
             DEBUG_LOG("\n\n--------------------\n[intr- con in]\n--------------------\n");
             event.con = CON_EVENT_IN;
@@ -227,7 +227,7 @@ void con_int_handle()
         break;
     case CON_INT_EVENT_OUT:
         delay_10us(10);
-        if(get_con_0v() == 0)
+        if(is_con_in() == 0)
         {
             DEBUG_LOG("\n\n--------------------\n[intr- con out]\n--------------------\n");
             event.con = CON_EVENT_IN;
@@ -242,8 +242,10 @@ void con_int_handle()
 
 void lightning_cmd()
 {
+    acc1_acc2_en();
     lightning_en_cmd(ACC1_ID0_PORT, ACC1_ID0_PIN);
     lightning_en_cmd(ACC2_ID1_PORT, ACC2_ID1_PIN);
+    acc1_acc2_dis();
 }
 
 void lightning_handle_1s()
@@ -252,10 +254,25 @@ void lightning_handle_1s()
     if (count++ > 10)
     {
         count = 0;
-        if (get_5V() || get_con_0v()) // 一个有效就行
+        update_power_supply();
+        if(is_case_power_supply())
         {
             lightning_cmd();
         }
+    }
+}
+
+
+
+void update_power_supply()
+{
+    if (is_chg_in() || is_con_in() || is_case_charging())
+    {
+        set_case_power_supply(1);
+    }
+    else
+    {
+        set_case_power_supply(0);
     }
 }
 
@@ -265,6 +282,7 @@ void lightning_handle_1s()
 #define CASE_BAT_POWER_LOW          30  // <30
 #define CASE_BAT_POWER_NORMAL       90  // <90
 #define CASE_BAT_POWER_FULL         95  // >95
+
 
 // void update_bat_voltage()
 // {
@@ -302,7 +320,15 @@ uint8_t is_lid_open()
     return get_lid() == 1;
 }
 
+uint8_t is_con_in()
+{
+    return get_con_0v();
+}
 
+uint8_t is_chg_in()
+{
+    return get_5V();
+}
 
 //---------------------------
 //充满：高电平
@@ -311,10 +337,6 @@ uint8_t is_lid_open()
 //无：连续低
 
 //开临时的timer检测
-
-
-
-
 
 
 void factory_mode_handle()
@@ -327,6 +349,48 @@ void factory_mode_handle()
     {
         uart_debug_send(buffer,rx_len);
     }
+}
+
+#define TEST_OUT_IO(x)\
+{\
+    uint8_t data = 0;\
+    uint8_t io;\
+    _set_gpio(x##_PORT, x##_PIN, data);\
+    io = gpio_read(x##_PORT, x##_PIN);\
+        DEBUG_LOG("["#x":on %s", data == io?"OK":"Err");\
+    _set_gpio(x##_PORT, x##_PIN, data);\
+    io = gpio_read(x##_PORT, x##_PIN);\
+        DEBUG_LOG(":off %s]\n", data == io?"OK":"Err");\
+}
+
+
+void test_io()
+{
+    set_ad_battery_div_en(1);
+    
+
+    TEST_OUT_IO(AD_BATTERY_DIV_EN)
+    //uint8_t io = gpio_read(AD_BATTERY_DIV_EN_PORT, AD_BATTERY_DIV_EN_PIN);
+    TEST_OUT_IO(BOOST_EN_LEFT)
+    TEST_OUT_IO(BOOST_EN_RIGHT)
+    TEST_OUT_IO(BOOST_EN)
+    TEST_OUT_IO(BUD_EN_LEFT_RIGHT)
+    TEST_OUT_IO(DEAD_CASE_L)
+    TEST_OUT_IO(IO_CRICKET)
+    
+    // set_ad_battery_div_en(0);
+    // set_boost_en(BUD_ID_LFET,1);
+    // set_boost_en(BUD_ID_LFET,0);
+    // set_boost_en(BUD_ID_RIGHT,1);
+    // set_boost_en(BUD_ID_RIGHT,0);
+    // set_boost(1);
+    // set_boost(0);
+    // set_bud_en_left_right(1);
+    // set_bud_en_left_right(0);
+    // set_ldo(1);
+    // set_ldo(0);
+    // set_io_cricket(1);
+    // set_io_cricket(0);
 }
 
 

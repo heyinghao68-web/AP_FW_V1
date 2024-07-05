@@ -36,7 +36,7 @@ typedef struct
 //有三个参数可以简化 TODO
 const interrupt_setting_t interrupt_setting_map[] = {
     // *GPIOx      Pin                      GPIO_Pull,      PortSource              PinSource               EXTI_Line               EXTI_Trigger                NVIC_IRQChannel
-    {BUTTON_PORT,   BUTTON_PIN,             GPIO_No_Pull,   KEY_INPUT_PORT_SOURCE,  KEY_INPUT_PIN_SOURCE,   KEY_INPUT_EXTI_LINE,    EXTI_Trigger_Rising_Falling, KEY_INPUT_IRQn}, // key
+    {BUTTON_PORT,   BUTTON_PIN,             GPIO_Pull_Up,   KEY_INPUT_PORT_SOURCE,  KEY_INPUT_PIN_SOURCE,   KEY_INPUT_EXTI_LINE,    EXTI_Trigger_Rising_Falling, KEY_INPUT_IRQn}, // key
     {CHG_PG_L_PORT, CHG_PG_L_PIN,           GPIO_No_Pull,   CHG_PG_PROT_SOURCE,     CHG_PG_PIN_SOURCE,      CHG_PG_EXTI_LINE,       EXTI_Trigger_Rising_Falling, CHG_PG_IRQn},
 
 // {CHG_PG_L_PORT, CHG_PG_L_PIN,            GPIO_No_Pull,   CHG_PG_PROT_SOURCE,     CHG_PG_PIN_SOURCE,      CHG_PG_EXTI_LINE,       EXTI_Trigger_Rising_Falling, CHG_PG_IRQn},
@@ -615,7 +615,7 @@ void EXTI9_5_IRQHandler(void)
     {
         EXTI_ClrITPendBit(CHG_PG_EXTI_LINE);
 
-        if (get_5V())
+        if (is_chg_in())
         {
             event.intr.chg = CHG_INT_EVENT_IN;
         }
@@ -634,7 +634,7 @@ void EXTI3_IRQHandler()
     {
         EXTI_ClrITPendBit(CON_DET_MCU_EXTI_LINE);
 
-        if (get_con_0v())
+        if (is_con_in())
         {
             event.intr.con = CON_INT_EVENT_IN;
         }
@@ -822,7 +822,7 @@ void TIM7_Configuration(void)
     //Configure the nested vectored interrupt controller.
     NVIC_InitType NVIC_InitStructure;
     /* Enable the TIM2 global Interrupt */
-    NVIC_InitStructure.NVIC_IRQChannel                   = TIM7_IRQn;
+    NVIC_InitStructure.NVIC_IRQChannel                   = TIM7_IRQn;//TIM7_IRQHandler
     NVIC_InitStructure.NVIC_IRQChannelPreemptionPriority = 0;
     NVIC_InitStructure.NVIC_IRQChannelSubPriority        = 1;
     NVIC_InitStructure.NVIC_IRQChannelCmd                = ENABLE;
@@ -1089,7 +1089,7 @@ void IntInit(void)
     // BudDetectExtiInit();
     TIM2_Configuration();
     // TIM6_Configuration();
-    TIM7_Configuration();
+    // TIM7_Configuration();
     // RTC_init();
 }
 

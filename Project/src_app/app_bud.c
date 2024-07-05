@@ -99,12 +99,17 @@ void app_bud_init()
     bud_boost_left_en();
     bud_boost_right_en();
     io_cricket_en();
+    ad_battery_div_en();
+    bud_en_left_right_en();
+
 
     set_ldo(0);
     set_boost(0);
     set_boost_en(BUD_ID_LFET, 0);
     set_boost_en(BUD_ID_RIGHT, 0);
     set_io_cricket(0);
+    set_ad_battery_div_en(0);
+    set_bud_en_left_right(0);
 
     //
     app_bud_data_init(BUD_ID_LFET);
@@ -201,7 +206,7 @@ void app_bud_is_in_box_handle(uint8_t bud_id)
     // _is_out = check_bud_det_signal(bud_id);
     update_bud_in_box(bud_id);
     // _is_in_box_update(bud_id, _is_in);
-    return;
+
 }
 
 
@@ -295,7 +300,7 @@ void app_buds_charge_handle(app_event_t _event)
     }
 
     //有尾插，不用考虑电量
-    if(get_con_0v() || get_5V())
+    if(is_con_in() || is_chg_in())
     {
         
     }

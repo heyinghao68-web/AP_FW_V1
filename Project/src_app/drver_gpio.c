@@ -50,7 +50,7 @@ enum
 // }
 
 
-
+#if 0
 void gpio_init(void)
 {
     GPIO_InitType GPIO_InitStructure;
@@ -177,6 +177,7 @@ void gpio_init(void)
     
     GPIO_InitStruct(&GPIO_InitStructure);
     GPIO_InitStructure.Pin        = CON_DET_MCU_PIN;//尾插5V
+    GPIO_InitStructure.GPIO_Pull  = GPIO_Pull_Up;//
     GPIO_InitStructure.GPIO_Mode  = GPIO_Mode_Input;
     GPIO_InitPeripheral(CON_DET_MCU_PORT, &GPIO_InitStructure);
 
@@ -211,8 +212,9 @@ void gpio_init(void)
     // GPIO_InitPeripheral(FAULT_R_OUT_PORT, &GPIO_InitStructure);
 }
 
+#endif
 
-void gpio_init_power_on()
+void gpio_init(void)
 {
     GPIO_InitType GPIO_InitStructure;
     
@@ -227,11 +229,12 @@ void gpio_init_power_on()
     RCC_EnableAPB2PeriphClk(RCC_APB2_PERIPH_GPIOD, ENABLE);
 
     //全部设置为模拟
-    gpio_all_pin_analog();
+    //gpio_all_pin_analog();
 
     //输入 - 扫描
     GPIO_InitStruct(&GPIO_InitStructure);
     GPIO_InitStructure.Pin        = CON_DET_MCU_PIN;//尾插5V
+    GPIO_InitStructure.GPIO_Pull  = GPIO_Pull_Up;
     GPIO_InitStructure.GPIO_Mode  = GPIO_Mode_Input;
     GPIO_InitPeripheral(CON_DET_MCU_PORT, &GPIO_InitStructure);
 
@@ -258,6 +261,35 @@ void gpio_init_power_on()
     GPIO_InitStructure.GPIO_Pull  = GPIO_Pull_Up;
     GPIO_InitStructure.GPIO_Mode  = GPIO_Mode_Input;
     GPIO_InitPeripheral(FAULT_R_OUT_PORT, &GPIO_InitStructure);
+
+    GPIO_InitStruct(&GPIO_InitStructure);
+    GPIO_InitStructure.Pin        = LID_DETECT_PIN;//霍尔开关
+    GPIO_InitStructure.GPIO_Current = GPIO_DC_2mA;
+    GPIO_InitStructure.GPIO_Pull    = GPIO_No_Pull;
+    GPIO_InitStructure.GPIO_Mode  = GPIO_Mode_Input;
+    GPIO_InitPeripheral(LID_DETECT_PORT, &GPIO_InitStructure);
+           
+    GPIO_InitStruct(&GPIO_InitStructure);
+    GPIO_InitStructure.Pin        = BUTTON_PIN;//按键
+    GPIO_InitStructure.GPIO_Pull  = GPIO_Pull_Up;
+    GPIO_InitStructure.GPIO_Mode  = GPIO_Mode_Input;
+    GPIO_InitPeripheral(BUTTON_PORT, &GPIO_InitStructure);
+
+
+    // //输出
+    // GPIO_InitStruct(&GPIO_InitStructure);
+    // GPIO_InitStructure.Pin        = ACC1_ID0_PIN;//ACC1
+    // GPIO_InitStructure.GPIO_Current = GPIO_DC_2mA;
+    // GPIO_InitStructure.GPIO_Pull    = GPIO_No_Pull;
+    // GPIO_InitStructure.GPIO_Mode  = GPIO_Mode_Out_OD;
+    // GPIO_InitPeripheral(ACC1_ID0_PORT, &GPIO_InitStructure);
+
+    // GPIO_InitStruct(&GPIO_InitStructure);
+    // GPIO_InitStructure.Pin        = ACC2_ID1_PIN;//ACC2
+    // GPIO_InitStructure.GPIO_Current = GPIO_DC_2mA;
+    // GPIO_InitStructure.GPIO_Pull    = GPIO_No_Pull;
+    // GPIO_InitStructure.GPIO_Mode  = GPIO_Mode_Out_OD;
+    // GPIO_InitPeripheral(ACC2_ID1_PORT, &GPIO_InitStructure);
 }
 
 
@@ -508,11 +540,11 @@ void RCC_MCO_output_init(void)
     RCC_EnableAPB2PeriphClk(RCC_APB2_PERIPH_GPIOA, ENABLE);
     GPIO_InitType GPIO_InitStructure;
     GPIO_InitStruct(&GPIO_InitStructure);
-    GPIO_InitStructure.Pin             = MCO_OUT_PIN;
+    GPIO_InitStructure.Pin              = MCO_OUT_PIN;
     // GPIO_InitStructure.Pin             = GPIO_PIN_8;
-    GPIO_InitStructure.GPIO_Current = GPIO_DC_12mA; ///
-    GPIO_InitStructure.GPIO_Mode       = GPIO_Mode_AF_PP;
-    GPIO_InitStructure.GPIO_Alternate  = GPIO_AF8_MCO;
+    GPIO_InitStructure.GPIO_Current     = GPIO_DC_12mA; ///
+    GPIO_InitStructure.GPIO_Mode        = GPIO_Mode_AF_PP;
+    GPIO_InitStructure.GPIO_Alternate   = GPIO_AF8_MCO;
     GPIO_InitPeripheral(MCO_OUT_PORT, &GPIO_InitStructure);
     // GPIO_InitPeripheral(GPIOA, &GPIO_InitStructure);
 
@@ -736,9 +768,15 @@ uint8_t get_5V(void)//1    5V plug in, 0 out
 }
 
 
-uint8_t get_con_0v(void)//0    plug in (拉低), 1 out（ldo上拉） 
+uint8_t get_con_0v(void)//1    0V plug in (拉低), 0   5V out（ldo上拉） 
 {
-    return gpio_read(CON_DET_MCU_PORT,CON_DET_MCU_PIN)==0?1:0;
+    return gpio_read(CON_DET_MCU_PORT, CON_DET_MCU_PIN) == 0 ? 1 : 0;
+}
+
+
+uint8_t get_charger_gp0()//1 满/充/err   0：充/err/idle
+{
+    return gpio_read(GP0_PORT, GP0_PIN) ;
 }
 
 
@@ -753,6 +791,13 @@ uint8_t get_fault(uint8_t bud_id)
 
 
 //----------------------------------------------
+void _set_gpio(GPIO_Module *GPIOx, uint16_t Pin, uint8_t on_off)
+{
+    if (on_off)
+        gpio_on(GPIOx, Pin);
+    else
+        gpio_off(GPIOx, Pin);
+}
 
 void ldo_en(void)
 {
@@ -781,6 +826,18 @@ void ldo_dis(void)
     GPIO_InitPeripheral(DEAD_CASE_L_PORT, &GPIO_InitStructure);
 }
 
+void set_ldo(uint8_t on_off)
+{
+#if USE_NEW_BORAD
+    // on_off = !on_off;
+    _set_gpio(DEAD_CASE_L_PORT, DEAD_CASE_L_PIN, on_off);
+#else
+    _set_gpio(DEAD_CASE_L_PORT, DEAD_CASE_L_PIN, on_off);
+#endif
+}
+
+
+
 void boost_en(void)
 {
     GPIO_InitType GPIO_InitStructure;
@@ -805,29 +862,15 @@ void boost_dis(void)
 }
 
 
-
-//-------------------------------------------
-void _set_gpio(GPIO_Module *GPIOx, uint16_t Pin, uint8_t on_off)
-{
-    if (on_off)
-        gpio_on(GPIOx, Pin);
-    else
-        gpio_off(GPIOx, Pin);
-}
-
-#if USE_NEW_BORAD
-void set_bud_en_left_right(uint8_t on_off)
-{
-    _set_gpio(BUD_EN_LEFT_RIGHT_PORT, BUD_EN_LEFT_RIGHT_PIN, on_off);
-}
-#endif
-
-
-
 void set_boost(uint8_t on_off)
 {
     _set_gpio(BOOST_EN_PORT, BOOST_EN_PIN, on_off);
 }
+
+
+
+
+
 
 void set_boost_en(uint8_t bud_id, uint8_t on_off)
 {
@@ -840,6 +883,28 @@ void set_boost_en(uint8_t bud_id, uint8_t on_off)
 }
 
 
+void ad_battery_div_en()
+{
+    GPIO_InitType GPIO_InitStructure;
+    GPIO_InitStruct(&GPIO_InitStructure);
+    GPIO_InitStructure.Pin        = AD_BATTERY_DIV_EN_PIN;//AD_BATTERY_DIV_EN
+    // GPIO_InitStructure.GPIO_Current = GPIO_DC_2mA;
+    GPIO_InitStructure.GPIO_Pull    = GPIO_No_Pull;
+    GPIO_InitStructure.GPIO_Mode  = GPIO_Mode_Out_PP;
+    GPIO_InitPeripheral(AD_BATTERY_DIV_EN_PORT, &GPIO_InitStructure);
+    gpio_on(AD_BATTERY_DIV_EN_PORT,AD_BATTERY_DIV_EN_PIN);
+}
+
+void ad_battery_div_dis()
+{
+    GPIO_InitType GPIO_InitStructure;
+    
+    GPIO_InitStruct(&GPIO_InitStructure);
+    GPIO_InitStructure.Pin          = AD_BATTERY_DIV_EN_PIN;
+    GPIO_InitStructure.GPIO_Mode    = GPIO_Mode_Analog;//外部有下拉电阻，默认下拉
+    GPIO_InitPeripheral(AD_BATTERY_DIV_EN_PORT, &GPIO_InitStructure);
+}
+
 void set_ad_battery_div_en( uint8_t on_off)
 {
     _set_gpio(AD_BATTERY_DIV_EN_PORT, AD_BATTERY_DIV_EN_PIN, on_off);
@@ -847,15 +912,6 @@ void set_ad_battery_div_en( uint8_t on_off)
 
 
 
-void set_ldo(uint8_t on_off)
-{
-#if USE_NEW_BORAD
-    // on_off = !on_off;
-    _set_gpio(DEAD_CASE_L_PORT, DEAD_CASE_L_PIN, on_off);
-#else
-    _set_gpio(DEAD_CASE_L_PORT, DEAD_CASE_L_PIN, on_off);
-#endif
-}
 
 
 void set_io_cricket(uint8_t on_off)
@@ -922,8 +978,6 @@ void bud_boost_right_dis(void)
     GPIO_InitPeripheral(BOOST_EN_RIGHT_PORT, &GPIO_InitStructure);
 // #endif
 }
-
-
 
 
 void acc1_acc2_en()
@@ -1003,7 +1057,15 @@ void bud_en_left_right_dis()
     GPIO_InitPeripheral(BUD_EN_LEFT_RIGHT_PORT, &GPIO_InitStructure);  
 }
 
-void led_en()
+
+// #if USE_NEW_BORAD
+void set_bud_en_left_right(uint8_t on_off)
+{
+    _set_gpio(BUD_EN_LEFT_RIGHT_PORT, BUD_EN_LEFT_RIGHT_PIN, on_off);
+}
+// #endif
+
+void led_en()//TODO
 {
     GPIO_InitType GPIO_InitStructure;
     GPIO_InitStruct(&GPIO_InitStructure);
@@ -1081,75 +1143,29 @@ void mcu2bud_uart_dis()
     GPIO_InitPeripheral(UART_BUD2MCU_PORT, &GPIO_InitStructure);
 }
 
-// uint8_t get_charging(void)
+
+// void gpio_test(void)
 // {
-//     uint8_t charg_status = charg_status_no_charging;
-//     if(gpio_read(CHG_PG_L_PORT,CHG_PG_L_PIN))//5V plug in
-    
+//     while(1)
 //     {
-//         if(gpio_read(CHG_CHARGING_L_PORT,CHG_CHARGING_L_PIN))
-//         {// charge full
-//             charg_status = charg_status_charge_full;
-//         }
-//         else
-//         {//charging
-//             charg_status = charg_status_charging;
-//         }
+// //        while(1)
+// //        {
+// //            ACC1_ID0_PORT->POD ^= ACC1_ID0_PIN;// 6条指令，200ns+175ns周期 2.667MHz
+// //        }
+// //        gpio_toggle(ACC1_ID0_PORT,ACC1_ID0_PIN);
+// //        if(GPIO_ReadInputDataBit(BUD_DET_RET_LEFT_PORT,BUD_DET_RET_LEFT_PIN))
+// //        {
+// //            //gpio_on(ACC1_ID0_PORT,ACC1_ID0_PIN);//B5 LED3 GREEN
+// //            GPIO_WriteBit(ACC1_ID0_PORT,ACC1_ID0_PIN,1);
+// //        }
+// //        else
+// //        {
+// //            //gpio_off(ACC1_ID0_PORT,ACC1_ID0_PIN);
+// //            GPIO_WriteBit(ACC1_ID0_PORT,ACC1_ID0_PIN,0);
+// //        }       
+//         PWR_EnterSTOP2Mode(PWR_STOPENTRY_WFI,PWR_CTRL3_RAM1RET|PWR_CTRL3_RAM2RET);
+//         lightning_en_cmd(ACC1_ID0_PORT,ACC1_ID0_PIN);
+//         lightning_en_cmd(ACC2_ID1_PORT,ACC2_ID1_PIN);
+//         delay_ms(10);
 //     }
-//     else
-//     {
-//         charg_status = charg_status_no_charging;
-//     }
-//     return charg_status;
 // }
-
-
-
-//
-
-
-
-// void led_blink(void)
-// {
-//     gpio_off(LED_RED_PORT,LED_RED_PIN);
-//     gpio_off(LED_GREEN_PORT,LED_GREEN_PIN);
-//     gpio_off(LED_BLUE_PORT,LED_BLUE_PIN);
-    
-//     gpio_on(LED_RED_PORT,LED_RED_PIN);
-//     delay_ms(1000);
-//     gpio_off(LED_RED_PORT,LED_RED_PIN);
-    
-//     gpio_on(LED_GREEN_PORT,LED_GREEN_PIN);
-//     delay_ms(1000);
-//     gpio_off(LED_GREEN_PORT,LED_GREEN_PIN);
-    
-//     gpio_on(LED_BLUE_PORT,LED_BLUE_PIN);
-//     delay_ms(1000);
-//     gpio_off(LED_BLUE_PORT,LED_BLUE_PIN);
-// }
-
-void gpio_test(void)
-{
-    while(1)
-    {
-//        while(1)
-//        {
-//            ACC1_ID0_PORT->POD ^= ACC1_ID0_PIN;// 6条指令，200ns+175ns周期 2.667MHz
-//        }
-//        gpio_toggle(ACC1_ID0_PORT,ACC1_ID0_PIN);
-//        if(GPIO_ReadInputDataBit(BUD_DET_RET_LEFT_PORT,BUD_DET_RET_LEFT_PIN))
-//        {
-//            //gpio_on(ACC1_ID0_PORT,ACC1_ID0_PIN);//B5 LED3 GREEN
-//            GPIO_WriteBit(ACC1_ID0_PORT,ACC1_ID0_PIN,1);
-//        }
-//        else
-//        {
-//            //gpio_off(ACC1_ID0_PORT,ACC1_ID0_PIN);
-//            GPIO_WriteBit(ACC1_ID0_PORT,ACC1_ID0_PIN,0);
-//        }       
-        PWR_EnterSTOP2Mode(PWR_STOPENTRY_WFI,PWR_CTRL3_RAM1RET|PWR_CTRL3_RAM2RET);
-        lightning_en_cmd(ACC1_ID0_PORT,ACC1_ID0_PIN);
-        lightning_en_cmd(ACC2_ID1_PORT,ACC2_ID1_PIN);
-        delay_ms(10);
-    }
-}

@@ -46,7 +46,7 @@ typedef struct
     chg_int_event_t chg;    // 充电口
     key_int_event_t key;    // 按键
     lid_int_event_t lid;    // 盖子
-    det_int_event_t det[2]; // det的中断
+    // det_int_event_t det[2]; // det的中断
 } int_event_t;
 
 //-----------------------------------
@@ -86,6 +86,13 @@ typedef enum
 
 typedef enum
 {
+    POWER_SUPPLY_EVENT_NONE = 0,
+    POWER_SUPPLY_EVENT_IN,
+    POWER_SUPPLY_EVENT_OUT,
+} power_supply_event_t;
+
+typedef enum
+{
     CON_EVENT_NONE = 0,
     CON_EVENT_IN,
     CON_EVENT_OUT,
@@ -108,6 +115,7 @@ typedef struct
     charge_event_t charge;
     con_event_t con;  // 尾插（插入-低电平）con-det-mcu
     chg_event_t chg;  // 尾插（插入-高电平）chg-pg-l
+    power_supply_event_t power_supply;  // 尾插 --用这个判断温差
     lid_event_t lid;  // 盖子
     key_event_t key;  // 按键
     int_event_t intr; // 中断
@@ -152,12 +160,15 @@ extern app_event_t event;
 
 uint8_t is_key_press();
 uint8_t is_lid_open();
+uint8_t is_con_in();
+uint8_t is_chg_in();
+
 void key_int_handle();
 void key_handle();
 void lid_int_handle();
 void lightning_cmd();
 void lightning_handle_1s();
-
+void update_power_supply();
 
 void gp0_handle();
 void factory_mode_handle();
@@ -165,6 +176,7 @@ void factory_mode_handle();
 
 void _debug_charger_gp0();
 void charger_gp0_intr();
+void charger_gp0_check_power_on();
 
 void io_store_before_send();
 void io_restore_after_send();

@@ -227,14 +227,19 @@ void _app_uart_send_cmds_LR(uint8_t bud_type, const uint8_t *p_cmd, uint8_t len)
     }
 }
 
-//1.发送一条指令到一个耳机(cmd->bud)  //ret：0正常 1出错 2不在盒 
+//1.发送一条指令到一个耳机(cmd->bud)  //ret：0正常 1出错 2不在盒  3仓电池没电
 uint8_t app_uart_send_one_cmd(uint8_t bud_id, uint8_t cmd)
 {
     uint8_t ret = 1;
-    if (get_case_bat_level() == BAT_EMPTY)//低电量不发送
+
+    bat_level_t level = get_case_bat_level();
+    if (level == BAT_EMPTY)//低电量不发送
     {
-        DEBUG_LOG("[case bat empty]\n");
-        return;
+        static bat_level_t level_old = -1;
+        if(level_old != level)
+            DEBUG_LOG("[case bat empty]\n");
+        level_old = level;
+        return 3;
     }
 
     if (app_bud_is_inbox(bud_id) 
@@ -252,6 +257,7 @@ uint8_t app_uart_send_one_cmd(uint8_t bud_id, uint8_t cmd)
         // RCC_MCO_output_init();//设置MCO
         MCO_set(1);//MCO
         COM_GPIO_Configuration(); //比较器
+        delay_us(2);
 
         bud_uart[BUD_ID_LFET].test_once = 0;
         set_boost_en(bud_id, 1); // 开启
@@ -265,6 +271,7 @@ uint8_t app_uart_send_one_cmd(uint8_t bud_id, uint8_t cmd)
         // 耳机在盒，或者通讯正常，发送指令
         ret = bud_uart_tx_retry(bud_id, cmd, 3);
 
+        set_bud_en_left_right(0);
         set_ldo(0);
         delay_us(2);
         MCO_set(0);//MCO

@@ -3,6 +3,21 @@
 #include "app_includes.h"
 
 
+void read_power_on()
+{
+    uint8_t button = is_key_press();
+    uint8_t lid = is_lid_open();
+    if(button == 1)
+    {
+        event.key = 1;
+        DEBUG_LOG("[key press]\n");
+    }
+    if (lid)
+    {
+        event.lid = 1;
+        DEBUG_LOG("[lid open]\n");
+    }
+}
 
 //------------------------------------------
 
@@ -79,43 +94,24 @@ void app_event_handle()
     }
 
     //-----------------------
-    // det 耳机在盒中断
-    //-----------------------
-    if (event.intr.det[BUD_ID_LFET])
-    {
-        DEBUG_LOG("[event-int bud:%d]\n", event.intr.det[BUD_ID_LFET]);
-        event.intr.det[BUD_ID_LFET] = 0;
-    }
-    if (event.intr.det[BUD_ID_RIGHT])
-    {
-        DEBUG_LOG("[event-int bud:%d]\n", event.intr.det[BUD_ID_RIGHT]);
-        event.intr.det[BUD_ID_RIGHT] = 0;
-    }
-
-    //-----------------------
     // 尾插
     //-----------------------
     if (event.con || event.chg)
     {
-        app_sleep_reset();
-        // 一个有效
-        if (event.chg == CHG_EVENT_IN || event.con == CON_EVENT_IN)
-        {
-            gpio_on(BOOST_EN_PORT, BOOST_EN_PIN);
-            lightning_en_cmd(ACC1_ID0_PORT, ACC1_ID0_PIN);
-            lightning_en_cmd(ACC2_ID1_PORT, ACC2_ID1_PIN);
-            // app_case_charge_handle(); //
-            printf("[chg event in]\n");
-        }
-        // 一个有效
-        else if (event.chg == CHG_EVENT_OUT || event.con == CON_EVENT_OUT)
-        {
-            // app_case_charge_handle();
-            printf("[chg event out]\n");
-        }
-        update_usb_power_state(event.chg == CHG_EVENT_IN); // 尾插状态
+        update_power_supply();
         event.chg = 0;
         event.con = 0;
+    }
+    if (event.power_supply)
+    {
+        app_sleep_reset();
+
+        if (is_case_power_supply())
+        {
+            lightning_en_cmd(ACC1_ID0_PORT, ACC1_ID0_PIN);
+            lightning_en_cmd(ACC2_ID1_PORT, ACC2_ID1_PIN);
+        }
+        event.power_supply = 0;
     }
 
     //-----------------------
@@ -135,8 +131,14 @@ void app_event_handle()
     {
         key_handle();
 
+        //使用adc -用完关闭
+        adc_init();//800ua
         app_bud_is_in_box_handle(BUD_ID_LFET);
         app_bud_is_in_box_handle(BUD_ID_RIGHT);
+        get_bat_percent();
+        Reference_Voltage_Switch(ADC_REFENCE_Volt_VREF);//降低功耗
+        adc_deinit();
+        
 
         app_case_handle(event);
         led_state_handle(event);
@@ -165,9 +167,6 @@ void app_event_handle()
 }
 
 
-
-
-
 void NVIC_Configuration(void)
 {
     NVIC_InitType NVIC_InitStructure;
@@ -184,13 +183,19 @@ void NVIC_Configuration(void)
 
  void app_main(void)
 {
-    uint16_t rx_len;
-    volatile uint16_t rx_len_last;
+    uart_debug_init();
+    DEBUG_LOG("\nB235 HW EVT FW ver 1.7.5 Application\n");
+    
+    //检测按键和lid
+    read_power_on();
 
-    gpio_init_power_on();
+    DEBUG_LOG ("[key:%d,lid:%d,con:%d,chg:%d]\n",is_key_press(), is_lid_open(), is_con_in(), is_chg_in());
 
-    //发送指令
-    if(get_con_0v() || get_5V())
+
+    //检测尾插，发送lightning
+    charger_gp0_check_power_on();//延时700ms
+    update_power_supply();
+    if(is_case_power_supply())
     {
         for (uint8_t i = 0; i < 3; i++)
         {
@@ -204,38 +209,25 @@ void NVIC_Configuration(void)
 
     bud_cmd_init();
 
-    uart_debug_init();
-
-// #if USE_NEW_BORAD 
-    // uart_budL_init();
-    // uart_budR_init();
     uart_budLR_init();
-// #else
-//     uart_budL_init();
-//     uart_budR_init();
-// #endif
 
-    IntInit();//中断和按键输入
+    //中断
+    IntInit();
 
     delay_ms(100);
 
-    adc_init();//800ua
-    //检测电池电量
-    get_bat_percent();
-
-
-
-// #if USE_NEW_BORAD
     // COM_GPIO_Configuration(); //比较器
-     RCC_MCO_output_init();//设置MCO -不耗电
-// #endif
-
-    DEBUG_LOG("\nB235 HW EVT FW ver 1.7.5 Application\n");
+    RCC_MCO_output_init();//设置MCO -不耗电
+// MCO_set(1);
 
     app_bud_init();
+
+
 
     while (1)
     {
         app_event_handle();
     }
 }
+
+

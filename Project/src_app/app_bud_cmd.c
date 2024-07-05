@@ -275,7 +275,7 @@ void bud_cmd_tx(uint8_t bud,bud_cmd_t cmd)
             bud_str[bud].load_len= bud_str_load_len_base + 1;
             break;
         case cmd_54_bat:
-            bud_str[bud].load[0] = get_bat_percent();
+            bud_str[bud].load[0] = get_case_bat_percent();//get_bat_percent();
             bud_str[bud].load[1] = get_case_charge_status();
             bud_str[bud].load[2] = get_bud_charge_status(bud);
             bud_str[bud].load_len= bud_str_load_len_base + 3;
@@ -412,7 +412,7 @@ void budLR_cmd_tx(uint8_t bud,bud_cmd_t cmd)
             bud_str[bud].load_len= bud_str_load_len_base + 1;
             break;
         case cmd_54_bat:
-            bud_str[bud].load[0] = get_bat_percent();//仓电量
+            bud_str[bud].load[0] = get_case_bat_percent();//get_bat_percent();//仓电量
             bud_str[bud].load[1] = get_case_charge_status();//仓充电状态
             bud_str[bud].load[2] = get_bud_charge_status(bud);//给耳机的充电状态
             bud_str[bud].load_len= bud_str_load_len_base + 3;
@@ -862,58 +862,58 @@ void debugtobudLR(void)
 }
 #endif
 
-void send_lid_open_event_to_buds(void)
-{	
-	// // bud_wakeup(BUD_ID_LFET);
-	// bud_cmd_tx(BUD_ID_LFET, cmd_5E_ping);
-	// bud_cmd_rx(BUD_ID_LFET);
-    // delay_ms(10);
-	// bud_cmd_tx(BUD_ID_LFET, cmd_64_case_ver);
-	// bud_cmd_rx(BUD_ID_LFET);
-    // delay_ms(10);
-	// // bud_cmd_tx(BUD_ID_LFET, cmd_96_sn);
-	// // bud_cmd_rx(BUD_ID_LFET);	
-	// bud_cmd_tx(BUD_ID_LFET, cmd_54_bat);
-	// bud_cmd_rx(BUD_ID_LFET);
-    // delay_ms(10);
-	// bud_cmd_tx(BUD_ID_LFET, cmd_56_case_lid);
-	// bud_cmd_rx(BUD_ID_LFET);
-    // delay_ms(10);
-	// bud_cmd_tx(BUD_ID_LFET, cmd_52_wakeupble);
-	// bud_cmd_rx(BUD_ID_LFET);	
-    // delay_ms(10);
+// void send_lid_open_event_to_buds(void)
+// {	
+// 	// // bud_wakeup(BUD_ID_LFET);
+// 	// bud_cmd_tx(BUD_ID_LFET, cmd_5E_ping);
+// 	// bud_cmd_rx(BUD_ID_LFET);
+//     // delay_ms(10);
+// 	// bud_cmd_tx(BUD_ID_LFET, cmd_64_case_ver);
+// 	// bud_cmd_rx(BUD_ID_LFET);
+//     // delay_ms(10);
+// 	// // bud_cmd_tx(BUD_ID_LFET, cmd_96_sn);
+// 	// // bud_cmd_rx(BUD_ID_LFET);	
+// 	// bud_cmd_tx(BUD_ID_LFET, cmd_54_bat);
+// 	// bud_cmd_rx(BUD_ID_LFET);
+//     // delay_ms(10);
+// 	// bud_cmd_tx(BUD_ID_LFET, cmd_56_case_lid);
+// 	// bud_cmd_rx(BUD_ID_LFET);
+//     // delay_ms(10);
+// 	// bud_cmd_tx(BUD_ID_LFET, cmd_52_wakeupble);
+// 	// bud_cmd_rx(BUD_ID_LFET);	
+//     // delay_ms(10);
 
-	// bud_cmd_tx(BUD_ID_LFET, cmd_56_case_lid);
-	// bud_cmd_rx(BUD_ID_LFET);
+// 	// bud_cmd_tx(BUD_ID_LFET, cmd_56_case_lid);
+// 	// bud_cmd_rx(BUD_ID_LFET);
 	
-	// bud_wakeup(BUD_ID_RIGHT);
-    delay_ms(10);
-	bud_cmd_tx(BUD_ID_RIGHT, cmd_5E_ping);
-	bud_cmd_rx(BUD_ID_RIGHT);
-    delay_ms(10);
+// 	// bud_wakeup(BUD_ID_RIGHT);
+//     delay_ms(10);
+// 	bud_cmd_tx(BUD_ID_RIGHT, cmd_5E_ping);
+// 	bud_cmd_rx(BUD_ID_RIGHT);
+//     delay_ms(10);
 
-	bud_cmd_tx(BUD_ID_RIGHT, cmd_64_case_ver);
-	bud_cmd_rx(BUD_ID_RIGHT);
-	delay_ms(10);
+// 	bud_cmd_tx(BUD_ID_RIGHT, cmd_64_case_ver);
+// 	bud_cmd_rx(BUD_ID_RIGHT);
+// 	delay_ms(10);
 
-    // bud_cmd_tx(BUD_ID_LFET, cmd_96_sn);
-	// bud_cmd_rx(BUD_ID_LFET);	
-	bud_cmd_tx(BUD_ID_RIGHT, cmd_54_bat);
-	bud_cmd_rx(BUD_ID_RIGHT);
-	delay_ms(10);
+//     // bud_cmd_tx(BUD_ID_LFET, cmd_96_sn);
+// 	// bud_cmd_rx(BUD_ID_LFET);	
+// 	bud_cmd_tx(BUD_ID_RIGHT, cmd_54_bat);
+// 	bud_cmd_rx(BUD_ID_RIGHT);
+// 	delay_ms(10);
 
-    bud_cmd_tx(BUD_ID_RIGHT, cmd_56_case_lid);
-	bud_cmd_rx(BUD_ID_RIGHT);
-	delay_ms(10);
+//     bud_cmd_tx(BUD_ID_RIGHT, cmd_56_case_lid);
+// 	bud_cmd_rx(BUD_ID_RIGHT);
+// 	delay_ms(10);
 
-    bud_cmd_tx(BUD_ID_RIGHT, cmd_52_wakeupble);
-	bud_cmd_rx(BUD_ID_RIGHT);	
-    delay_ms(10);
+//     bud_cmd_tx(BUD_ID_RIGHT, cmd_52_wakeupble);
+// 	bud_cmd_rx(BUD_ID_RIGHT);	
+//     delay_ms(10);
 
-    bud_cmd_tx(BUD_ID_RIGHT, cmd_56_case_lid);
-	bud_cmd_rx(BUD_ID_RIGHT);
-    delay_ms(10);
-}
+//     bud_cmd_tx(BUD_ID_RIGHT, cmd_56_case_lid);
+// 	bud_cmd_rx(BUD_ID_RIGHT);
+//     delay_ms(10);
+// }
 
 #if 0
 void bud_cmd_test(void)
