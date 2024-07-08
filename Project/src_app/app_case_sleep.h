@@ -7,11 +7,11 @@ extern "C" {
 
 #include "n32l40x.h"
 
-void rtc_init_500ms();
-void rtc_init_30s();
+void rtc_init_500ms(void);
+void rtc_init_30s(void);
 void case_sleep(void);
-void app_sleep_mode_handle();
-void app_sleep_reset();
+void app_sleep_mode_handle(void);
+void app_sleep_reset(void);
 void gpio_sleep(void);
 
 

@@ -511,7 +511,7 @@ void ConDetMcuExtiInit(GPIO_Module* GPIOx, uint16_t Pin)
 // }
 
 
-uint8_t is_lid_event()
+uint8_t is_lid_event(void)
 {
     return event.intr.lid > 0;
 }

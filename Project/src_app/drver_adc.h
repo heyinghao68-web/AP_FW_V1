@@ -30,9 +30,10 @@ void adc_deinit(void);
 uint16_t ADC_GetData(uint8_t ADC_Channel);
 uint16_t get_adc_voltage(void);
 uint8_t get_bat_percent(void);
-uint16_t get_case_charge_current(void);
+// uint16_t get_case_charge_current(void);
 uint16_t get_case_boost_voltage(void);
 void adc_test(void);
+uint16_t get_bud_det_adc_value(uint8_t bud_id);
 
 
 #ifdef __cplusplus

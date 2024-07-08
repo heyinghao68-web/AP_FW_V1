@@ -71,7 +71,7 @@ void RTC_init_1(uint32_t _time);
 // void bud_detect_exti_Enable(uint8_t bud_id, FunctionalState cmd);
 void buds_detect_timer_enable(void);
 void buds_detect_timer_diable(void);
-uint8_t is_lid_event();
+uint8_t is_lid_event(void);
 
 #ifdef __cplusplus
 }

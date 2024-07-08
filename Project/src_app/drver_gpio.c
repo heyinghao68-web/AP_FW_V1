@@ -517,6 +517,7 @@ void RCC_MCO_output_init(void)
 {
     printf("[MCO]\n");
     SetSysClockToPLL(48000000, SYSCLK_PLLSRC_HSI);
+    
     // printf("HSI->PLL, 48M.\n");
 
     /* Enable Clock Security System(CSS): this will generate an NMI exception
@@ -809,11 +810,11 @@ void ldo_en(void)
     GPIO_InitStructure.GPIO_Mode = GPIO_Mode_Out_PP;
     GPIO_InitPeripheral(DEAD_CASE_L_PORT, &GPIO_InitStructure);
 
-#if USE_NEW_BORAD
-    gpio_off(DEAD_CASE_L_PORT, DEAD_CASE_L_PIN);
-#else
+// #if USE_NEW_BORAD
+//     gpio_off(DEAD_CASE_L_PORT, DEAD_CASE_L_PIN);
+// #else
     gpio_on(DEAD_CASE_L_PORT, DEAD_CASE_L_PIN);
-#endif
+// #endif
 }
 
 void ldo_dis(void)
@@ -828,12 +829,12 @@ void ldo_dis(void)
 
 void set_ldo(uint8_t on_off)
 {
-#if USE_NEW_BORAD
-    // on_off = !on_off;
+// #if USE_NEW_BORAD
+//     on_off = !on_off;
+//     _set_gpio(DEAD_CASE_L_PORT, DEAD_CASE_L_PIN, on_off);
+// #else
     _set_gpio(DEAD_CASE_L_PORT, DEAD_CASE_L_PIN, on_off);
-#else
-    _set_gpio(DEAD_CASE_L_PORT, DEAD_CASE_L_PIN, on_off);
-#endif
+// #endif
 }
 
 
@@ -883,7 +884,7 @@ void set_boost_en(uint8_t bud_id, uint8_t on_off)
 }
 
 
-void ad_battery_div_en()
+void ad_battery_div_en(void)
 {
     GPIO_InitType GPIO_InitStructure;
     GPIO_InitStruct(&GPIO_InitStructure);
@@ -895,7 +896,7 @@ void ad_battery_div_en()
     gpio_on(AD_BATTERY_DIV_EN_PORT,AD_BATTERY_DIV_EN_PIN);
 }
 
-void ad_battery_div_dis()
+void ad_battery_div_dis(void)
 {
     GPIO_InitType GPIO_InitStructure;
     
@@ -980,7 +981,7 @@ void bud_boost_right_dis(void)
 }
 
 
-void acc1_acc2_en()
+void acc1_acc2_en(void)
 {
     GPIO_InitType GPIO_InitStructure;
     GPIO_InitStruct(&GPIO_InitStructure);
@@ -998,7 +999,7 @@ void acc1_acc2_en()
     GPIO_InitPeripheral(ACC2_ID1_PORT, &GPIO_InitStructure);
 }
 
-void acc1_acc2_dis()
+void acc1_acc2_dis(void)
 {
     GPIO_InitType GPIO_InitStructure;
     GPIO_InitStruct(&GPIO_InitStructure);
@@ -1013,7 +1014,7 @@ void acc1_acc2_dis()
 }
 
 
-void io_cricket_en()
+void io_cricket_en(void)
 {
     GPIO_InitType GPIO_InitStructure;
     GPIO_InitStructure.Pin        = IO_CRICKET_PIN;//IO_CRICKET
@@ -1025,7 +1026,7 @@ void io_cricket_en()
 }
 
 
-void io_cricket_dis()
+void io_cricket_dis(void)
 {
     GPIO_InitType GPIO_InitStructure;
     GPIO_InitStruct(&GPIO_InitStructure);
@@ -1035,7 +1036,7 @@ void io_cricket_dis()
 }
 
 
-void bud_en_left_right_en()
+void bud_en_left_right_en(void)
 {    
     GPIO_InitType GPIO_InitStructure;
     GPIO_InitStruct(&GPIO_InitStructure);
@@ -1048,7 +1049,7 @@ void bud_en_left_right_en()
 }
 
 
-void bud_en_left_right_dis()
+void bud_en_left_right_dis(void)
 {    
     GPIO_InitType GPIO_InitStructure;
     GPIO_InitStruct(&GPIO_InitStructure);
@@ -1065,7 +1066,7 @@ void set_bud_en_left_right(uint8_t on_off)
 }
 // #endif
 
-void led_en()//TODO
+void led_en(void)//TODO
 {
     GPIO_InitType GPIO_InitStructure;
     GPIO_InitStruct(&GPIO_InitStructure);
@@ -1093,7 +1094,7 @@ void led_en()//TODO
 }
 
 
-void led_dis()
+void led_dis(void)
 {
     GPIO_InitType GPIO_InitStructure;
     GPIO_InitStruct(&GPIO_InitStructure);
@@ -1115,7 +1116,7 @@ void led_dis()
 }
 
 
-void debug_uart_dis()
+void debug_uart_dis(void)
 {
     GPIO_InitType GPIO_InitStructure;
     GPIO_InitStruct(&GPIO_InitStructure);
@@ -1129,7 +1130,7 @@ void debug_uart_dis()
     GPIO_InitPeripheral(TRI_UART1_RX_PORT, &GPIO_InitStructure);
 }
 
-void mcu2bud_uart_dis()
+void mcu2bud_uart_dis(void)
 {
     GPIO_InitType GPIO_InitStructure;
     GPIO_InitStruct(&GPIO_InitStructure);

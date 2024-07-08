@@ -61,6 +61,7 @@ extern u8* EpInDataPtrTmp;
 int main(void)
 {
     gpio_init();
+
     Set_System();
 #if (XTALLESS == 1)
     //USB_XtallessIni(RCC_UCDR300M_SRC_OSC300M);

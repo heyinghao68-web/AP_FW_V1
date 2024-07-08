@@ -75,7 +75,7 @@ typedef struct
 key_t key;
 
 
-void key_int_handle()
+void key_int_handle(void)
 {
     // //平时 -- 检测
 
@@ -104,7 +104,7 @@ void key_int_handle()
     }
 }
 
-void key_handle()
+void key_handle(void)
 {
     switch (key.state)
     {
@@ -146,7 +146,7 @@ void key_handle()
 }
 
 //---------------------------------------
-void lid_int_handle()
+void lid_int_handle(void)
 {
     // DEBUG_LOG("[lid int:%d]", event.intr.lid);
     // //平时 -- 检测
@@ -177,7 +177,7 @@ void lid_int_handle()
     }
 }
 
-void chg_int_handle()
+void chg_int_handle(void)
 {
     // DEBUG_LOG("[chg int:%d]", event.intr.lid);
     // //平时 -- 检测
@@ -208,7 +208,7 @@ void chg_int_handle()
     }
 }
 
-void con_int_handle()
+void con_int_handle(void)
 {
     // DEBUG_LOG("[con int:%d]", event.intr.lid);
     // //平时 -- 检测
@@ -240,7 +240,7 @@ void con_int_handle()
 }
 
 
-void lightning_cmd()
+void lightning_cmd(void)
 {
     acc1_acc2_en();
     lightning_en_cmd(ACC1_ID0_PORT, ACC1_ID0_PIN);
@@ -248,7 +248,7 @@ void lightning_cmd()
     acc1_acc2_dis();
 }
 
-void lightning_handle_1s()
+void lightning_handle_1s(void)
 {
     static uint8_t count = 0;
     if (count++ > 10)
@@ -264,7 +264,7 @@ void lightning_handle_1s()
 
 
 
-void update_power_supply()
+void update_power_supply(void)
 {
     if (is_chg_in() || is_con_in() || is_case_charging())
     {
@@ -310,22 +310,22 @@ bat_level_t convert_case_bat_level(uint8_t percent)
 
 //---------------------------
 
-uint8_t is_key_press()
+uint8_t is_key_press(void)
 {
     return get_key() == 0;
 }
 
-uint8_t is_lid_open()
+uint8_t is_lid_open(void)
 {
     return get_lid() == 1;
 }
 
-uint8_t is_con_in()
+uint8_t is_con_in(void)
 {
     return get_con_0v();
 }
 
-uint8_t is_chg_in()
+uint8_t is_chg_in(void)
 {
     return get_5V();
 }
@@ -339,7 +339,7 @@ uint8_t is_chg_in()
 //开临时的timer检测
 
 
-void factory_mode_handle()
+void factory_mode_handle(void)
 {
     uint16_t rx_len;
     uint8_t buffer[20];
@@ -357,14 +357,15 @@ void factory_mode_handle()
     uint8_t io;\
     _set_gpio(x##_PORT, x##_PIN, data);\
     io = gpio_read(x##_PORT, x##_PIN);\
-        DEBUG_LOG("["#x":on %s", data == io?"OK":"Err");\
+        DEBUG_LOG("["#x":on %s]\n", data == io?"OK":"Err");\
     _set_gpio(x##_PORT, x##_PIN, data);\
     io = gpio_read(x##_PORT, x##_PIN);\
-        DEBUG_LOG(":off %s]\n", data == io?"OK":"Err");\
+        DEBUG_LOG("["#x":off %s]\n", data == io?"OK":"Err");\
 }
 
 
-void test_io()
+
+void test_io(void)
 {
     set_ad_battery_div_en(1);
     

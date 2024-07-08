@@ -8,6 +8,7 @@
 //仓的结构体
 typedef struct
 {
+    boost_level_t boost_level;       // boost状态
     charger_t charger;           // 充电器
     power_mode_t power_mode;     // 正常-休眠-定时唤醒
     bat_level_t bat;             // 电池
@@ -18,7 +19,7 @@ typedef struct
 case_t case_obj;
 
 //------------------------------------
-charger_t get_charger_state()
+charger_t get_charger_state(void)
 {
     return case_obj.charger;
 }
@@ -29,11 +30,22 @@ void set_power_mode(power_mode_t _power_mode)
     case_obj.power_mode = _power_mode;
 }
 
-power_mode_t get_power_mode()
+power_mode_t get_power_mode(void)
 {
     return case_obj.power_mode;
 }
 //------------------------------------
+
+
+void set_boost_level(boost_level_t level)
+{
+    case_obj.boost_level = level;
+}
+
+uint8_t is_boost_level_ok(void)
+{
+    return case_obj.boost_level == BOOST_LEVEL_OK;
+}
 
 void set_case_bat_level(uint8_t _percent)
 {
@@ -41,7 +53,7 @@ void set_case_bat_level(uint8_t _percent)
     case_obj.bat = convert_case_bat_level(_percent);
 }
 
-bat_level_t get_case_bat_level()
+bat_level_t get_case_bat_level(void)
 {
 #if DEBUG_NOR_BAT
     case_obj.bat = BAT_FULL;
@@ -49,13 +61,13 @@ bat_level_t get_case_bat_level()
     return case_obj.bat;
 }
 
-uint8_t get_case_bat_percent()
+uint8_t get_case_bat_percent(void)
 {
     return case_obj.percent;
 }
 
 //------------------------------------
-uint8_t is_case_open()
+uint8_t is_case_open(void)
 {
     return case_obj.state == CASE_STATE_OPEN;
 }
@@ -63,7 +75,7 @@ uint8_t is_case_open()
 
 // 只在开关盖时候使用
 // 如果通讯失败，发送一次resest
-void app_case_bud_check()
+void app_case_bud_check(void)
 {
     if (bud_uart_LR_disconnect())
     {
@@ -73,12 +85,12 @@ void app_case_bud_check()
     }
 }
 //------------------------------------
-uint8_t is_case_charging()
+uint8_t is_case_charging(void)
 {
     return case_obj.charger == CHARGE_CHARGING;
 }
 
-uint8_t is_case_charging_err()
+uint8_t is_case_charging_err(void)
 {
     return case_obj.charger == CHARGE_ERR;
 }
@@ -93,14 +105,14 @@ uint8_t is_case_charging_err()
 static uint8_t check_charger_once = 0;
 static uint8_t run_count = 0;
 
-void charger_check_once()
+void charger_check_once(void)
 {
     check_charger_once = 1;
     run_count = 0;
 }
 
 
-void charger_gp0_check_power_on()
+void charger_gp0_check_power_on(void)
 {
     uint8_t state = 0;
     uint8_t count = 8;
@@ -119,7 +131,7 @@ void charger_gp0_check_power_on()
 
 //使用TM2 ，50ms中断
 //在中断中检测高电平，
-void charger_gp0_intr()//不需要一直检测
+void charger_gp0_intr(void)//不需要一直检测
 {
     static uint8_t hi_count = 0;
     static uint8_t low_count = 0;
@@ -172,7 +184,7 @@ void charger_gp0_intr()//不需要一直检测
     }
 }
 
-void _debug_charger_gp0()
+void _debug_charger_gp0(void)
 {
     static charger_t _mode_old = -1;
     const char *_s[] = {
@@ -445,7 +457,7 @@ void app_case_handle(app_event_t _event)
             }
             else if (_send_count < 5)
             {
-                // set_power_mode(POWER_MODE_SLEEP);//test
+                set_power_mode(POWER_MODE_SLEEP);//test
                 app_uart_update();
             }
             else if (_send_count == 5)

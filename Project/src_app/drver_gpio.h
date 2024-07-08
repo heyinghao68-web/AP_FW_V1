@@ -180,23 +180,23 @@ void set_io_cricket(uint8_t on_off);
 void set_bud_en_left_right(uint8_t on_off);
 // #endif
 
-void ad_battery_div_en();
-void ad_battery_div_dis();
+void ad_battery_div_en(void);
+void ad_battery_div_dis(void);
 void set_ad_battery_div_en( uint8_t on_off);
 
 uint8_t get_con_0v(void);
-uint8_t get_charger_gp0();
+uint8_t get_charger_gp0(void);
 
-void acc1_acc2_en();
-void acc1_acc2_dis();
-void io_cricket_en();
-void io_cricket_dis();
-void bud_en_left_right_en();
-void bud_en_left_right_dis();
-void led_en();
-void led_dis();
-void debug_uart_dis();
-void mcu2bud_uart_dis();
+void acc1_acc2_en(void);
+void acc1_acc2_dis(void);
+void io_cricket_en(void);
+void io_cricket_dis(void);
+void bud_en_left_right_en(void);
+void bud_en_left_right_dis(void);
+void led_en(void);
+void led_dis(void);
+void debug_uart_dis(void);
+void mcu2bud_uart_dis(void);
 
 void gpio_all_pin_analog(void);
 

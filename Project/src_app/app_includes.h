@@ -36,6 +36,7 @@ extern "C" {
 #include "app_case.h"
 #include "drver_budLR_uart.h"
 #include "app_case_sleep.h"
+#include "app_flash.h"
 
 #ifdef __cplusplus
 }

@@ -158,26 +158,26 @@ extern app_event_t event;
 //-----------------------------------
 
 
-uint8_t is_key_press();
-uint8_t is_lid_open();
-uint8_t is_con_in();
-uint8_t is_chg_in();
+uint8_t is_key_press(void);
+uint8_t is_lid_open(void);
+uint8_t is_con_in(void);
+uint8_t is_chg_in(void);
 
-void key_int_handle();
-void key_handle();
-void lid_int_handle();
-void lightning_cmd();
-void lightning_handle_1s();
-void update_power_supply();
+void key_int_handle(void);
+void key_handle(void);
+void lid_int_handle(void);
+void lightning_cmd(void);
+void lightning_handle_1s(void);
+void update_power_supply(void);
 
-void gp0_handle();
-void factory_mode_handle();
+void gp0_handle(void);
+void factory_mode_handle(void);
 
 
-void _debug_charger_gp0();
-void charger_gp0_intr();
-void charger_gp0_check_power_on();
+void _debug_charger_gp0(void);
+void charger_gp0_intr(void);
+void charger_gp0_check_power_on(void);
 
-void io_store_before_send();
-void io_restore_after_send();
+void io_store_before_send(void);
+void io_restore_after_send(void);
 #endif

@@ -161,15 +161,19 @@ uint8_t get_bat_percent(void)
     return percent;
 }
 
-uint16_t get_case_charge_current(void)
-{
-    __IO uint16_t ADCConvertedValue;
-    uint16_t bat_voltage;
-    ADCConvertedValue = ADC_GetData(ADC_CH_1_PA0);
+// uint16_t get_case_charge_current(void)
+// {
+//     __IO uint16_t ADCConvertedValue;
+//     uint16_t bat_voltage;
+//     ADCConvertedValue = ADC_GetData(ADC_CH_1_PA0);
     
-    bat_voltage = ((ADCConvertedValue*2048)/0xfff);//ref=VREFBUF_OUT 2.048
-    return bat_voltage;//unit 1200 mV
-}
+//     bat_voltage = ((ADCConvertedValue*2048)/0xfff);//ref=VREFBUF_OUT 2.048
+//     return bat_voltage;//unit 1200 mV
+// }
+
+
+#define BOOST_ADC_HI  4000 //TODO  5.5
+#define BOOST_ADC_LOW  1000 // 4.5
 
 uint16_t get_case_boost_voltage(void)
 {
@@ -186,7 +190,20 @@ uint16_t get_case_boost_voltage(void)
     ///value/0xfff*3.3*130/30 = 
     bat_voltage = ADCConvertedValue * 3.49;
 #endif
-    printf("get_case_boost_voltage, AdcValue:%d, boost_voltage:%d.\n", ADCConvertedValue, bat_voltage);
+    printf("[get_case_boost_voltage, AdcValue:%d, boost_voltage:%d]\n", ADCConvertedValue, bat_voltage);
+
+    boost_level_t boost_level = BOOST_LEVEL_OK;
+    if (bat_voltage > BOOST_ADC_HI)
+    {
+        boost_level = BOOST_LEVEL_HI;
+    }
+    else if (bat_voltage < BOOST_ADC_LOW)
+    {
+        boost_level = BOOST_LEVEL_LOW;
+    }
+    
+    set_boost_level(boost_level);
+
     return bat_voltage;
 }
 
@@ -217,78 +234,26 @@ uint16_t get_case_boost_voltage(void)
 // }
 
 
-// void get_case_bat_level(void)
-// {
-//     get_case_adc_voltage();
-//     if(case_status.bat.vol <= CASE_BAT_EMPTY)
-//         case_status.bat.level = BAT_EMPTY;
-//     else if(case_status.bat.vol <= CASE_BAT_LOW)
-//         case_status.bat.level = BAT_LOW;
-//     else if(case_status.bat.vol <= CASE_BAT_NORMAL)
-//         case_status.bat.level = BAT_NORMAL;
-//     else
-//         case_status.bat.level = BAT_FULL;
-// }
 
+uint16_t get_bud_det_adc_value(uint8_t bud_id)
+{
+    __IO uint16_t ADCConvertedValue;
+    if(bud_id == BUD_ID_LFET)
+    {
+        ADCConvertedValue = ADC_GetData(ADC_CH_AD_LEFT_DET_DIV);
+    }
+    else if(bud_id == BUD_ID_RIGHT)
+    {
+        ADCConvertedValue = ADC_GetData(ADC_CH_AD_RIGHT_DET_DIV);
+    }
+    return ADCConvertedValue;
+}
 
-
-// uint16_t get_right_det_adc_value(void)
-// {
-//     __IO uint16_t ADCConvertedValue;
-    
-//     // gpio_off(BOOST_EN_PORT,BOOST_EN_PIN);       //BOOST 5V,关闭
-//     // gpio_on(LED_BLUE_PORT,LED_GREEN_PIN);       //给ADC检测供电,开发板临时用PB13 
-//     // delay_10us(1);
-//     ADCConvertedValue = ADC_GetData(ADC_CH_7_PA6);
-//     printf("right det ADC:%d.\n", ADCConvertedValue);
-//     return ADCConvertedValue;
-// }
-
-// uint16_t get_left_det_adc_value(void)
-// {
-//     __IO uint16_t ADCConvertedValue;
-
-//     // gpio_off(BOOST_EN_PORT,BOOST_EN_PIN);       //BOOST 5V,关闭
-//     // gpio_on(LED_BLUE_PORT,LED_GREEN_PIN);       //给ADC检测供电,开发板临时用PB13
-//     // delay_10us(1);
-//     ADCConvertedValue = ADC_GetData(ADC_CH_8_PA7);
-//     printf("left det ADC:%d.\n", ADCConvertedValue);
-//     return ADCConvertedValue;
-// }
-
-
-// uint8_t update_bud_in_box(uint8_t bud_id)
-// {
-//     __IO uint16_t ADCConvertedValue;
-//     uint8_t _state = 0;
-//     set_boost_en(bud_id, 0);
-//     set_io_cricket(bud_id, 1);
-//     if (bud_id == BUD_ID_LFET)
-//         ADCConvertedValue = ADC_GetData(ADC_CH_AD_LEFT_DET_DIV);
-//     else
-//         ADCConvertedValue = ADC_GetData(ADC_CH_AD_RIGHT_DET_DIV);
-//     _state = ((get_right_det_adc_value() > AD_BUDS_DET_VALUE) ? (0) : (1));
-//     return _state ;
-// }
-
-
-
-
-// //0---不在盒，1---在盒
-// uint8_t ad_right_bud_det(void)
-// {
-//     return ((get_right_det_adc_value() > AD_BUDS_DET_VALUE) ? (0) : (1));
-// }
-
-// uint8_t ad_left_bud_det(void)
-// {
-//     return ((get_left_det_adc_value() > AD_BUDS_DET_VALUE) ? (0) : (1));
-// }
 
 
 void adc_test(void)
 {
     get_adc_voltage();
-    get_case_charge_current();
+    // get_case_charge_current();
     get_case_boost_voltage();
 }

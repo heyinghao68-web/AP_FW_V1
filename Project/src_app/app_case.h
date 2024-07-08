@@ -10,6 +10,15 @@ typedef enum {
     CHARGE_ERR,
 }charger_t;
 
+
+typedef enum {
+    BOOST_LEVEL_NONE,
+    BOOST_LEVEL_OK,
+    BOOST_LEVEL_LOW,
+    BOOST_LEVEL_HI,
+}boost_level_t;
+
+
 typedef enum
 {
     CASE_STATE_NONE,
@@ -34,7 +43,7 @@ typedef enum{
 
 
 void set_power_mode(power_mode_t _power_mode);
-power_mode_t get_power_mode();
+power_mode_t get_power_mode(void);
 
 // void app_case_set_event(lid_event_t _event);
 // void app_case_handle();
@@ -43,19 +52,21 @@ void app_case_handle(app_event_t _event);
 void set_case_power_supply(uint8_t _is_chg_in);
 // void app_case_charge_handle();
 
-uint8_t is_case_open();
+uint8_t is_case_open(void);
+void set_boost_level(boost_level_t level);
+uint8_t is_boost_level_ok(void);
 void set_case_bat_level(uint8_t _percent);
-bat_level_t get_case_bat_level();
-uint8_t get_case_bat_percent();
+bat_level_t get_case_bat_level(void);
+uint8_t get_case_bat_percent(void);
 
 
 
-uint8_t is_case_charging();
-uint8_t is_case_charging_err();
+uint8_t is_case_charging(void);
+uint8_t is_case_charging_err(void);
 
-void charger_check_once();
-charger_t get_charger_state();
-uint8_t is_case_power_supply();
+void charger_check_once(void);
+charger_t get_charger_state(void);
+uint8_t is_case_power_supply(void);
 
 #endif /* __H__ */
 

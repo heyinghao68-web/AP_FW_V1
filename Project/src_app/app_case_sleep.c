@@ -5,7 +5,7 @@
 
 uint8_t cmd_rx_buffer[1024];
 
-void rtc_init_500ms()
+void rtc_init_500ms(void)
 {
     DEBUG_LOG("\n[rtc_init_500ms]\n");
     // RTC_init_1(1250);//重新计时 --中断后关闭
@@ -13,7 +13,7 @@ void rtc_init_500ms()
 }
 
 
-void rtc_init_30s()
+void rtc_init_30s(void)
 {
     DEBUG_LOG("\n[rtc_init_30s]\n");
     RTC_init_1(25000);//重新计时 --中断后关闭
@@ -187,6 +187,14 @@ void case_sleep(void)
     // set_ldo(0);
 
 
+    //休眠开启充电
+    if(get_bud_en_charge(BUD_ID_LFET) || get_bud_en_charge(BUD_ID_RIGHT))
+    {
+        set_boost(1);
+        set_boost_en(BUD_ID_LFET,get_bud_en_charge(BUD_ID_LFET));
+        set_boost_en(BUD_ID_LFET,get_bud_en_charge(BUD_ID_RIGHT));
+    }
+
 
 #if USE_NEW_BORAD == 0
     set_ldo(1); //霍尔需要电源
@@ -219,6 +227,7 @@ void case_sleep(void)
 // #if USE_NEW_BORAD
 //     // COM_GPIO_Configuration();
 // #endif
+    RCC_MCO_output_init();//设置MCO -不耗电 --休眠后会失效
 
     DEBUG_LOG("\n[wakeup !]\n");
 
@@ -275,7 +284,7 @@ void case_sleep(void)
 //------------------------------------------
 //定时-唤醒 --检测耳机在盒
 //按键-唤醒 --回到关机模式（延时进入sleep）
-void app_sleep_mode_handle()
+void app_sleep_mode_handle(void)
 {
     power_mode_t mode = get_power_mode();
     switch (mode)
@@ -320,14 +329,14 @@ void app_sleep_mode_handle()
     _debug_power_mode(mode);
 }
 
-void app_sleep_reset()
+void app_sleep_reset(void)
 {
     set_power_mode(POWER_MODE_NORAL);
 }
 
 
 //验证最低功耗--2.4ua
-void sleep_test1()
+void sleep_test1(void)
 {
     RCC_ConfigLse(RCC_LSE_DISABLE, 0x28); // disable LSI, PC14 PC15 as GPIO  //外部晶振
     RCC_ConfigHse(RCC_HSE_DISABLE);       // disable LSI, PD14 PD15 as GPIO //外部晶振

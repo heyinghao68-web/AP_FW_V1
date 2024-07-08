@@ -50,6 +50,39 @@ uint8_t bud_uart_tx_retry(uint8_t bud_id, bud_cmd_t cmd, uint8_t try)
     
     set_bud_en_left_right(BUD_ID_LFET == bud_id?0:1);//左右耳选择，0左
 
+#if TEST_OLD_BOARD
+    GPIO_InitType GPIO_InitStructure; //左右
+    GPIO_InitStruct(&GPIO_InitStructure);
+    GPIO_InitStructure.Pin        = GPIO_PIN_2;
+    GPIO_InitStructure.GPIO_Mode  = GPIO_Mode_Out_PP;
+    GPIO_InitPeripheral(GPIOA, &GPIO_InitStructure);  
+    _set_gpio(GPIOA, GPIO_PIN_2, BUD_ID_LFET == bud_id?0:1);
+
+    GPIO_InitStruct(&GPIO_InitStructure);//左en
+    GPIO_InitStructure.Pin        = GPIO_PIN_2;
+    GPIO_InitStructure.GPIO_Mode  = GPIO_Mode_Out_PP;
+    GPIO_InitPeripheral(GPIOB, &GPIO_InitStructure);  
+    _set_gpio(GPIOB, GPIO_PIN_2, 1);
+
+    GPIO_InitStruct(&GPIO_InitStructure);//右en
+    GPIO_InitStructure.Pin        = GPIO_PIN_13;
+    GPIO_InitStructure.GPIO_Mode  = GPIO_Mode_Out_PP;
+    GPIO_InitPeripheral(GPIOC, &GPIO_InitStructure);  
+    _set_gpio(GPIOC, GPIO_PIN_13, 1);
+
+    GPIO_InitStruct(&GPIO_InitStructure);//IO_Criket
+    GPIO_InitStructure.Pin        = GPIO_PIN_14;
+    GPIO_InitStructure.GPIO_Mode  = GPIO_Mode_Out_PP;
+    GPIO_InitPeripheral(GPIOB, &GPIO_InitStructure);  
+    _set_gpio(GPIOB, GPIO_PIN_14, 1);
+
+    GPIO_InitStruct(&GPIO_InitStructure);//ldo
+    GPIO_InitStructure.Pin        = GPIO_PIN_14;
+    GPIO_InitStructure.GPIO_Mode  = GPIO_Mode_Out_PP;
+    GPIO_InitPeripheral(GPIOD, &GPIO_InitStructure);  
+    _set_gpio(GPIOD, GPIO_PIN_14, 0);
+#endif
+
     delay_10us(20);
     budLR_cmd_tx(bud_id, cmd);
     ret = budLR_cmd_rx(bud_id);
@@ -227,7 +260,7 @@ void _app_uart_send_cmds_LR(uint8_t bud_type, const uint8_t *p_cmd, uint8_t len)
     }
 }
 
-//1.发送一条指令到一个耳机(cmd->bud)  //ret：0正常 1出错 2不在盒  3仓电池没电
+//1.发送一条指令到一个耳机(cmd->bud)  //ret：0正常 1出错 2不在盒  3仓电池没电 4foult 5boost-level-err
 uint8_t app_uart_send_one_cmd(uint8_t bud_id, uint8_t cmd)
 {
     uint8_t ret = 1;
@@ -241,6 +274,23 @@ uint8_t app_uart_send_one_cmd(uint8_t bud_id, uint8_t cmd)
         level_old = level;
         return 3;
     }
+
+    uint8_t fault = get_fault(bud_id);
+    if(fault)
+    {
+        DEBUG_LOG("[%s - fault]\n", bud_id == BUD_ID_LFET ? "LFET" : "RIGHT");
+        return 4;
+    }
+
+
+#if NO_USE_BOOST_ADC == 0
+    uint8_t boost_level_ok = is_boost_level_ok();
+    if(boost_level_ok == 0)
+    {
+        DEBUG_LOG("[%s - boost level err]\n");
+        return 5;
+    }
+#endif
 
     if (app_bud_is_inbox(bud_id) 
     || bud_uart[BUD_ID_LFET].is_connect
@@ -327,13 +377,13 @@ void bud_uart_test_once(uint8_t bud_id)
 }
 
 //发送开/关盖
-void app_uart_lid_open()
+void app_uart_lid_open(void)
 {
     DEBUG_LOG("[app_uart_lid_open]\n");
     app_uart_send_cmds_LR(lid_open_cmd_list);
 }
 
-void app_uart_lid_close()
+void app_uart_lid_close(void)
 {
     DEBUG_LOG("[app_uart_lid_close]\n");
     app_uart_send_cmds_LR(lid_close_cmd_list);
@@ -341,7 +391,7 @@ void app_uart_lid_close()
 
 //配对 
 //要两个耳机都在，只发送一次
-void app_uart_pair()
+void app_uart_pair(void)
 {
     uint8_t master_l = bud_info[BUD_ID_LFET][BUD_FLAG_B1_POS]&BUD_FLAG_B1_MASTER;
     uint8_t master_r = bud_info[BUD_ID_RIGHT][BUD_FLAG_B1_POS]&BUD_FLAG_B1_MASTER;
@@ -365,7 +415,7 @@ void app_uart_pair()
 }
 
 //关闭--蓝牙（前提关闭盖子）
-void app_uart_update()
+void app_uart_update(void)
 {
     DEBUG_LOG("[update]");
     // DEBUG_LOG_EN(0);
@@ -373,13 +423,13 @@ void app_uart_update()
     // DEBUG_LOG_EN(1);
 }
 
-void app_uart_update_bt()
+void app_uart_update_bt(void)
 {
     DEBUG_LOG("[app_uart_update_bt]\n");
     app_uart_send_one_cmd_LR(cmd_52_wakeupble);
 }
 
-void app_uart_ping()
+void app_uart_ping(void)
 {
     DEBUG_LOG("[ping]");
     DEBUG_LOG_EN(0);
@@ -389,27 +439,27 @@ void app_uart_ping()
 
 
 //一个指令
-void app_uart_set_role_left()
+void app_uart_set_role_left(void)
 {
     DEBUG_LOG("[app_uart_set_role_left]\n");
     app_uart_send_one_cmd_LR(cmd_5A_set_role);
 }
 
 //长时间唤醒，发送
-void app_uart_wakeup()
+void app_uart_wakeup(void)
 {
     DEBUG_LOG("[app_uart_wakeup]\n");
     app_uart_send_cmds_LR(wakeup_cmd_list);
 }
 
 //耳机复位
-void app_uart_buds_reset()
+void app_uart_buds_reset(void)
 {
     DEBUG_LOG("[app_uart_buds_reset]\n");
     app_uart_send_one_cmd_LR(cmd_5C_reset);
 }
 
-void app_uart_buds_sleep()
+void app_uart_buds_sleep(void)
 {
     DEBUG_LOG("[app_uart_buds_sleep]\n");
     app_uart_send_one_cmd_LR(cmd_7C);
@@ -576,7 +626,7 @@ start:  //出错3次则退出
 }
 
 
-void app_uart_reset()
+void app_uart_reset(void)
 { 
     send_long2_key_event_to_buds();
 }

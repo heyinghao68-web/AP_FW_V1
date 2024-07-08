@@ -136,6 +136,9 @@ void app_event_handle()
         app_bud_is_in_box_handle(BUD_ID_LFET);
         app_bud_is_in_box_handle(BUD_ID_RIGHT);
         get_bat_percent();
+#if NO_USE_BOOST_ADC == 0
+        get_case_boost_voltage();
+#endif
         Reference_Voltage_Switch(ADC_REFENCE_Volt_VREF);//降低功耗
         adc_deinit();
         
@@ -185,6 +188,9 @@ void NVIC_Configuration(void)
 {
     uart_debug_init();
     DEBUG_LOG("\nB235 HW EVT FW ver 1.7.5 Application\n");
+
+    flash_read();
+    // flash_test();
     
     //检测按键和lid
     read_power_on();
@@ -218,7 +224,6 @@ void NVIC_Configuration(void)
 
     // COM_GPIO_Configuration(); //比较器
     RCC_MCO_output_init();//设置MCO -不耗电
-// MCO_set(1);
 
     app_bud_init();
 
