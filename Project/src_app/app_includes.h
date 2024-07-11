@@ -15,8 +15,8 @@ extern "C" {
 #include "app_fifo.h"
 #include "drver_debug_uart.h"
 #include "drver_delay.h"
-//#include "app_cp_cmd.h"
-//#include "app_cp_cmd_dfu_case.h"
+#include "app_cp_cmd.h"
+#include "app_cp_cmd_dfu_case.h"
 #include "drver_budL_uart.h"
 #include "drver_budR_uart.h"
 #include "drver_gpio.h"
@@ -37,6 +37,9 @@ extern "C" {
 #include "drver_budLR_uart.h"
 #include "app_case_sleep.h"
 #include "app_flash.h"
+#include "app_led.h"
+#include "app_case_bat.h"
+#include "app_timer.h"
 
 #ifdef __cplusplus
 }

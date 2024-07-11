@@ -127,22 +127,22 @@ void uart_budL_rx_flush(void)
 }
 
 
-#if USE_NEW_BORAD == 0
+// #if USE_NEW_BORAD == 0
 
-/**
- * @brief  This function handles global interrupt request.
- */
-void USART_budL_IRQHandler(void)
-{
-    uint8_t rx_data;
-    if (USART_GetIntStatus(USART_budL, USART_INT_RXDNE) != RESET)
-    {
-        /* Read one byte from the receive data register */
-        rx_data = USART_ReceiveData(USART_budL);
-        app_fifo_put(&fifo_uart_budL_rx,rx_data);
-    }
-}
-#endif
+// /**
+//  * @brief  This function handles global interrupt request.
+//  */
+// void USART_budL_IRQHandler(void)
+// {
+//     uint8_t rx_data;
+//     if (USART_GetIntStatus(USART_budL, USART_INT_RXDNE) != RESET)
+//     {
+//         /* Read one byte from the receive data register */
+//         rx_data = USART_ReceiveData(USART_budL);
+//         app_fifo_put(&fifo_uart_budL_rx,rx_data);
+//     }
+// }
+// #endif
 
 void USART_budL_test(void)
 {

@@ -55,7 +55,7 @@ void flash_erase()
     FLASH_Lock();
 }
 
-void flash_save()
+void flash_save(void)
 {
     uint32_t i = 0;
 
@@ -95,7 +95,7 @@ void flash_save()
 
 
 #define FLASH_READ(num) (*(__IO uint32_t *)(FLASH_WRITE_START_ADDR + num))
-void flash_read()
+void flash_read(void)
 {
     flash_data_t flash_data_read;
     uint32_t _data[10];

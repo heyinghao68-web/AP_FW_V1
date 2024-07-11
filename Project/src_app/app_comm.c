@@ -27,8 +27,8 @@ io_save_t io_save;
 void io_store_before_send()
 {
     uint8_t boost_en = gpio_read(BOOST_EN_PORT, BOOST_EN_PIN);
-    uint8_t boost_en_l = gpio_read(BOOST_EN_LEFT_PORT, BOOST_EN_LEFT_PIN);
-    uint8_t boost_en_r = gpio_read(BOOST_EN_RIGHT_PORT, BOOST_EN_RIGHT_PIN);
+    uint8_t boost_en_l = gpio_read(BOOST_EN_LEFT_PORT, BOOST_EN_LEFT_PIN)==0;
+    uint8_t boost_en_r = gpio_read(BOOST_EN_RIGHT_PORT, BOOST_EN_RIGHT_PIN)==0;
     io_save.boost_en = boost_en;
     io_save.boost_en_l = boost_en_l;
     io_save.boost_en_r = boost_en_r;
@@ -266,7 +266,7 @@ void lightning_handle_1s(void)
 
 void update_power_supply(void)
 {
-    if (is_chg_in() || is_con_in() || is_case_charging())
+    if (is_chg_in() || is_con_in())
     {
         set_case_power_supply(1);
     }
@@ -330,6 +330,45 @@ uint8_t is_chg_in(void)
     return get_5V();
 }
 
+
+//---------------------------
+// 扫描 input --上电/重启
+
+uint8_t key_old = -1;
+uint8_t lid_old = -1;
+uint8_t con_old = -1;
+uint8_t chg_old = -1;
+void input_scan()
+{
+    uint8_t key = is_key_press();
+    if (key_old != key_old)
+    {
+        key_old = key;
+        if (key == 1)
+            event.intr.key = KEY_INT_EVENT_PRESS;
+        else
+            event.intr.key = KEY_INT_EVENT_RELEASE;
+    }
+    uint8_t lid = is_lid_open();
+    if (lid_old != lid)
+    {
+        lid_old = lid;
+        event.intr.lid = lid ? LID_INT_EVENT_OPEND : LID_INT_EVENT_CLOSE;
+    }
+    uint8_t con = is_con_in();
+    if (con_old != con)
+    {
+        con_old = con;
+        event.intr.con = con ? CON_INT_EVENT_IN : CON_INT_EVENT_OUT;
+    }
+    uint8_t chg = is_chg_in();
+    if (chg_old != chg)
+    {
+        chg_old = chg;
+        event.intr.chg = chg ? CHG_INT_EVENT_IN : CHG_INT_EVENT_OUT;
+    }
+}
+
 //---------------------------
 //充满：高电平
 //充电：连续1/2次的高或低，
@@ -339,17 +378,19 @@ uint8_t is_chg_in(void)
 //开临时的timer检测
 
 
-void factory_mode_handle(void)
-{
-    uint16_t rx_len;
-    uint8_t buffer[20];
+// void factory_mode_handle(void)
+// {
+//     uint16_t rx_len;
+//     uint8_t buffer[20];
 
-    rx_len = uart_debug_receive_timeout(buffer, sizeof(buffer), 0);
-    if(rx_len)
-    {
-        uart_debug_send(buffer,rx_len);
-    }
-}
+//     rx_len = uart_debug_receive_timeout(buffer, sizeof(buffer), 0);
+//     if(rx_len)
+//     {
+//         uart_debug_send(buffer,rx_len);
+
+
+//     }
+// }
 
 #define TEST_OUT_IO(x)\
 {\

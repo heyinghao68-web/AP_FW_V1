@@ -18,7 +18,7 @@ typedef struct {
 
 extern flash_data_t flash_data;
 
-void flash_save();
-void flash_read();
+void flash_save(void);
+void flash_read(void);
 #endif
 

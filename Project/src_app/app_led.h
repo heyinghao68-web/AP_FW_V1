@@ -2,6 +2,19 @@
 #define __APP_LED_H__
 #include "app_includes.h"
 
+
+
+typedef enum
+{
+    COLOR_OFF,
+    COLOR_R,
+    COLOR_G,
+    COLOR_B,
+    COLOR_WHITE,
+}led_color_t;
+
+
+
 void led_state_handle(app_event_t _event);
 
 #endif /* __H__ */

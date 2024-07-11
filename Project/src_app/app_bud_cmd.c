@@ -189,18 +189,18 @@ void bytes_copy(uint8_t *target,uint8_t *source,uint16_t len)
 
 void uart_bud_send(uint8_t bud,uint8_t *p_buff, uint16_t length)
 {
-#if USE_NEW_BORAD
+// #if USE_NEW_BORAD
     uart_budLR_send(p_buff, length);
-#else
-    if (BUD_ID_LFET == bud)
-    {
-        uart_budL_send(p_buff, length);
-    }
-    else
-    {
-        uart_budR_send(p_buff, length);
-    }
-#endif
+// #else
+//     if (BUD_ID_LFET == bud)
+//     {
+//         uart_budL_send(p_buff, length);
+//     }
+//     else
+//     {
+//         uart_budR_send(p_buff, length);
+//     }
+// #endif
 }
 
 void bud_cmd_tx_retry(uint8_t bud)

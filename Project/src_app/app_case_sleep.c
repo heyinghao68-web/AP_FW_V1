@@ -47,7 +47,7 @@ void gpio_sleep(void)
     GPIO_InitStructure.Pin &= ~CHG_PG_L_PIN;    // 排除 CHG_PG_L
 
 #if DEBUG_IN_SLEEP  
-    GPIO_InitStructure.Pin &= ~SWD_DATA_MCU_PIN; //排除 LDO
+    GPIO_InitStructure.Pin &= ~SWD_DATA_MCU_PIN; //排除 JLINK
     GPIO_InitStructure.Pin &= ~SWD_CLOCK_MCU_PIN; //排除 
 #endif
     GPIO_InitPeripheral(GPIOA, &GPIO_InitStructure);
@@ -138,6 +138,8 @@ void case_sleep(void)
     COMP_DeInit();
       
 // #endif
+    // TIM_DeInit(TIM2);
+
 
     //禁止全部中断
     EXTI_DeInit();
@@ -159,13 +161,7 @@ void case_sleep(void)
 
     adc_deinit();
 
-#if USE_NEW_BORAD 
     USART_DeInit(USART_budLR);
-#else
-    USART_DeInit(USART_budL);
-    USART_DeInit(USART_budR);
-#endif
-
 
 #if USE_LPUART
     LPUART_DeInit();
@@ -187,26 +183,26 @@ void case_sleep(void)
     // set_ldo(0);
 
 
-    //休眠开启充电
-    if(get_bud_en_charge(BUD_ID_LFET) || get_bud_en_charge(BUD_ID_RIGHT))
-    {
-        set_boost(1);
-        set_boost_en(BUD_ID_LFET,get_bud_en_charge(BUD_ID_LFET));
-        set_boost_en(BUD_ID_LFET,get_bud_en_charge(BUD_ID_RIGHT));
-    }
 
 
 #if USE_NEW_BORAD == 0
     set_ldo(1); //霍尔需要电源
 #endif
 
-
     gpio_sleep();//降低功耗
 
-    // gpio_all_pin_analog();//test
+    //休眠开启充电
+    if(get_bud_en_charge(BUD_ID_LFET) || get_bud_en_charge(BUD_ID_RIGHT))
+    {
+        boost_en();
+        bud_boost_left_en();
+        bud_boost_right_en();
 
+        set_boost(1);
+        set_boost_en(BUD_ID_LFET,get_bud_en_charge(BUD_ID_LFET));
+        set_boost_en(BUD_ID_RIGHT,get_bud_en_charge(BUD_ID_RIGHT));
+    }
 
-    // rtc_init_by_mode();
     //-----------------------------------
     //  进入休眠
     //-----------------------------------
@@ -215,69 +211,16 @@ void case_sleep(void)
 
     //开启耳机中断
 
-    // gpio_init();
     uart_debug_init();
-// #if USE_NEW_BORAD
     uart_budLR_init();
-// #else
-//     uart_budL_init();
-//     uart_budR_init();
-// #endif
-
-// #if USE_NEW_BORAD
-//     // COM_GPIO_Configuration();
-// #endif
     RCC_MCO_output_init();//设置MCO -不耗电 --休眠后会失效
 
     DEBUG_LOG("\n[wakeup !]\n");
 
 
-    // ldo_en();
-    // boost_en();
-    // bud_boost_left_en();
-    // bud_boost_right_en();
-    // io_cricket_en();
-
-    // set_ldo(0);
-    // set_boost(0);
-    // set_boost_en(BUD_ID_LFET, 0);
-    // set_boost_en(BUD_ID_RIGHT, 0);
-    // set_io_cricket(0);
-
-    // //
-    // app_bud_data_init(BUD_ID_LFET);
-    // app_bud_data_init(BUD_ID_RIGHT);
     app_bud_init();
-
     gpio_init();
 
-    test_io();
-    // //设置GP0
-    // GPIO_InitType GPIO_InitStructure;
-
-    // GPIO_InitStruct(&GPIO_InitStructure);
-    // GPIO_InitStructure.Pin        = GP0_PIN;//GP0
-    // GPIO_InitStructure.GPIO_Pull  = GPIO_Pull_Down;
-    // GPIO_InitStructure.GPIO_Mode  = GPIO_Mode_Input;
-    // GPIO_InitPeripheral(GP0_PORT, &GPIO_InitStructure);
-
-    // GPIO_InitStruct(&GPIO_InitStructure);
-    // GPIO_InitStructure.Pin        = FAULT_L_OUT_PIN;//FAULT_L_OUT
-    // GPIO_InitStructure.GPIO_Pull  = GPIO_Pull_Up;
-    // GPIO_InitStructure.GPIO_Mode  = GPIO_Mode_Input;
-    // GPIO_InitPeripheral(FAULT_L_OUT_PORT, &GPIO_InitStructure);
-
-    // GPIO_InitStruct(&GPIO_InitStructure);
-    // GPIO_InitStructure.Pin        = FAULT_R_OUT_PIN;//FAULT_L_OUT
-    // GPIO_InitStructure.GPIO_Pull  = GPIO_Pull_Up;
-    // GPIO_InitStructure.GPIO_Mode  = GPIO_Mode_Input;
-    // GPIO_InitPeripheral(FAULT_R_OUT_PORT, &GPIO_InitStructure);
-
-
-    // adc_init();
-
-    // TIM6_Configuration();
-    // TIM7_Configuration();
     TIM2_Configuration();
 }
 
@@ -287,6 +230,7 @@ void case_sleep(void)
 void app_sleep_mode_handle(void)
 {
     power_mode_t mode = get_power_mode();
+
     switch (mode)
     {
     case POWER_MODE_NORAL:
@@ -298,11 +242,16 @@ void app_sleep_mode_handle(void)
         }
         break;
     case POWER_MODE_SLEEP:
-        if (is_case_power_supply() == 1 || is_case_charging() == 1) // 无线充电或有线插入
+        if (is_case_power_supply() == 1 || // 有线插入
+            is_case_charging() == 1 ||     // 无线充电
+            is_key_press() == 1 ||         // 按键按下
+            is_lid_open() == 1           // 盖子开启
+        )
         {
             set_power_mode(POWER_MODE_NORAL);
             break;
         }
+
 
         app_uart_buds_sleep();
 
@@ -317,7 +266,7 @@ void app_sleep_mode_handle(void)
         }
         else
         {
-            if(is_key_press() || is_lid_open() || is_case_power_supply())
+            if(is_key_press() || is_lid_open() || is_case_power_supply() || is_case_charging())
             {
                 DEBUG_LOG ("[key:%d,lid:%d,con:%d,chg:%d -]\n",is_key_press(), is_lid_open(), is_con_in(), is_chg_in());
                 DEBUG_LOG("\n[wakeup]\n");

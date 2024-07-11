@@ -27,6 +27,7 @@ typedef struct
 }led_t;
 led_t led;
 
+uint16_t _timer_250ms;
 uint16_t _timer_50ms;
 uint16_t _timer_1s;//秒计时
 uint16_t led_on_sec;//亮灯时间
@@ -63,55 +64,46 @@ void _led_set_mode(led_mode_t _mode, uint8_t _time_sec)
 {
     led.mode = _mode;
     _timer_50ms = 0;
+    _timer_250ms = 0;
     _timer_1s = 0;
     led_on_sec = _time_sec;
 }
 
-typedef enum
-{
-    COLOR_OFF,
-    COLOR_R,
-    COLOR_G,
-    COLOR_B,
-    COLOR_WHITE,
-}led_color_t;
+// #if USE_NEW_BORAD
 
-
-#if USE_NEW_BORAD
-
-void led_set(led_color_t _color)
-{
-    _color = COLOR_OFF;//test
-    switch (_color)
-    {
-    case COLOR_R:
-        gpio_off(LED_RED_PORT, LED_RED_PIN);
-        gpio_on(LED_BLUE_PORT, LED_BLUE_PIN);
-        gpio_on(LED_GREEN_PORT, LED_GREEN_PIN);
-        break;
-    case COLOR_G:
-        gpio_on(LED_RED_PORT, LED_RED_PIN);
-        gpio_on(LED_BLUE_PORT, LED_BLUE_PIN);
-        gpio_off(LED_GREEN_PORT, LED_GREEN_PIN);
-        break;
-    case COLOR_B:
-        gpio_on(LED_RED_PORT, LED_RED_PIN);
-        gpio_off(LED_BLUE_PORT, LED_BLUE_PIN);
-        gpio_on(LED_GREEN_PORT, LED_GREEN_PIN);
-        break;
-    case COLOR_WHITE:
-        gpio_off(LED_RED_PORT, LED_RED_PIN);
-        gpio_off(LED_BLUE_PORT, LED_BLUE_PIN);
-        gpio_off(LED_GREEN_PORT, LED_GREEN_PIN);
-        break;
-    case COLOR_OFF:
-        gpio_on(LED_RED_PORT, LED_RED_PIN);
-        gpio_on(LED_BLUE_PORT, LED_BLUE_PIN);
-        gpio_on(LED_GREEN_PORT, LED_GREEN_PIN);
-        break;
-    }
-}
-#else
+// void led_set(led_color_t _color)
+// {
+//     _color = COLOR_OFF;//test
+//     switch (_color)
+//     {
+//     case COLOR_R:
+//         gpio_off(LED_RED_PORT, LED_RED_PIN);
+//         gpio_on(LED_BLUE_PORT, LED_BLUE_PIN);
+//         gpio_on(LED_GREEN_PORT, LED_GREEN_PIN);
+//         break;
+//     case COLOR_G:
+//         gpio_on(LED_RED_PORT, LED_RED_PIN);
+//         gpio_on(LED_BLUE_PORT, LED_BLUE_PIN);
+//         gpio_off(LED_GREEN_PORT, LED_GREEN_PIN);
+//         break;
+//     case COLOR_B:
+//         gpio_on(LED_RED_PORT, LED_RED_PIN);
+//         gpio_off(LED_BLUE_PORT, LED_BLUE_PIN);
+//         gpio_on(LED_GREEN_PORT, LED_GREEN_PIN);
+//         break;
+//     case COLOR_WHITE:
+//         gpio_off(LED_RED_PORT, LED_RED_PIN);
+//         gpio_off(LED_BLUE_PORT, LED_BLUE_PIN);
+//         gpio_off(LED_GREEN_PORT, LED_GREEN_PIN);
+//         break;
+//     case COLOR_OFF:
+//         gpio_on(LED_RED_PORT, LED_RED_PIN);
+//         gpio_on(LED_BLUE_PORT, LED_BLUE_PIN);
+//         gpio_on(LED_GREEN_PORT, LED_GREEN_PIN);
+//         break;
+//     }
+// }
+// #else
 void led_set(led_color_t _color)
 {
     switch (_color)
@@ -143,7 +135,7 @@ void led_set(led_color_t _color)
         break;
     }
 }
-#endif
+// #endif
 
 void led_on_case_bat_level()
 {
@@ -217,7 +209,10 @@ void _led_mode_update()
 //led 状态机
 void led_state_handle(app_event_t _event)
 {
-
+    if(_event.bud)
+    {
+        _led_set_mode(LED_MODE_NOR_ON, 3);
+    }
     // static uint16_t _reset_timer_1s = 0;
     if(is_case_open())
     {
@@ -262,7 +257,12 @@ void led_state_handle(app_event_t _event)
     }
     else
     {
-        led_set(COLOR_OFF);          
+        if (_event.lid == LID_EVENT_OPEN)
+        {
+            _led_set_mode(LED_MODE_NOR_ON, 3);
+        }
+        else
+            led_set(COLOR_OFF);          
     }
 
     //充电时候，一直显示电量 
@@ -296,19 +296,31 @@ void led_state_handle(app_event_t _event)
 
     if(_event.main_timer)
     {
-        _timer_50ms ++;
-        if(_timer_50ms >= 20)
-        {
-           _timer_50ms = 0; 
-           _timer_1s ++; 
-           if(_pair_timer_1s)
-           {
-                _pair_timer_1s --;
-           }
-        //    if(_reset_timer_1s)
+        // _timer_50ms ++;
+        // if(_timer_50ms >= 20)
+        // {
+        //    _timer_50ms = 0; 
+        //    _timer_1s ++; 
+        //    if(_pair_timer_1s)
         //    {
-        //        _reset_timer_1s--;
+        //         _pair_timer_1s --;
         //    }
+        // //    if(_reset_timer_1s)
+        // //    {
+        // //        _reset_timer_1s--;
+        // //    }
+        // }
+
+
+        _timer_250ms ++;
+        if(_timer_250ms >= 2)
+        {
+            _timer_250ms = 0;
+            _timer_1s++;
+            if (_pair_timer_1s)
+            {
+                _pair_timer_1s--;
+            }
         }
     }
 

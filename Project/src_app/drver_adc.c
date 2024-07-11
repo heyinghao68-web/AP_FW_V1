@@ -51,7 +51,7 @@ void GPIO_Configuration(void)
     GPIO_InitStructure.GPIO_Mode = GPIO_Mode_Analog;
     GPIO_InitPeripheral(AD_BATTERY_DIV_PORT, &GPIO_InitStructure);
     
-#if USE_NEW_BORAD
+// #if USE_NEW_BORAD
     GPIO_InitStructure.Pin       = AD_RIGHT_DET_DIV_PIN;    //
     GPIO_InitStructure.GPIO_Mode = GPIO_Mode_Analog;
     GPIO_InitPeripheral(AD_RIGHT_DET_DIV_PORT, &GPIO_InitStructure);
@@ -59,7 +59,7 @@ void GPIO_Configuration(void)
     GPIO_InitStructure.Pin       = AD_LEFT_DET_DIV_PIN;    //
     GPIO_InitStructure.GPIO_Mode = GPIO_Mode_Analog;
     GPIO_InitPeripheral(AD_LEFT_DET_DIV_PORT, &GPIO_InitStructure);
-#endif
+// #endif
     GPIO_InitStructure.Pin       = AD_BOOST_DIV_PIN;
     GPIO_InitStructure.GPIO_Mode = GPIO_Mode_Analog;
     GPIO_InitPeripheral(AD_BOOST_DIV_PORT, &GPIO_InitStructure);
@@ -103,6 +103,13 @@ uint16_t get_adc_voltage(void)
     return bat_voltage;
 }
 
+uint8_t _is_get_first_bat = 0;
+
+uint8_t is_get_first_bat()
+{
+    return _is_get_first_bat;
+}
+
 uint8_t get_bat_percent(void)
 {
     // uint8_t percent = 0;
@@ -121,9 +128,9 @@ uint8_t get_bat_percent(void)
     uint16_t bat_vol=0;
     __IO uint16_t ADCConvertedValue;
 
-    set_ad_battery_div_en(1);
+    // set_ad_battery_div_en(1);
+    // delay_ms(250);
 	ADCConvertedValue = ADC_GetData(ADC_CH_AD_BATTERY_DIV);
-    set_ad_battery_div_en(0);
 
 	// ADCConvertedValue = ADC_GetData(ADC_CH_2_PA1);
 	adc_vol = ADCConvertedValue;
@@ -145,7 +152,7 @@ uint8_t get_bat_percent(void)
 	// case_status.bat.vol = bat_vol;
 	// case_status.bat.soc = percent;
 
-	// printf("get_bat_percent, AdcValue:%d, bat_vol: %d, percent: %d.\n", adc_vol, bat_vol, percent);
+	printf("get_bat_percent, AdcValue:%d, bat_vol: %d, percent: %d.\n", adc_vol, bat_vol, percent);
 
     // {
     //     static uint8_t _per = 0;
@@ -157,6 +164,8 @@ uint8_t get_bat_percent(void)
 
     // printf("[percent:%d]", percent);
     set_case_bat_level(percent);
+
+    _is_get_first_bat = 1;
     
     return percent;
 }
@@ -212,26 +221,27 @@ uint16_t get_case_boost_voltage(void)
 //     get_bat_percent();
 // }
 
-// uint16_t get_case_bat_vol(void)
-// {
-//     uint16_t adc_vol=0;
-//     uint16_t bat_vol=0;
-//     __IO uint16_t ADCConvertedValue;
-//     ADCConvertedValue = ADC_GetData(ADC_CH_2_PA1);
-//     adc_vol = ADCConvertedValue;
-// #ifdef USED_VOLT_VREFBUFF
-//     //bat_vol = adc_vol*2.048/0xfff*1375/375 = 0.00179*adc_vol= 1.83*adc_vol(mV);
-//     //bat_vol = adc_vol*2.048/0xfff*1360/360 = 1.89*adv_vol;
-//     bat_vol = adc_vol * 1.89; //mV
-// #else
-//     //bat_vol = adc_vol*3.3/0xfff*1375/375 = 2.95*adc_vol(mV);
-//     //bat_vol = adc_vol*3.3/0xfff*1360/360 = 3.04*adc_vol(mV);
-//     bat_vol = adc_vol * 3.04;
-// #endif
-//     case_status.bat.vol = bat_vol;
+uint16_t get_case_bat_vol(void)
+{
+    uint16_t adc_vol=0;
+    uint16_t bat_vol=0;
+    __IO uint16_t ADCConvertedValue;
+    // ADCConvertedValue = ADC_GetData(ADC_CH_2_PA1);
+    ADCConvertedValue = ADC_GetData(ADC_CH_AD_BATTERY_DIV);
+    adc_vol = ADCConvertedValue;
+#ifdef USED_VOLT_VREFBUFF
+    //bat_vol = adc_vol*2.048/0xfff*1375/375 = 0.00179*adc_vol= 1.83*adc_vol(mV);
+    //bat_vol = adc_vol*2.048/0xfff*1360/360 = 1.89*adv_vol;
+    bat_vol = adc_vol * 1.89; //mV
+#else
+    //bat_vol = adc_vol*3.3/0xfff*1375/375 = 2.95*adc_vol(mV);
+    //bat_vol = adc_vol*3.3/0xfff*1360/360 = 3.04*adc_vol(mV);
+    bat_vol = adc_vol * 3.04;
+#endif
+    //case_status.bat.vol = bat_vol;
 
-//     return bat_vol;
-// }
+    return bat_vol;
+}
 
 
 

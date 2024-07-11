@@ -66,9 +66,9 @@ extern "C" {
 #define CON_DET_MCU_PIN         GPIO_PIN_3   ///PB3
 
 #define FAULT_L_OUT_PORT        GPIOB //耳机出错  --下拉
-#define FAULT_L_OUT_PIN         GPIO_PIN_4
+#define FAULT_L_OUT_PIN         GPIO_PIN_5
 #define FAULT_R_OUT_PORT        GPIOB //耳机出错
-#define FAULT_R_OUT_PIN         GPIO_PIN_5
+#define FAULT_R_OUT_PIN         GPIO_PIN_4
 
 #define BUD_EN_LEFT_RIGHT_PORT  GPIOB           //选择左右耳机 0：左
 #define BUD_EN_LEFT_RIGHT_PIN   GPIO_PIN_6      //

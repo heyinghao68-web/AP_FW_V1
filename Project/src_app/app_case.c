@@ -102,8 +102,8 @@ uint8_t is_case_charging_err(void)
 // 充电器 - 无线/有线
 //------------------------------------
 
-static uint8_t check_charger_once = 0;
-static uint8_t run_count = 0;
+uint8_t check_charger_once = 0;
+uint8_t run_count = 0;
 
 void charger_check_once(void)
 {
@@ -152,7 +152,7 @@ void charger_gp0_intr(void)//不需要一直检测
     {
         hi_count++;
         low_count = 0;
-        if (hi_count > 12 )
+        if (hi_count > 22 )
         {
             case_obj.charger = CHARGE_FULL;
             event.charge = CHARGE_EVENT_FULL;
@@ -161,12 +161,12 @@ void charger_gp0_intr(void)//不需要一直检测
     }
     else
     {
-        if (hi_count <= 11 && hi_count >= 9) // 1s = 50ms * 20
+        if (hi_count <= 21 && hi_count >= 19) // 1s = 50ms * 20
         {
             case_obj.charger = CHARGE_CHARGING;
             event.charge = CHARGE_EVENT_CHARGING;
         }
-        else if (hi_count <= 6 && hi_count >= 4) // 500ms = 50ms * 10
+        else if (hi_count <= 11 && hi_count >= 9) // 500ms = 50ms * 10
         {
             case_obj.charger = CHARGE_ERR;
             event.charge = CHARGE_EVENT_ERR;
@@ -175,7 +175,7 @@ void charger_gp0_intr(void)//不需要一直检测
 
         //
         low_count++;
-        if (low_count > 12)
+        if (low_count > 22)
         {
             case_obj.charger = CHARGE_IDLE;
             event.charge = CHARGE_EVENT_IDLE;
@@ -307,10 +307,11 @@ void set_case_power_supply(uint8_t _is_in)
 
 uint8_t is_case_power_supply()
 {
+#if TEST_CASE_NO_SUPPLY
+    return 0;
+#endif
     return case_obj.power_supply == POWER_SUPPLY;
 }
-
-
 
 //--------------------------------------------
 void app_case_handle(app_event_t _event)
@@ -321,6 +322,16 @@ void app_case_handle(app_event_t _event)
     static uint8_t _send_count = 0;
     static uint8_t _send_count_1 = 0;
     static uint8_t wake_up_count = 0;
+
+    if(is_factory_state())
+    {
+        return;
+    }
+
+    if(is_get_first_bat() == 0)
+    {
+        return;
+    }
 
     // 开关盖事件
     if (_event.lid == LID_EVENT_OPEN)
@@ -426,6 +437,8 @@ void app_case_handle(app_event_t _event)
                     if (wake_up_count==0)
                     {
                         app_uart_wakeup();//发送特定指令
+                        delay_ms(10);
+                        app_uart_wakeup();//发送特定指令
                     }
                     app_uart_ping();
                     if (wake_up_count++ > 5)
@@ -434,14 +447,15 @@ void app_case_handle(app_event_t _event)
                         app_uart_update();
 
                         // if (mode == POWER_MODE_TIMER_WAKEUP)
-                        if(is_key_press() == 0 && is_lid_open()== 0 && is_case_power_supply() ==0)
-                        {
-                            set_power_mode(POWER_MODE_SLEEP);
-                        }
-                        else
-                        {
-                            set_power_mode(POWER_MODE_NORAL);
-                        }
+                        // if(is_key_press() == 0 && is_lid_open()== 0 && is_case_power_supply() ==0)
+                        // {
+                        //     set_power_mode(POWER_MODE_SLEEP);
+                        // }
+                        // else
+                        // {
+                        //     set_power_mode(POWER_MODE_NORAL);
+                        // }
+                        event.lid_close_timeout = 1;
                     }
                 }
                 break;
@@ -457,7 +471,7 @@ void app_case_handle(app_event_t _event)
             }
             else if (_send_count < 5)
             {
-                set_power_mode(POWER_MODE_SLEEP);//test
+                //set_power_mode(POWER_MODE_SLEEP);//test
                 app_uart_update();
             }
             else if (_send_count == 5)
@@ -475,15 +489,17 @@ void app_case_handle(app_event_t _event)
             if (_send_count == 20)
             {
                 
-                if(is_key_press() == 0 && is_lid_open()== 0 && is_case_power_supply() ==0)
-                {
-                    set_power_mode(POWER_MODE_SLEEP);
-										//_send_count = 0;
-                }
-                else
-                {
-                    set_power_mode(POWER_MODE_NORAL);
-                }
+                // if(is_key_press() == 0 && is_lid_open()== 0 && is_case_power_supply() ==0)
+                // {
+                //     set_power_mode(POWER_MODE_SLEEP);
+				// 						//_send_count = 0;
+                // }
+                // else
+                // {
+                //     set_power_mode(POWER_MODE_NORAL);
+                // }
+                event.lid_close_timeout = 1;
+
                  _send_count = 6;//重复发送
             }
 

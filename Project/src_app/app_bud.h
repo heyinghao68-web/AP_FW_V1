@@ -13,5 +13,10 @@ void app_bud_charge_handle(uint8_t bud_id,app_event_t _event);
 uint8_t app_bud_is_inbox(uint8_t bud_id);
 void app_buds_charge_handle(app_event_t _event);
 uint8_t get_bud_en_charge(uint8_t bud_id);
+void set_bud_bat_percent(uint8_t bud_id, uint8_t percent);
+
+
+void app_buds_in_box_check_start(void);
+void app_buds_in_box_handle(void);
 
 #endif

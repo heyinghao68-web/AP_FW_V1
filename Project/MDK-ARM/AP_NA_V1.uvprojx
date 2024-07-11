@@ -553,11 +553,6 @@
               <FileType>1</FileType>
               <FilePath>..\src\User_RTCBKP_Config.c</FilePath>
             </File>
-            <File>
-              <FileName>app_flash.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>..\src_app\app_flash.c</FilePath>
-            </File>
           </Files>
         </Group>
         <Group>
@@ -772,6 +767,41 @@
               <FileName>app_case_sleep.c</FileName>
               <FileType>1</FileType>
               <FilePath>..\src_app\app_case_sleep.c</FilePath>
+            </File>
+            <File>
+              <FileName>app_factory.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\src_app\app_factory.c</FilePath>
+            </File>
+            <File>
+              <FileName>app_case_bat.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\src_app\app_case_bat.c</FilePath>
+            </File>
+            <File>
+              <FileName>drver_led.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\src_app\drver_led.c</FilePath>
+            </File>
+            <File>
+              <FileName>app_cp_cmd_dfu_case.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\src_app\app_cp_cmd_dfu_case.c</FilePath>
+            </File>
+            <File>
+              <FileName>app_cp_cmd.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\src_app\app_cp_cmd.c</FilePath>
+            </File>
+            <File>
+              <FileName>app_flash.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\src_app\app_flash.c</FilePath>
+            </File>
+            <File>
+              <FileName>app_timer.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\src_app\app_timer.c</FilePath>
             </File>
           </Files>
         </Group>

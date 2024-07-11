@@ -13,7 +13,8 @@ extern "C" {
 #define CASE_BAT_NORMAL     4100
 #define CASE_BAT_FULL       4200    //701540-400电池---4200mV; 黑色电池---4350
 
-#define AD_BUDS_DET_VALUE   3300    /// defined USED_VOLT_VREFBUFF---3300
+//#define AD_BUDS_DET_VALUE   3300    /// defined USED_VOLT_VREFBUFF---3300
+	#define AD_BUDS_DET_VALUE   2000  //使用133K下拉后，平时1.5V，插入耳机后0.15V
 
 #define ADC_CH_AD_LEFT_DET_DIV      ADC_CH_7_PA6
 #define ADC_CH_AD_RIGHT_DET_DIV     ADC_CH_8_PA7
@@ -30,6 +31,7 @@ void adc_deinit(void);
 uint16_t ADC_GetData(uint8_t ADC_Channel);
 uint16_t get_adc_voltage(void);
 uint8_t get_bat_percent(void);
+uint8_t is_get_first_bat();
 // uint16_t get_case_charge_current(void);
 uint16_t get_case_boost_voltage(void);
 void adc_test(void);

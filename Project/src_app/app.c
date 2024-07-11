@@ -32,7 +32,17 @@ void app_event_handle()
     //-----------------------
     // 低功耗处理
     //-----------------------
+    if(event.lid_close_timeout)
+    {
+        event.lid_close_timeout = 0;
+        set_power_mode(POWER_MODE_SLEEP);
+    }
     app_sleep_mode_handle(); //放在最前，后面要处理唤醒的中断事件
+
+    //-----------------------
+    // 输入扫描
+    //-----------------------
+    input_scan();
 
     //-----------------------
     // 中断
@@ -86,6 +96,7 @@ void app_event_handle()
     //-----------------------
     if (event.lid)
     {
+        app_buds_in_box_check_start();
         app_sleep_reset();
         led_state_handle(event);
 
@@ -119,38 +130,71 @@ void app_event_handle()
     //-----------------------
     if (event.bud)
     {
-        app_case_handle(event);
+        // app_case_handle(event);
+        //灯逻辑
+        // led_state_handle(event);
         DEBUG_LOG("[event-bud:%d]", event.bud);
         event.bud = 0;
     }
 
     //-----------------------
+    // 充电器反馈事件
+    //-----------------------
+    if (event.charge)
+    {
+        _debug_charger_gp0();
+        event.charge = 0;
+    }
+
+    //-----------------------
     // 50ms-  500ms
     //-----------------------
+    // if (event.timer_50ms)
+    // {
+    //     event.timer_50ms = 0;
+    // }
+
     if (event.main_timer)
     {
         key_handle();
 
-        //使用adc -用完关闭
+         //使用adc -用完关闭
         adc_init();//800ua
-        app_bud_is_in_box_handle(BUD_ID_LFET);
-        app_bud_is_in_box_handle(BUD_ID_RIGHT);
-        get_bat_percent();
+
+        app_buds_in_box_handle();
+        // io_store_before_send();
+        // set_boost(0);
+        // // set_boost_en(BUD_ID_LFET, 1);
+        // // set_boost_en(BUD_ID_RIGHT, 1);
+        // // delay_ms(20);
+        // app_bud_is_in_box_handle(BUD_ID_LFET);
+        // app_bud_is_in_box_handle(BUD_ID_RIGHT);
+        // io_restore_after_send(); 
+        // get_bat_percent();
+
+        cus_timer_update_all();
+        if(timer_is_done_timer_ad_battery_div_en())
+        {
+            get_bat_percent();
+            set_ad_battery_div_en(0);
+        }
 #if NO_USE_BOOST_ADC == 0
         get_case_boost_voltage();
 #endif
         Reference_Voltage_Switch(ADC_REFENCE_Volt_VREF);//降低功耗
         adc_deinit();
-        
 
         app_case_handle(event);
         led_state_handle(event);
 
-        _debug_charger_gp0();
+        // _debug_charger_gp0();
 
 
         event.main_timer = 0;
         event.timer_500ms = 0;
+
+        // _debug_all_boost_io();
+
     }
 
     //-----------------------
@@ -160,12 +204,14 @@ void app_event_handle()
     {
         app_buds_charge_handle(event);
         charger_check_once();//开启一次充电器状态检测
+        start_timer_ad_battery_div_en();//开始电池adc检测-充电计时
         // app_bud_charge_handle();  // 耳机充电
         // app_case_charge_handle(); // 仓充电
         lightning_handle_1s();    // 间隔 发送
 
         _debug_all_boost_io();
         event.timer_1s = 0;
+        //app_buds_in_box_check_start();
     }
 }
 
@@ -192,15 +238,17 @@ void NVIC_Configuration(void)
     flash_read();
     // flash_test();
     
-    //检测按键和lid
-    read_power_on();
+    // //检测按键和lid
+    // read_power_on();
 
-    DEBUG_LOG ("[key:%d,lid:%d,con:%d,chg:%d]\n",is_key_press(), is_lid_open(), is_con_in(), is_chg_in());
+    //DEBUG_LOG ("[key:%d,lid:%d,con:%d,chg:%d]\n",is_key_press(), is_lid_open(), is_con_in(), is_chg_in());
 
 
     //检测尾插，发送lightning
-    charger_gp0_check_power_on();//延时700ms
-    update_power_supply();
+    // charger_gp0_check_power_on();//延时700ms
+    update_power_supply(); //这个可以放在
+    DEBUG_LOG("[is_chg_in:%d]",is_chg_in());
+    DEBUG_LOG("[is_con_in:%d]",is_con_in());
     if(is_case_power_supply())
     {
         for (uint8_t i = 0; i < 3; i++)
@@ -227,12 +275,80 @@ void NVIC_Configuration(void)
 
     app_bud_init();
 
-
+    // timer5_Configuration();
+    // timer9_init_led_pwm();
+    start_timer_ad_battery_div_en();
+    app_buds_in_box_check_start();
 
     while (1)
     {
+        // // set_bud_en(bud_id, 1);
+        // void test_box();
+        // test_box();
+
         app_event_handle();
     }
 }
 
 
+void test_box()
+{
+    while (1)
+    {
+        // start_timer_ad_battery_div_en();
+        // set_ad_battery_div_en(1);
+        set_boost(1);
+        delay_ms(5);
+        set_boost(0);
+        delay_ms(5);
+        set_boost_en(BUD_ID_LFET, 1);
+        set_boost_en(BUD_ID_RIGHT, 1);
+        delay_ms(400);
+        // set_boost_en(BUD_ID_LFET, 0);
+        // set_boost_en(BUD_ID_RIGHT, 0);
+        //     delay_ms(10);
+        // set_io_cricket(1);
+        // delay_ms(12000);
+
+        adc_init(); // 800ua
+        app_bud_is_in_box_handle(BUD_ID_LFET);
+        app_bud_is_in_box_handle(BUD_ID_RIGHT);
+        //         // get_bat_percent();
+
+        //         // if(timer_is_done_timer_ad_battery_div_en())
+        //         // {
+        //         //     get_bat_percent();
+        //         //     set_ad_battery_div_en(0);
+        //         // }
+
+        //         // cus_timer_update_all();
+        // #if NO_USE_BOOST_ADC == 0
+        //         get_case_boost_voltage();
+        // #endif
+        Reference_Voltage_Switch(ADC_REFENCE_Volt_VREF); // 降低功耗
+        adc_deinit();
+
+       
+    }
+}
+
+
+void test_cmd()
+{
+    uint8_t cmd_rx_buffer[1024];
+    uint16_t rx_len;
+    volatile uint16_t rx_len_last;
+    while (1)
+    {
+        rx_len = uart_debug_receive_timeout(cmd_rx_buffer, sizeof(cmd_rx_buffer), 100);
+        if (rx_len)
+        {
+            rx_len_last = rx_len;
+            //            uart_debug_send("get:", sizeof("get:")-1);
+            //            uart_debug_send(test_str, rx_len);
+            //            uart_debug_send("\r\n", sizeof("\r\n")-1);
+            cmd_handler(cmd_rx_buffer, rx_len);
+            uart_debug_rx_flush();
+        }
+    }
+}

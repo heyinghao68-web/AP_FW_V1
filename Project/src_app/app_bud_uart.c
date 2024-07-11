@@ -18,6 +18,8 @@ typedef struct
 {
     uint8_t is_connect;
 
+    uint8_t is_fault;
+
     uint8_t test_once;//
     // app_uart_state_t state;
     // app_uart_state_t _state_old;
@@ -143,7 +145,7 @@ uint8_t bud_uart_tx_retry(uint8_t bud_id, bud_cmd_t cmd, uint8_t try)
 
 uint8_t bud_uart_is_connect(uint8_t bud_id)
 {
-    return 1;
+    // return 1;
     return bud_uart[bud_id].is_connect;
 }
 
@@ -223,7 +225,10 @@ void _app_uart_send_cmds_LR(uint8_t bud_type, const uint8_t *p_cmd, uint8_t len)
     "OK",
     "ERR",
     "ERR(no bud)",
-    };
+    "ERR(no power)",
+    "ERR(fault)",
+    "ERR(boost-level-err)",
+    }; 
 
     uint8_t ret_l = 0;
     uint8_t ret_r = 0;
@@ -264,6 +269,7 @@ void _app_uart_send_cmds_LR(uint8_t bud_type, const uint8_t *p_cmd, uint8_t len)
 uint8_t app_uart_send_one_cmd(uint8_t bud_id, uint8_t cmd)
 {
     uint8_t ret = 1;
+    uint8_t fault = 0;
 
     bat_level_t level = get_case_bat_level();
     if (level == BAT_EMPTY)//低电量不发送
@@ -275,12 +281,11 @@ uint8_t app_uart_send_one_cmd(uint8_t bud_id, uint8_t cmd)
         return 3;
     }
 
-    uint8_t fault = get_fault(bud_id);
-    if(fault)
-    {
-        DEBUG_LOG("[%s - fault]\n", bud_id == BUD_ID_LFET ? "LFET" : "RIGHT");
-        return 4;
-    }
+    // if( bud_uart[bud_id].is_fault == 1)
+    // {
+    //     return 4;
+    // }
+
 
 
 #if NO_USE_BOOST_ADC == 0
@@ -293,8 +298,8 @@ uint8_t app_uart_send_one_cmd(uint8_t bud_id, uint8_t cmd)
 #endif
 
     if (app_bud_is_inbox(bud_id) 
-    || bud_uart[BUD_ID_LFET].is_connect
-    || bud_uart[BUD_ID_LFET].test_once
+    || bud_uart[bud_id].is_connect
+    || bud_uart[bud_id].test_once
     )
     {
 		// 备份boost/boost_en
@@ -309,8 +314,9 @@ uint8_t app_uart_send_one_cmd(uint8_t bud_id, uint8_t cmd)
         COM_GPIO_Configuration(); //比较器
         delay_us(2);
 
-        bud_uart[BUD_ID_LFET].test_once = 0;
+        bud_uart[bud_id].test_once = 0;
         set_boost_en(bud_id, 1); // 开启
+        set_boost_en(bud_id==BUD_ID_LFET?BUD_ID_RIGHT:BUD_ID_LFET, 0); // 开启
         // set_bud_en(bud_id, 1);
         set_boost(1);
         // bat_charge_en();//TODO
@@ -321,12 +327,25 @@ uint8_t app_uart_send_one_cmd(uint8_t bud_id, uint8_t cmd)
         // 耳机在盒，或者通讯正常，发送指令
         ret = bud_uart_tx_retry(bud_id, cmd, 3);
 
+
+        fault = get_fault(bud_id);
+        if(fault)
+        {
+            DEBUG_LOG("[%s - fault]\n", bud_id == BUD_ID_LFET ? "LFET" : "RIGHT");
+            bud_uart[bud_id].is_fault = 1;
+            ret  = 4;
+        }
+        else
+        {
+            bud_uart[bud_id].is_fault = 0;
+        }
+
         set_bud_en_left_right(0);
         set_ldo(0);
         delay_us(2);
         MCO_set(0);//MCO
         COMP_DeInit();//看有否影响
-        io_store_before_send();   
+        io_restore_after_send();   
 
         delay_ms(2); //
     }
@@ -379,13 +398,17 @@ void bud_uart_test_once(uint8_t bud_id)
 //发送开/关盖
 void app_uart_lid_open(void)
 {
+    DEBUG_LOG("---------------------\n");
     DEBUG_LOG("[app_uart_lid_open]\n");
+    DEBUG_LOG("---------------------\n");
     app_uart_send_cmds_LR(lid_open_cmd_list);
 }
 
 void app_uart_lid_close(void)
 {
+    DEBUG_LOG("---------------------\n");
     DEBUG_LOG("[app_uart_lid_close]\n");
+    DEBUG_LOG("---------------------\n");
     app_uart_send_cmds_LR(lid_close_cmd_list);
 }
 
@@ -432,9 +455,9 @@ void app_uart_update_bt(void)
 void app_uart_ping(void)
 {
     DEBUG_LOG("[ping]");
-    DEBUG_LOG_EN(0);
+    // DEBUG_LOG_EN(0);
     app_uart_send_one_cmd_LR(cmd_5E_ping);
-    DEBUG_LOG_EN(1);
+    // DEBUG_LOG_EN(1);
 }
 
 
@@ -465,6 +488,11 @@ void app_uart_buds_sleep(void)
     app_uart_send_one_cmd_LR(cmd_7C);
 }
 
+
+void app_uart_54()
+{
+    app_uart_send_one_cmd_LR(cmd_54_bat);
+}
 
 #define budR_cmd_tx_retry(cmd,try) if( bud_uart_tx_retry(BUD_ID_RIGHT, cmd, try) != 0 ){goto start;}
 #define budL_cmd_tx_retry(cmd,try) if( bud_uart_tx_retry(BUD_ID_LFET, cmd, try) != 0 ){goto start;}

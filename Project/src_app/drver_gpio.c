@@ -275,7 +275,7 @@ void gpio_init(void)
     GPIO_InitStructure.GPIO_Mode  = GPIO_Mode_Input;
     GPIO_InitPeripheral(BUTTON_PORT, &GPIO_InitStructure);
 
-
+    led_en();
     // //输出
     // GPIO_InitStruct(&GPIO_InitStructure);
     // GPIO_InitStructure.Pin        = ACC1_ID0_PIN;//ACC1
@@ -771,6 +771,9 @@ uint8_t get_5V(void)//1    5V plug in, 0 out
 
 uint8_t get_con_0v(void)//1    0V plug in (拉低), 0   5V out（ldo上拉） 
 {
+#if DEBUG_CON_SUCC
+    return 0;
+#endif
     return gpio_read(CON_DET_MCU_PORT, CON_DET_MCU_PIN) == 0 ? 1 : 0;
 }
 
@@ -783,6 +786,9 @@ uint8_t get_charger_gp0()//1 满/充/err   0：充/err/idle
 
 uint8_t get_fault(uint8_t bud_id)
 {
+#if DEBUG_FAULT_SUCC
+    return 0;
+#endif
     if (bud_id == BUD_ID_LFET)
         return gpio_read(FAULT_L_OUT_PORT, FAULT_L_OUT_PIN) == 0 ? 1 : 0;
     else
@@ -875,6 +881,7 @@ void set_boost(uint8_t on_off)
 
 void set_boost_en(uint8_t bud_id, uint8_t on_off)
 {
+    on_off = on_off>0?0:1;
 // #if USE_NEW_BORAD==0//test
     if (bud_id == BUD_ID_LFET)
         _set_gpio(BOOST_EN_LEFT_PORT, BOOST_EN_LEFT_PIN, on_off);

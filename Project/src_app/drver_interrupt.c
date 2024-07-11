@@ -741,6 +741,11 @@ void RTC_init_1(uint32_t _time)
     // RTC_SetWakeUpCounter(500);// (499 + 1) / (40KHZ/8) = 100ms 
     RTC_SetWakeUpCounter(_time);
 
+
+    EXTI_ClrITPendBit(EXTI_LINE20);
+    RTC_ClrIntPendingBit(RTC_INT_WUT);
+
+
     /* Enable PWR clock */
     RCC_EnableAPB1PeriphClk(RCC_APB1_PERIPH_PWR, ENABLE);
 
@@ -765,8 +770,10 @@ void RTC_WKUP_IRQHandler(void)
     {
         RTC_ClrIntPendingBit(RTC_INT_WUT);
         event.rtc_timer_event = 1;
-        RTC_EnableWakeUp(DISABLE);
+        RTC_ConfigInt(RTC_INT_WUT, DISABLE);
     }
+    event.rtc_timer_event = 1;//TODO 
+    RTC_EnableWakeUp(DISABLE);
 }
 
 /**
@@ -996,6 +1003,7 @@ void TIM2_IRQHandler(void)
             static uint8_t _count_1 = 0;
 
             charger_gp0_intr();
+            // event.timer_50ms = 1;
 
             if (_count_2++ >= 5) // 50ms
             {

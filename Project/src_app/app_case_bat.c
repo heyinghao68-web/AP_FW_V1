@@ -1,0 +1,181 @@
+
+#include "app_includes.h"
+
+uint8_t case_cnt = 0;
+case_charger_t case_chg = {0};
+
+const uint16_t soc_charge[CASE_SOC_ARRAY_SIZE]= {
+3513,3526,3537,3547,3557,3568,3578,3589,3598,3608,
+3616,3624,3632,3639,3646,3652,3656,3661,3665,3670,
+3674,3678,3682,3686,3690,3695,3700,3704,3709,3713,
+3718,3723,3727,3733,3737,3742,3748,3753,3758,3764,
+3770,3777,3784,3791,3798,3806,3814,3823,3832,3841,
+3851,3860,3870,3880,3889,3898,3907,3916,3923,3931,
+3939,3946,3954,3961,3967,3974,3981,3988,3994,4000,
+4007,4014,4021,4029,4037,4046,4055,4065,4076,4086,
+4096,4106,4115,4125,4133,4142,4150,4158,4167,4175,
+4184,4192,4197,4197,4197,4197,4197,4197,4197,4197,
+};
+
+const uint16_t soc_discharge[CASE_SOC_ARRAY_SIZE] = {
+3040,3207,3283,3320,3341,3359,3373,3386,3397,3407,
+3417,3426,3434,3442,3449,3457,3462,3468,3475,3480,
+3486,3492,3497,3502,3507,3512,3517,3522,3526,3531,
+3536,3541,3546,3551,3556,3561,3567,3572,3578,3584,
+3590,3596,3603,3610,3617,3625,3633,3642,3651,3660,
+3669,3678,3687,3696,3705,3714,3723,3732,3740,3748,
+3755,3763,3770,3776,3782,3789,3795,3801,3807,3812,
+3818,3824,3830,3836,3842,3848,3854,3861,3869,3877,
+3886,3895,3904,3914,3923,3932,3941,3950,3958,3966,
+3976,3988,4002,4019,4036,4051,4066,4082,4100,4118,
+};
+
+
+void case_charger_clear_param(void)
+{
+    case_chg.t_total = 0;
+    case_chg.t_cv = 0;
+}
+
+uint8_t case_soc_cal(uint8_t length, uint16_t bat_vol, const uint16_t * soc_buf)
+{
+    uint8_t len, low, high, mid;
+
+    if(bat_vol <= soc_buf[0])
+        return 0;
+    if(bat_vol >= soc_buf[length-1])
+        return length;
+    low = 0;
+    len = length;
+    high = len - 1;
+
+    while(low <= high)
+    {
+        mid = (low + high)/2;
+        if((bat_vol >= soc_buf[mid]) && (bat_vol < soc_buf[mid+1]))
+        {
+            mid += 1;
+            break;
+        }
+        else if(soc_buf[mid] > bat_vol)
+        {
+            high = mid - 1;
+        }
+        else
+        {
+            low = mid + 1;
+        }
+    }
+    return mid;
+
+}
+
+uint8_t get_case_soc(void)
+{
+    uint8_t len, bat_soc;    // low, high, mid;
+    uint16_t bat_vol= get_case_bat_vol();
+    uint16_t *soc_buf;
+    
+    if(get_charger_state() == CHARGE_FULL)
+    // if(CASE_DISCHARGE == case_status.charger)
+    {
+        soc_buf = (uint16_t *)&soc_discharge[0];
+        len = CASE_SOC_ARRAY_SIZE;
+        bat_soc = case_soc_cal(len, bat_vol, soc_buf);
+    }
+    else
+    {
+        soc_buf = (uint16_t *)&soc_charge[0];
+        len = CASE_CHARGE_ARRAY_SIZE;
+        case_chg.t_total += case_cnt;
+        if(bat_vol < soc_charge[CASE_CHARGE_ARRAY_SIZE-1])
+        {
+            bat_soc = case_soc_cal(len, bat_vol, soc_buf);
+        }
+        else
+        {
+            case_chg.t_cv += case_cnt;  //2s,+1
+            if(case_chg.t_cv > CASE_CHARGER_TIME_CV)
+            {
+                bat_soc = 100;
+            }
+        }
+    }
+
+    return bat_soc;
+}
+
+// //每5秒查看
+// void buds_bat_management(void)
+// {
+//     if(INBOX ==buds_status[BUD_ID_LEFT].locate)
+//     {
+//         buds_status[BUD_ID_LEFT].bat.level = get_bud_bat_level(buds_status[BUD_ID_LEFT].bat.soc);
+//          if(100 == buds_status[BUD_ID_LEFT].bat.soc)
+//         {
+//             buds_status[BUD_ID_LEFT].charger = BUD_CHARGE_FULL;
+//             gpio_off(BOOST_EN_LEFT_PORT,BOOST_EN_LEFT_PIN); //left boost en loadswitch
+//         }
+//         else if(buds_status[BUD_ID_LEFT].bat.soc < 92)
+//         {
+//             gpio_on(DEAD_CASE_L_PORT,DEAD_CASE_L_PIN);//LDO
+//             gpio_on(BOOST_EN_PORT,BOOST_EN_PIN);//BOOST 5V
+//             gpio_on(BOOST_EN_LEFT_PORT,BOOST_EN_LEFT_PIN);//left boost en loadswitch
+//         }
+//     }
+
+//     if(INBOX == buds_status[BUD_ID_RIGHT].locate)
+//     {
+//         buds_status[BUD_ID_RIGHT].bat.level = get_bud_bat_level(buds_status[BUD_ID_RIGHT].bat.soc);
+//         if(100 == buds_status[BUD_ID_RIGHT].bat.soc)
+//         {
+//             buds_status[BUD_ID_RIGHT].charger = BUD_CHARGE_FULL;
+//             gpio_off(BOOST_EN_RIGHT_PORT, BOOST_EN_RIGHT_PIN);//right boost en loadswitch
+//         }
+//         else if(buds_status[BUD_ID_RIGHT].bat.soc < 92)
+//         {
+//             gpio_on(DEAD_CASE_L_PORT,DEAD_CASE_L_PIN);//LDO
+//             gpio_on(BOOST_EN_PORT,BOOST_EN_PIN);//BOOST 5V
+//             gpio_on(BOOST_EN_RIGHT_PORT,BOOST_EN_RIGHT_PIN);//right boost en loadswitch
+//         }
+//     }
+// }
+
+// //每5秒查看
+// void case_bat_management(void)
+// {
+//     if(case_cnt < 2)
+//         return;
+
+//     buds_bat_management();
+
+//     case_status.bat.soc = get_case_soc();
+//     case_status.bat.level = set_case_bat_level(case_status.bat.soc);
+//     printf("bat_vol:%d, bat_soc:%d.\n", case_status.bat.vol, case_status.bat.soc);
+
+//     if(POWER_SUPPLY == case_status.power)
+//     {
+//         if(case_status.bat.soc >= 100)
+//         {
+//             case_status.charger = CASE_CHARGE_FULL;
+//             gpio_off(CHG_DISABLE_PORT,CHG_DISABLE_PIN); //关充电
+//         }
+//         else if(case_status.bat.soc < 92)
+//         {
+//             gpio_on(CHG_DISABLE_PORT,CHG_DISABLE_PIN);  //开充电
+//         }
+//     }
+//     else
+//     {
+//         if(case_status.bat.soc < 5)
+//         {
+//             gpio_off(BOOST_EN_PORT, BOOST_EN_PIN);
+//             gpio_off(BOOST_EN_LEFT_PORT,BOOST_EN_LEFT_PIN); //left boost en loadswitch
+//             gpio_off(BOOST_EN_RIGHT_PORT, BOOST_EN_RIGHT_PIN);//right boost en loadswitch
+//         }
+//     }
+//     case_cnt = 0;
+// }
+
+
+
