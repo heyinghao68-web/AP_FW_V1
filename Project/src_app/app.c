@@ -96,11 +96,11 @@ void app_event_handle()
     //-----------------------
     if (event.lid)
     {
-        app_buds_in_box_check_start();
         app_sleep_reset();
         led_state_handle(event);
 
         app_case_handle(event);
+        app_buds_in_box_check_start();//延时00ms
         event.lid = 0;
     }
 

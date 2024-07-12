@@ -297,10 +297,14 @@ uint8_t app_uart_send_one_cmd(uint8_t bud_id, uint8_t cmd)
     }
 #endif
 
+#if KEEP_SEND_WITHOUT_BUD_CHECK
+    if(1)
+#else
     if (app_bud_is_inbox(bud_id) 
     || bud_uart[bud_id].is_connect
     || bud_uart[bud_id].test_once
     )
+#endif
     {
 		// 备份boost/boost_en
 		// 开启DEAD_CASE_L/MCO/选择BUD_EN_LEFT_RIGHT

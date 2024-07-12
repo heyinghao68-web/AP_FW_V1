@@ -221,20 +221,23 @@ void app_buds_in_box_check_start(void)
 }
 
 uint8_t buds_in_box_check_count = 0;
+
+//耳机处理 ,放在250ms
+//断开时候立即检测，长时间检测一次(250*20=5000ms)
 void app_buds_in_box_handle(void)
 {
-    //连接不正常
+    //连接不正常,只发送一次
     if(bud_uart_is_connect(BUD_ID_LFET)==0 || bud_uart_is_connect(BUD_ID_RIGHT)==0)
     {
-        if(buds_in_box_check_count++ > 10)
+        if(buds_in_box_check_count ++> 20)
         {
-            buds_in_box_check_count = 0;
+            buds_in_box_check_count = 1;
             buds_in_box_check_once = 1;
         }
     }
     else
     {
-        buds_in_box_check_count = 10;//改为事件
+        buds_in_box_check_count = 19;
     }
 
     if(buds_in_box_check_once == 0)

@@ -3,10 +3,12 @@
 #define __APP_CONFIG_H__
 
 
+#define KEEP_SEND_WITHOUT_BUD_CHECK 1 //每次发送，不用检测耳机在盒
 #define TEST_CASE_NO_SUPPLY 0 //测试，不检测尾插
 #define DEBUG_CON_SUCC 1     //跳过con检测
 #define DEBUG_BUD_SUCC 0     //测试，跳过耳机检测
 #define DEBUG_FAULT_SUCC 1     //测试，跳过耳机出错检测
+
 
 #define NO_USE_BOOST_ADC 1   //[默认：0] 测试，不使用BOOST-ADC 
 #define TEST_OLD_BOARD 0     //[默认：0] 测试，旧版板子，开启boost相关的IO
