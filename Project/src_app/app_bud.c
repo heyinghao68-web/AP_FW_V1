@@ -122,6 +122,12 @@ void app_bud_event_handler(uint8_t bud_id, uint8_t is_in_box)
 uint8_t app_bud_is_inbox(uint8_t bud_id)
 {
     // return 0;//test
+    if(bud_uart_is_connect(bud_id))
+    {
+        return 1;
+    }
+    // return (bud_uart_is_connect(bud_id));//通讯结果作为在不在盒的标准
+    
     return bud[bud_id].is_in_box;
 }
 
@@ -187,7 +193,7 @@ return;
 
 
     is_in_box = ((ADCConvertedValue > AD_BUDS_DET_VALUE) ? (0) : (1));
-#if 0
+#if 0 //连续测试多次才生效
     if(is_in_box != bud[bud_id]._is_in_box_old)
     {
         if(bud[bud_id].adc_count++ >= 5)
@@ -204,7 +210,7 @@ return;
     bud[bud_id].is_in_box = is_in_box;//更新状态
 #endif
 
-    //if(bud[bud_id]._is_in_box_old != bud[bud_id].is_in_box)
+    if(bud[bud_id]._is_in_box_old != bud[bud_id].is_in_box)
     {
         DEBUG_LOG("[%s %s(%d)]\n", bud_id == BUD_ID_LFET? "LFET" : "RIGHT", is_in_box? "in box" : "out box",ADCConvertedValue);
         // p_bud->event(bud_id, is_in_box);
@@ -229,7 +235,7 @@ void app_buds_in_box_handle(void)
     //连接不正常,只发送一次
     if(bud_uart_is_connect(BUD_ID_LFET)==0 || bud_uart_is_connect(BUD_ID_RIGHT)==0)
     {
-        if(buds_in_box_check_count ++> 20)
+        if(buds_in_box_check_count ++> 10)
         {
             buds_in_box_check_count = 1;
             buds_in_box_check_once = 1;
@@ -237,11 +243,19 @@ void app_buds_in_box_handle(void)
     }
     else
     {
-        buds_in_box_check_count = 19;
+        buds_in_box_check_count = 9;
     }
 
     if(buds_in_box_check_once == 0)
         return;
+
+// bud[BUD_ID_LFET].is_in_box = 1;
+// bud[BUD_ID_RIGHT].is_in_box = 1;
+//     buds_in_box_check_once = 0;
+//     // delay_ms(400);//
+//         return;
+
+
     io_store_before_send();
     set_boost(0);
     set_boost_en(BUD_ID_LFET, 1);
@@ -252,6 +266,8 @@ void app_buds_in_box_handle(void)
     app_bud_is_in_box_handle(BUD_ID_LFET);
     app_bud_is_in_box_handle(BUD_ID_RIGHT);
     io_restore_after_send(); 
+    set_boost(100);
+    delay_ms(100);//
     buds_in_box_check_once = 0;
 }
 //------------------------------

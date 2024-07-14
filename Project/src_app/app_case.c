@@ -323,6 +323,11 @@ void app_case_handle(app_event_t _event)
     static uint8_t _send_count_1 = 0;
     static uint8_t wake_up_count = 0;
 
+
+        if (_event.timer_500ms) // 500ms
+                    app_uart_ping();
+
+return;
     if(is_factory_state())
     {
         return;

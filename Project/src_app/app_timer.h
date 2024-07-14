@@ -5,9 +5,9 @@
 
 
 
-void start_timer_ad_battery_div_en();
-uint8_t timer_is_done_timer_ad_battery_div_en();
-void cus_timer_update_all();
+void timer_start_ad_battery_div_en();
+uint8_t timer_check_ad_battery_div_en();
+void timer_update_all();
 
 
 #endif

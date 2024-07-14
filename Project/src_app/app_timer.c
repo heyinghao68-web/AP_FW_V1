@@ -53,7 +53,7 @@ cus_timer_t set_ad_battery_div_en_timer = {
 };
 
 //在未开启时候开启
-void start_timer_ad_battery_div_en()
+void timer_start_ad_battery_div_en()
 {
     // set_ad_battery_div_en(1);
     if(set_ad_battery_div_en_timer.is_run == 0)
@@ -63,12 +63,12 @@ void start_timer_ad_battery_div_en()
     }
 }
 
-uint8_t timer_is_done_timer_ad_battery_div_en()
+uint8_t timer_check_ad_battery_div_en()
 {
     return cus_timer_is_done(&set_ad_battery_div_en_timer);
 }
 
-void cus_timer_update_all()
+void timer_update_all()
 {
     cus_timer_update(&set_ad_battery_div_en_timer);
 }

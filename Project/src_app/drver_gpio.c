@@ -943,7 +943,8 @@ void bud_boost_left_en(void)
     GPIO_InitStructure.GPIO_Pull    = GPIO_No_Pull;
     GPIO_InitStructure.GPIO_Mode  = GPIO_Mode_Out_PP;
     GPIO_InitPeripheral(BOOST_EN_LEFT_PORT, &GPIO_InitStructure);
-    gpio_on(BOOST_EN_LEFT_PORT,BOOST_EN_LEFT_PIN);
+    // gpio_on(BOOST_EN_LEFT_PORT,BOOST_EN_LEFT_PIN);
+    set_boost_en(BUD_ID_LFET,1);
 // #endif
 }
 
@@ -970,7 +971,8 @@ void bud_boost_right_en(void)
     GPIO_InitStructure.GPIO_Pull    = GPIO_No_Pull;
     GPIO_InitStructure.GPIO_Mode  = GPIO_Mode_Out_PP;
     GPIO_InitPeripheral(BOOST_EN_RIGHT_PORT, &GPIO_InitStructure);
-    gpio_on(BOOST_EN_RIGHT_PORT,BOOST_EN_RIGHT_PIN);
+    // gpio_on(BOOST_EN_RIGHT_PORT,BOOST_EN_RIGHT_PIN);
+    set_boost_en(BUD_ID_RIGHT,1);
 // #endif
 }
 
@@ -1067,8 +1069,10 @@ void bud_en_left_right_dis(void)
 
 
 // #if USE_NEW_BORAD
-void set_bud_en_left_right(uint8_t on_off)
+//on_off：1左 --0V
+void set_bud_en_left_right(uint8_t on_off) //低：左（芯片B0-A）
 {
+    on_off=on_off>0?0:1;
     _set_gpio(BUD_EN_LEFT_RIGHT_PORT, BUD_EN_LEFT_RIGHT_PIN, on_off);
 }
 // #endif

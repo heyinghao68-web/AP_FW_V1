@@ -50,7 +50,12 @@ uint8_t bud_uart_tx_retry(uint8_t bud_id, bud_cmd_t cmd, uint8_t try)
     if(is_lid_event())//
         return 2;
     
-    set_bud_en_left_right(BUD_ID_LFET == bud_id?0:1);//左右耳选择，0左
+    // if(BUD_ID_LFET == bud_id)
+    // _set_gpio(BUD_EN_LEFT_RIGHT_PORT, BUD_EN_LEFT_RIGHT_PIN, 1);
+    // else
+    // _set_gpio(BUD_EN_LEFT_RIGHT_PORT, BUD_EN_LEFT_RIGHT_PIN, 0);
+
+    set_bud_en_left_right(BUD_ID_LFET == bud_id);//左右耳选择，1左
 
 #if TEST_OLD_BOARD
     GPIO_InitType GPIO_InitStructure; //左右
@@ -218,7 +223,7 @@ uint8_t app_uart_send_one_cmd(uint8_t bud_id, uint8_t cmd);
 
 
 //发送指令集到左右耳
-// bud_type: -1:左右耳; 1:BUD_ID_LFET; 2:BUD_ID_RIGHT;
+// bud_type: 10:左右耳; 0:BUD_ID_LFET; 1:BUD_ID_RIGHT;
 void _app_uart_send_cmds_LR(uint8_t bud_type, const uint8_t *p_cmd, uint8_t len)
 {
     const char *_s[] = {
@@ -234,8 +239,8 @@ void _app_uart_send_cmds_LR(uint8_t bud_type, const uint8_t *p_cmd, uint8_t len)
     uint8_t ret_r = 0;
     for (uint8_t i = 0; i < len; i++)
     {
-        if (p_cmd[i] == 0)
-            continue;
+        // if (p_cmd[i] == 0)
+        //     continue;
 #if KEEP_SEND_WHEN_ERR == 0
         if (ret_l == 0)
 #endif
@@ -311,18 +316,37 @@ uint8_t app_uart_send_one_cmd(uint8_t bud_id, uint8_t cmd)
 		// tx-rx
 		// 关闭DEAD_CASE_L/MCO/
 		// 恢复boost/boost_en
-        io_store_before_send();
+        // io_store_before_send();
         set_ldo(1);
         // RCC_MCO_output_init();//设置MCO
         MCO_set(1);//MCO
         COM_GPIO_Configuration(); //比较器
-        delay_us(2);
 
         bud_uart[bud_id].test_once = 0;
+        set_boost(1);
+
+        // //等待boost拉高
+        // uint8_t count = 0;
+        // while(gpio_read(BOOST_EN_PORT, BOOST_EN_PIN) == 0)
+        // {
+        //     if(count++ > 100)
+        //     {
+        //         break;
+        //     }
+        //     delay_us(100);
+        // }
+
+        
+        // set_boost_en(BUD_ID_LFET, 0); //
+        // set_boost_en(BUD_ID_RIGHT, 0); //
+        // set_boost_en(BUD_ID_LFET, 1); //
+        // set_boost_en(BUD_ID_RIGHT, 1); //
+
         set_boost_en(bud_id, 1); // 开启
         set_boost_en(bud_id==BUD_ID_LFET?BUD_ID_RIGHT:BUD_ID_LFET, 0); // 开启
         // set_bud_en(bud_id, 1);
-        set_boost(1);
+        delay_us(10);
+        delay_ms(100);
         // bat_charge_en();//TODO
         // ldo_en();
 
@@ -343,13 +367,19 @@ uint8_t app_uart_send_one_cmd(uint8_t bud_id, uint8_t cmd)
         {
             bud_uart[bud_id].is_fault = 0;
         }
+        delay_us(100);
 
-        set_bud_en_left_right(0);
+        // set_boost_en(BUD_ID_LFET, 0); //
+        // set_boost_en(BUD_ID_RIGHT, 0); //
+
+        // delay_ms(5); //
+        set_boost_en(bud_id, 0); //
         set_ldo(0);
         delay_us(2);
         MCO_set(0);//MCO
         COMP_DeInit();//看有否影响
-        io_restore_after_send();   
+        // set_bud_en_left_right(0);
+        // io_restore_after_send();   
 
         delay_ms(2); //
     }
@@ -360,6 +390,11 @@ uint8_t app_uart_send_one_cmd(uint8_t bud_id, uint8_t cmd)
     }
     // _debug_cmd(p_bud_uart->_cmds_id);
     return ret;
+}
+
+void app_uart_send_one_cmd_1(uint8_t bud_id, uint8_t cmd)
+{  
+     _app_uart_send_cmds_LR(bud_id, &cmd, 1);
 }
 
 //2.发送一个指令到左右耳 (cmd->buds)

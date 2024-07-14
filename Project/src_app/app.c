@@ -172,8 +172,8 @@ void app_event_handle()
         // io_restore_after_send(); 
         // get_bat_percent();
 
-        cus_timer_update_all();
-        if(timer_is_done_timer_ad_battery_div_en())
+        timer_update_all();
+        if(timer_check_ad_battery_div_en())
         {
             get_bat_percent();
             set_ad_battery_div_en(0);
@@ -204,7 +204,7 @@ void app_event_handle()
     {
         app_buds_charge_handle(event);
         charger_check_once();//开启一次充电器状态检测
-        start_timer_ad_battery_div_en();//开始电池adc检测-充电计时
+        timer_start_ad_battery_div_en();//开始电池adc检测-充电计时
         // app_bud_charge_handle();  // 耳机充电
         // app_case_charge_handle(); // 仓充电
         lightning_handle_1s();    // 间隔 发送
@@ -213,6 +213,10 @@ void app_event_handle()
         event.timer_1s = 0;
         //app_buds_in_box_check_start();
     }
+        // set_boost(1);
+        // set_boost_en(BUD_ID_LFET,1);
+        // set_boost_en(BUD_ID_RIGHT,1);
+
 }
 
 
@@ -277,7 +281,7 @@ void NVIC_Configuration(void)
 
     // timer5_Configuration();
     // timer9_init_led_pwm();
-    start_timer_ad_battery_div_en();
+    timer_start_ad_battery_div_en();
     app_buds_in_box_check_start();
 
     while (1)
@@ -286,26 +290,121 @@ void NVIC_Configuration(void)
         // void test_box();
         // test_box();
 
-        app_event_handle();
+        // void test_left_right();
+        // test_left_right();
+// void test_boost();
+// test_boost();
+
+// app_uart_ping();
+app_uart_send_one_cmd_1(BUD_ID_LFET, cmd_5E_ping);
+
+delay_ms(500);
+
+        // app_event_handle();
     }
 }
 
+
+void test_boost()
+{
+    set_boost(1);
+    set_boost_en(BUD_ID_LFET,0);
+    set_boost_en(BUD_ID_RIGHT,0);
+    set_boost_en(BUD_ID_LFET,1);
+    set_boost_en(BUD_ID_LFET,0);
+    set_boost_en(BUD_ID_RIGHT,1);
+    set_boost_en(BUD_ID_RIGHT,0);
+
+}
+
+void test_left_right()
+{
+    set_boost(1);
+
+    set_boost_en(BUD_ID_LFET,0);
+    set_boost_en(BUD_ID_RIGHT,0);
+    set_ldo(1);
+    // RCC_MCO_output_init();//设置MCO
+    MCO_set(1);               // MCO
+    COM_GPIO_Configuration(); // 比较器
+
+    set_bud_en_left_right(0);//右
+
+    uint8_t count = 100;
+    uint8_t p_buff[1] = {0x55};
+    while (count)
+    {
+        count--;
+        uart_budLR_send(p_buff, 1);
+        delay_ms(10);
+    }
+
+    delay_ms(1000);
+    count = 100;
+
+    set_bud_en_left_right(1);//左
+    while (count)
+    {
+        count--;
+        uart_budLR_send(p_buff, 1);
+        delay_ms(10);
+    }
+    delay_ms(1000);
+
+    // set_boost(1);
+
+    // // //等待boost拉高
+    // // uint8_t count = 0;
+    // // while(gpio_read(BOOST_EN_PORT, BOOST_EN_PIN) == 0)
+    // // {
+    // //     if(count++ > 100)
+    // //     {
+    // //         break;
+    // //     }
+    // //     delay_us(100);
+    // // }
+
+    // set_boost_en(BUD_ID_LFET, 0); //
+    // set_boost_en(BUD_ID_RIGHT, 0); //
+    // set_boost_en(BUD_ID_LFET, 1); // 开启
+    // // set_boost_en(bud_id==BUD_ID_LFET?BUD_ID_RIGHT:BUD_ID_LFET, 0); // 开启
+    // // set_bud_en(bud_id, 1);
+    // delay_us(10);
+    // // bat_charge_en();//TODO
+    // // ldo_en();
+
+    // // DEBUG_LOG("[%s - cmd: %02x]\n", bud_id == BUD_ID_LFET ? "LFET" : "RIGHT", cmd);
+
+    // // 耳机在盒，或者通讯正常，发送指令
+    // bud_uart_tx_retry(0, cmd_5E_ping, 3);
+
+    // // set_boost_en(bud_id, 0); //
+    // // set_bud_en_left_right(0);
+    // set_ldo(0);
+    // delay_us(2);
+    MCO_set(0);    // MCO
+    COMP_DeInit(); // 看有否影响
+    // io_restore_after_send();
+
+    // delay_ms(2); //
+
+}
 
 void test_box()
 {
     while (1)
     {
-        // start_timer_ad_battery_div_en();
+        // timer_start_ad_battery_div_en();
         // set_ad_battery_div_en(1);
         set_boost(1);
         delay_ms(5);
         set_boost(0);
-        delay_ms(5);
-        set_boost_en(BUD_ID_LFET, 1);
-        set_boost_en(BUD_ID_RIGHT, 1);
-        delay_ms(400);
-        // set_boost_en(BUD_ID_LFET, 0);
-        // set_boost_en(BUD_ID_RIGHT, 0);
+        // delay_ms(5);
+        // set_boost_en(BUD_ID_LFET, 1);
+        // set_boost_en(BUD_ID_RIGHT, 1);
+        // delay_ms(400);
+        set_boost_en(BUD_ID_LFET, 0);
+        set_boost_en(BUD_ID_RIGHT, 0);
         //     delay_ms(10);
         // set_io_cricket(1);
         // delay_ms(12000);
@@ -315,13 +414,13 @@ void test_box()
         app_bud_is_in_box_handle(BUD_ID_RIGHT);
         //         // get_bat_percent();
 
-        //         // if(timer_is_done_timer_ad_battery_div_en())
+        //         // if(timer_check_ad_battery_div_en())
         //         // {
         //         //     get_bat_percent();
         //         //     set_ad_battery_div_en(0);
         //         // }
 
-        //         // cus_timer_update_all();
+        //         // timer_update_all();
         // #if NO_USE_BOOST_ADC == 0
         //         get_case_boost_voltage();
         // #endif
