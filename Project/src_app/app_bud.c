@@ -256,7 +256,7 @@ void app_buds_in_box_handle(void)
 //         return;
 
 
-    io_store_before_send();
+    // io_store_before_send();
     set_boost(0);
     set_boost_en(BUD_ID_LFET, 1);
     set_boost_en(BUD_ID_RIGHT, 1);
@@ -265,8 +265,8 @@ void app_buds_in_box_handle(void)
 
     app_bud_is_in_box_handle(BUD_ID_LFET);
     app_bud_is_in_box_handle(BUD_ID_RIGHT);
-    io_restore_after_send(); 
-    set_boost(100);
+    // io_restore_after_send(); 
+    set_boost(1);
     delay_ms(100);//
     buds_in_box_check_once = 0;
 }
@@ -329,6 +329,7 @@ void app_bud_charge_handle(uint8_t bud_id,app_event_t _event)
             {
                 bud[bud_id].is_charge_when_no_power = 0;
 
+                //满电关闭 -- 取消
                 if (bud[bud_id].bat_is_full)
                 {
                     bud[bud_id].en_charge = 0;
@@ -452,9 +453,9 @@ void app_buds_charge_handle(app_event_t _event)
 //测试-读取io
 void _debug_all_boost_io(void)
 {
-    uint8_t boost_en = gpio_read(BOOST_EN_PORT, BOOST_EN_PIN);
-    uint8_t boost_en_l = gpio_read(BOOST_EN_LEFT_PORT, BOOST_EN_LEFT_PIN) == 0;//低电平有效
-    uint8_t boost_en_r = gpio_read(BOOST_EN_RIGHT_PORT, BOOST_EN_RIGHT_PIN) == 0;//低电平有效
+    uint8_t boost_en = is_boost_en_on();
+    uint8_t boost_en_l = is_boost_en_left_on();
+    uint8_t boost_en_r = is_boost_en_right_on();
     DEBUG_LOG("\n[boost:%d boost_l:%d boost_r:%d bud_l:%d bud_r:%d uart_l:%d uart_r:%d]\n",    
     boost_en, boost_en_l, boost_en_r,    
     app_bud_is_inbox(BUD_ID_LFET),app_bud_is_inbox(BUD_ID_RIGHT), 

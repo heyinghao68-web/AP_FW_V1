@@ -336,6 +336,13 @@ uint8_t app_uart_send_one_cmd(uint8_t bud_id, uint8_t cmd)
         bud_uart[bud_id].test_once = 0;
         set_boost(1);
 
+        if(is_boost_en_x_on(bud_id) == 0)
+        {
+            set_boost_en(bud_id, 1);
+            delay_ms(100);
+        }
+       
+
         // //等待boost拉高
         // uint8_t count = 0;
         // while(gpio_read(BOOST_EN_PORT, BOOST_EN_PIN) == 0)
@@ -357,8 +364,8 @@ uint8_t app_uart_send_one_cmd(uint8_t bud_id, uint8_t cmd)
         set_boost_en(bud_id, 1); // 开启
         // set_boost_en(bud_id==BUD_ID_LFET?BUD_ID_RIGHT:BUD_ID_LFET, 0); // 开启
         // set_bud_en(bud_id, 1);
-        delay_us(10);
-        // delay_ms(20);
+        //delay_us(10);
+        delay_ms(100);//不能立即发送
         // bat_charge_en();//TODO
         // ldo_en();
 

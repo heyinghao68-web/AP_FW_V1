@@ -192,16 +192,16 @@ void case_sleep(void)
     gpio_sleep();//降低功耗
 
     //休眠开启充电
-    if(get_bud_en_charge(BUD_ID_LFET) || get_bud_en_charge(BUD_ID_RIGHT))
-    {
-        boost_en();
-        bud_boost_left_en();
-        bud_boost_right_en();
+    // if(get_bud_en_charge(BUD_ID_LFET) || get_bud_en_charge(BUD_ID_RIGHT))
+    // {
+    //     boost_en();
+    //     bud_boost_left_en();
+    //     bud_boost_right_en();
 
-        set_boost(1);
-        set_boost_en(BUD_ID_LFET,get_bud_en_charge(BUD_ID_LFET));
-        set_boost_en(BUD_ID_RIGHT,get_bud_en_charge(BUD_ID_RIGHT));
-    }
+    //     set_boost(1);
+    //     set_boost_en(BUD_ID_LFET,get_bud_en_charge(BUD_ID_LFET));
+    //     set_boost_en(BUD_ID_RIGHT,get_bud_en_charge(BUD_ID_RIGHT));
+    // }
 
     //-----------------------------------
     //  进入休眠
@@ -248,6 +248,7 @@ void app_sleep_mode_handle(void)
             is_lid_open() == 1           // 盖子开启
         )
         {
+            DEBUG_LOG ("[key:%d,lid:%d,con:%d,chg:%d --]\n",is_key_press(), is_lid_open(), is_con_in(), is_chg_in());
             set_power_mode(POWER_MODE_NORAL);
             break;
         }

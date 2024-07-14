@@ -765,6 +765,9 @@ uint8_t get_lid(void)//1 open ,0 close
 
 uint8_t get_5V(void)//1    5V plug in, 0 out 
 {
+#if DEBUG_CHG_SUCC
+    return 0;
+#endif
     return gpio_read(CHG_PG_L_PORT,CHG_PG_L_PIN);
 }
 

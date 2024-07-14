@@ -10,7 +10,34 @@ uint8_t _debug = 1;
 
 
 
+//----------------------------------------------------
+// 输出口 的IO状态
+uint8_t is_boost_en_on(void)
+{
+    return gpio_read(BOOST_EN_PORT, BOOST_EN_PIN);
+}
 
+uint8_t is_boost_en_left_on(void)
+{
+    return gpio_read(BOOST_EN_LEFT_PORT, BOOST_EN_LEFT_PIN)==0;
+}
+
+uint8_t is_boost_en_right_on(void)
+{
+    return gpio_read(BOOST_EN_RIGHT_PORT, BOOST_EN_RIGHT_PIN)==0;
+}
+
+uint8_t is_boost_en_x_on(uint8_t bud_id)
+{
+    if(bud_id == BUD_ID_LFET)
+    {
+        return is_boost_en_left_on();
+    }
+    else
+    {
+        return is_boost_en_right_on();
+    }
+}
 
 //----------------------------------------------------
 // IO 状态保护
@@ -24,11 +51,11 @@ typedef  struct
 io_save_t io_save;
 
 //发送前保存io设置
-void io_store_before_send()
+void io_store_before_send(void)
 {
-    uint8_t boost_en = gpio_read(BOOST_EN_PORT, BOOST_EN_PIN);
-    uint8_t boost_en_l = gpio_read(BOOST_EN_LEFT_PORT, BOOST_EN_LEFT_PIN)==0;
-    uint8_t boost_en_r = gpio_read(BOOST_EN_RIGHT_PORT, BOOST_EN_RIGHT_PIN)==0;
+    uint8_t boost_en = is_boost_en_on();
+    uint8_t boost_en_l = is_boost_en_left_on();
+    uint8_t boost_en_r = is_boost_en_right_on();
     io_save.boost_en = boost_en;
     io_save.boost_en_l = boost_en_l;
     io_save.boost_en_r = boost_en_r;
@@ -37,7 +64,7 @@ void io_store_before_send()
 }
 
 //发送后恢复io设置
-void io_restore_after_send()
+void io_restore_after_send(void)
 {
     set_boost(io_save.boost_en);
     set_boost_en(BUD_ID_LFET, io_save.boost_en_l);
@@ -45,6 +72,7 @@ void io_restore_after_send()
     // DEBUG_LOG("\n[restore en:%d en_l:%d en_r:%d]\n", boost_en, boost_en_l, boost_en_r,    );
 }
 //----------------------------------------------------
+
 
 
 

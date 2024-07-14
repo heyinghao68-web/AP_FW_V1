@@ -183,6 +183,11 @@ void charger_gp0_check_power_on(void);
 
 void io_store_before_send(void);
 void io_restore_after_send(void);
+uint8_t is_boost_en_left_on(void);
+uint8_t is_boost_en_right_on(void);
+uint8_t is_boost_en_on(void);
+uint8_t is_boost_en_x_on(uint8_t bud_id);
+
 
 void test_io(void);
 #endif

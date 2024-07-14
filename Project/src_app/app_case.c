@@ -324,10 +324,6 @@ void app_case_handle(app_event_t _event)
     static uint8_t wake_up_count = 0;
 
 
-        if (_event.timer_500ms) // 500ms
-                    app_uart_ping();
-
-return;
     if(is_factory_state())
     {
         return;
@@ -476,7 +472,7 @@ return;
             }
             else if (_send_count < 5)
             {
-                //set_power_mode(POWER_MODE_SLEEP);//test
+                set_power_mode(POWER_MODE_SLEEP);//test
                 app_uart_update();
             }
             else if (_send_count == 5)
