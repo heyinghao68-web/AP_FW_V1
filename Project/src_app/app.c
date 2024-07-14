@@ -296,11 +296,11 @@ void NVIC_Configuration(void)
 // test_boost();
 
 // app_uart_ping();
-app_uart_send_one_cmd_1(BUD_ID_LFET, cmd_5E_ping);
+// // app_uart_send_one_cmd_1(BUD_ID_RIGHT, cmd_5E_ping);
 
-delay_ms(500);
+// delay_ms(500);
 
-        // app_event_handle();
+        app_event_handle();
     }
 }
 

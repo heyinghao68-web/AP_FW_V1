@@ -19,6 +19,7 @@ typedef struct
     uint8_t is_connect;
 
     uint8_t is_fault;
+    uint8_t err_count;//出错计数
 
     uint8_t test_once;//
     // app_uart_state_t state;
@@ -65,17 +66,20 @@ uint8_t bud_uart_tx_retry(uint8_t bud_id, bud_cmd_t cmd, uint8_t try)
     GPIO_InitPeripheral(GPIOA, &GPIO_InitStructure);  
     _set_gpio(GPIOA, GPIO_PIN_2, BUD_ID_LFET == bud_id?0:1);
 
-    GPIO_InitStruct(&GPIO_InitStructure);//左en
-    GPIO_InitStructure.Pin        = GPIO_PIN_2;
-    GPIO_InitStructure.GPIO_Mode  = GPIO_Mode_Out_PP;
-    GPIO_InitPeripheral(GPIOB, &GPIO_InitStructure);  
-    _set_gpio(GPIOB, GPIO_PIN_2, 1);
 
-    GPIO_InitStruct(&GPIO_InitStructure);//右en
-    GPIO_InitStructure.Pin        = GPIO_PIN_13;
-    GPIO_InitStructure.GPIO_Mode  = GPIO_Mode_Out_PP;
-    GPIO_InitPeripheral(GPIOC, &GPIO_InitStructure);  
-    _set_gpio(GPIOC, GPIO_PIN_13, 1);
+//这个左右在板子上没用？--直接5V连接的？
+// uint8_t is_l= bud_id == BUD_ID_LFET;
+//     GPIO_InitStruct(&GPIO_InitStructure);//左en
+//     GPIO_InitStructure.Pin        = GPIO_PIN_2;
+//     GPIO_InitStructure.GPIO_Mode  = GPIO_Mode_Out_PP;
+//     GPIO_InitPeripheral(GPIOB, &GPIO_InitStructure);  
+//     _set_gpio(GPIOB, GPIO_PIN_2, is_l);
+
+//     GPIO_InitStruct(&GPIO_InitStructure);//右en
+//     GPIO_InitStructure.Pin        = GPIO_PIN_13;
+//     GPIO_InitStructure.GPIO_Mode  = GPIO_Mode_Out_PP;
+//     GPIO_InitPeripheral(GPIOC, &GPIO_InitStructure);  
+//     _set_gpio(GPIOC, GPIO_PIN_13, is_l?0:1);
 
     GPIO_InitStruct(&GPIO_InitStructure);//IO_Criket
     GPIO_InitStructure.Pin        = GPIO_PIN_14;
@@ -89,6 +93,7 @@ uint8_t bud_uart_tx_retry(uint8_t bud_id, bud_cmd_t cmd, uint8_t try)
     GPIO_InitPeripheral(GPIOD, &GPIO_InitStructure);  
     _set_gpio(GPIOD, GPIO_PIN_14, 0);
 #endif
+    bud_uart[bud_id].err_count = 0;
 
     delay_10us(20);
     budLR_cmd_tx(bud_id, cmd);
@@ -99,6 +104,7 @@ uint8_t bud_uart_tx_retry(uint8_t bud_id, bud_cmd_t cmd, uint8_t try)
         cnt++;
         if(ret == 1)
         {
+            bud_uart[bud_id].err_count = cnt;
             bud_uart[bud_id].is_connect = 0;
             delay_10us(20);
             bud_cmd_tx_retry(bud_id);
@@ -258,15 +264,20 @@ void _app_uart_send_cmds_LR(uint8_t bud_type, const uint8_t *p_cmd, uint8_t len)
     }
     if (bud_type == BUD_ID_LFET)
     {
-        DEBUG_LOG("[left:%s]\n", _s[ret_l]);
+        DEBUG_LOG("[left:%s(%d)]\n", _s[ret_l],bud_uart[BUD_ID_LFET].err_count);
     }
     else if (bud_type == BUD_ID_RIGHT)
     {
-        DEBUG_LOG("[right:%s]\n", _s[ret_r]);
+        DEBUG_LOG("[right:%s(%d)]\n", _s[ret_r],bud_uart[BUD_ID_RIGHT].err_count);
     }
     else
     {
-        DEBUG_LOG("[left:%s  right:%s]\n", _s[ret_l], _s[ret_r]);
+        DEBUG_LOG("[left:%s(%d)  right:%s(%d)]\n",
+         _s[ret_l]
+         ,bud_uart[BUD_ID_LFET].err_count
+         ,_s[ret_r]
+         ,bud_uart[BUD_ID_RIGHT].err_count
+         );
     }
 }
 
@@ -317,9 +328,9 @@ uint8_t app_uart_send_one_cmd(uint8_t bud_id, uint8_t cmd)
 		// 关闭DEAD_CASE_L/MCO/
 		// 恢复boost/boost_en
         // io_store_before_send();
-        set_ldo(1);
         // RCC_MCO_output_init();//设置MCO
         MCO_set(1);//MCO
+        set_ldo(1);
         COM_GPIO_Configuration(); //比较器
 
         bud_uart[bud_id].test_once = 0;
@@ -335,6 +346,7 @@ uint8_t app_uart_send_one_cmd(uint8_t bud_id, uint8_t cmd)
         //     }
         //     delay_us(100);
         // }
+        // delay_ms(80);
 
         
         // set_boost_en(BUD_ID_LFET, 0); //
@@ -343,17 +355,17 @@ uint8_t app_uart_send_one_cmd(uint8_t bud_id, uint8_t cmd)
         // set_boost_en(BUD_ID_RIGHT, 1); //
 
         set_boost_en(bud_id, 1); // 开启
-        set_boost_en(bud_id==BUD_ID_LFET?BUD_ID_RIGHT:BUD_ID_LFET, 0); // 开启
+        // set_boost_en(bud_id==BUD_ID_LFET?BUD_ID_RIGHT:BUD_ID_LFET, 0); // 开启
         // set_bud_en(bud_id, 1);
         delay_us(10);
-        delay_ms(100);
+        // delay_ms(20);
         // bat_charge_en();//TODO
         // ldo_en();
 
         // DEBUG_LOG("[%s - cmd: %02x]\n", bud_id == BUD_ID_LFET ? "LFET" : "RIGHT", cmd);
 
         // 耳机在盒，或者通讯正常，发送指令
-        ret = bud_uart_tx_retry(bud_id, cmd, 3);
+        ret = bud_uart_tx_retry(bud_id, cmd, 4);
 
 
         fault = get_fault(bud_id);
@@ -373,11 +385,11 @@ uint8_t app_uart_send_one_cmd(uint8_t bud_id, uint8_t cmd)
         // set_boost_en(BUD_ID_RIGHT, 0); //
 
         // delay_ms(5); //
-        set_boost_en(bud_id, 0); //
+        // set_boost_en(bud_id, 0); //
         set_ldo(0);
         delay_us(2);
-        MCO_set(0);//MCO
-        COMP_DeInit();//看有否影响
+        // MCO_set(0);//MCO
+        // COMP_DeInit();//看有否影响
         // set_bud_en_left_right(0);
         // io_restore_after_send();   
 
