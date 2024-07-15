@@ -8,6 +8,7 @@
 void app_bud_is_in_box_handle(uint8_t bud_id);
 void app_bud_init(void);
 void app_bud_set_bat_state(uint8_t bud_id, uint8_t is_full);
+uint8_t is_bud_bat_full(uint8_t bud_id);
 
 void app_bud_charge_handle(uint8_t bud_id,app_event_t _event);
 uint8_t app_bud_is_inbox(uint8_t bud_id);

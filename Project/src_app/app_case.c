@@ -80,8 +80,16 @@ void app_case_bud_check(void)
     if (bud_uart_LR_disconnect())
     {
         set_boost(0);
-        delay_ms(50);
+        set_boost_en(BUD_ID_LFET, 0);
+        set_boost_en(BUD_ID_RIGHT, 0);
+        set_ldo(0);
+        MCO_set(0);//MCO
+        COMP_DeInit();//看有否影响
+               
+        delay_ms(500);
         app_uart_buds_reset();
+        DEBUG_LOG("[case_reset]\n");
+        // NVIC_SystemReset();
     }
 }
 //------------------------------------
@@ -323,7 +331,6 @@ void app_case_handle(app_event_t _event)
     static uint8_t _send_count_1 = 0;
     static uint8_t wake_up_count = 0;
 
-
     if(is_factory_state())
     {
         return;
@@ -437,12 +444,23 @@ void app_case_handle(app_event_t _event)
                     
                     if (wake_up_count==0)
                     {
+
+                        MCO_set(1);//MCO
+                        set_ldo(1);
+                        delay_ms(20);
+                        // COM_GPIO_Configuration(); //比较器
+                        set_boost(1);
+                        delay_ms(20);
+                        set_boost_en(BUD_ID_LFET, 1);
+                        set_boost_en(BUD_ID_RIGHT, 1);
+                        delay_ms(400);
+
                         app_uart_wakeup();//发送特定指令
                         delay_ms(10);
                         app_uart_wakeup();//发送特定指令
                     }
                     app_uart_ping();
-                    if (wake_up_count++ > 5)
+                    if (wake_up_count++ > 8)
                     {
                         wake_up_count = 0;
                         app_uart_update();
@@ -472,7 +490,10 @@ void app_case_handle(app_event_t _event)
             }
             else if (_send_count < 5)
             {
-                set_power_mode(POWER_MODE_SLEEP);//test
+                // app_uart_update_bt();//test
+                // event.lid_close_timeout = 1;//test
+                // set_power_mode(POWER_MODE_SLEEP);//test
+
                 app_uart_update();
             }
             else if (_send_count == 5)

@@ -95,8 +95,17 @@ uint8_t bud_uart_tx_retry(uint8_t bud_id, bud_cmd_t cmd, uint8_t try)
 #endif
     bud_uart[bud_id].err_count = 0;
 
+#if MCO_MODE_1
+    MCO_set(1); // MCO
+    delay_ms(2);
+#endif
     delay_10us(20);
     budLR_cmd_tx(bud_id, cmd);
+#if MCO_MODE_1
+    delay_us(2);
+    MCO_set(0); // MCO
+#endif
+
     ret = budLR_cmd_rx(bud_id);
     uint8_t cnt = 1;
     while(cnt < try)
@@ -106,8 +115,16 @@ uint8_t bud_uart_tx_retry(uint8_t bud_id, bud_cmd_t cmd, uint8_t try)
         {
             bud_uart[bud_id].err_count = cnt;
             bud_uart[bud_id].is_connect = 0;
+#if MCO_MODE_1
+            delay_ms(2);
+            MCO_set(1); // MCO
+#endif
             delay_10us(20);
             bud_cmd_tx_retry(bud_id);
+#if MCO_MODE_1
+            delay_us(2);
+            MCO_set(0); // MCO
+#endif
             ret = budLR_cmd_rx(bud_id);
         }
         else
@@ -329,7 +346,9 @@ uint8_t app_uart_send_one_cmd(uint8_t bud_id, uint8_t cmd)
 		// 恢复boost/boost_en
         // io_store_before_send();
         // RCC_MCO_output_init();//设置MCO
+#if MCO_MODE_2
         MCO_set(1);//MCO
+#endif
         set_ldo(1);
         COM_GPIO_Configuration(); //比较器
 
@@ -365,7 +384,7 @@ uint8_t app_uart_send_one_cmd(uint8_t bud_id, uint8_t cmd)
         // set_boost_en(bud_id==BUD_ID_LFET?BUD_ID_RIGHT:BUD_ID_LFET, 0); // 开启
         // set_bud_en(bud_id, 1);
         //delay_us(10);
-        delay_ms(100);//不能立即发送
+        // delay_ms(100);//不能立即发送
         // bat_charge_en();//TODO
         // ldo_en();
 
@@ -393,10 +412,12 @@ uint8_t app_uart_send_one_cmd(uint8_t bud_id, uint8_t cmd)
 
         // delay_ms(5); //
         // set_boost_en(bud_id, 0); //
-        set_ldo(0);
+        // set_ldo(0);
         delay_us(2);
-        // MCO_set(0);//MCO
-        // COMP_DeInit();//看有否影响
+#if MCO_MODE_2
+        MCO_set(0);//MCO
+#endif
+        COMP_DeInit();//看有否影响
         // set_bud_en_left_right(0);
         // io_restore_after_send();   
 

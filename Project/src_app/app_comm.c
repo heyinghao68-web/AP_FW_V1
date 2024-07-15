@@ -77,7 +77,8 @@ void io_restore_after_send(void)
 
 
 //---------------------------------------
-#define BASE_TIME_1S 20//20-50ms 4-250ms
+// #define BASE_TIME_1S 20//20-50ms 4-250ms
+#define BASE_TIME_1S 4//20-50ms 4-250ms
 #define KEY_SHORT_TIME 3//250*4 1秒
 
 // #define KEY_5S_LONG_TIME 20//250*4*5 5秒

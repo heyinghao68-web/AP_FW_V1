@@ -296,9 +296,26 @@ void NVIC_Configuration(void)
 // test_boost();
 
 // app_uart_ping();
-// // app_uart_send_one_cmd_1(BUD_ID_RIGHT, cmd_5E_ping);
 
-// delay_ms(500);
+//          delay_ms(250);
+// gpio_off(BOOST_EN_PORT,BOOST_EN_PIN);               //BOOST 5V
+// gpio_off(BOOST_EN_LEFT_PORT,BOOST_EN_LEFT_PIN);      ///左右低开
+// gpio_off(BOOST_EN_RIGHT_PORT,BOOST_EN_RIGHT_PIN);    ///左右低开
+//          delay_ms(100);
+
+// gpio_on(BOOST_EN_PORT,BOOST_EN_PIN);               //BOOST 5V
+// gpio_off(BOOST_EN_LEFT_PORT,BOOST_EN_LEFT_PIN);      ///左右低开
+// gpio_off(BOOST_EN_RIGHT_PORT,BOOST_EN_RIGHT_PIN);    ///左右低开
+
+// app_uart_send_one_cmd_1(BUD_ID_LFET, cmd_5E_ping);
+// app_uart_send_one_cmd_1(BUD_ID_RIGHT, cmd_5E_ping);
+// app_uart_send_one_cmd_1(BUD_ID_LFET, cmd_5E_ping);
+// app_uart_send_one_cmd_1(BUD_ID_RIGHT, cmd_5E_ping);
+// app_uart_send_one_cmd_1(BUD_ID_LFET, cmd_5E_ping);
+// app_uart_send_one_cmd_1(BUD_ID_RIGHT, cmd_5E_ping);
+// app_uart_send_one_cmd_1(BUD_ID_LFET, cmd_5E_ping);
+// app_uart_send_one_cmd_1(BUD_ID_RIGHT, cmd_5E_ping);
+
 
         app_event_handle();
     }

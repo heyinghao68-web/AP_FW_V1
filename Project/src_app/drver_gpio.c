@@ -312,6 +312,37 @@ void gpio_all_pin_analog(void)
     // GPIO_InitPeripheral(GPIOD, &GPIO_InitStructure);
 }
 
+/**
+ * @brief  This function handles NMI exception.
+ */
+void NMI_Handler(void)
+{
+    /* This interrupt is generated when HSE clock fails */
+    printf("NMI.\n");
+    if (RCC_GetIntStatus(RCC_INT_CLKSSIF) != RESET)
+    {
+        /* At this stage: HSE, PLL are disabled (but no change on PLL config) and HSI
+            is selected as system clock source */
+
+        /* Enable HSE */
+        RCC_ConfigHse(RCC_HSE_ENABLE);
+
+        /* Enable HSE Ready interrupt */
+        RCC_ConfigInt(RCC_INT_HSERDIF, ENABLE);
+
+#ifndef SYSCLK_HSE
+        /* Enable PLL Ready interrupt */
+        RCC_ConfigInt(RCC_INT_PLLRDIF, ENABLE);
+#endif /* SYSCLK_HSE */
+
+        /* Clear Clock Security System interrupt pending bit */
+        RCC_ClrIntPendingBit(RCC_CLR_CLKSSIF);
+
+        /* Once HSE clock recover, the HSERDY interrupt is generated and in the RCC INTSTS
+           routine the system clock will be reconfigured to its previous state (before
+           HSE clock failure) */
+    }
+}
 
 
 #if USE_NEW_BORAD

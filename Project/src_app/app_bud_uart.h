@@ -19,4 +19,5 @@ void app_uart_wakeup(void);
 uint8_t bud_uart_LR_disconnect(void);
 void app_uart_buds_reset(void);
 void app_uart_54();
+void app_uart_send_one_cmd_1(uint8_t bud_id, uint8_t cmd);
 #endif

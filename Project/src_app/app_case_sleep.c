@@ -221,6 +221,13 @@ void case_sleep(void)
     app_bud_init();
     gpio_init();
 
+    timer_clear_ad_battery_div_en();
+    // timer_start_ad_battery_div_en();
+// set_ldo(1);
+// set_boost(1);
+// set_boost_en(BUD_ID_LFET, 1);
+// set_boost_en(BUD_ID_RIGHT, 1);
+
     TIM2_Configuration();
 }
 
@@ -240,6 +247,8 @@ void app_sleep_mode_handle(void)
             DEBUG_LOG("[LOW-POWER !]\n");
             set_power_mode(POWER_MODE_SLEEP);
         }
+
+
         break;
     case POWER_MODE_SLEEP:
         if (is_case_power_supply() == 1 || // 有线插入
@@ -249,6 +258,18 @@ void app_sleep_mode_handle(void)
         )
         {
             DEBUG_LOG ("[key:%d,lid:%d,con:%d,chg:%d --]\n",is_key_press(), is_lid_open(), is_con_in(), is_chg_in());
+            set_power_mode(POWER_MODE_NORAL);
+            break;
+        }
+
+        //耳机需要充电，不用休眠
+        if(bud_uart_is_connect(BUD_ID_LFET) && is_bud_bat_full(BUD_ID_LFET)==0)
+        {
+            set_power_mode(POWER_MODE_NORAL);
+            break;
+        }
+        if(bud_uart_is_connect(BUD_ID_RIGHT) && is_bud_bat_full(BUD_ID_RIGHT)==0)
+        {
             set_power_mode(POWER_MODE_NORAL);
             break;
         }
@@ -264,6 +285,7 @@ void app_sleep_mode_handle(void)
         if (event.rtc_timer_event == 1)
         {
             set_power_mode(POWER_MODE_TIMER_WAKEUP);
+            event.main_timer = 1;//生成一个事件
         }
         else
         {

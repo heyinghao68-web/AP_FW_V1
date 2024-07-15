@@ -2,8 +2,14 @@
 #include "app_includes.h"
 
 
+
+// typedef enum{
+//     TIMER_BAT_ADC,
+// }timer_id_t;
+
 typedef struct 
 {
+    // timer_id_t id;
     uint8_t is_run;
     uint8_t is_done;
     uint8_t count;
@@ -45,12 +51,22 @@ uint8_t cus_timer_is_done(cus_timer_t *p_timer)
 
 //------------------------------
 
+
+
 cus_timer_t set_ad_battery_div_en_timer = {
+    // .id = TIMER_BAT_ADC,
     .is_run = 0,
     .is_done = 0,
     .count = 0,
     // .timeout = 0,
 };
+
+void timer_clear_ad_battery_div_en()
+{
+    set_ad_battery_div_en_timer.is_run = 0;
+    set_ad_battery_div_en_timer.is_done = 0;
+    set_ad_battery_div_en_timer.count = 0;
+}
 
 //在未开启时候开启
 void timer_start_ad_battery_div_en()

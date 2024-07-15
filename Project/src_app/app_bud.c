@@ -65,6 +65,12 @@ void app_bud_set_bat_state(uint8_t bud_id, uint8_t is_full)
     // set_boost_en(bud_id, is_full?0:1);//TODO
 }
 
+
+uint8_t is_bud_bat_full(uint8_t bud_id)
+{
+    return bud[bud_id].bat_is_full;
+}
+
 uint8_t get_bud_en_charge(uint8_t bud_id)
 {
     return bud[bud_id].en_charge;
@@ -232,6 +238,12 @@ uint8_t buds_in_box_check_count = 0;
 //断开时候立即检测，长时间检测一次(250*20=5000ms)
 void app_buds_in_box_handle(void)
 {
+#if DEBUG_BUD_SUCC
+    bud[BUD_ID_LFET].is_in_box = 1;
+    bud[BUD_ID_RIGHT].is_in_box = 1;
+    return;
+#endif
+
     //连接不正常,只发送一次
     if(bud_uart_is_connect(BUD_ID_LFET)==0 || bud_uart_is_connect(BUD_ID_RIGHT)==0)
     {
@@ -256,7 +268,7 @@ void app_buds_in_box_handle(void)
 //         return;
 
 
-    // io_store_before_send();
+    io_store_before_send();
     set_boost(0);
     set_boost_en(BUD_ID_LFET, 1);
     set_boost_en(BUD_ID_RIGHT, 1);
@@ -265,8 +277,10 @@ void app_buds_in_box_handle(void)
 
     app_bud_is_in_box_handle(BUD_ID_LFET);
     app_bud_is_in_box_handle(BUD_ID_RIGHT);
-    // io_restore_after_send(); 
-    set_boost(1);
+    io_restore_after_send(); 
+    // set_boost(1);
+    // set_boost_en(BUD_ID_LFET, 1);
+    // set_boost_en(BUD_ID_RIGHT, 1);
     delay_ms(100);//
     buds_in_box_check_once = 0;
 }
@@ -329,18 +343,18 @@ void app_bud_charge_handle(uint8_t bud_id,app_event_t _event)
             {
                 bud[bud_id].is_charge_when_no_power = 0;
 
-                //满电关闭 -- 取消
-                if (bud[bud_id].bat_is_full)
-                {
-                    bud[bud_id].en_charge = 0;
-                    // set_boost_en(bud_id, 0);
-                }
-                else
-                {
-                    bud[bud_id].en_charge = 1;
-                    // set_boost(1);
-                    // set_boost_en(bud_id, 1);
-                }
+                // //满电关闭 -- 取消
+                // if (bud[bud_id].bat_is_full)
+                // {
+                //     bud[bud_id].en_charge = 0;
+                //     // set_boost_en(bud_id, 0);
+                // }
+                // else
+                // {
+                //     bud[bud_id].en_charge = 1;
+                //     // set_boost(1);
+                //     // set_boost_en(bud_id, 1);
+                // }
             }
             else
             // // 串口出错 -- 可能是没电
@@ -410,15 +424,15 @@ void app_buds_charge_handle(app_event_t _event)
         bud[BUD_ID_RIGHT].en_charge = 0;  
     }
 
-    //在盒，正常通讯，充满，关闭boost
-    if (app_bud_is_inbox(BUD_ID_LFET) && app_bud_is_inbox(BUD_ID_RIGHT) &&
-        bud_uart_is_connect(BUD_ID_LFET) && bud_uart_is_connect(BUD_ID_RIGHT) &&
-        bud[BUD_ID_LFET].bat_is_full == 1 && bud[BUD_ID_RIGHT].bat_is_full == 1)
-    {
-        // app_bud_close_LR_boost();
-        bud[BUD_ID_LFET].en_charge = 0;
-        bud[BUD_ID_RIGHT].en_charge = 0;
-    }
+    // //在盒，正常通讯，充满，关闭boost
+    // if (app_bud_is_inbox(BUD_ID_LFET) && app_bud_is_inbox(BUD_ID_RIGHT) &&
+    //     bud_uart_is_connect(BUD_ID_LFET) && bud_uart_is_connect(BUD_ID_RIGHT) &&
+    //     bud[BUD_ID_LFET].bat_is_full == 1 && bud[BUD_ID_RIGHT].bat_is_full == 1)
+    // {
+    //     // app_bud_close_LR_boost();
+    //     bud[BUD_ID_LFET].en_charge = 0;
+    //     bud[BUD_ID_RIGHT].en_charge = 0;
+    // }
 
     //有尾插，不用考虑电量
     if(is_con_in() || is_chg_in())

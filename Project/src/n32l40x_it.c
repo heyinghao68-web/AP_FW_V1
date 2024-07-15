@@ -51,10 +51,10 @@ extern __IO uint32_t CurrDataCounterEnd;
 /**
  * @brief  This function handles NMI exception.
  */
-void NMI_Handler(void)
-{
+// void NMI_Handler(void)
+// {
 
-}
+// }
 
 /**
  * @brief  This function handles Hard Fault exception.
