@@ -172,11 +172,11 @@ void key_int_handle(void);
 void key_handle(void);
 void lid_int_handle(void);
 void lightning_cmd(void);
-void lightning_handle_1s(void);
+void lightning_handle_update(void);
 void update_power_supply(void);
 
 void gp0_handle(void);
-void factory_mode_handle(void);
+// void factory_mode_handle(void);
 
 
 void _debug_charger_gp0(void);
@@ -189,6 +189,10 @@ uint8_t is_boost_en_left_on(void);
 uint8_t is_boost_en_right_on(void);
 uint8_t is_boost_en_on(void);
 uint8_t is_boost_en_x_on(uint8_t bud_id);
+void input_scan(void);
+void chg_int_handle(void);
+void con_int_handle(void);
+void bat_adc_check(void);
 
 
 void test_io(void);

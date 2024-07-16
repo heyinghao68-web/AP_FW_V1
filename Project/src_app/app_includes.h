@@ -40,6 +40,7 @@ extern "C" {
 #include "app_led.h"
 #include "app_case_bat.h"
 #include "app_timer.h"
+#include "app_factory.h"
 
 #ifdef __cplusplus
 }

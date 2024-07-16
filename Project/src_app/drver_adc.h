@@ -31,7 +31,7 @@ void adc_deinit(void);
 uint16_t ADC_GetData(uint8_t ADC_Channel);
 uint16_t get_adc_voltage(void);
 uint8_t get_bat_percent(void);
-uint8_t is_get_first_bat();
+uint8_t is_get_first_bat(void);
 // uint16_t get_case_charge_current(void);
 uint16_t get_case_boost_voltage(void);
 void adc_test(void);

@@ -73,11 +73,21 @@ uint8_t is_case_open(void)
 }
 //------------------------------------
 
-// 只在开关盖时候使用
+
 // 如果通讯失败，发送一次resest
-void app_case_bud_check(void)
+void app_case_bud_err_check(void)
 {
-    if (bud_uart_LR_disconnect())
+    uint8_t is_reset = 0;
+    if(bud_uart_is_connect(BUD_ID_LFET)==0 && app_bud_is_inbox(BUD_ID_LFET))
+    {
+        is_reset = 1;
+    }
+    if(bud_uart_is_connect(BUD_ID_RIGHT)==0 && app_bud_is_inbox(BUD_ID_RIGHT))
+    {
+        is_reset = 1;
+    }
+
+    if (is_reset)
     {
         set_boost(0);
         set_boost_en(BUD_ID_LFET, 0);
@@ -88,10 +98,26 @@ void app_case_bud_check(void)
                
         delay_ms(500);
         app_uart_buds_reset();
-        DEBUG_LOG("[case_reset]\n");
+        DEBUG_LOG("==========================\n");
+        DEBUG_LOG(" boost reset \n");
+        DEBUG_LOG("==========================\n");
         // NVIC_SystemReset();
     }
 }
+
+
+void app_case_bud_err_check_update(void)
+{
+    static  uint8_t count = 0;
+    if (count++ < 10)
+    {
+        return;
+    }
+    count = 0;
+    app_case_bud_err_check();
+}
+
+
 //------------------------------------
 uint8_t is_case_charging(void)
 {
@@ -369,7 +395,7 @@ void app_case_handle(app_event_t _event)
         //  app_uart_send_cmd_LR_1(cmd_5D);
         app_uart_update();
         app_uart_lid_open();
-        app_case_bud_check();
+        app_case_bud_err_check();
     }
     else if (_event.lid == LID_EVENT_CLOSE)
     {
@@ -381,7 +407,7 @@ void app_case_handle(app_event_t _event)
         app_uart_lid_close();
         case_obj.state = CASE_STATE_CLOSE;
         wake_up_count = 0;
-        app_case_bud_check();
+        app_case_bud_err_check();
     }
 
     power_mode_t mode = get_power_mode();

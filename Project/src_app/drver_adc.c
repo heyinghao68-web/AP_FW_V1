@@ -105,7 +105,7 @@ uint16_t get_adc_voltage(void)
 
 uint8_t _is_get_first_bat = 0;
 
-uint8_t is_get_first_bat()
+uint8_t is_get_first_bat(void)
 {
     return _is_get_first_bat;
 }

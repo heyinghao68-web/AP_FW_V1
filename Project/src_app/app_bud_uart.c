@@ -593,7 +593,7 @@ void app_uart_buds_sleep(void)
 }
 
 
-void app_uart_54()
+void app_uart_54(void)
 {
     app_uart_send_one_cmd_LR(cmd_54_bat);
 }

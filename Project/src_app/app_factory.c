@@ -57,7 +57,7 @@
 uint8_t is_running = 0;
 
 uint8_t debug_fw_version[3] = {1,7,5};
-uint8_t is_factory_state()
+uint8_t is_factory_state(void)
 {
     return is_running;
 }

@@ -5,10 +5,10 @@
 
 
 
-void timer_start_ad_battery_div_en();
-uint8_t timer_check_ad_battery_div_en();
-void timer_update_all();
-void timer_clear_ad_battery_div_en();
+void timer_start_bat_adc_prechg(void);
+uint8_t timer_check_bat_adc_prechg(void);
+void timer_update_all(void);
+void timer_clear_bat_adc_prechg(void);
 
 
 #endif

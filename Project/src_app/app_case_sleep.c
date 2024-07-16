@@ -220,8 +220,8 @@ void case_sleep(void)
     app_bud_init();
     gpio_init();
 
-    timer_clear_ad_battery_div_en();
-    // timer_start_ad_battery_div_en();
+    // timer_clear_bat_adc_prechg();
+    // timer_start_bat_adc_prechg();
 // set_ldo(1);
 // set_boost(1);
 // set_boost_en(BUD_ID_LFET, 1);
@@ -300,13 +300,14 @@ void app_sleep_mode_handle(void)
             //     event.is_sleep_wakeup = 1;
             // }
         }
+        timer_start_bat_adc_prechg();
         app_case_wakeup_delay();
         break;
     }
     _debug_power_mode(mode);
 }
 
-void app_sleep_reset(void)
+void app_set_nor_mode(void)
 {
     set_power_mode(POWER_MODE_NORAL);
 }

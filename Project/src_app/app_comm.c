@@ -277,7 +277,7 @@ void lightning_cmd(void)
     acc1_acc2_dis();
 }
 
-void lightning_handle_1s(void)
+void lightning_handle_update(void)
 {
     static uint8_t count = 0;
     if (count++ > 10)
@@ -287,10 +287,22 @@ void lightning_handle_1s(void)
         if(is_case_power_supply())
         {
             lightning_cmd();
+            DEBUG_LOG("[ACC]\n");
         }
     }
 }
 
+
+
+void bat_adc_check(void)
+{
+    static uint8_t count = 0;
+    if(count++ > 10)
+    {
+        count = 0;
+        timer_start_bat_adc_prechg();
+    }
+}
 
 
 void update_power_supply(void)
@@ -367,7 +379,7 @@ uint8_t key_old = -1;
 uint8_t lid_old = -1;
 uint8_t con_old = -1;
 uint8_t chg_old = -1;
-void input_scan()
+void input_scan(void)
 {
     uint8_t key = is_key_press();
     if (key_old != key_old)

@@ -61,7 +61,7 @@ cus_timer_t set_ad_battery_div_en_timer = {
     // .timeout = 0,
 };
 
-void timer_clear_ad_battery_div_en()
+void timer_clear_bat_adc_prechg(void)
 {
     set_ad_battery_div_en_timer.is_run = 0;
     set_ad_battery_div_en_timer.is_done = 0;
@@ -69,7 +69,7 @@ void timer_clear_ad_battery_div_en()
 }
 
 //电池检测预充计时-注意休眠时候
-void timer_start_ad_battery_div_en()
+void timer_start_bat_adc_prechg(void)
 {
     // set_ad_battery_div_en(1);
     if(set_ad_battery_div_en_timer.is_run == 0)
@@ -79,12 +79,12 @@ void timer_start_ad_battery_div_en()
     }
 }
 
-uint8_t timer_check_ad_battery_div_en()
+uint8_t timer_check_bat_adc_prechg(void)
 {
     return cus_timer_is_done(&set_ad_battery_div_en_timer);
 }
 
-void timer_update_all()
+void timer_update_all(void)
 {
     cus_timer_update(&set_ad_battery_div_en_timer);
 }

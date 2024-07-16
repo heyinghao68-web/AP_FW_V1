@@ -77,7 +77,7 @@ void app_event_handle()
     //-----------------------
     if (event.key)
     {
-        app_sleep_reset();
+        app_set_nor_mode();
         if(is_case_open())
         {
             led_state_handle(event);
@@ -100,11 +100,15 @@ void app_event_handle()
     //-----------------------
     if (event.lid)
     {
-        app_sleep_reset();
+        app_set_nor_mode();
         led_state_handle(event);
 
         app_case_handle(event);
         app_buds_in_box_check_start();//延时00ms
+
+        if (event.lid == LID_EVENT_OPEN)
+            timer_start_bat_adc_prechg();//开始电池adc检测-充电计时
+
         event.lid = 0;
     }
 
@@ -119,7 +123,7 @@ void app_event_handle()
     }
     if (event.power_supply)
     {
-        app_sleep_reset();
+        app_set_nor_mode();
 
         if (is_case_power_supply())
         {
@@ -163,7 +167,7 @@ void app_event_handle()
         app_buds_in_box_handle();
 
         timer_update_all();
-        if(timer_check_ad_battery_div_en())
+        if(timer_check_bat_adc_prechg())
         {
             get_bat_percent();
             set_ad_battery_div_en(0);
@@ -179,12 +183,10 @@ void app_event_handle()
 
         // _debug_charger_gp0();
 
-
         event.main_timer = 0;
         event.timer_500ms = 0;
 
         // _debug_all_boost_io();
-
     }
 
     //-----------------------
@@ -192,16 +194,18 @@ void app_event_handle()
     //-----------------------
     if (event.timer_1s)
     {
-        app_buds_charge_handle(event);
-        charger_check_once();//开启一次充电器状态检测
-        timer_start_ad_battery_div_en();//开始电池adc检测-充电计时
+        app_buds_charge_handle(event); // 充电处理
+        charger_check_once();          // 开启一次充电器状态检测
         // app_bud_charge_handle();  // 耳机充电
         // app_case_charge_handle(); // 仓充电
-        lightning_handle_1s();    // 间隔 发送
+        lightning_handle_update(); // 间隔10s 发送
+
+        bat_adc_check();
+        app_case_bud_err_check_update(); // 查询耳机出错
 
         _debug_all_boost_io();
         event.timer_1s = 0;
-        //app_buds_in_box_check_start();
+        // app_buds_in_box_check_start();
     }
 }
 
@@ -241,15 +245,16 @@ void NVIC_Configuration(void)
     DEBUG_LOG("[is_con_in:%d]",is_con_in());
     if(is_case_power_supply())
     {
-        for (uint8_t i = 0; i < 3; i++)
-        {
-            lightning_cmd();
-            delay_ms(2);
-        }
+        DEBUG_LOG("[ACC]\n");
+    }
+    for (uint8_t i = 0; i < 10; i++)
+    {
+        lightning_cmd();
+        delay_ms(10);
     }
 
     //等待-让电流平缓
-    delay_ms(100);
+    // delay_ms(100);
 
     bud_cmd_init();
 
@@ -267,7 +272,7 @@ void NVIC_Configuration(void)
 
     // timer5_Configuration();
     // timer9_init_led_pwm();
-    timer_start_ad_battery_div_en();
+    timer_start_bat_adc_prechg();
     app_buds_in_box_check_start();
 
     while (1)
@@ -372,7 +377,7 @@ void test_box()
 {
     while (1)
     {
-        // timer_start_ad_battery_div_en();
+        // timer_start_bat_adc_prechg();
         // set_ad_battery_div_en(1);
         set_boost(1);
         delay_ms(5);
@@ -392,7 +397,7 @@ void test_box()
         app_bud_is_in_box_handle(BUD_ID_RIGHT);
         //         // get_bat_percent();
 
-        //         // if(timer_check_ad_battery_div_en())
+        //         // if(timer_check_bat_adc_prechg())
         //         // {
         //         //     get_bat_percent();
         //         //     set_ad_battery_div_en(0);
