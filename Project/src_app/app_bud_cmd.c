@@ -657,7 +657,7 @@ uint8_t budLR_cmd_rx(uint8_t bud)
             //每次固定接收6(BUD_RX_HEAD_BUFFER_LEN)字节，FF BC必须在此长度字节以内，如果FF BC被分割开，会接收失败
             //连续同时串口收发，会丢数据，需避免同时收发，未来考虑是否增加DMA，加快收发效率
             //rx_len = uart_bud_receive_timeout(bud,&(p_bud_str->rx_buffer[p_bud_str->rx_buffer_counter]),BUD_RX_HEAD_BUFFER_LEN,200);
-            rx_len = uart_budLR_receive_timeout(&(p_bud_str->rx_buffer[p_bud_str->rx_buffer_counter]), BUD_RX_HEAD_BUFFER_LEN, 10);
+            rx_len = uart_budLR_receive_timeout(&(p_bud_str->rx_buffer[p_bud_str->rx_buffer_counter]), BUD_RX_HEAD_BUFFER_LEN, 20);
             p_bud_str->rx_buffer_counter += rx_len;
             if(p_bud_str->rx_buffer_counter>=2)
             {
@@ -691,7 +691,7 @@ uint8_t budLR_cmd_rx(uint8_t bud)
             if(p_bud_str->rx_total_len > p_bud_str->rx_buffer_counter)
             {
                 //rx_len = uart_bud_receive_timeout(bud,&(p_bud_str->rx_buffer[p_bud_str->rx_buffer_counter]),p_bud_str->rx_total_len-p_bud_str->rx_buffer_counter,100);
-                rx_len = uart_budLR_receive_timeout(&(p_bud_str->rx_buffer[p_bud_str->rx_buffer_counter]), p_bud_str->rx_total_len-p_bud_str->rx_buffer_counter, 10);
+                rx_len = uart_budLR_receive_timeout(&(p_bud_str->rx_buffer[p_bud_str->rx_buffer_counter]), p_bud_str->rx_total_len-p_bud_str->rx_buffer_counter, 20);
                 p_bud_str->rx_buffer_counter += rx_len;
             }
             if(p_bud_str->rx_buffer_counter >= p_bud_str->rx_total_len)

@@ -68,7 +68,7 @@ void timer_clear_ad_battery_div_en()
     set_ad_battery_div_en_timer.count = 0;
 }
 
-//在未开启时候开启
+//电池检测预充计时-注意休眠时候
 void timer_start_ad_battery_div_en()
 {
     // set_ad_battery_div_en(1);

@@ -5,6 +5,7 @@ typedef enum
 {
     LED_MODE_BLINK,
     LED_MODE_NOR_ON,
+    LED_MODE_BUD_BAT_ON,
     LED_MODE_PAIR_PREPARE_ON,
     LED_MODE_PAIR_BLINK,
     LED_MODE_RESET_BLINK,
@@ -44,6 +45,7 @@ void _debug_led_mode(led_mode_t mode, uint8_t _time_sec)
     const char *_s[] = {
     "LED_MODE_BLINK",
     "LED_MODE_NOR_ON",
+    "LED_MODE_BUD_BAT_ON",
     "LED_MODE_PAIR_PREPARE_ON",
     "LED_MODE_PAIR_BLINK",
     "LED_MODE_CHARGE_ERR_BLINK",
@@ -69,41 +71,7 @@ void _led_set_mode(led_mode_t _mode, uint8_t _time_sec)
     led_on_sec = _time_sec;
 }
 
-// #if USE_NEW_BORAD
 
-// void led_set(led_color_t _color)
-// {
-//     _color = COLOR_OFF;//test
-//     switch (_color)
-//     {
-//     case COLOR_R:
-//         gpio_off(LED_RED_PORT, LED_RED_PIN);
-//         gpio_on(LED_BLUE_PORT, LED_BLUE_PIN);
-//         gpio_on(LED_GREEN_PORT, LED_GREEN_PIN);
-//         break;
-//     case COLOR_G:
-//         gpio_on(LED_RED_PORT, LED_RED_PIN);
-//         gpio_on(LED_BLUE_PORT, LED_BLUE_PIN);
-//         gpio_off(LED_GREEN_PORT, LED_GREEN_PIN);
-//         break;
-//     case COLOR_B:
-//         gpio_on(LED_RED_PORT, LED_RED_PIN);
-//         gpio_off(LED_BLUE_PORT, LED_BLUE_PIN);
-//         gpio_on(LED_GREEN_PORT, LED_GREEN_PIN);
-//         break;
-//     case COLOR_WHITE:
-//         gpio_off(LED_RED_PORT, LED_RED_PIN);
-//         gpio_off(LED_BLUE_PORT, LED_BLUE_PIN);
-//         gpio_off(LED_GREEN_PORT, LED_GREEN_PIN);
-//         break;
-//     case COLOR_OFF:
-//         gpio_on(LED_RED_PORT, LED_RED_PIN);
-//         gpio_on(LED_BLUE_PORT, LED_BLUE_PIN);
-//         gpio_on(LED_GREEN_PORT, LED_GREEN_PIN);
-//         break;
-//     }
-// }
-// #else
 void led_set(led_color_t _color)
 {
     switch (_color)
@@ -135,11 +103,33 @@ void led_set(led_color_t _color)
         break;
     }
 }
-// #endif
+
 
 void led_on_case_bat_level()
 {
     switch (get_case_bat_level())
+    {
+    case BAT_FULL:
+        led_set(COLOR_G);          
+        break;
+    
+    case BAT_NORMAL:
+        led_set(COLOR_B);          
+        break;
+
+    case BAT_LOW:
+    case BAT_EMPTY:
+        led_set(COLOR_R);          
+        break;
+    }
+}
+
+
+void led_on_bud_bat_level(uint8_t bud_id)
+{
+    bat_level_t level = get_bud_bat_level(bud_id);
+
+    switch (level)
     {
     case BAT_FULL:
         led_set(COLOR_G);          
@@ -164,6 +154,14 @@ void _led_mode_update()
     {
     case LED_MODE_NOR_ON:
         led_on_case_bat_level();
+        break;
+    case LED_MODE_BUD_BAT_ON:
+        if(event.bud == BUD_EVENT_IN_BOX_LEFT)
+            led_on_bud_bat_level(BUD_ID_LFET);
+        else if(event.bud == BUD_EVENT_IN_BOX_RIGHT)
+            led_on_bud_bat_level(BUD_ID_RIGHT);
+        else
+            led_on_case_bat_level();
         break;
     case LED_MODE_PAIR_PREPARE_ON:
         led_set(COLOR_WHITE);
@@ -211,7 +209,8 @@ void led_state_handle(app_event_t _event)
 {
     if(_event.bud)
     {
-        _led_set_mode(LED_MODE_NOR_ON, 3);
+        _led_set_mode(LED_MODE_BUD_BAT_ON, 3);
+        return;
     }
     // static uint16_t _reset_timer_1s = 0;
     if(is_case_open())
@@ -258,6 +257,10 @@ void led_state_handle(app_event_t _event)
     else
     {
         if (_event.lid == LID_EVENT_OPEN)
+        {
+            _led_set_mode(LED_MODE_NOR_ON, 3);
+        }
+        else if(_event.key == KEY_EVENT_SHORT_PRESS)
         {
             _led_set_mode(LED_MODE_NOR_ON, 3);
         }

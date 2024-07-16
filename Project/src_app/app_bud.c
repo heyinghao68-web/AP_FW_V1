@@ -178,6 +178,19 @@ void app_bud_init(void)
 // }
 
 
+void app_bud_set_in_box(uint8_t bud_id, uint8_t is_in_box)
+{
+    bud[bud_id].is_in_box = is_in_box;
+    if(bud[bud_id]._is_in_box_old != bud[bud_id].is_in_box)
+    {
+        DEBUG_LOG("[%s %s]\n", bud_id == BUD_ID_LFET? "LFET" : "RIGHT", is_in_box? "in box" : "out box");
+        // p_bud->event(bud_id, is_in_box);
+        app_bud_event_handler(bud_id, is_in_box);
+        led_state_handle(event);
+        bud[bud_id]._is_in_box_old = bud[bud_id].is_in_box;
+    }
+}
+
 //0---不在盒，1---在盒
 void app_bud_is_in_box_handle(uint8_t bud_id)
 {
@@ -199,13 +212,22 @@ return;
 
 
     is_in_box = ((ADCConvertedValue > AD_BUDS_DET_VALUE) ? (0) : (1));
+
+#if DEBUG_BUD_ADC
+    if(bud[bud_id]._is_in_box_old != is_in_box)
+    {
+        DEBUG_LOG("[%s %s(%d)]\n", bud_id == BUD_ID_LFET? "LFET" : "RIGHT", is_in_box? "in box" : "out box",ADCConvertedValue);
+    }
+#endif
+
 #if 0 //连续测试多次才生效
     if(is_in_box != bud[bud_id]._is_in_box_old)
     {
         if(bud[bud_id].adc_count++ >= 5)
         {
             bud[bud_id].adc_count = 0;
-            bud[bud_id].is_in_box = is_in_box;//更新状态
+            // bud[bud_id].is_in_box = is_in_box;//更新状态
+            app_bud_set_in_box(bud_id, is_in_box);
         }
     }
     else
@@ -213,16 +235,17 @@ return;
         bud[bud_id].adc_count = 0;  
     }
 #else
-    bud[bud_id].is_in_box = is_in_box;//更新状态
+    // bud[bud_id].is_in_box = is_in_box;//更新状态
+    app_bud_set_in_box(bud_id, is_in_box);
 #endif
 
-    if(bud[bud_id]._is_in_box_old != bud[bud_id].is_in_box)
-    {
-        DEBUG_LOG("[%s %s(%d)]\n", bud_id == BUD_ID_LFET? "LFET" : "RIGHT", is_in_box? "in box" : "out box",ADCConvertedValue);
-        // p_bud->event(bud_id, is_in_box);
-        app_bud_event_handler(bud_id, is_in_box);
-        bud[bud_id]._is_in_box_old = bud[bud_id].is_in_box;
-    }
+    // if(bud[bud_id]._is_in_box_old != bud[bud_id].is_in_box)
+    // {
+    //     DEBUG_LOG("[%s %s(%d)]\n", bud_id == BUD_ID_LFET? "LFET" : "RIGHT", is_in_box? "in box" : "out box",ADCConvertedValue);
+    //     // p_bud->event(bud_id, is_in_box);
+    //     app_bud_event_handler(bud_id, is_in_box);
+    //     bud[bud_id]._is_in_box_old = bud[bud_id].is_in_box;
+    // }
 }
 
 //------------------------------

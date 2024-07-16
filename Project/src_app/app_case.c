@@ -321,6 +321,23 @@ uint8_t is_case_power_supply()
     return case_obj.power_supply == POWER_SUPPLY;
 }
 
+//休眠唤醒延时处理
+void app_case_wakeup_delay()
+{
+    // 发送ping数次，发送update
+    MCO_set(1); // MCO
+    set_ldo(1);
+    delay_ms(20);
+    // COM_GPIO_Configuration(); //比较器
+    set_boost(1);
+    delay_ms(20);
+    set_boost_en(BUD_ID_LFET, 1);
+    set_boost_en(BUD_ID_RIGHT, 1);
+    delay_ms(400);
+    app_uart_ping();
+    DEBUG_LOG("[wakeup delay]\n");
+}
+
 //--------------------------------------------
 void app_case_handle(app_event_t _event)
 {
@@ -353,7 +370,6 @@ void app_case_handle(app_event_t _event)
         app_uart_update();
         app_uart_lid_open();
         app_case_bud_check();
-
     }
     else if (_event.lid == LID_EVENT_CLOSE)
     {
@@ -368,6 +384,7 @@ void app_case_handle(app_event_t _event)
         app_case_bud_check();
     }
 
+    power_mode_t mode = get_power_mode();
     switch (case_obj.state)
     {
     case CASE_STATE_NONE: // 上电
@@ -394,6 +411,12 @@ void app_case_handle(app_event_t _event)
 #if 0
             app_uart_lid_open();
 #else
+            // if (event.is_sleep_wakeup)
+            // {
+            //     event.is_sleep_wakeup = 0;
+            //     app_case_wakeup_delay();
+            // }
+
             if (_send_count < 1)
             {
                 app_uart_lid_open();
@@ -434,31 +457,21 @@ void app_case_handle(app_event_t _event)
 
         //定时唤醒 - 发送一包后，继续休眠
         {//
-            power_mode_t mode = get_power_mode();
             // if (mode == POWER_MODE_TIMER_WAKEUP || mode == POWER_MODE_LONG_TIMER_WAKEUP)
             if (mode == POWER_MODE_TIMER_WAKEUP )
             {
-                if(_event.rtc_timer_event)//250ms
-                {
+                // if(_event.rtc_timer_event)//250ms
+                // {
                     //发送ping数次，发送update
                     
-                    if (wake_up_count==0)
-                    {
+                    // if (wake_up_count==0)
+                    // {
+                    //     app_case_wakeup_delay();
 
-                        MCO_set(1);//MCO
-                        set_ldo(1);
-                        delay_ms(20);
-                        // COM_GPIO_Configuration(); //比较器
-                        set_boost(1);
-                        delay_ms(20);
-                        set_boost_en(BUD_ID_LFET, 1);
-                        set_boost_en(BUD_ID_RIGHT, 1);
-                        delay_ms(400);
-
-                        app_uart_wakeup();//发送特定指令
-                        delay_ms(10);
-                        app_uart_wakeup();//发送特定指令
-                    }
+                    //     app_uart_wakeup();//发送特定指令
+                    //     delay_ms(10);
+                    //     app_uart_wakeup();//发送特定指令
+                    // }
                     app_uart_ping();
                     if (wake_up_count++ > 8)
                     {
@@ -476,7 +489,7 @@ void app_case_handle(app_event_t _event)
                         // }
                         event.lid_close_timeout = 1;
                     }
-                }
+                // }
                 break;
             }
             wake_up_count = 0;

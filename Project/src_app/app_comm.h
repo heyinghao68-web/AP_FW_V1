@@ -132,6 +132,8 @@ typedef struct
 
     //闭盖-超时
     uint8_t lid_close_timeout;
+    uint8_t is_sleep_wakeup;
+
     //
     // uint8_t wait_det;
 } app_event_t;

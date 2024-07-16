@@ -78,15 +78,19 @@ void app_event_handle()
     if (event.key)
     {
         app_sleep_reset();
-        led_state_handle(event);
-        if (event.key == KEY_EVENT_PAIRE)
+        if(is_case_open())
         {
-            app_uart_pair();
-        }
+            led_state_handle(event);
+            if (event.key == KEY_EVENT_PAIRE)
+            {
+                // app_uart_reset();//test
+                app_uart_pair();
+            }
 
-        if (event.key == KEY_EVENT_RESET)
-        {
-            app_uart_reset();
+            if (event.key == KEY_EVENT_RESET)
+            {
+                app_uart_reset();
+            }
         }
         event.key = 0;
     }
@@ -147,13 +151,8 @@ void app_event_handle()
     }
 
     //-----------------------
-    // 50ms-  500ms
+    // 250ms
     //-----------------------
-    // if (event.timer_50ms)
-    // {
-    //     event.timer_50ms = 0;
-    // }
-
     if (event.main_timer)
     {
         key_handle();
@@ -162,15 +161,6 @@ void app_event_handle()
         adc_init();//800ua
 
         app_buds_in_box_handle();
-        // io_store_before_send();
-        // set_boost(0);
-        // // set_boost_en(BUD_ID_LFET, 1);
-        // // set_boost_en(BUD_ID_RIGHT, 1);
-        // // delay_ms(20);
-        // app_bud_is_in_box_handle(BUD_ID_LFET);
-        // app_bud_is_in_box_handle(BUD_ID_RIGHT);
-        // io_restore_after_send(); 
-        // get_bat_percent();
 
         timer_update_all();
         if(timer_check_ad_battery_div_en())
@@ -213,10 +203,6 @@ void app_event_handle()
         event.timer_1s = 0;
         //app_buds_in_box_check_start();
     }
-        // set_boost(1);
-        // set_boost_en(BUD_ID_LFET,1);
-        // set_boost_en(BUD_ID_RIGHT,1);
-
 }
 
 
@@ -286,41 +272,16 @@ void NVIC_Configuration(void)
 
     while (1)
     {
-        // // set_bud_en(bud_id, 1);
-        // void test_box();
-        // test_box();
-
-        // void test_left_right();
-        // test_left_right();
-// void test_boost();
-// test_boost();
-
-// app_uart_ping();
-
-//          delay_ms(250);
-// gpio_off(BOOST_EN_PORT,BOOST_EN_PIN);               //BOOST 5V
-// gpio_off(BOOST_EN_LEFT_PORT,BOOST_EN_LEFT_PIN);      ///左右低开
-// gpio_off(BOOST_EN_RIGHT_PORT,BOOST_EN_RIGHT_PIN);    ///左右低开
-//          delay_ms(100);
-
-// gpio_on(BOOST_EN_PORT,BOOST_EN_PIN);               //BOOST 5V
-// gpio_off(BOOST_EN_LEFT_PORT,BOOST_EN_LEFT_PIN);      ///左右低开
-// gpio_off(BOOST_EN_RIGHT_PORT,BOOST_EN_RIGHT_PIN);    ///左右低开
-
-// app_uart_send_one_cmd_1(BUD_ID_LFET, cmd_5E_ping);
-// app_uart_send_one_cmd_1(BUD_ID_RIGHT, cmd_5E_ping);
-// app_uart_send_one_cmd_1(BUD_ID_LFET, cmd_5E_ping);
-// app_uart_send_one_cmd_1(BUD_ID_RIGHT, cmd_5E_ping);
-// app_uart_send_one_cmd_1(BUD_ID_LFET, cmd_5E_ping);
-// app_uart_send_one_cmd_1(BUD_ID_RIGHT, cmd_5E_ping);
-// app_uart_send_one_cmd_1(BUD_ID_LFET, cmd_5E_ping);
-// app_uart_send_one_cmd_1(BUD_ID_RIGHT, cmd_5E_ping);
-
-
         app_event_handle();
     }
 }
 
+void test_commu()
+{
+    app_uart_ping();
+    delay_ms(250);
+    // app_uart_send_one_cmd_1(BUD_ID_LFET, cmd_5E_ping);
+}
 
 void test_boost()
 {

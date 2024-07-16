@@ -6,6 +6,7 @@
 
 
 void app_bud_is_in_box_handle(uint8_t bud_id);
+void app_bud_set_in_box(uint8_t bud_id, uint8_t is_in);
 void app_bud_init(void);
 void app_bud_set_bat_state(uint8_t bud_id, uint8_t is_full);
 uint8_t is_bud_bat_full(uint8_t bud_id);

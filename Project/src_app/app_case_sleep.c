@@ -210,7 +210,6 @@ void case_sleep(void)
 
 
     //开启耳机中断
-
     uart_debug_init();
     uart_budLR_init();
     RCC_MCO_output_init();//设置MCO -不耗电 --休眠后会失效
@@ -284,6 +283,7 @@ void app_sleep_mode_handle(void)
 
         if (event.rtc_timer_event == 1)
         {
+            event.rtc_timer_event = 0;
             set_power_mode(POWER_MODE_TIMER_WAKEUP);
             event.main_timer = 1;//生成一个事件
         }
@@ -295,7 +295,12 @@ void app_sleep_mode_handle(void)
                 DEBUG_LOG("\n[wakeup]\n");
                 set_power_mode(POWER_MODE_NORAL);                
             }
+            // if(is_lid_open())
+            // {
+            //     event.is_sleep_wakeup = 1;
+            // }
         }
+        app_case_wakeup_delay();
         break;
     }
     _debug_power_mode(mode);

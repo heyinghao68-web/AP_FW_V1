@@ -130,6 +130,7 @@ uint8_t bud_uart_tx_retry(uint8_t bud_id, bud_cmd_t cmd, uint8_t try)
         else
         {
             bud_uart[bud_id].is_connect = 1;
+            app_bud_set_in_box(bud_id, 1);
             break;
         }
     }
@@ -237,6 +238,24 @@ const uint8_t wakeup_cmd_list[] = {
     cmd_56_case_lid, 
     cmd_56_case_lid, 
     };
+
+//重要指令，增加重发
+const uint8_t important_cmd[] = {
+    cmd_52_wakeupble, 
+    cmd_50_key, 
+};
+
+uint8_t is_important_cmd(uint8_t cmd)
+{
+    for(uint8_t i = 0; i < sizeof(important_cmd); i++)
+    {
+        if(important_cmd[i] == cmd)
+        {
+            return 1;
+        }
+    }
+    return 0;
+}
 
 //------------------------------------
 uint8_t app_uart_send_one_cmd(uint8_t bud_id, uint8_t cmd);
@@ -391,7 +410,13 @@ uint8_t app_uart_send_one_cmd(uint8_t bud_id, uint8_t cmd)
         // DEBUG_LOG("[%s - cmd: %02x]\n", bud_id == BUD_ID_LFET ? "LFET" : "RIGHT", cmd);
 
         // 耳机在盒，或者通讯正常，发送指令
-        ret = bud_uart_tx_retry(bud_id, cmd, 4);
+        uint8_t retry = 4;
+        if(is_important_cmd(cmd))
+        {
+            retry = 30;
+        }
+
+        ret = bud_uart_tx_retry(bud_id, cmd, retry);
 
 
         fault = get_fault(bud_id);
@@ -573,8 +598,8 @@ void app_uart_54()
     app_uart_send_one_cmd_LR(cmd_54_bat);
 }
 
-#define budR_cmd_tx_retry(cmd,try) if( bud_uart_tx_retry(BUD_ID_RIGHT, cmd, try) != 0 ){goto start;}
-#define budL_cmd_tx_retry(cmd,try) if( bud_uart_tx_retry(BUD_ID_LFET, cmd, try) != 0 ){goto start;}
+#define budR_cmd_tx_retry(cmd,try) if( app_uart_send_one_cmd(BUD_ID_RIGHT, cmd) != 0 ){goto start;}
+#define budL_cmd_tx_retry(cmd,try) if( app_uart_send_one_cmd(BUD_ID_LFET, cmd) != 0 ){goto start;}
 
 void send_long2_key_event_to_buds(void)
 {
