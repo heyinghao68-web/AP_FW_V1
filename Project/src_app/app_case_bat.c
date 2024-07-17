@@ -4,6 +4,36 @@
 uint8_t case_cnt = 0;
 case_charger_t case_chg = {0};
 
+
+#if 1   //电池：502035-300
+const uint16_t soc_charge[CASE_SOC_ARRAY_SIZE]= {
+3576,3612,3629,3639,3652,3664,3676,3691,3705,3722,
+3736,3754,3770,3785,3802,3816,3832,3843,3855,3865,
+3874,3881,3888,3895,3900,3906,3911,3917,3921,3926,
+3930,3935,3939,3943,3948,3952,3955,3959,3963,3967,
+3971,3975,3978,3983,3986,3990,3995,3999,4003,4008,
+4013,4018,4023,4029,4035,4042,4048,4055,4062,4069,
+4076,4083,4090,4096,4102,4107,4112,4117,4121,4125,
+4129,4134,4137,4141,4145,4149,4153,4157,4162,4166,
+4171,4176,4180,4186,4191,4197,4197,4197,4197,4197,
+4197,9197,4197,4197,4197,4197,4197,4197,4197,4197,
+};
+
+const uint16_t soc_discharge[CASE_SOC_ARRAY_SIZE] = {
+3184,3250,3298,3330,3358,3379,3397,3415,3430,3447,
+3462,3479,3494,3511,3527,3543,3561,3576,3592,3605,
+3618,3628,3638,3647,3655,3663,3670,3677,3683,3688,
+3694,3699,3705,3710,3715,3719,3724,3728,3732,3736,
+3740,3744,3747,3751,3755,3758,3762,3765,3769,3772,
+3776,3779,3782,3785,3789,3792,3795,3799,3802,3805,
+3809,3812,3816,3819,3823,3827,3832,3836,3841,3847,
+3851,3858,3864,3870,3876,3882,3888,3894,3900,3905,
+3911,3915,3920,3924,3928,3933,3937,3941,3945,3950,
+3955,3960,3967,3975,3984,3995,4010,4024,4047,4077,
+};
+#endif
+
+#if 0   //电池：710540-400
 const uint16_t soc_charge[CASE_SOC_ARRAY_SIZE]= {
 3513,3526,3537,3547,3557,3568,3578,3589,3598,3608,
 3616,3624,3632,3639,3646,3652,3656,3661,3665,3670,
@@ -29,7 +59,7 @@ const uint16_t soc_discharge[CASE_SOC_ARRAY_SIZE] = {
 3886,3895,3904,3914,3923,3932,3941,3950,3958,3966,
 3976,3988,4002,4019,4036,4051,4066,4082,4100,4118,
 };
-
+#endif
 
 void case_charger_clear_param(void)
 {
@@ -70,6 +100,7 @@ uint8_t case_soc_cal(uint8_t length, uint16_t bat_vol, const uint16_t * soc_buf)
 
 }
 
+
 uint8_t get_case_soc(void)
 {
     uint8_t len, bat_soc;    // low, high, mid;
@@ -104,6 +135,75 @@ uint8_t get_case_soc(void)
 
     return bat_soc;
 }
+
+
+//更新bat电压/百分比
+//每1秒调用, 每5秒更新一回计数，时间可适当调高
+void update_case_soc(void)
+{
+    uint8_t len, bat_soc;    // low, high, mid;
+    uint16_t *soc_buf;
+    uint16_t bat_vol = get_case_bat_vol();
+
+    // case_cnt++;
+    // if(case_cnt <2)
+    //     return;
+
+    if(is_case_charging() || is_case_power_supply())//充电中/尾插接入
+    {
+
+        //充电
+        soc_buf = (uint16_t *)&soc_charge[0];
+        len = CASE_CHARGE_ARRAY_SIZE;
+        case_chg.t_total += case_cnt;
+        if(bat_vol < soc_charge[CASE_CHARGE_ARRAY_SIZE-1])
+        {
+            bat_soc = case_soc_cal(len, bat_vol, soc_buf);
+            case_chg.t_cv = 0;
+        }
+        else
+        {
+            case_chg.t_cv += case_cnt;  //2s,+1
+            if(case_chg.t_cv > CASE_CHARGER_TIME_CV)
+            {
+                bat_soc = 100;
+                if(case_chg.t_cv > 800)
+                    case_chg.t_cv = 800;
+            }else
+            {
+                if(case_chg.t_cv < CASE_CHARGER_TIME_CV94)
+                    bat_soc = 93;
+                else if(case_chg.t_cv < CASE_CHARGER_TIME_CV95)
+                    bat_soc = 94;
+                else if(case_chg.t_cv < CASE_CHARGER_TIME_CV96)
+                    bat_soc = 95;
+                else if(case_chg.t_cv < CASE_CHARGER_TIME_CV97)
+                    bat_soc = 96;
+                else if(case_chg.t_cv < CASE_CHARGER_TIME_CV98)
+                    bat_soc = 97;
+                else if(case_chg.t_cv < CASE_CHARGER_TIME_CV99)
+                    bat_soc = 98;
+                else if(case_chg.t_cv < CASE_CHARGER_TIME_CV100)
+                    bat_soc = 99;
+                else
+                    bat_soc = 100;
+            }
+        }
+    }
+    else
+    {
+        //放电
+        soc_buf = (uint16_t *)&soc_discharge[0];
+        len = CASE_SOC_ARRAY_SIZE;
+        bat_soc = case_soc_cal(len, bat_vol, soc_buf);
+    }
+
+    set_case_bat_level(bat_soc);
+    case_cnt = 0;
+
+    DEBUG_LOG("[bat vol:%d percent:%d level:%d]\n", bat_soc, bat_vol, get_case_bat_level());
+}
+
 
 // //每5秒查看
 // void buds_bat_management(void)

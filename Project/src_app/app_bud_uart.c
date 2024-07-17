@@ -365,10 +365,10 @@ uint8_t app_uart_send_one_cmd(uint8_t bud_id, uint8_t cmd)
 		// 恢复boost/boost_en
         // io_store_before_send();
         // RCC_MCO_output_init();//设置MCO
+        set_ldo(1);
 #if MCO_MODE_2
         MCO_set(1);//MCO
 #endif
-        set_ldo(1);
         COM_GPIO_Configuration(); //比较器
 
         bud_uart[bud_id].test_once = 0;

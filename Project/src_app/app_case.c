@@ -11,7 +11,7 @@ typedef struct
     boost_level_t boost_level;       // boost状态
     charger_t charger;           // 充电器
     power_mode_t power_mode;     // 正常-休眠-定时唤醒
-    bat_level_t bat;             // 电池
+    bat_level_t level;             // 电池
     uint8_t percent;             // 电池百分比
     power_supply_t power_supply; // 尾插状态
     case_state_t state;
@@ -50,15 +50,15 @@ uint8_t is_boost_level_ok(void)
 void set_case_bat_level(uint8_t _percent)
 {
     case_obj.percent = _percent;
-    case_obj.bat = convert_case_bat_level(_percent);
+    case_obj.level = convert_case_bat_level(_percent);
 }
 
 bat_level_t get_case_bat_level(void)
 {
 #if DEBUG_NOR_BAT
-    case_obj.bat = BAT_FULL;
+    case_obj.level = BAT_FULL;
 #endif
-    return case_obj.bat;
+    return case_obj.level;
 }
 
 uint8_t get_case_bat_percent(void)
@@ -89,14 +89,18 @@ void app_case_bud_err_check(void)
 
     if (is_reset)
     {
+        MCO_set(0);//MCO
+        set_ldo(0);
+        COMP_DeInit();
+
         set_boost(0);
+        set_boost_en(BUD_ID_LFET, 1);
+        set_boost_en(BUD_ID_RIGHT, 1);
+        delay_ms(400);
         set_boost_en(BUD_ID_LFET, 0);
         set_boost_en(BUD_ID_RIGHT, 0);
-        set_ldo(0);
-        MCO_set(0);//MCO
-        COMP_DeInit();//看有否影响
                
-        delay_ms(500);
+        delay_ms(200);
         app_uart_buds_reset();
         DEBUG_LOG("==========================\n");
         DEBUG_LOG(" boost reset \n");
@@ -379,7 +383,7 @@ void app_case_handle(app_event_t _event)
         return;
     }
 
-    if(is_get_first_bat() == 0)
+    if(is_get_first_bat_done == 0)
     {
         return;
     }

@@ -301,7 +301,9 @@ void app_sleep_mode_handle(void)
             // }
         }
         timer_start_bat_adc_prechg();
+#if USE_WAKEUP_DELAY        
         app_case_wakeup_delay();
+#endif
         break;
     }
     _debug_power_mode(mode);

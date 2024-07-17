@@ -103,12 +103,7 @@ uint16_t get_adc_voltage(void)
     return bat_voltage;
 }
 
-uint8_t _is_get_first_bat = 0;
 
-uint8_t is_get_first_bat(void)
-{
-    return _is_get_first_bat;
-}
 
 uint8_t get_bat_percent(void)
 {
@@ -165,7 +160,6 @@ uint8_t get_bat_percent(void)
     // printf("[percent:%d]", percent);
     set_case_bat_level(percent);
 
-    _is_get_first_bat = 1;
     
     return percent;
 }

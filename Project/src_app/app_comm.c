@@ -341,13 +341,19 @@ bat_level_t convert_case_bat_level(uint8_t percent)
         level = BAT_FULL;
     else if(percent > CASE_BAT_POWER_LOW)
         level = BAT_NORMAL;
-    else if(percent > CASE_BAT_POWER_LOW)
+    else if(percent > CASE_BAT_POWER_EMPTY)
         level = BAT_LOW;
     else
         level = BAT_EMPTY;
 
     return level;
 }
+
+
+//---------------------------
+uint8_t is_get_first_bat_done = 0;//
+
+
 
 //---------------------------
 

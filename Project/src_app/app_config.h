@@ -2,9 +2,12 @@
 #ifndef __APP_CONFIG_H__
 #define __APP_CONFIG_H__
 
+
+#define USE_WAKEUP_DELAY  1//[默认：1]使用唤醒延时
 //----------------
-#define MCO_MODE_1  0//发送时候才开 - 需要延时 -失败率高点
-#define MCO_MODE_2  1//发送接收开启
+//二选一
+#define MCO_MODE_1  0//[默认：0]发送时候才开 - 需要延时 -失败率高点
+#define MCO_MODE_2  1//[默认：1]发送接收开启
 //----------------
 
 #define DEBUG_BUD_ADC 1               // 调试，显示耳机adc
@@ -17,7 +20,7 @@
 
 #define NO_USE_BOOST_ADC 1   //[默认：0] 测试，不使用BOOST-ADC
 #define TEST_OLD_BOARD 0     //[默认：0] 测试，旧版板子，开启boost相关的IO
-#define DEBUG_NOR_BAT 1      //[默认：0] 测试，电池正常电量
+#define DEBUG_NOR_BAT 0      //[默认：0] 测试，电池正常电量
 #define USE_48MHZ_SYSCLK 1   //[默认：1] 1：使用48Mhz 0:64Mhz
 #define KEEP_SEND_WHEN_ERR 0 //[默认：0] 1：就算发送失败，仍继续发送
 #define USE_LPUART 0         //[默认：0] 使用lpuasrt

@@ -138,6 +138,8 @@ void app_event_handle()
     //-----------------------
     if (event.bud)
     {
+        //在其他地方处理.
+        
         // app_case_handle(event);
         //灯逻辑
         // led_state_handle(event);
@@ -169,8 +171,10 @@ void app_event_handle()
         timer_update_all();
         if(timer_check_bat_adc_prechg())
         {
-            get_bat_percent();
+            update_case_soc();
+            // get_bat_percent();
             set_ad_battery_div_en(0);
+            is_get_first_bat_done = 1;
         }
 #if NO_USE_BOOST_ADC == 0
         get_case_boost_voltage();
@@ -277,6 +281,8 @@ void NVIC_Configuration(void)
 
     while (1)
     {
+        // void test_boost();
+        // test_boost();
         app_event_handle();
     }
 }
@@ -293,10 +299,19 @@ void test_boost()
     set_boost(1);
     set_boost_en(BUD_ID_LFET,0);
     set_boost_en(BUD_ID_RIGHT,0);
+    delay_ms(5000);
+    DEBUG_LOG("[1]");
+    set_boost(1);
     set_boost_en(BUD_ID_LFET,1);
-    set_boost_en(BUD_ID_LFET,0);
-    set_boost_en(BUD_ID_RIGHT,1);
+    set_boost_en(BUD_ID_LFET,1);
+    delay_ms(5000);
+    DEBUG_LOG("[2]");
+
+    set_boost(0);
     set_boost_en(BUD_ID_RIGHT,0);
+    set_boost_en(BUD_ID_RIGHT,0);
+    delay_ms(5000);
+    DEBUG_LOG("[3]");
 
 }
 

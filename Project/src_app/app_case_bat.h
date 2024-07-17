@@ -24,7 +24,17 @@ void case_charger_clear_param(void);
 void case_charger_clear_param(void);
 // void case_bat_management(void);
 
-
+#define CASE_SOC_ARRAY_SIZE         100
+#define CASE_CHARGE_ARRAY_SIZE      93
+#define CASE_CHARGE_TIME_TOTAL      30*120  //2h
+#define CASE_CHARGER_TIME_CV        30*20   //20min
+#define CASE_CHARGER_TIME_CV94      30      //1min
+#define CASE_CHARGER_TIME_CV95      60
+#define CASE_CHARGER_TIME_CV96      90
+#define CASE_CHARGER_TIME_CV97      120
+#define CASE_CHARGER_TIME_CV98      180
+#define CASE_CHARGER_TIME_CV99      240
+#define CASE_CHARGER_TIME_CV100     600
 
 #ifdef __cplusplus
 }

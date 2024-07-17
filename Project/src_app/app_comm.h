@@ -193,6 +193,7 @@ void input_scan(void);
 void chg_int_handle(void);
 void con_int_handle(void);
 void bat_adc_check(void);
+extern uint8_t is_get_first_bat_done;
 
 
 void test_io(void);
