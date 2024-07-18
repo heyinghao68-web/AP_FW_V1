@@ -16,7 +16,7 @@ const uint16_t soc_charge[CASE_SOC_ARRAY_SIZE]= {
 4076,4083,4090,4096,4102,4107,4112,4117,4121,4125,
 4129,4134,4137,4141,4145,4149,4153,4157,4162,4166,
 4171,4176,4180,4186,4191,4197,4197,4197,4197,4197,
-4197,9197,4197,4197,4197,4197,4197,4197,4197,4197,
+4197,4197,4197,4197,4197,4197,4197,4197,4197,4197,
 };
 
 const uint16_t soc_discharge[CASE_SOC_ARRAY_SIZE] = {
@@ -151,7 +151,6 @@ void update_case_soc(void)
 
     if(is_case_charging() || is_case_power_supply())//充电中/尾插接入
     {
-
         //充电
         soc_buf = (uint16_t *)&soc_charge[0];
         len = CASE_CHARGE_ARRAY_SIZE;
@@ -199,6 +198,8 @@ void update_case_soc(void)
     }
 
     set_case_bat_level(bat_soc);
+    set_case_vol(bat_vol);
+
     case_cnt = 0;
 
     DEBUG_LOG("[bat vol:%d percent:%d level:%d]\n", bat_soc, bat_vol, get_case_bat_level());

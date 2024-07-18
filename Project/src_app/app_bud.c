@@ -48,6 +48,11 @@ bat_level_t get_bud_bat_level(uint8_t bud_id)
     return bud[bud_id].bat_level;
 }
 
+uint8_t get_bud_bat_percent(uint8_t bud_id)
+{
+    return bud[bud_id].bat_percent ;
+}
+
 void set_bud_bat_percent(uint8_t bud_id, uint8_t percent)
 {
     bud[bud_id].bat_percent = percent;
@@ -270,7 +275,7 @@ void app_buds_in_box_handle(void)
     //连接不正常,只发送一次
     if(bud_uart_is_connect(BUD_ID_LFET)==0 || bud_uart_is_connect(BUD_ID_RIGHT)==0)
     {
-        if(buds_in_box_check_count ++>= 10)
+        if(buds_in_box_check_count ++>= 40)
         {
             buds_in_box_check_count = 1;
             buds_in_box_check_once = 1;
@@ -278,7 +283,7 @@ void app_buds_in_box_handle(void)
     }
     else
     {
-        buds_in_box_check_count = 9;
+        buds_in_box_check_count = 39;
     }
 
     if(buds_in_box_check_once == 0)
@@ -365,6 +370,7 @@ void app_bud_charge_handle(uint8_t bud_id,app_event_t _event)
             if (bud_uart_is_connect(bud_id))
             {
                 bud[bud_id].is_charge_when_no_power = 0;
+                bud[bud_id].en_charge = 1; // 耳机在
 
                 // //满电关闭 -- 取消
                 // if (bud[bud_id].bat_is_full)
@@ -402,13 +408,13 @@ void app_bud_charge_handle(uint8_t bud_id,app_event_t _event)
             //     }
             // }
             {
-                bud[bud_id].en_charge = 1; // 耳机在
             }
 
         }
         else
         // 耳机不在，定时发送一包
         {
+            bud[bud_id].en_charge = 0;
             if (bud[bud_id].send_when_no_bud_timer++ > 10)
             {
                 bud[bud_id].send_when_no_bud_timer = 0;
@@ -476,8 +482,8 @@ void app_buds_charge_handle(app_event_t _event)
     if(bud[BUD_ID_LFET].en_charge == 1 || bud[BUD_ID_RIGHT].en_charge == 1)
     {
         set_boost(1);
-        set_boost_en(BUD_ID_LFET, bud[BUD_ID_LFET].en_charge );
-        set_boost_en(BUD_ID_RIGHT, bud[BUD_ID_RIGHT].en_charge );
+        set_boost_en(BUD_ID_LFET, 1 );
+        set_boost_en(BUD_ID_RIGHT, 1 );
     }
     else
     {
@@ -493,7 +499,7 @@ void _debug_all_boost_io(void)
     uint8_t boost_en = is_boost_en_on();
     uint8_t boost_en_l = is_boost_en_left_on();
     uint8_t boost_en_r = is_boost_en_right_on();
-    DEBUG_LOG("\n[boost:%d boost_l:%d boost_r:%d bud_l:%d bud_r:%d uart_l:%d uart_r:%d]\n",    
+    DEBUG_LOG("\n[boost:%d {boost_l:%d boost_r:%d} {bud_l:%d bud_r:%d} {uart_l:%d uart_r:%d}]\n",    
     boost_en, boost_en_l, boost_en_r,    
     app_bud_is_inbox(BUD_ID_LFET),app_bud_is_inbox(BUD_ID_RIGHT), 
     bud_uart_is_connect(BUD_ID_LFET) , bud_uart_is_connect(BUD_ID_RIGHT));

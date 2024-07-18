@@ -68,9 +68,15 @@ void factory_mode_handle(void)
     uint8_t buffer_uart_debug_rx[20];
     uint8_t buffer_uart_debug_tx[20];
 
-    rx_len = uart_debug_receive_timeout(buffer_uart_debug_rx, sizeof(buffer_uart_debug_rx), 0);
+    if (is_case_power_supply() == 0)
+        return;
+
+    rx_len = uart_debug_receive_timeout(buffer_uart_debug_rx, sizeof(buffer_uart_debug_rx), 3);
     if(rx_len)
     {
+        DEBUG_LOG_EN(0)
+        cmd_handler(buffer_uart_debug_rx, rx_len);
+
         //uart_debug_send(buffer_uart_debug_rx,rx_len);
         bytes_copy(&(buffer_uart_debug_tx[0]), &(buffer_uart_debug_rx[0]), rx_len);
         if (buffer_uart_debug_rx[DEBUG_POS_HEAD1] == DEBUG_CMD_HEAD1 && buffer_uart_debug_rx[DEBUG_POS_HEAD2] == DEBUG_CMD_HEAD2)

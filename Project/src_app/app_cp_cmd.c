@@ -64,8 +64,8 @@ bsys_t bsys_l =
     .len = 30,
     .time = 3600,
     .link = 1,
-    .scp_fw = {2, 3, 4},
-    .scp_arch = {2, 3, 4}
+    .scp_fw = {0, 0, 0},
+    .scp_arch = {0, 0, 0}
 };
 
 bsys_t bsys_r =
@@ -86,8 +86,8 @@ bsys_t bsys_r =
     .len = 30,
     .time = 3600,
     .link = 1,
-    .scp_fw = {2, 3, 4},
-    .scp_arch = {2, 3, 4}
+    .scp_fw = {0, 0, 0},
+    .scp_arch = {0, 0, 0}
 };
 batman_t batman =
 {
@@ -240,6 +240,7 @@ void str_copy(uint8_t *str1,uint16_t str1_len,uint8_t *str2,uint16_t str2_len)
     }
 }
 
+
 void cmd_handler(uint8_t *cmd, uint32_t cmd_len)
 {
     cmd_id_t cmd_id = _CMD_ERROR;
@@ -265,7 +266,7 @@ void cmd_handler(uint8_t *cmd, uint32_t cmd_len)
     case _BSYS_L:
         sprintf((char *)buffer_uart_debug_tx,
                 "<bsys-L-BA:%02X%02X%02X%02X%02X%02X-CA:%02X%02X%02X%02X%02X%02X-\
-FV:%1d.%1d.%1d-FU:%1d.%1d.%1d-HV:%1d.%1d.%1d-CV:%1d.%1d.%1d\
+FV:%1x.%1x.%1x-FU:%1d.%1d.%1d-HV:%1d.%1d.%1d-CV:%1d.%1d.%1d\
 -P%1d-R%1d-%3s-S0:0x%02X-S1:0x%02X-S2:0x%02X-L:%02d-T:%05d-%1d>\n",
                 bsys_l.ba[0], bsys_l.ba[1], bsys_l.ba[2], bsys_l.ba[3], bsys_l.ba[4], bsys_l.ba[5],
                 bsys_l.ca[0], bsys_l.ca[1], bsys_l.ca[2], bsys_l.ca[3], bsys_l.ca[4], bsys_l.ca[5],
@@ -279,7 +280,7 @@ FV:%1d.%1d.%1d-FU:%1d.%1d.%1d-HV:%1d.%1d.%1d-CV:%1d.%1d.%1d\
     case _BSYS_R:
         sprintf((char *)buffer_uart_debug_tx, 
                 "<bsys-R-BA:%02X%02X%02X%02X%02X%02X-CA:%02X%02X%02X%02X%02X%02X-\
-FV:%1d.%1d.%1d-FU:%1d.%1d.%1d-HV:%1d.%1d.%1d-CV:%1d.%1d.%1d\
+FV:%1x.%1x.%1x-FU:%1d.%1d.%1d-HV:%1d.%1d.%1d-CV:%1d.%1d.%1d\
 -P%1d-R%1d-%s-S0:0x%02X-S1:0x%02X-S2:0x%02X-L:%02d-T:%05d-%1d>\n",
                 bsys_r.ba[0], bsys_r.ba[1], bsys_r.ba[2], bsys_r.ba[3], bsys_r.ba[4], bsys_r.ba[5],
                 bsys_r.ca[0], bsys_r.ca[1], bsys_r.ca[2], bsys_r.ca[3], bsys_r.ca[4], bsys_r.ca[5],
@@ -291,6 +292,7 @@ FV:%1d.%1d.%1d-FU:%1d.%1d.%1d-HV:%1d.%1d.%1d-CV:%1d.%1d.%1d\
                );
         break;
     case  _lid:
+        cp_case_status.lid = is_lid_open();
         sprintf((char *)buffer_uart_debug_tx, "<lid-%d>\n", cp_case_status.lid);
         break;
     case _BOUT_0:
@@ -300,6 +302,12 @@ FV:%1d.%1d.%1d-FU:%1d.%1d.%1d-HV:%1d.%1d.%1d-CV:%1d.%1d.%1d\
         sprintf((char *)buffer_uart_debug_tx, "<bout-1>\n");
         break;
     case _BATMAN:
+        timer_start_bat_adc_prechg();
+
+        batman.case_soc = get_case_bat_percent();
+        batman.case_vol = get_case_vol();
+        batman.case_cs =  get_case_charge_status();
+        batman.lsoc = get_bud_bat_percent(BUD_ID_LFET);
         sprintf((char *)buffer_uart_debug_tx,
                 "<batman-%03d%%-V:%04d-CS:%02d-L-%03d%%-CS:%02d-V:%04d-I:%04d-%01d-R-%03d%%-CS:%02d-V:%04d-I:%04d-%01d>\n",
                 batman.case_soc, batman.case_vol, batman.case_cs,
@@ -308,6 +316,13 @@ FV:%1d.%1d.%1d-FU:%1d.%1d.%1d-HV:%1d.%1d.%1d-CV:%1d.%1d.%1d\
                );
         break;
     case _GG:
+        gg.vol = get_case_vol();
+        gg.current = 200 - (gg.vol/100);
+        gg.temp = 25;
+        gg.soc = get_case_bat_percent();
+        gg.h = 2;
+        gg.hv = 2;
+
         sprintf((char *)buffer_uart_debug_tx,
                 "<gg-v=%04d, i=%04d, t=%02.1f, c=%03d, h=%03d, hv=%03d>\n",
                 gg.vol, gg.current, (gg.temp / 10.0), gg.soc, gg.h, gg.hv);

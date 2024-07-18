@@ -60,11 +60,11 @@ void app_event_handle()
         event.intr.lid = 0;
     }
 
-    if (event.intr.chg) // 尾插
-    {
-        chg_int_handle();
-        event.intr.chg = 0;
-    }
+    // if (event.intr.chg) // 尾插
+    // {
+    //     chg_int_handle();
+    //     event.intr.chg = 0;
+    // }
 
     if (event.intr.con) // 尾插(插入-拉低)
     {
@@ -139,7 +139,7 @@ void app_event_handle()
     if (event.bud)
     {
         //在其他地方处理.
-        
+
         // app_case_handle(event);
         //灯逻辑
         // led_state_handle(event);
@@ -231,7 +231,7 @@ void NVIC_Configuration(void)
  void app_main(void)
 {
     uart_debug_init();
-    DEBUG_LOG("\nB235 HW EVT FW ver 1.7.5 Application\n");
+    printf("\nB235 HW EVT FW ver 1.7.5 Application\n");
 
     flash_read();
     // flash_test();
@@ -281,8 +281,9 @@ void NVIC_Configuration(void)
 
     while (1)
     {
-        // void test_boost();
-        // test_boost();
+    // set_boost(1);
+    //     void test_commu();
+    //     test_commu();
         app_event_handle();
     }
 }

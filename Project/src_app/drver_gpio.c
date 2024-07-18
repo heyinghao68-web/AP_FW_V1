@@ -546,7 +546,7 @@ void MCO_set(uint8_t on_off)
 }
 void RCC_MCO_output_init(void)
 {
-    printf("[MCO]\n");
+    DEBUG_LOG("[MCO]\n");
     SetSysClockToPLL(48000000, SYSCLK_PLLSRC_HSI);
     
     // printf("HSI->PLL, 48M.\n");

@@ -68,6 +68,8 @@ void charger_check_once(void);
 charger_t get_charger_state(void);
 uint8_t is_case_power_supply(void);
 void app_case_bud_err_check_update(void);
+void set_case_vol(uint16_t vol);
+uint16_t get_case_vol(void);
 
 #endif /* __H__ */
 

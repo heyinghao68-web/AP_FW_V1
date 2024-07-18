@@ -13,8 +13,8 @@
 #define DEBUG_BUD_ADC 1               // 调试，显示耳机adc
 #define KEEP_SEND_WITHOUT_BUD_CHECK 1 // 每次发送，不用检测耳机在盒
 #define TEST_CASE_NO_SUPPLY 0         // 测试，不检测尾插
-#define DEBUG_CHG_SUCC 1              // 跳过chg检测
-#define DEBUG_CON_SUCC 1              // 跳过con检测
+#define DEBUG_CHG_SUCC 0              // 跳过chg检测
+#define DEBUG_CON_SUCC 0              // 跳过con检测
 #define DEBUG_BUD_SUCC 0              // 测试，跳过耳机检测
 #define DEBUG_FAULT_SUCC 1            // 测试，跳过耳机出错检测
 
@@ -28,7 +28,7 @@
 #define DEBUG_54_CMD 1       //[默认：0] 显示54命令
 
 // #define DEBUG_NO_USE_BUD_DET 1 //[默认：0] 禁止bud det部分，（硬件不稳定，影响调试）
-#define DEBUG_UART_DATA 0      //[默认：0] 串口数据字符串格式
+#define DEBUG_UART_DATA 1      //[默认：0] 串口数据字符串格式
 #define DEBUG_STATE 1          //[默认：0] 调试-显示灯状态
 #define USE_NEW_BORAD 1        //[默认：1] 新版子 1：使用
 #define DEBUG_UART_SHORT 0     //[默认：0] 1：通讯debug数据缩短
@@ -39,7 +39,7 @@ extern unsigned char _debug;
 #define DEBUG_LOG_EN(x) _debug = x;
 
 #define DEBUG_LOG(s, ...)         \
-    if (_debug)                   \
+    if (0)                   \
     {                             \
         printf(s, ##__VA_ARGS__); \
     }

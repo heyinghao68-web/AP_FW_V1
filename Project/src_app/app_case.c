@@ -13,6 +13,7 @@ typedef struct
     power_mode_t power_mode;     // 正常-休眠-定时唤醒
     bat_level_t level;             // 电池
     uint8_t percent;             // 电池百分比
+    uint16_t vol;             // 
     power_supply_t power_supply; // 尾插状态
     case_state_t state;
 }case_t;
@@ -51,6 +52,16 @@ void set_case_bat_level(uint8_t _percent)
 {
     case_obj.percent = _percent;
     case_obj.level = convert_case_bat_level(_percent);
+}
+
+void set_case_vol(uint16_t vol)
+{
+    case_obj.vol = vol;
+}
+
+uint16_t get_case_vol(void)
+{
+    return case_obj.vol ;
 }
 
 bat_level_t get_case_bat_level(void)

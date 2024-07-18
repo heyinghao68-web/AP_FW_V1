@@ -319,6 +319,23 @@ void bud_rx_cmd_handler(uint8_t bud,bud_cmd_t cmd)
             
             app_bud_set_bat_state(bud, bud_info[bud][BUD_INFO_LEN-2] == 100);
 
+            extern torch_t torch;
+            if (bud == BUD_ID_LFET)
+            {
+                batman.lcs = bud_str[bud].rx_buffer[8+0];
+                batman.lsoc= bud_str[bud].rx_buffer[8+1];
+                batman.lvol= bud_str[bud].rx_buffer[8+2]*256 + bud_str[bud].rx_buffer[8+3];
+                batman.lcurrent= bud_str[bud].rx_buffer[8+4]*256 + bud_str[bud].rx_buffer[8+5];
+                torch.ltemp = bud_str[bud].rx_buffer[8+6];
+            }
+            else
+            {
+                batman.rcs = bud_str[bud].rx_buffer[8+0];
+                batman.rsoc= bud_str[bud].rx_buffer[8+1];
+                batman.rvol= bud_str[bud].rx_buffer[8+2]*256 + bud_str[bud].rx_buffer[8+3];
+                batman.rcurrent= bud_str[bud].rx_buffer[8+4]*256 + bud_str[bud].rx_buffer[8+5];
+                torch.rtemp = bud_str[bud].rx_buffer[8+6];
+            }
 
             set_bud_bat_percent(bud, bud_str[bud].rx_buffer[9]);
             //  buds_status[BUD_ID_LEFT].bat.soc = bud_str[BUD_ID_LEFT].rx_buffer[9];
@@ -326,6 +343,23 @@ void bud_rx_cmd_handler(uint8_t bud,bud_cmd_t cmd)
 
             break;          
         case cmd_57:
+            extern bsys_t bsys_l ;
+            extern bsys_t bsys_r ;
+            if (bud == BUD_ID_LFET)
+            {
+                bytes_copy(&(bsys_l.ba[0]), &(bud_str[bud].rx_buffer[8]), 6);
+                bytes_copy(&(bsys_l.ca[0]), &(bud_str[bud].rx_buffer[8 + 6]), 6);
+                bytes_copy(&(bsys_l.fv[0]), &(bud_str[bud].rx_buffer[8 + 12]), 3);
+                bytes_copy(&(bsys_l.fu[0]), &(bud_str[bud].rx_buffer[8 + 15]), 3);
+            }
+            else
+            {
+                bytes_copy(&(bsys_r.ba[0]), &(bud_str[bud].rx_buffer[8]), 6);
+                bytes_copy(&(bsys_r.ca[0]), &(bud_str[bud].rx_buffer[8 + 6]), 6);
+                bytes_copy(&(bsys_r.fv[0]), &(bud_str[bud].rx_buffer[8 + 12]), 3);
+                bytes_copy(&(bsys_r.fu[0]), &(bud_str[bud].rx_buffer[8 + 15]), 3);
+            }
+
             bud_flag[bud] |= BUD_FLAG_GET_BUD_INFO;
             if(bud_str[bud].rx_load_len >4)
             {
@@ -362,6 +396,16 @@ void bud_rx_cmd_handler(uint8_t bud,bud_cmd_t cmd)
             bud_state[bud]++;
             break;
         case cmd_65:
+            extern  bsys_t bsys_r;
+            // FF BC 00 24 03 65 00 1E 03 07 02 00 00 00 06 08 08 01 00 00 01 09 04 01 07 07 00 00 01 00 00 00 00 00 00 C2
+            bsys_r.scp_fw[0] = bud_str[bud].load[0];
+            bsys_r.scp_fw[1] = bud_str[bud].load[1];
+            bsys_r.scp_fw[2] = bud_str[bud].load[2];
+
+            bsys_r.scp_arch[0] = bud_str[bud].load[10];
+            bsys_r.scp_arch[1] = bud_str[bud].load[11];
+            bsys_r.scp_arch[2] = bud_str[bud].load[12];
+
             bud_state[bud]++;
             break;  
         case cmd_53:

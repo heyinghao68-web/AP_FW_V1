@@ -120,7 +120,7 @@ uint8_t get_case_charge_status(void)
         break;
     }
     
-    charger_state = 2;//test
+    // charger_state = 2;//test
     return charger_state;
 
 // //------------------------

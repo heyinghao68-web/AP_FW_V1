@@ -159,7 +159,6 @@ uint8_t get_bat_percent(void)
 
     // printf("[percent:%d]", percent);
     set_case_bat_level(percent);
-
     
     return percent;
 }
