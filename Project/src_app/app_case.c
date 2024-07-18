@@ -366,8 +366,8 @@ uint8_t is_case_power_supply()
 void app_case_wakeup_delay()
 {
     // 发送ping数次，发送update
-    MCO_set(1); // MCO
     set_ldo(1);
+    MCO_set(1); // MCO
     delay_ms(20);
     // COM_GPIO_Configuration(); //比较器
     set_boost(1);

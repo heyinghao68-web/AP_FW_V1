@@ -164,8 +164,7 @@ void app_bud_init(void)
     set_bud_en_left_right(0);
 
     //
-    app_bud_data_init(BUD_ID_LFET);
-    app_bud_data_init(BUD_ID_RIGHT);
+
 
     // TIM_Enable(TIM6, ENABLE);
 }
@@ -414,7 +413,7 @@ void app_bud_charge_handle(uint8_t bud_id,app_event_t _event)
         else
         // 耳机不在，定时发送一包
         {
-            bud[bud_id].en_charge = 0;
+            // bud[bud_id].en_charge = 0;
             if (bud[bud_id].send_when_no_bud_timer++ > 10)
             {
                 bud[bud_id].send_when_no_bud_timer = 0;
@@ -472,7 +471,7 @@ void app_buds_charge_handle(app_event_t _event)
     {
         //仓电量过低，关闭boost
         bat_level_t level = get_case_bat_level();
-        if (level == BAT_LOW || level == BAT_EMPTY)
+        if (level == BAT_EMPTY)
         {
             // app_bud_close_LR_boost();
             bud[BUD_ID_LFET].en_charge = 0;

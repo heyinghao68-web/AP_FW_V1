@@ -273,6 +273,8 @@ void NVIC_Configuration(void)
     RCC_MCO_output_init();//设置MCO -不耗电
 
     app_bud_init();
+    app_bud_data_init(BUD_ID_LFET);
+    app_bud_data_init(BUD_ID_RIGHT);
 
     // timer5_Configuration();
     // timer9_init_led_pwm();
@@ -284,6 +286,10 @@ void NVIC_Configuration(void)
     // set_boost(1);
     //     void test_commu();
     //     test_commu();
+
+// void test_boost();
+// test_boost();
+
         app_event_handle();
     }
 }
@@ -297,19 +303,19 @@ void test_commu()
 
 void test_boost()
 {
-    set_boost(1);
-    set_boost_en(BUD_ID_LFET,0);
-    set_boost_en(BUD_ID_RIGHT,0);
-    delay_ms(5000);
-    DEBUG_LOG("[1]");
+    // set_boost(1);
+    // set_boost_en(BUD_ID_LFET,0);
+    // set_boost_en(BUD_ID_RIGHT,0);
+    // delay_ms(5000);
+    // DEBUG_LOG("[1]");
     set_boost(1);
     set_boost_en(BUD_ID_LFET,1);
-    set_boost_en(BUD_ID_LFET,1);
+    set_boost_en(BUD_ID_RIGHT,1);
     delay_ms(5000);
     DEBUG_LOG("[2]");
 
     set_boost(0);
-    set_boost_en(BUD_ID_RIGHT,0);
+    set_boost_en(BUD_ID_LFET,0);
     set_boost_en(BUD_ID_RIGHT,0);
     delay_ms(5000);
     DEBUG_LOG("[3]");

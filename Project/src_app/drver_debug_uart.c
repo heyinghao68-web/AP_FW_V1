@@ -241,7 +241,7 @@ void uart_debug_init(void)
     uart_debug_gpio_init();
 
     USART_StructInit(&USART_InitStructure);
-    USART_InitStructure.BaudRate            = 230400;
+    USART_InitStructure.BaudRate            = 750000;
     USART_InitStructure.WordLength          = USART_WL_8B;
     USART_InitStructure.StopBits            = USART_STPB_1;
     USART_InitStructure.Parity              = USART_PE_NO;

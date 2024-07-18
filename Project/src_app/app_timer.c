@@ -68,7 +68,8 @@ void timer_clear_bat_adc_prechg(void)
     set_ad_battery_div_en_timer.count = 0;
 }
 
-//电池检测预充计时-注意休眠时候
+// 电池检测预充计时-
+//-     注意休眠时候
 void timer_start_bat_adc_prechg(void)
 {
     // set_ad_battery_div_en(1);

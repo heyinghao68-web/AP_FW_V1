@@ -296,8 +296,16 @@ void lightning_handle_update(void)
 
 void bat_adc_check(void)
 {
+    uint8_t delay_count_1s = 10;
+
+    //低电量加快检测
+    if(get_case_bat_level() == BAT_EMPTY)
+    {
+        delay_count_1s = 5;
+    }
+
     static uint8_t count = 0;
-    if(count++ > 10)
+    if(count++ > delay_count_1s)
     {
         count = 0;
         timer_start_bat_adc_prechg();

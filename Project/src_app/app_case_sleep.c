@@ -241,11 +241,11 @@ void app_sleep_mode_handle(void)
     {
     case POWER_MODE_NORAL:
         // sleep_count = 0;
-        if(get_case_bat_level() == BAT_EMPTY)
-        {
-            DEBUG_LOG("[LOW-POWER !]\n");
-            set_power_mode(POWER_MODE_SLEEP);
-        }
+        // if(get_case_bat_level() == BAT_EMPTY)
+        // {
+        //     DEBUG_LOG("[LOW-POWER !]\n");
+        //     set_power_mode(POWER_MODE_SLEEP);
+        // }
 
 
         break;
@@ -264,11 +264,13 @@ void app_sleep_mode_handle(void)
         //耳机需要充电，不用休眠
         if(bud_uart_is_connect(BUD_ID_LFET) && is_bud_bat_full(BUD_ID_LFET)==0)
         {
+            DEBUG_LOG ("[left charge]\n");
             set_power_mode(POWER_MODE_NORAL);
             break;
         }
         if(bud_uart_is_connect(BUD_ID_RIGHT) && is_bud_bat_full(BUD_ID_RIGHT)==0)
         {
+            DEBUG_LOG ("[right charge]\n");
             set_power_mode(POWER_MODE_NORAL);
             break;
         }
