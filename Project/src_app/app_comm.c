@@ -305,7 +305,7 @@ void bat_adc_check(void)
     }
 
     static uint8_t count = 0;
-    if(count++ > delay_count_1s)
+    if(++count >= delay_count_1s)
     {
         count = 0;
         timer_start_bat_adc_prechg();

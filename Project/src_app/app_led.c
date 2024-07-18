@@ -209,7 +209,19 @@ void led_state_handle(app_event_t _event)
 {
     if(_event.bud)
     {
-        _led_set_mode(LED_MODE_BUD_BAT_ON, 3);
+        if(event.bud == BUD_EVENT_IN_BOX_LEFT)
+        {
+            led_display_on_bat_secs(get_bud_bat_level(BUD_ID_LFET), LED_DISPLAY_TIME_3S);
+        }
+        else if(event.bud == BUD_EVENT_IN_BOX_RIGHT)
+        {
+            led_display_on_bat_secs(get_bud_bat_level(BUD_ID_RIGHT), LED_DISPLAY_TIME_3S);
+        }
+        else
+        {
+            led_display_on_bat_secs(get_case_bat_level(), LED_DISPLAY_TIME_3S);
+        }
+        //_led_set_mode(LED_MODE_BUD_BAT_ON, 3);
         return;
     }
     // static uint16_t _reset_timer_1s = 0;
@@ -221,22 +233,30 @@ void led_state_handle(app_event_t _event)
             {
                 if(_event.key == KEY_EVENT_SHORT_PRESS)
                 {
-                    _led_set_mode(LED_MODE_NOR_ON, 3);
+                    led_short_press_set();
                 }
                 else if(_event.key == KEY_EVENT_PAIRE_PREPARE)
                 {
-                    _led_set_mode(LED_MODE_PAIR_PREPARE_ON, 3);
+                    led_key_press_set();
                 }
                 else if(_event.key == KEY_EVENT_PAIRE)
                 {
                     _pair_timer_1s = 60;
-                    _led_set_mode(LED_MODE_PAIR_BLINK, _pair_timer_1s);
+                    led_bt_pairing_set();
                     led.state = LED_STATE_PAIR;
                 }
             }
             if (_event.lid == LID_EVENT_CLOSE)
             {
-                _led_set_mode(LED_MODE_NOR_ON, 3);
+                 if(app_bud_is_inbox(BUD_ID_LFET) || app_bud_is_inbox(BUD_ID_RIGHT))
+                 {
+                     set_led_indication(ENABLE, IND_BUDS_SOC, LED_DISPLAY_TIME_3S);
+                 }
+                 else
+                 {
+                     set_led_indication(ENABLE, IND_CASE_SOC, LED_DISPLAY_TIME_3S);
+                 }
+                //_led_set_mode(LED_MODE_NOR_ON, 3);
             }
         }
         else
@@ -244,13 +264,15 @@ void led_state_handle(app_event_t _event)
             //配对时候，可以接收reset
             if (_event.key == KEY_EVENT_RESET)
             {
-                // _reset_timer_1s = 3;
-                _led_set_mode(LED_MODE_RESET_BLINK, 3);
+                led_factory_restore_set();
                 led.state = LED_STATE_RESET;
             }
             else if (_event.lid == LID_EVENT_OPEN)
             {
-                _led_set_mode(LED_MODE_NOR_ON, 3);
+                if(app_bud_is_inbox(BUD_ID_LFET) || app_bud_is_inbox(BUD_ID_RIGHT))
+                   set_led_indication(ENABLE, IND_BUDS_SOC, LED_DISPLAY_TIME_8S);
+                else
+                   set_led_indication(ENABLE, IND_CASE_SOC, LED_DISPLAY_TIME_8S);
             }
         }
     }
@@ -258,7 +280,14 @@ void led_state_handle(app_event_t _event)
     {
         if (_event.lid == LID_EVENT_OPEN)
         {
-            _led_set_mode(LED_MODE_NOR_ON, 3);
+            if(app_bud_is_inbox(BUD_ID_LFET) || app_bud_is_inbox(BUD_ID_RIGHT))
+            {
+                set_led_indication(ENABLE, IND_BUDS_SOC, LED_DISPLAY_TIME_8S);
+            }
+            else
+            {
+                set_led_indication(ENABLE, IND_CASE_SOC, LED_DISPLAY_TIME_8S);
+            }
         }
         else if(_event.key == KEY_EVENT_SHORT_PRESS)
         {
@@ -271,14 +300,14 @@ void led_state_handle(app_event_t _event)
     //充电时候，一直显示电量 
     if(is_case_charging())
     {
-        _led_set_mode(LED_MODE_NOR_ON, 3);
+        led_display_on_bat_secs(get_case_bat_level(), LED_DISPLAY_TIME_3S);
+        //_led_set_mode(LED_MODE_NOR_ON, 3);
     }
     else if(is_case_charging_err())//充电出错
     {
-        _led_set_mode(LED_MODE_CHARGE_ERR_BLINK, 3);
+        led_display_charge_err_blink();
+        //_led_set_mode(LED_MODE_CHARGE_ERR_BLINK, 3);
     }
-
-    _led_mode_update();
 
     //配对状态维持60秒，其他动作不能影响它
     // if (led.state == LED_STATE_RESET)
@@ -296,25 +325,8 @@ void led_state_handle(app_event_t _event)
         }
     }
 
-
     if(_event.main_timer)
     {
-        // _timer_50ms ++;
-        // if(_timer_50ms >= 20)
-        // {
-        //    _timer_50ms = 0; 
-        //    _timer_1s ++; 
-        //    if(_pair_timer_1s)
-        //    {
-        //         _pair_timer_1s --;
-        //    }
-        // //    if(_reset_timer_1s)
-        // //    {
-        // //        _reset_timer_1s--;
-        // //    }
-        // }
-
-
         _timer_250ms ++;
         if(_timer_250ms >= 2)
         {
@@ -326,8 +338,6 @@ void led_state_handle(app_event_t _event)
             }
         }
     }
-
-
 }
 
 

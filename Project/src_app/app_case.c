@@ -88,6 +88,8 @@ uint8_t is_case_open(void)
 // 如果通讯失败，发送一次resest
 void app_case_bud_err_check(void)
 {
+    if(get_case_bat_level() == BAT_EMPTY)
+        return;
     uint8_t is_reset = 0;
     if(bud_uart_is_connect(BUD_ID_LFET)==0 && app_bud_is_inbox(BUD_ID_LFET))
     {

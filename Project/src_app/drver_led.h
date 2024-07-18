@@ -39,12 +39,13 @@ typedef enum{
     LED_BREATH,
     LED_BLINK,
     LED_INDICATE,
-}led_state_t;
+}led_disp_t;
 
 typedef enum{
     IND_NULL,
     IND_CASE_SOC,
     IND_BUDS_SOC,
+    IND_KEY_PRESS,
     IND_BT_PAIRING,
     IND_STORE_FACTORY,
 }led_indicate_t;
@@ -52,7 +53,7 @@ typedef enum{
 typedef enum{
     RGB_CH_R,
     RGB_CH_G,
-    RGB_CH_B,
+    RGB_CH_B,   //white or blue
     RGB_CH_RGB,
 }led_rgb_ch_t;
 
@@ -73,7 +74,7 @@ typedef struct{
     uint16_t t_bre;
     uint16_t cnt;       //显示时间计算
     uint16_t cnt_trg;   //显示目标时间
-    led_state_t mode;
+    led_disp_t disp;
     led_indicate_t ind; 
     led_rgb_ch_t ch;    //RGB产色配置
     led_action_t act;
@@ -93,8 +94,11 @@ void led_display_on(void);
 void led_display_off(void);
 void update_rgb_ch_val(led_rgb_ch_t ch);
 void led_rgb_test(void);
-
-
+void led_key_press_set(void);
+void led_short_press_set(void);
+void led_bt_pairing_set(void);
+void led_factory_restore_set(void);
+void led_display_on_secs(led_rgb_ch_t ch , uint16_t secs);
 
 
 

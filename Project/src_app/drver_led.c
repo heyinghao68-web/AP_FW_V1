@@ -1,5 +1,6 @@
 #include "drver_led.h"
 #include "app_includes.h"
+#include "app_bud.h"
 
 led_action_t led_action = ACT_CLOSE;
 led_status_t led_status = {0, 0, 0, LED_CLOSE, IND_CASE_SOC, RGB_CH_RGB, ACT_CLOSE, ACT_CLOSE, {0}};
@@ -26,7 +27,7 @@ void led_light_up(void)
     led_status.t_bre = 0;
     led_status.cnt = 0;
     led_status.act = ACT_OPEN;
-    led_status.mode = LED_BLINK;
+    led_status.disp = LED_BLINK;
     led_timer_on();
 }
 
@@ -35,7 +36,7 @@ void led_shut_down(void)
     led_status.t_bre = 0;
     led_status.cnt = 0;
     led_status.act = ACT_CLOSE;
-    led_status.mode = LED_CLOSE;
+    led_status.disp = LED_CLOSE;
     led_timer_on();
 }
 
@@ -55,12 +56,58 @@ void led_display_off(void)
     led_shut_down();
 }
 
-void led_display_soc(void)
+void led_display_on_bat_secs(bat_level_t level, uint16_t secs)
 {
-    //led_reset_rgb_ch_val();
-    led_status.cnt_trg = LED_DISPLAY_TIME_3S;
+    switch (level)
+     {
+     case BAT_FULL:
+         led_status.ch = RGB_CH_G;
+         break;
+     
+     case BAT_NORMAL:
+         led_status.ch = RGB_CH_G;
+         break;
+    
+     case BAT_LOW:
+     case BAT_EMPTY:
+         led_status.ch = RGB_CH_R;
+         break;
+     }
+    led_status.cnt_trg = secs;
+    led_reset_rgb_ch_val();
     led_light_up();
 }
+
+void led_display_on_secs(led_rgb_ch_t ch , uint16_t secs)
+{
+    led_reset_rgb_ch_val();
+    led_status.ch = ch;
+    led_status.cnt_trg = secs;
+    led_light_up();
+}
+
+void led_display_soc(uint16_t secs)
+{
+    led_timer_off();    ///
+
+    led_reset_rgb_ch_val();
+    led_status.cnt_trg = secs;
+    led_light_up();
+}
+
+void led_display_charge_err_blink(void)
+{
+    led_reset_rgb_ch_val();
+    led_status.t_bre = 0;
+    led_status.cnt = 0;
+    led_status.ch = RGB_CH_R;
+    led_status.cnt_trg = LED_DISPLAY_TIME_3S;
+    led_status.act = ACT_PWM_UP;
+    led_status.disp = LED_BREATH;
+    led_status.ind = IND_STORE_FACTORY;
+    led_timer_on();
+}
+
 
 //bt已连接，退出pairing
 void led_breath_shut_down(void)
@@ -82,6 +129,18 @@ void led_close_box_set()
     led_light_up();
 }
 
+//白灯长亮
+void led_key_press_set(void)
+{
+    led_reset_rgb_ch_val();
+    led_status.ch = RGB_CH_B;
+    led_status.t_bre = 0;
+    led_status.cnt = 0;
+    led_status.act = ACT_OPEN;
+    led_status.disp = LED_BLINK;
+    led_timer_on();
+}
+
 void led_short_press_set(void)
 {
     led_reset_rgb_ch_val();
@@ -97,7 +156,7 @@ void led_bt_pairing_set(void)
     led_status.ch = RGB_CH_B;
     led_status.cnt_trg = LED_DISPLAY_TIME_300S; //LED_DISPLAY_TIME_60S;
     led_status.act = ACT_PWM_UP;
-    led_status.mode = LED_BREATH;
+    led_status.disp = LED_BREATH;
     led_status.ind = IND_BT_PAIRING;
     led_timer_on();
 }
@@ -110,8 +169,7 @@ void led_factory_restore_set(void)
     led_status.ch = RGB_CH_R;
     led_status.cnt_trg = LED_DISPLAY_TIME_3S;
     led_status.act = ACT_PWM_UP;
-    //led_status.next_act = ;
-    led_status.mode = LED_BREATH;
+    led_status.disp = LED_BREATH;
     led_status.ind = IND_STORE_FACTORY;
     led_timer_on();
 }
@@ -162,7 +220,7 @@ void timer9_init_led_pwm(void)
     GPIO_InitType GPIO_InitStructure;
     TIM_TimeBaseInitType TIM_TimeBaseStructure;
     OCInitType TIM_OCInitStructure;
-    //uint16_t CCR1_Val       = 2000;
+    uint16_t CCR1_Val       = 0;
     uint16_t CCR2_Val       = 50;
     uint16_t CCR3_Val       = 50;
     uint16_t CCR4_Val       = 50;
@@ -172,7 +230,7 @@ void timer9_init_led_pwm(void)
 
     GPIO_InitStruct(&GPIO_InitStructure);
     /* GPIOA Configuration:TIM9 Channel1, 2, 3 and 4 as alternate function push-pull */
-    GPIO_InitStructure.Pin        = GPIO_PIN_13 | GPIO_PIN_14 | GPIO_PIN_15;
+    GPIO_InitStructure.Pin        = GPIO_PIN_12 | GPIO_PIN_13 | GPIO_PIN_14 | GPIO_PIN_15;
     GPIO_InitStructure.GPIO_Mode  = GPIO_Mode_AF_PP;
     GPIO_InitStructure.GPIO_Current = GPIO_DC_4mA;
     GPIO_InitStructure.GPIO_Alternate = GPIO_AF1_TIM9; //GPIO_AF2_TIM3;
@@ -194,15 +252,16 @@ void timer9_init_led_pwm(void)
     TIM_InitOcStruct(&TIM_OCInitStructure);
     TIM_OCInitStructure.OcMode      = TIM_OCMODE_PWM1;
     TIM_OCInitStructure.OutputState = TIM_OUTPUT_STATE_ENABLE;
-    //TIM_OCInitStructure.Pulse       = CCR1_Val;
-    //TIM_OCInitStructure.OcPolarity  = TIM_OC_POLARITY_HIGH;
-    //TIM_InitOc1(TIM9, &TIM_OCInitStructure);
-    //TIM_ConfigOc1Preload(TIM9, TIM_OC_PRE_LOAD_ENABLE);
+    TIM_OCInitStructure.Pulse       = CCR1_Val;
+    TIM_OCInitStructure.OcPolarity  = TIM_OC_POLARITY_HIGH;
+    TIM_InitOc1(TIM9, &TIM_OCInitStructure);
+    TIM_ConfigOc1Preload(TIM9, TIM_OC_PRE_LOAD_ENABLE);
+
 
     /* PWM1 Mode configuration: Channel2 */
     TIM_OCInitStructure.OutputState = TIM_OUTPUT_STATE_ENABLE;
     TIM_OCInitStructure.Pulse       = CCR2_Val;
-    TIM_OCInitStructure.OcPolarity  = TIM_OC_POLARITY_LOW;
+    TIM_OCInitStructure.OcPolarity  = TIM_OC_POLARITY_HIGH; ///TIM_OC_POLARITY_LOW;
     TIM_InitOc2(TIM9, &TIM_OCInitStructure);
     TIM_ConfigOc2Preload(TIM9, TIM_OC_PRE_LOAD_ENABLE);
 
@@ -218,20 +277,25 @@ void timer9_init_led_pwm(void)
     TIM_InitOc4(TIM9, &TIM_OCInitStructure);
     TIM_ConfigOc4Preload(TIM9, TIM_OC_PRE_LOAD_ENABLE);
 
+
     TIM_ConfigArPreload(TIM9, ENABLE);
     /* TIM9 enable counter */
     TIM_Enable(TIM9, ENABLE);
 }
 
+void set_bee_ch1_val(uint16_t val)
+{
+    TIM9->CCDAT1 = val;
+}
 
 void set_rgb_green_ch2_val(uint16_t val)
 {
-    TIM9->CCDAT2 = val;
+    TIM9->CCDAT3 = val;
 }
 
 void set_rgb_blue_ch3_val(uint16_t val)
 {
-    TIM9->CCDAT3 = val;
+    TIM9->CCDAT2 = val;
 }
 
 void set_rgb_red_ch4_val(uint16_t val)
@@ -240,14 +304,14 @@ void set_rgb_red_ch4_val(uint16_t val)
 }
 
 
-void set_led_indication(FunctionalState cmd, led_indicate_t ind)
+void set_led_indication(FunctionalState cmd, led_indicate_t ind, uint16_t secs)
 {
     bat_level_t level;
     
     if(ENABLE == cmd)
     {
         led_status.cnt = 0;
-        led_status.mode = LED_INDICATE;
+        led_status.disp = LED_INDICATE;
         led_status.ind = ind;
         switch(ind)
         {
@@ -264,7 +328,7 @@ void set_led_indication(FunctionalState cmd, led_indicate_t ind)
                 {
                     led_status.ch = RGB_CH_R;
                 }
-                led_display_soc();
+                led_display_soc(secs);
                 break;
             case IND_BUDS_SOC:
                 if((app_bud_is_inbox(BUD_ID_LFET)) && (app_bud_is_inbox(BUD_ID_RIGHT)))
@@ -296,7 +360,10 @@ void set_led_indication(FunctionalState cmd, led_indicate_t ind)
                 {
                     led_status.ch = RGB_CH_R;
                 }
-                led_display_soc();
+                led_display_soc(secs);
+                break;
+            case IND_KEY_PRESS:
+                led_key_press_set();
                 break;
             case IND_BT_PAIRING:
                 led_bt_pairing_set();
@@ -305,14 +372,14 @@ void set_led_indication(FunctionalState cmd, led_indicate_t ind)
                 led_factory_restore_set();
                 break;
             default:
-                led_status.mode = LED_CLOSE;
+                led_status.disp = LED_CLOSE;
                 break;
         }
     }
     else
     {
         led_status.cnt = 0;
-        led_status.mode = LED_CLOSE;
+        led_status.disp = LED_CLOSE;
         led_status.ind = IND_NULL;
         led_shut_down();
     }
@@ -321,7 +388,7 @@ void set_led_indication(FunctionalState cmd, led_indicate_t ind)
 #define LED_IND_COUNTER             40  //250ms*n
 void display_led_indication(void)
 {
-    if(LED_INDICATE == led_status.mode)
+    if(LED_INDICATE == led_status.disp)
     {
         if(led_status.cnt < LED_IND_COUNTER)
         {
@@ -336,7 +403,7 @@ void display_led_indication(void)
         }
         else
         {
-            led_status.mode = LED_CLOSE;
+            led_status.disp = LED_CLOSE;
             gpio_off(LED_RED_PORT,LED_RED_PIN);
             gpio_off(LED_GREEN_PORT,LED_GREEN_PIN);
             gpio_off(LED_BLUE_PORT,LED_BLUE_PIN);
@@ -419,7 +486,6 @@ void set_rgb_ch_pwm(led_rgb_ch_t ch, uint16_t val)
     set_rgb_green_ch2_val(led_status.pwm.val_g);
     set_rgb_blue_ch3_val(led_status.pwm.val_b);
 }
-
 
 void TIM5_IRQHandler(void)
 {
@@ -510,66 +576,6 @@ void TIM5_IRQHandler(void)
 }
 
 
-// void led_rgb_test(void)
-// {
 
-// #if 0
-//     //breath
-//     printf("IND_BT_PAIRING. \n");
-//     set_led_indication(ENABLE, IND_BT_PAIRING);
-//     while(1)
-//     {
-//         delay_ms(70000);
-//         printf("IND_BT_PAIRING. \n");
-//         set_led_indication(ENABLE, IND_BT_PAIRING);
-//     }
-
-//     while(1)        //blink开关效果ok 0705
-//     {
-//         printf("led_display_on.\n");
-//         led_display_on();
-//         delay_ms(3000);
-//         printf("led_display_off.\n");
-//         led_display_off();
-//         delay_ms(3000);
-//     }
-// #endif
-
-//     while(1)
-//     {
-//         case_status.bat.soc = 80;
-//         case_status.bat.level = set_case_bat_level(case_status.bat.soc);
-//         set_led_indication(ENABLE, IND_CASE_SOC);
-//         printf("IND CASE SOC: 80.\n");
-//         delay_ms(10000);
-        
-//         case_status.bat.soc = 50;
-//         case_status.bat.level = set_case_bat_level(case_status.bat.soc);
-//         set_led_indication(ENABLE, IND_CASE_SOC);
-//         printf("IND CASE SOC: 50.\n");
-//         delay_ms(10000);
-
-//         case_status.bat.soc = 80;
-//         case_status.bat.level = set_case_bat_level(case_status.bat.soc);
-//         set_led_indication(ENABLE, IND_CASE_SOC);
-//         printf("IND CASE SOC: 20.\n");
-//         delay_ms(10000);
-
-//         case_status.bat.soc = 0;
-//         case_status.bat.level = set_case_bat_level(case_status.bat.soc);
-//         set_led_indication(ENABLE, IND_CASE_SOC);
-//         printf("IND CASE SOC: 0.\n");
-//         delay_ms(10000);
-
-//         printf("IND_BT_PAIRING. \n");
-//         set_led_indication(ENABLE, IND_BT_PAIRING);
-//         delay_ms(10000);
-        
-//         printf("IND_STORE_FACTORY. \n");
-//         set_led_indication(ENABLE, IND_STORE_FACTORY);
-//         delay_ms(10000);
-//     }
-
-// }
 
 

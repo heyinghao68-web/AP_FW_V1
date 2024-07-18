@@ -183,7 +183,7 @@ void app_event_handle()
         adc_deinit();
 
         app_case_handle(event);
-        led_state_handle(event);
+        //led_state_handle(event);
 
         // _debug_charger_gp0();
 
@@ -204,7 +204,7 @@ void app_event_handle()
         // app_case_charge_handle(); // 仓充电
         lightning_handle_update(); // 间隔10s 发送
 
-        bat_adc_check();
+        bat_adc_check();//电池定时检测（长时间）
         app_case_bud_err_check_update(); // 查询耳机出错
 
         _debug_all_boost_io();
@@ -276,20 +276,13 @@ void NVIC_Configuration(void)
     app_bud_data_init(BUD_ID_LFET);
     app_bud_data_init(BUD_ID_RIGHT);
 
-    // timer5_Configuration();
-    // timer9_init_led_pwm();
+    timer5_Configuration();
+    timer9_init_led_pwm();
     timer_start_bat_adc_prechg();
     app_buds_in_box_check_start();
 
     while (1)
     {
-    // set_boost(1);
-    //     void test_commu();
-    //     test_commu();
-
-// void test_boost();
-// test_boost();
-
         app_event_handle();
     }
 }

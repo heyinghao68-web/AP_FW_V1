@@ -202,7 +202,7 @@ void update_case_soc(void)
 
     case_cnt = 0;
 
-    DEBUG_LOG("[bat vol:%d percent:%d level:%d]\n", bat_soc, bat_vol, get_case_bat_level());
+    DEBUG_LOG("[bat vol:%d%% percent:%d level:%d]\n", bat_soc, bat_vol, get_case_bat_level());
 }
 
 

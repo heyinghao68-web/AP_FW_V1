@@ -140,6 +140,8 @@ void case_sleep(void)
 // #endif
     // TIM_DeInit(TIM2);
 
+    led_timer_on();
+    led_timer_off();
 
     //禁止全部中断
     EXTI_DeInit();
@@ -228,6 +230,8 @@ void case_sleep(void)
 // set_boost_en(BUD_ID_RIGHT, 1);
 
     TIM2_Configuration();
+    timer5_Configuration();
+    timer9_init_led_pwm();
 }
 
 //------------------------------------------
