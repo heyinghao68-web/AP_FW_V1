@@ -140,7 +140,6 @@ void case_sleep(void)
 // #endif
     // TIM_DeInit(TIM2);
 
-    led_timer_on();
     led_timer_off();
 
     //禁止全部中断

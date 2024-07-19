@@ -221,9 +221,9 @@ void timer9_init_led_pwm(void)
     TIM_TimeBaseInitType TIM_TimeBaseStructure;
     OCInitType TIM_OCInitStructure;
     uint16_t CCR1_Val       = 0;
-    uint16_t CCR2_Val       = 50;
-    uint16_t CCR3_Val       = 50;
-    uint16_t CCR4_Val       = 50;
+    uint16_t CCR2_Val       = 0;
+    uint16_t CCR3_Val       = 0;
+    uint16_t CCR4_Val       = 0;
     uint16_t PrescalerValue = 1;
     /* Compute the prescaler value */
     PrescalerValue = (uint16_t)0;
