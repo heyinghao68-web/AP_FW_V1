@@ -283,7 +283,7 @@ void lightning_handle_update(void)
     if (count++ > 10)
     {
         count = 0;
-        update_power_supply();
+        // update_power_supply();
         if(is_case_power_supply())
         {
             lightning_cmd();
@@ -303,7 +303,9 @@ void bat_adc_check(void)
     {
         delay_count_1s = 5;
     }
-
+#if TEST_BAT_DETECT
+    delay_count_1s = 3;//test
+#endif
     static uint8_t count = 0;
     if(++count >= delay_count_1s)
     {

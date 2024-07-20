@@ -95,7 +95,6 @@ void app_case_bud_err_check(void)
     {
         is_reset = 1;
         set_boost_en(BUD_ID_LFET, 0);
-        delay_ms(400);
         DEBUG_LOG("==========================\n");
         DEBUG_LOG(" boost reset left\n");
         DEBUG_LOG("==========================\n");
@@ -104,17 +103,17 @@ void app_case_bud_err_check(void)
     {
         is_reset = 1;
         set_boost_en(BUD_ID_RIGHT, 0);
-        delay_ms(400);
         DEBUG_LOG("==========================\n");
         DEBUG_LOG(" boost reset right\n");
         DEBUG_LOG("==========================\n");
     }
 
-    // if (is_reset)
-    // {
-    //     MCO_set(0);//MCO
-    //     set_ldo(0);
-    //     COMP_DeInit();
+    if (is_reset)
+    {
+        MCO_set(0);//MCO
+        set_ldo(0);
+        COMP_DeInit();
+        delay_ms(800);
 
     //     set_boost(0);
     //     set_boost_en(BUD_ID_LFET, 1);
@@ -124,12 +123,12 @@ void app_case_bud_err_check(void)
     //     set_boost_en(BUD_ID_RIGHT, 0);
                
     //     delay_ms(200);
-    //     app_uart_buds_reset();
+        app_uart_buds_reset();
     //     DEBUG_LOG("==========================\n");
     //     DEBUG_LOG(" boost reset \n");
     //     DEBUG_LOG("==========================\n");
     //     // NVIC_SystemReset();
-    // }
+    }
 }
 
 
@@ -371,6 +370,7 @@ uint8_t is_case_power_supply()
 #if TEST_CASE_NO_SUPPLY
     return 0;
 #endif
+    update_power_supply();
     return case_obj.power_supply == POWER_SUPPLY;
 }
 

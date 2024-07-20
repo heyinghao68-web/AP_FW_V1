@@ -18,6 +18,7 @@
 #define DEBUG_BUD_SUCC 0              // 测试，跳过耳机检测
 #define DEBUG_FAULT_SUCC 1            // 测试，跳过耳机出错检测
 
+#define TEST_BAT_DETECT 1    //[默认：0] 测试，加快adc检测
 #define NO_USE_BOOST_ADC 1   //[默认：0] 测试，不使用BOOST-ADC
 #define TEST_OLD_BOARD 0     //[默认：0] 测试，旧版板子，开启boost相关的IO
 #define DEBUG_NOR_BAT 0      //[默认：0] 测试，电池正常电量

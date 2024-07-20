@@ -62,6 +62,8 @@ uint8_t is_factory_state(void)
     return is_running;
 }
 
+uint8_t is_first_running = 0;
+
 void factory_mode_handle(void)
 {
     uint16_t rx_len;
@@ -71,10 +73,15 @@ void factory_mode_handle(void)
     if (is_case_power_supply() == 0)
         return;
 
-    rx_len = uart_debug_receive_timeout(buffer_uart_debug_rx, sizeof(buffer_uart_debug_rx), 3);
+    if (is_first_running)
+        rx_len = uart_debug_receive_timeout(buffer_uart_debug_rx, sizeof(buffer_uart_debug_rx), 3);//延时影响主程序速度
+    else
+        rx_len = uart_debug_receive_timeout(buffer_uart_debug_rx, sizeof(buffer_uart_debug_rx), 0);
+        
     if(rx_len)
     {
-        DEBUG_LOG_EN(0)
+        is_first_running = 1;
+        // DEBUG_LOG_EN(0)
         cmd_handler(buffer_uart_debug_rx, rx_len);
 
         //uart_debug_send(buffer_uart_debug_rx,rx_len);
