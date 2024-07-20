@@ -299,8 +299,8 @@ void app_buds_in_box_handle(void)
     set_boost(0);
     set_boost_en(BUD_ID_LFET, 1);
     set_boost_en(BUD_ID_RIGHT, 1);
-    // delay_ms(20);
-    delay_ms(400);//
+    delay_ms(80);
+    // delay_ms(400);//
 
     app_bud_is_in_box_handle(BUD_ID_LFET);
     app_bud_is_in_box_handle(BUD_ID_RIGHT);
@@ -308,7 +308,7 @@ void app_buds_in_box_handle(void)
     // set_boost(1);
     // set_boost_en(BUD_ID_LFET, 1);
     // set_boost_en(BUD_ID_RIGHT, 1);
-    delay_ms(100);//
+    // delay_ms(100);//
     buds_in_box_check_once = 0;
 }
 //------------------------------
