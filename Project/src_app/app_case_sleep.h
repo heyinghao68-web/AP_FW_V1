@@ -9,7 +9,7 @@ extern "C" {
 
 void rtc_init_500ms(void);
 void rtc_init_30s(void);
-void case_sleep(void);
+void case_sleep(uint8_t is_short);
 void app_sleep_mode_handle(void);
 void app_set_nor_mode(void);
 void gpio_sleep(void);

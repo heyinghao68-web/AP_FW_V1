@@ -35,10 +35,9 @@ typedef enum{
 
 typedef enum{
     POWER_MODE_NORAL = 0,
-    POWER_MODE_SLEEP,
-    POWER_MODE_TIMER_WAKEUP,
-    // POWER_MODE_LONG_SLEEP,
-    // POWER_MODE_LONG_TIMER_WAKEUP,
+    POWER_MODE_LOW_POWER,//低功耗-休眠-快速唤醒
+    POWER_MODE_SLEEP,//深休眠-慢唤醒
+    POWER_MODE_TIMER_WAKEUP,//深休眠-唤醒处理
 }power_mode_t;
 
 

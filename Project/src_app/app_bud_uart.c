@@ -113,6 +113,11 @@ uint8_t bud_uart_tx_retry(uint8_t bud_id, bud_cmd_t cmd, uint8_t try)
         cnt++;
         if(ret == 1)
         {
+            //test
+            // gpio_on(LED_GREEN_PORT,LED_GREEN_PIN);//B5 LED3 GREEN
+            // delay_ms(2);
+            // gpio_off(LED_GREEN_PORT,LED_GREEN_PIN);//B5 LED3 GREEN
+
             bud_uart[bud_id].err_count = cnt;
             bud_uart[bud_id].is_connect = 0;
 #if MCO_MODE_1
@@ -309,10 +314,8 @@ void _app_uart_send_cmds_LR(uint8_t bud_type, const uint8_t *p_cmd, uint8_t len)
     else
     {
         DEBUG_LOG("[left:%s(%d)  right:%s(%d)]\n",
-         _s[ret_l]
-         ,bud_uart[BUD_ID_LFET].err_count
-         ,_s[ret_r]
-         ,bud_uart[BUD_ID_RIGHT].err_count
+         _s[ret_l]  ,bud_uart[BUD_ID_LFET].err_count
+         ,_s[ret_r] ,bud_uart[BUD_ID_RIGHT].err_count
          );
     }
 }
@@ -373,13 +376,13 @@ uint8_t app_uart_send_one_cmd(uint8_t bud_id, uint8_t cmd)
 
         bud_uart[bud_id].test_once = 0;
         set_boost(1);
-
+#if USE_DELAY_SEND_WHEN_5V_OFF
         if(is_boost_en_x_on(bud_id) == 0)
         {
             set_boost_en(bud_id, 1);
             delay_ms(100);
         }
-       
+#endif
 
         // //等待boost拉高
         // uint8_t count = 0;

@@ -70,7 +70,7 @@ void InputExtiInit(interrupt_setting_type_t type)
     GPIO_Module *GPIOx = p_setting->GPIOx;
     uint16_t Pin = p_setting->Pin;
 
-    _debug_intr_init(type);
+    // _debug_intr_init(type);
 
     GPIO_InitType GPIO_InitStructure;
     EXTI_InitType EXTI_InitStructure;

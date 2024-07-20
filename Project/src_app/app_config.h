@@ -2,7 +2,7 @@
 #ifndef __APP_CONFIG_H__
 #define __APP_CONFIG_H__
 
-
+#define USE_DELAY_SEND_WHEN_5V_OFF 0//发送前boost-en关闭时候-开启en，延时发送
 #define USE_WAKEUP_DELAY  1//[默认：1]使用唤醒延时
 //----------------
 //二选一

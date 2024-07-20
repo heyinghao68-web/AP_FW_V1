@@ -8,8 +8,9 @@ uint8_t cmd_rx_buffer[1024];
 void rtc_init_500ms(void)
 {
     DEBUG_LOG("\n[rtc_init_500ms]\n");
+    RTC_init_1(500);//重新计时 --中断后关闭  //300ms
     // RTC_init_1(1250);//重新计时 --中断后关闭
-    RTC_init_1(5000);//重新计时 --中断后关闭
+    // RTC_init_1(5000);//重新计时 --中断后关闭
 }
 
 
@@ -24,6 +25,7 @@ void _debug_power_mode(uint8_t _value)
 {
     const char *_s[] = {
     "POWER_MODE_NORAL",
+    "POWER_MODE_LOW_POWER",
     "POWER_MODE_SLEEP",
     "POWER_MODE_TIMER_WAKEUP",
     };
@@ -132,7 +134,7 @@ void gpio_sleep(void)
 }
 
 
-void case_sleep(void)
+void case_sleep(uint8_t is_short)
 {
 // #if USE_NEW_BORAD
     COMP_DeInit();
@@ -154,8 +156,11 @@ void case_sleep(void)
 #if DEBUG_IN_SLEEP
     DBG_ConfigPeriph(DBG_STOP, ENABLE);
 #endif
-    // rtc_init_500ms();
-    rtc_init_30s();
+
+    if (is_short)
+        rtc_init_500ms();
+    else
+        rtc_init_30s();
 
     DEBUG_LOG("\n[enter sleep !]\n");
 //----------------------------
@@ -169,20 +174,6 @@ void case_sleep(void)
 #else
     USART_DeInit(USART_debug);
 #endif
-
-
-    // set_boost_en(BUD_ID_LFET,0);
-    // set_boost_en(BUD_ID_RIGHT,0);
-    // set_io_cricket(0);
-    // set_bud_en_left_right(0);
-    // // set_prechg(BUD_ID_LFET,0);
-    // // set_prechg(BUD_ID_RIGHT,0);
-    // // set_bud_en(BUD_ID_LFET,0);
-    // // set_bud_en(BUD_ID_RIGHT,0);
-    // // set_chg_disable(0);
-    // set_boost(0);
-    // set_ldo(0);
-
 
 
 
@@ -233,6 +224,9 @@ void case_sleep(void)
     timer9_init_led_pwm();
 }
 
+//---------------------------------------
+// 深度睡眠计时
+uint8_t enter_deep_sleep_timer = 0;
 //------------------------------------------
 //定时-唤醒 --检测耳机在盒
 //按键-唤醒 --回到关机模式（延时进入sleep）
@@ -250,8 +244,57 @@ void app_sleep_mode_handle(void)
         //     set_power_mode(POWER_MODE_SLEEP);
         // }
 
-
+        // 关盖时间到
+        if(event.lid_close_timeout)
+        {
+            event.lid_close_timeout = 0;
+            //同时不在盒
+            //耳机在盒且充满
+            if ((app_bud_is_inbox(BUD_ID_LFET)==0 && app_bud_is_inbox(BUD_ID_RIGHT) == 0)|| 
+                (app_bud_is_inbox(BUD_ID_LFET) && is_bud_bat_full(BUD_ID_LFET)) ||
+                (app_bud_is_inbox(BUD_ID_RIGHT) && is_bud_bat_full(BUD_ID_RIGHT)))
+            {
+                set_power_mode(POWER_MODE_LOW_POWER);
+            }
+        }
+        enter_deep_sleep_timer = 0;
         break;
+
+    case POWER_MODE_LOW_POWER:
+        case_sleep(1);
+        set_boost(1);
+        set_boost_en(BUD_ID_LFET,1);
+        set_boost_en(BUD_ID_RIGHT,1);
+        delay_us(300);//小于300，不能保持蓝牙未连接状态
+        set_boost(0);
+        set_boost_en(BUD_ID_LFET,0);
+        set_boost_en(BUD_ID_RIGHT,0);
+
+        if (is_case_power_supply() == 1 || // 有线插入
+        is_case_charging() == 1 ||     // 无线充电
+        is_key_press() == 1 ||         // 按键按下
+        is_lid_open() == 1           // 盖子开启
+        )
+        {
+            DEBUG_LOG ("[key:%d,lid:%d,con:%d,chg:%d --]\n",is_key_press(), is_lid_open(), is_con_in(), is_chg_in());
+            set_power_mode(POWER_MODE_NORAL);
+#if USE_WAKEUP_DELAY        
+        app_case_wakeup_delay();
+#endif
+
+            break;
+        }
+
+        if (enter_deep_sleep_timer++ > 100)
+        {
+#if USE_WAKEUP_DELAY        
+            app_case_deep_wakeup_delay();
+#endif
+            set_power_mode(POWER_MODE_SLEEP);
+            enter_deep_sleep_timer = 0;
+        }
+        break;
+
     case POWER_MODE_SLEEP:
         if (is_case_power_supply() == 1 || // 有线插入
             is_case_charging() == 1 ||     // 无线充电
@@ -284,7 +327,7 @@ void app_sleep_mode_handle(void)
         //--------------------------
         //  休眠
         //--------------------------
-        case_sleep();
+        case_sleep(0);
 
         if (event.rtc_timer_event == 1)
         {
@@ -307,8 +350,16 @@ void app_sleep_mode_handle(void)
         }
         timer_start_bat_adc_prechg();
 #if USE_WAKEUP_DELAY        
-        app_case_wakeup_delay();
+        app_case_deep_wakeup_delay();
 #endif
+        break;
+
+    case POWER_MODE_TIMER_WAKEUP:
+        if (event.lid_close_timeout)
+        {
+            event.lid_close_timeout = 0;
+            set_power_mode(POWER_MODE_SLEEP);
+        }
         break;
     }
     _debug_power_mode(mode);

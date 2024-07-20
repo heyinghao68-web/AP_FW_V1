@@ -32,11 +32,6 @@ void app_event_handle()
     //-----------------------
     // 低功耗处理
     //-----------------------
-    if(event.lid_close_timeout)
-    {
-        event.lid_close_timeout = 0;
-        set_power_mode(POWER_MODE_SLEEP);
-    }
     app_sleep_mode_handle(); //放在最前，后面要处理唤醒的中断事件
 
     //-----------------------
@@ -77,7 +72,7 @@ void app_event_handle()
     //-----------------------
     if (event.key)
     {
-        app_set_nor_mode();
+        // app_set_nor_mode();
         if(is_case_open())
         {
             led_state_handle(event);
@@ -100,7 +95,7 @@ void app_event_handle()
     //-----------------------
     if (event.lid)
     {
-        app_set_nor_mode();
+        // app_set_nor_mode();
         led_state_handle(event);
 
         app_case_handle(event);
@@ -123,7 +118,7 @@ void app_event_handle()
     }
     if (event.power_supply)
     {
-        app_set_nor_mode();
+        // app_set_nor_mode();
 
         if (is_case_power_supply())
         {
@@ -287,6 +282,7 @@ void NVIC_Configuration(void)
     }
 }
 
+#if 0
 void test_commu()
 {
     app_uart_ping();
@@ -301,16 +297,36 @@ void test_boost()
     // set_boost_en(BUD_ID_RIGHT,0);
     // delay_ms(5000);
     // DEBUG_LOG("[1]");
-    set_boost(1);
-    set_boost_en(BUD_ID_LFET,1);
-    set_boost_en(BUD_ID_RIGHT,1);
-    delay_ms(5000);
-    DEBUG_LOG("[2]");
+    // set_boost(1);
+    // set_boost_en(BUD_ID_LFET,1);
+    // set_boost_en(BUD_ID_RIGHT,1);
+    // delay_ms(5000);
+    // DEBUG_LOG("[2]");
 
-    set_boost(0);
-    set_boost_en(BUD_ID_LFET,0);
-    set_boost_en(BUD_ID_RIGHT,0);
-    delay_ms(5000);
+    // set_boost(0);
+    // set_boost_en(BUD_ID_LFET,0);
+    // set_boost_en(BUD_ID_RIGHT,0);
+    // delay_ms(500);
+    // app_uart_send_one_cmd_1(BUD_ID_LFET, cmd_5E_ping);
+    // app_uart_send_one_cmd_1(BUD_ID_LFET, cmd_5E_ping);
+    // app_uart_send_one_cmd_1(BUD_ID_LFET, cmd_5E_ping);
+    for (uint8_t i = 0; i < 100; i++)
+    {
+    app_uart_ping();
+    }
+    
+    // app_uart_ping();
+    // app_uart_ping();
+    // app_uart_ping();
+    // app_uart_ping();
+    // app_uart_ping();
+    // app_uart_ping();
+    // app_uart_ping();
+    // app_uart_ping();
+    delay_ms(500);
+    case_sleep(1);
+
+
     DEBUG_LOG("[3]");
 
 }
@@ -449,3 +465,5 @@ void test_cmd()
         }
     }
 }
+
+#endif

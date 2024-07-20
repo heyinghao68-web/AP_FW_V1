@@ -94,32 +94,42 @@ void app_case_bud_err_check(void)
     if(bud_uart_is_connect(BUD_ID_LFET)==0 && app_bud_is_inbox(BUD_ID_LFET))
     {
         is_reset = 1;
+        set_boost_en(BUD_ID_LFET, 0);
+        delay_ms(400);
+        DEBUG_LOG("==========================\n");
+        DEBUG_LOG(" boost reset left\n");
+        DEBUG_LOG("==========================\n");
     }
     if(bud_uart_is_connect(BUD_ID_RIGHT)==0 && app_bud_is_inbox(BUD_ID_RIGHT))
     {
         is_reset = 1;
-    }
-
-    if (is_reset)
-    {
-        MCO_set(0);//MCO
-        set_ldo(0);
-        COMP_DeInit();
-
-        set_boost(0);
-        set_boost_en(BUD_ID_LFET, 1);
-        set_boost_en(BUD_ID_RIGHT, 1);
-        delay_ms(400);
-        set_boost_en(BUD_ID_LFET, 0);
         set_boost_en(BUD_ID_RIGHT, 0);
-               
-        delay_ms(200);
-        app_uart_buds_reset();
+        delay_ms(400);
         DEBUG_LOG("==========================\n");
-        DEBUG_LOG(" boost reset \n");
+        DEBUG_LOG(" boost reset right\n");
         DEBUG_LOG("==========================\n");
-        // NVIC_SystemReset();
     }
+
+    // if (is_reset)
+    // {
+    //     MCO_set(0);//MCO
+    //     set_ldo(0);
+    //     COMP_DeInit();
+
+    //     set_boost(0);
+    //     set_boost_en(BUD_ID_LFET, 1);
+    //     set_boost_en(BUD_ID_RIGHT, 1);
+    //     delay_ms(400);
+    //     set_boost_en(BUD_ID_LFET, 0);
+    //     set_boost_en(BUD_ID_RIGHT, 0);
+               
+    //     delay_ms(200);
+    //     app_uart_buds_reset();
+    //     DEBUG_LOG("==========================\n");
+    //     DEBUG_LOG(" boost reset \n");
+    //     DEBUG_LOG("==========================\n");
+    //     // NVIC_SystemReset();
+    // }
 }
 
 
@@ -370,6 +380,21 @@ void app_case_wakeup_delay()
     // 发送ping数次，发送update
     set_ldo(1);
     MCO_set(1); // MCO
+    // COM_GPIO_Configuration(); //比较器
+    set_boost(1);
+    set_boost_en(BUD_ID_LFET, 1);
+    set_boost_en(BUD_ID_RIGHT, 1);
+    delay_ms(80);
+    app_uart_ping();
+    DEBUG_LOG("[wakeup delay]\n");
+}
+
+//休眠唤醒延时处理
+void app_case_deep_wakeup_delay()
+{
+    // 发送ping数次，发送update
+    set_ldo(1);
+    MCO_set(1); // MCO
     delay_ms(20);
     // COM_GPIO_Configuration(); //比较器
     set_boost(1);
@@ -378,7 +403,7 @@ void app_case_wakeup_delay()
     set_boost_en(BUD_ID_RIGHT, 1);
     delay_ms(400);
     app_uart_ping();
-    DEBUG_LOG("[wakeup delay]\n");
+    DEBUG_LOG("[deep wakeup delay]\n");
 }
 
 //--------------------------------------------
@@ -397,6 +422,11 @@ void app_case_handle(app_event_t _event)
     }
 
     if(is_get_first_bat_done == 0)
+    {
+        return;
+    }
+
+    if(POWER_MODE_LOW_POWER == get_power_mode())
     {
         return;
     }
