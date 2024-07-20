@@ -12,12 +12,27 @@ typedef struct
     charger_t charger;           // 充电器
     power_mode_t power_mode;     // 正常-休眠-定时唤醒
     bat_level_t level;             // 电池
-    uint8_t percent;             // 电池百分比
+    uint8_t soc;             // 电池百分比
     uint16_t vol;             // 
     power_supply_t power_supply; // 尾插状态
     case_state_t state;
 }case_t;
 case_t case_obj;
+
+
+const char* _debug_get_bat_level(uint8_t _value)
+{
+    const char *_s[] = {
+    "BAT_NONE",
+    "BAT_EMPTY",
+    "BAT_LOW",
+    "BAT_NORMAL",
+    "BAT_FULL",
+    };
+    return _s[_value];
+    // DEBUG_LOG("\n[%s]\n", _s[_value]);
+}
+
 
 //------------------------------------
 charger_t get_charger_state(void)
@@ -48,10 +63,10 @@ uint8_t is_boost_level_ok(void)
     return case_obj.boost_level == BOOST_LEVEL_OK;
 }
 
-void set_case_bat_level(uint8_t _percent)
+void set_case_bat_soc(uint8_t soc)
 {
-    case_obj.percent = _percent;
-    case_obj.level = convert_case_bat_level(_percent);
+    case_obj.soc = soc;
+    case_obj.level = convert_case_bat_level(soc);
 }
 
 void set_case_vol(uint16_t vol)
@@ -72,9 +87,10 @@ bat_level_t get_case_bat_level(void)
     return case_obj.level;
 }
 
-uint8_t get_case_bat_percent(void)
+
+uint8_t get_case_bat_soc(void)
 {
-    return case_obj.percent;
+    return case_obj.soc;
 }
 
 //------------------------------------

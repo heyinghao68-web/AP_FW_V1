@@ -53,10 +53,10 @@ uint8_t get_bud_bat_percent(uint8_t bud_id)
     return bud[bud_id].bat_percent ;
 }
 
-void set_bud_bat_percent(uint8_t bud_id, uint8_t percent)
+void set_bud_bat_percent(uint8_t bud_id, uint8_t soc)
 {
-    bud[bud_id].bat_percent = percent;
-    bud[bud_id].bat_level = convert_bud_bat_level(percent);
+    bud[bud_id].bat_percent = soc;
+    bud[bud_id].bat_level = convert_bud_bat_level(soc);
 }
 
 //电量判断
@@ -299,8 +299,8 @@ void app_buds_in_box_handle(void)
     set_boost(0);
     set_boost_en(BUD_ID_LFET, 1);
     set_boost_en(BUD_ID_RIGHT, 1);
-    delay_ms(80);
-    // delay_ms(400);//
+    // delay_ms(80);
+    delay_ms(400);//
 
     app_bud_is_in_box_handle(BUD_ID_LFET);
     app_bud_is_in_box_handle(BUD_ID_RIGHT);

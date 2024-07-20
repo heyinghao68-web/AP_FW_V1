@@ -36,6 +36,9 @@ void case_charger_clear_param(void);
 #define CASE_CHARGER_TIME_CV99      240
 #define CASE_CHARGER_TIME_CV100     600
 
+
+void bat_soc_update(void);
+
 #ifdef __cplusplus
 }
 #endif

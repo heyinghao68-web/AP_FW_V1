@@ -17,6 +17,8 @@
 typedef struct
 {
     uint8_t is_connect;
+    uint8_t is_connect_count;
+    uint8_t is_connect_old;
 
     uint8_t is_fault;
     uint8_t err_count;//出错计数
@@ -138,6 +140,34 @@ uint8_t bud_uart_tx_retry(uint8_t bud_id, bud_cmd_t cmd, uint8_t try)
             app_bud_set_in_box(bud_id, 1);
             break;
         }
+    }
+
+    if(bud_uart[bud_id].is_connect != bud_uart[bud_id].is_connect_old)
+    {
+        if(bud_uart[bud_id].is_connect_count++ > 3)
+        {
+            bud_uart[bud_id].is_connect_old = bud_uart[bud_id].is_connect;
+            if (bud_id == BUD_ID_LFET )
+            {
+                if (bud_uart[bud_id].is_connect == 0)//只考虑断开时候
+                {
+                    event.bud_connect = bud_uart[bud_id].is_connect ? BUD_EVENT_CONNECT_LEFT : BUD_EVENT_DISCONNECT_LEFT;
+                    DEBUG_LOG("[left %s]\n", event.bud_connect == BUD_EVENT_CONNECT_LEFT ? "connect" : "disconnect");
+                }
+            }
+            if (bud_id == BUD_ID_RIGHT)
+            {
+                if (bud_uart[bud_id].is_connect == 0)//只考虑断开时候
+                {
+                    event.bud_connect = bud_uart[bud_id].is_connect ? BUD_EVENT_CONNECT_RIGHT : BUD_EVENT_DISCONNECT_RIGHT;
+                    DEBUG_LOG("[right %s]\n", event.bud_connect == BUD_EVENT_CONNECT_RIGHT ? "connect" : "disconnect");
+                }
+            }
+        }
+    }
+    else
+    {
+        bud_uart[bud_id].is_connect_count = 0;
     }
     return ret;
 #else

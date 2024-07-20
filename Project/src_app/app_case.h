@@ -54,9 +54,9 @@ void set_case_power_supply(uint8_t _is_chg_in);
 uint8_t is_case_open(void);
 void set_boost_level(boost_level_t level);
 uint8_t is_boost_level_ok(void);
-void set_case_bat_level(uint8_t _percent);
+void set_case_bat_soc(uint8_t _percent);
 bat_level_t get_case_bat_level(void);
-uint8_t get_case_bat_percent(void);
+uint8_t get_case_bat_soc(void);
 
 
 
@@ -69,6 +69,7 @@ uint8_t is_case_power_supply(void);
 void app_case_bud_err_check_update(void);
 void set_case_vol(uint16_t vol);
 uint16_t get_case_vol(void);
+const char* _debug_get_bat_level(uint8_t _value);
 
 #endif /* __H__ */
 

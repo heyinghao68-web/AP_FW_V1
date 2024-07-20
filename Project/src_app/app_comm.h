@@ -63,6 +63,15 @@ typedef enum
 
 typedef enum
 {
+    BUD_EVENT_CONNECT_NONE = 0,
+    BUD_EVENT_CONNECT_LEFT,
+    BUD_EVENT_DISCONNECT_LEFT,
+    BUD_EVENT_CONNECT_RIGHT,
+    BUD_EVENT_DISCONNECT_RIGHT,
+} bud_connect_event_t;
+
+typedef enum
+{
     LID_EVENT_NONE = 0,
     LID_EVENT_OPEN,
     LID_EVENT_CLOSE,
@@ -121,6 +130,7 @@ typedef struct
     int_event_t intr; // 中断
     // 左/右 --进出
     bud_event_t bud; // 耳机（在不在盒）
+    bud_connect_event_t bud_connect; // 耳机（在不在盒）
 
     // 定时
     uint8_t rtc_timer_event; // rtc的定时，可能会比较久，30s
@@ -153,7 +163,7 @@ typedef enum
 //上面是共用的，需要放在最前
 #include "app_includes.h"//TODO 这种包含有点粗暴
 
-bat_level_t convert_case_bat_level(uint8_t percent);
+bat_level_t convert_case_bat_level(uint8_t soc);
 
 
 

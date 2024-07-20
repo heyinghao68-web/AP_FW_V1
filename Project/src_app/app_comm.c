@@ -335,23 +335,15 @@ void update_power_supply(void)
 #define CASE_BAT_POWER_FULL         95  // >95
 
 
-// void update_bat_voltage()
-// {
-//     uint8_t percent = 0;
 
-//    percent = get_bat_percent();
-//     bat_level_t level = set_case_bat_level(percent);
-// }
-
-
-bat_level_t convert_case_bat_level(uint8_t percent)
+bat_level_t convert_case_bat_level(uint8_t soc)
 {
     bat_level_t level;
-    if(percent > CASE_BAT_POWER_NORMAL)
+    if(soc > CASE_BAT_POWER_NORMAL)
         level = BAT_FULL;
-    else if(percent > CASE_BAT_POWER_LOW)
+    else if(soc > CASE_BAT_POWER_LOW)
         level = BAT_NORMAL;
-    else if(percent > CASE_BAT_POWER_EMPTY)
+    else if(soc > CASE_BAT_POWER_EMPTY)
         level = BAT_LOW;
     else
         level = BAT_EMPTY;

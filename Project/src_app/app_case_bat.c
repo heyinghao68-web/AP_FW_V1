@@ -137,6 +137,50 @@ uint8_t get_case_soc(void)
 }
 
 
+uint8_t soc_des;
+uint8_t soc_old;
+uint8_t _is_first_chg = 1;
+uint8_t _is_first_count = 0;
+uint8_t soc_update_count = 0;
+
+void set_bat_soc(uint8_t _soc)
+{
+    //首次读取，直接更新
+    soc_des = _soc;
+    if(_is_first_chg)
+    {
+        if(_is_first_count ++ <= 10)
+        {
+            _is_first_count = 0;
+            _is_first_chg = 0;
+            set_case_bat_soc(_soc);
+            soc_old = soc_des;
+        }
+    }
+}
+
+void bat_soc_update(void)
+{
+    if (soc_old != soc_des)
+    {
+        soc_update_count++;
+        if (soc_update_count > 1)
+        {
+            soc_update_count = 0;
+            if (soc_old > soc_des)
+            {
+                soc_old--;
+            }
+            else
+            {
+                soc_old++;
+            }
+            set_case_bat_soc(soc_old);
+        }
+    }
+}
+
+
 //更新bat电压/百分比
 //每1秒调用, 每5秒更新一回计数，时间可适当调高
 void update_case_soc(void)
@@ -149,7 +193,8 @@ void update_case_soc(void)
     // if(case_cnt <2)
     //     return;
 
-    if(is_case_charging() || is_case_power_supply())//充电中/尾插接入
+    uint8_t is_charging = (is_case_charging() || is_case_power_supply());
+    if(is_charging)//充电中/尾插接入
     {
         //充电
         soc_buf = (uint16_t *)&soc_charge[0];
@@ -197,12 +242,15 @@ void update_case_soc(void)
         bat_soc = case_soc_cal(len, bat_vol, soc_buf);
     }
 
-    set_case_bat_level(bat_soc);
+    set_bat_soc(bat_soc);
+
+    // set_case_bat_soc(bat_soc);
     set_case_vol(bat_vol);
 
     case_cnt = 0;
-
-    DEBUG_LOG("[bat vol:%d%% percent:%d level:%d]\n", bat_soc, bat_vol, get_case_bat_level());
+        
+    bat_level_t level = get_case_bat_level();
+    DEBUG_LOG("[bat soc:%d%%(->%d) vol:%d level:%s {%s}]\n", bat_soc,soc_des, bat_vol, _debug_get_bat_level(level), is_charging?"charging":"discharge");
 }
 
 
@@ -251,7 +299,7 @@ void update_case_soc(void)
 //     buds_bat_management();
 
 //     case_status.bat.soc = get_case_soc();
-//     case_status.bat.level = set_case_bat_level(case_status.bat.soc);
+//     case_status.bat.level = set_case_bat_soc(case_status.bat.soc);
 //     printf("bat_vol:%d, bat_soc:%d.\n", case_status.bat.vol, case_status.bat.soc);
 
 //     if(POWER_SUPPLY == case_status.power)

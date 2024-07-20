@@ -103,8 +103,8 @@ uint16_t get_adc_voltage(void)
     return bat_voltage;
 }
 
-
-
+#if 0
+//获取soc，主流程中不使用
 uint8_t get_bat_percent(void)
 {
     // uint8_t percent = 0;
@@ -118,7 +118,7 @@ uint8_t get_bat_percent(void)
     
     // return percent;
 
-    uint8_t percent = 0;
+    uint8_t soc = 0;
     uint16_t adc_vol=0;
     uint16_t bat_vol=0;
     __IO uint16_t ADCConvertedValue;
@@ -142,12 +142,12 @@ uint8_t get_bat_percent(void)
     //bat_vol = adc_vol*3.3/0xfff*1360/360 = 3.04*adc_vol(mV);
     bat_vol = adc_vol * 3.04;
 #endif
-	percent = bat_vol/100;
+	soc = bat_vol/100;
 
 	// case_status.bat.vol = bat_vol;
 	// case_status.bat.soc = percent;
 
-	printf("get_bat_percent, AdcValue:%d, bat_vol: %d, percent: %d.\n", adc_vol, bat_vol, percent);
+	printf("get_bat_percent, AdcValue:%d, bat_vol: %d, soc: %d.\n", adc_vol, bat_vol, soc);
 
     // {
     //     static uint8_t _per = 0;
@@ -158,10 +158,11 @@ uint8_t get_bat_percent(void)
     // }
 
     // printf("[percent:%d]", percent);
-    set_case_bat_level(percent);
+    set_case_bat_soc(soc);
     
-    return percent;
+    return soc;
 }
+#endif
 
 // uint16_t get_case_charge_current(void)
 // {

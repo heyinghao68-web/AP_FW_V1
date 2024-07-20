@@ -304,7 +304,7 @@ FV:%1x.%1x.%1x-FU:%1d.%1d.%1d-HV:%1d.%1d.%1d-CV:%1d.%1d.%1d\
     case _BATMAN:
         timer_start_bat_adc_prechg();
 
-        batman.case_soc = get_case_bat_percent();
+        batman.case_soc = get_case_bat_soc();
         batman.case_vol = get_case_vol();
         batman.case_cs =  get_case_charge_status();
         batman.lsoc = get_bud_bat_percent(BUD_ID_LFET);
@@ -319,7 +319,7 @@ FV:%1x.%1x.%1x-FU:%1d.%1d.%1d-HV:%1d.%1d.%1d-CV:%1d.%1d.%1d\
         gg.vol = get_case_vol();
         gg.current = 200 - (gg.vol/100);
         gg.temp = 25;
-        gg.soc = get_case_bat_percent();
+        gg.soc = get_case_bat_soc();
         gg.h = 2;
         gg.hv = 2;
 

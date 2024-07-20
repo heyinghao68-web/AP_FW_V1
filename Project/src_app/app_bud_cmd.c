@@ -275,7 +275,7 @@ void bud_cmd_tx(uint8_t bud,bud_cmd_t cmd)
             bud_str[bud].load_len= bud_str_load_len_base + 1;
             break;
         case cmd_54_bat:
-            bud_str[bud].load[0] = get_case_bat_percent();//get_bat_percent();
+            bud_str[bud].load[0] = get_case_bat_soc();//get_bat_percent();
             bud_str[bud].load[1] = get_case_charge_status();
             bud_str[bud].load[2] = get_bud_charge_status(bud);
             bud_str[bud].load_len= bud_str_load_len_base + 3;
@@ -412,7 +412,7 @@ void budLR_cmd_tx(uint8_t bud,bud_cmd_t cmd)
             bud_str[bud].load_len= bud_str_load_len_base + 1;
             break;
         case cmd_54_bat:
-            bud_str[bud].load[0] = get_case_bat_percent();//get_bat_percent();//仓电量
+            bud_str[bud].load[0] = get_case_bat_soc();//get_bat_percent();//仓电量
             bud_str[bud].load[1] = get_case_charge_status();//仓充电状态
             bud_str[bud].load[2] = get_bud_charge_status(bud);//给耳机的充电状态
             bud_str[bud].load_len= bud_str_load_len_base + 3;

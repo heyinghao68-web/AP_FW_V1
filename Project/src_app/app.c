@@ -129,6 +129,15 @@ void app_event_handle()
     }
 
     //-----------------------
+    // 耳机连接事件
+    //-----------------------
+    if(event.bud_connect)
+    {
+        app_buds_in_box_check_start();
+        event.bud_connect = 0;
+    }
+    
+    //-----------------------
     // 耳机在盒事件
     //-----------------------
     if (event.bud)
@@ -193,6 +202,7 @@ void app_event_handle()
     //-----------------------
     if (event.timer_1s)
     {
+        bat_soc_update();//soc处理
         app_buds_charge_handle(event); // 充电处理
         charger_check_once();          // 开启一次充电器状态检测
         // app_bud_charge_handle();  // 耳机充电
