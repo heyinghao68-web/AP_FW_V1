@@ -81,6 +81,9 @@ uint16_t get_case_vol(void)
 
 bat_level_t get_case_bat_level(void)
 {
+#if DEBUG_LOW_BAT
+    case_obj.level = BAT_EMPTY;
+#endif
 #if DEBUG_NOR_BAT
     case_obj.level = BAT_FULL;
 #endif
@@ -534,7 +537,7 @@ void app_case_handle(app_event_t _event)
             }
             else if (_send_count < 50) // 发update
             {
-                // app_uart_send_one_cmd_LR(cmd_52_wakeupble);
+                app_uart_send_one_cmd_LR(cmd_52_wakeupble);
                 app_uart_update();
             }
             else if (_send_count >= 50) // 发ping和update

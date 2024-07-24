@@ -231,6 +231,7 @@ void case_sleep(uint8_t is_short)
 //---------------------------------------
 // 深度睡眠计时
 uint8_t enter_deep_sleep_timer = 0;
+uint8_t enter_deep_sleep_count = 0;
 //------------------------------------------
 //定时-唤醒 --检测耳机在盒
 //按键-唤醒 --回到关机模式（延时进入sleep）
@@ -242,11 +243,20 @@ void app_sleep_mode_handle(void)
     {
     case POWER_MODE_NORAL:
         // sleep_count = 0;
-        // if(get_case_bat_level() == BAT_EMPTY)
-        // {
-        //     DEBUG_LOG("[LOW-POWER !]\n");
-        //     set_power_mode(POWER_MODE_SLEEP);
-        // }
+
+        if (is_case_power_supply() == 0 &&
+        is_case_charging() == 0 &&
+        is_key_press() == 0 &&
+        is_lid_open() == 0  
+        )
+        {
+            if(get_case_bat_level() == BAT_EMPTY)
+            {
+                DEBUG_LOG("[LOW-POWER !]\n");
+                set_power_mode(POWER_MODE_SLEEP);
+            }
+        }
+
 
         // 关盖时间到
         if(event.lid_close_timeout)
@@ -267,7 +277,8 @@ void app_sleep_mode_handle(void)
     case POWER_MODE_LOW_POWER:
         case_sleep(1);
 
-
+        lightning_cmd();
+    
         set_boost(1);
         set_boost_en(BUD_ID_LFET,1);
         set_boost_en(BUD_ID_RIGHT,1);
@@ -308,6 +319,7 @@ void app_sleep_mode_handle(void)
             break;
         }
 
+        //进入长时间休眠
         if (enter_deep_sleep_timer++ > 100)
         {
 #if USE_WAKEUP_DELAY        
@@ -356,11 +368,35 @@ void app_sleep_mode_handle(void)
         //--------------------------
         //  休眠
         //--------------------------
+REAPEAT_SLEPP:
         case_sleep(0);
+
+        lightning_cmd();
+
+
+
+        // if(get_case_bat_level() == BAT_EMPTY)
+        // {
+        //     DEBUG_LOG("[LOW-POWER !]\n");
+            
+        // }
 
         if (event.rtc_timer_event == 1)
         {
             event.rtc_timer_event = 0;
+
+            // 重复进入休眠
+            if (enter_deep_sleep_count == 0 || enter_deep_sleep_count > 10)
+            {
+                enter_deep_sleep_count = 10;
+            }
+            else
+            {
+                DEBUG_LOG("[sleep count:%d]\n", enter_deep_sleep_count);
+                enter_deep_sleep_count--;
+                goto REAPEAT_SLEPP;
+            }
+
             set_power_mode(POWER_MODE_TIMER_WAKEUP);
             event.main_timer = 1;//生成一个事件
         }
@@ -377,6 +413,9 @@ void app_sleep_mode_handle(void)
             //     event.is_sleep_wakeup = 1;
             // }
         }
+
+
+
         timer_start_bat_adc_prechg();
 #if USE_WAKEUP_DELAY        
         app_case_deep_wakeup_delay();

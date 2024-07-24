@@ -11,7 +11,7 @@
 #define MCO_MODE_2  1//[默认：1]发送接收开启
 //----------------
 
-#define DEBUG_BUD_ADC 1               // 调试，显示耳机adc
+#define DEBUG_BUD_ADC 0               // 调试，显示耳机adc
 #define KEEP_SEND_WITHOUT_BUD_CHECK 1 // 每次发送，不用检测耳机在盒
 #define TEST_CASE_NO_SUPPLY 0         // 测试，不检测尾插
 #define DEBUG_CHG_SUCC 0              // 跳过chg检测
@@ -19,10 +19,11 @@
 #define DEBUG_BUD_SUCC 0              // 测试，跳过耳机检测
 #define DEBUG_FAULT_SUCC 1            // 测试，跳过耳机出错检测
 
-#define TEST_BAT_DETECT 1    //[默认：0] 测试，加快adc检测
-#define NO_USE_BOOST_ADC 1   //[默认：0] 测试，不使用BOOST-ADC
+#define TEST_BAT_DETECT 0    //[默认：0] 测试，加快adc检测
+#define NO_USE_BOOST_ADC 1   //[默认：1] 测试，不使用BOOST-ADC
 #define TEST_OLD_BOARD 0     //[默认：0] 测试，旧版板子，开启boost相关的IO
 #define DEBUG_NOR_BAT 0      //[默认：0] 测试，电池正常电量
+#define DEBUG_LOW_BAT 0      //[默认：0] 测试，电池low电量
 #define USE_48MHZ_SYSCLK 1   //[默认：1] 1：使用48Mhz 0:64Mhz
 #define KEEP_SEND_WHEN_ERR 0 //[默认：0] 1：就算发送失败，仍继续发送
 #define USE_LPUART 0         //[默认：0] 使用lpuasrt

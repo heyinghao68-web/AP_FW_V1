@@ -119,6 +119,8 @@ void app_event_handle()
         update_power_supply();
         DEBUG_LOG("[is_chg_in:%d  is_con_in:%d --]\n",is_chg_in(),is_con_in());
         lightning_cmd();
+        delay_ms(1);
+        lightning_cmd();
         event.chg = 0;
         event.con = 0;
         // DEBUG_LOG("[ACC chg .con ]\n");
@@ -250,7 +252,7 @@ void NVIC_Configuration(void)
     uart_debug_init();
     // printf("\nB235 HW EVT FW ver 1.7.5 Application\n");
     printf("=========================\n");
-    printf("XM-D1 V0.0.1 %s(%s)\n",__DATE__,__TIME__);
+    printf("XM-D1 V1.0.1 %s(%s)\n",__DATE__,__TIME__);
     printf("=========================\n");
 
     if(flash_read() == 0)
@@ -278,10 +280,10 @@ void NVIC_Configuration(void)
     {
         DEBUG_LOG("[ACC]\n");
     }
-    for (uint8_t i = 0; i < 10; i++)
+    for (uint8_t i = 0; i < 2; i++)
     {
         lightning_cmd();
-        delay_ms(10);
+        delay_ms(2);
     }
 
     //等待-让电流平缓0
@@ -294,7 +296,7 @@ void NVIC_Configuration(void)
     //中断
     IntInit();
 
-    delay_ms(100);
+    // delay_ms(100);
 
     // COM_GPIO_Configuration(); //比较器
     RCC_MCO_output_init();//设置MCO -不耗电

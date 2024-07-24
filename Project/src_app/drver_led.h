@@ -8,9 +8,11 @@ extern "C" {
 #include "n32l40x.h"
 
 
-#define LED_DISPLAY_BRIGHTNESS_MAX      1000
-#define PWM_BLINK_DIF                   50
+// #define LED_DISPLAY_BRIGHTNESS_MAX      1000
+// #define PWM_BLINK_DIF                   50
 
+#define LED_DISPLAY_BRIGHTNESS_MAX      300
+#define PWM_BLINK_DIF                   16
 
 #define PWM_BLINK_DIF                   120
 #define PWM_BLINK_DONW_COUNT01          10

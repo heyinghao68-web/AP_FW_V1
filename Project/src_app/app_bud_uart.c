@@ -481,11 +481,11 @@ uint8_t app_uart_send_one_cmd(uint8_t bud_id, uint8_t cmd)
 
         delay_ms(2); //
     }
-    else
-    {
-        set_boost_en(bud_id, 0); 
-        ret = 2;//不在盒   
-    }
+    // else
+    // {
+    //     set_boost_en(bud_id, 0); 
+    //     ret = 2;//不在盒   
+    // }
     // _debug_cmd(p_bud_uart->_cmds_id);
     return ret;
 }

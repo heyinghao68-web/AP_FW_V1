@@ -188,10 +188,14 @@ uint16_t get_case_boost_voltage(void)
 #ifdef USED_VOLT_VREFBUFF  
     //bat_voltage = ((ADCConvertedValue*2048)/0xfff);//ref=VREFBUF_OUT 2.048
     ///voltage = value/0xfff*2.048*130/30 = 2.17*value (ImV);
-    bat_voltage = ADCConvertedValue*2.17;
+    //bat_vol = adc_vol*2.048/0xfff*1360/360 = 1.89*adv_vol;
+    bat_voltage = ADCConvertedValue*1.89;
+
 #else
     ///value/0xfff*3.3*130/30 = 
-    bat_voltage = ADCConvertedValue * 3.49;
+    //bat_voltage = ADCConvertedValue * 3.49;
+//bat_vol = adc_vol*3.3/0xfff*1360/360 = 3.04*adc_vol(mV);
+    bat_voltage = ADCConvertedValue * 3.04;
 #endif
     printf("[get_case_boost_voltage, AdcValue:%d, boost_voltage:%d]\n", ADCConvertedValue, bat_voltage);
 
