@@ -132,11 +132,15 @@ void app_case_bud_err_check(void)
         if(bud_uart_is_connect(BUD_ID_RIGHT)==0 && bud_uart_is_connect(BUD_ID_LFET)==0 )
         {
             set_boost(0);
+            app_uart_buds_reset();
+            DEBUG_LOG("==========================\n");
+            DEBUG_LOG(" boost reset \n");
+            DEBUG_LOG("==========================\n");
         }
         MCO_set(0);//MCO
         set_ldo(0);
         COMP_DeInit();
-        delay_ms(800);
+        delay_ms(500);
 
 
     //     set_boost(0);
@@ -147,10 +151,7 @@ void app_case_bud_err_check(void)
     //     set_boost_en(BUD_ID_RIGHT, 0);
                
     //     delay_ms(200);
-        app_uart_buds_reset();
-        DEBUG_LOG("==========================\n");
-        DEBUG_LOG(" boost reset \n");
-        DEBUG_LOG("==========================\n");
+
     //     // NVIC_SystemReset();
     }
 }

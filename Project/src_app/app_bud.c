@@ -1,7 +1,7 @@
 #include "app_bud.h"
 
 #define BUD_BAT_POWER_EMPTY         5   //
-#define BUD_BAT_POWER_LOW           15  // <10
+#define BUD_BAT_POWER_LOW           10  // <10
 #define BUD_BAT_POWER_NORMAL        90  // <90
 #define BUD_BAT_POWER_FULL          95  // >95
 
@@ -277,7 +277,7 @@ void app_buds_in_box_handle(void)
         if(buds_in_box_check_count ++>= 40)
         {
             buds_in_box_check_count = 1;
-            buds_in_box_check_once = 1;
+            app_buds_in_box_check_start();
         }
     }
     else

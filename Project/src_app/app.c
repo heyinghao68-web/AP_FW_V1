@@ -252,7 +252,8 @@ void NVIC_Configuration(void)
     uart_debug_init();
     // printf("\nB235 HW EVT FW ver 1.7.5 Application\n");
     printf("=========================\n");
-    printf("XM-D1 V1.0.1 %s(%s)\n",__DATE__,__TIME__);
+    // printf("XM-D1 V1.0.1 %s(%s)\n",__DATE__,__TIME__);
+    VERSION_SHOW();
     printf("=========================\n");
 
     if(flash_read() == 0)
@@ -310,8 +311,9 @@ void NVIC_Configuration(void)
     timer_start_bat_adc_prechg();
     app_buds_in_box_check_start();
 
-    led_key_press_set();
+    // led_key_press_set();
     // delay_ms(500);
+    set_led_indication(ENABLE, IND_BUDS_SOC, LED_DISPLAY_TIME_3S);
 
 
     while (1)

@@ -331,7 +331,7 @@ void update_power_supply(void)
 //---------------------------
 //电池电量
 #define CASE_BAT_POWER_EMPTY        1   //
-#define CASE_BAT_POWER_LOW          30  // <30
+#define CASE_BAT_POWER_LOW          10  // <30
 #define CASE_BAT_POWER_NORMAL       90  // <90
 #define CASE_BAT_POWER_FULL         95  // >95
 
