@@ -29,6 +29,8 @@ void app_event_handle()
     //-----------------------
     factory_mode_handle();
 
+
+
     //-----------------------
     // 低功耗处理
     //-----------------------
@@ -55,11 +57,12 @@ void app_event_handle()
         event.intr.lid = 0;
     }
 
-    // if (event.intr.chg) // 尾插
-    // {
-    //     chg_int_handle();
-    //     event.intr.chg = 0;
-    // }
+    if (event.intr.chg) // 尾插
+    {
+        // led_state_handle(event);
+        chg_int_handle();
+        event.intr.chg = 0;
+    }
 
     if (event.intr.con) // 尾插(插入-拉低)
     {
@@ -73,9 +76,9 @@ void app_event_handle()
     if (event.key)
     {
         // app_set_nor_mode();
+        led_state_handle(event);
         if(is_case_open())
         {
-            led_state_handle(event);
             if (event.key == KEY_EVENT_PAIRE)
             {
                 // app_uart_reset();//test
@@ -99,7 +102,7 @@ void app_event_handle()
         led_state_handle(event);
 
         app_case_handle(event);
-        app_buds_in_box_check_start();//延时00ms
+        // app_buds_in_box_check_start();//延时00ms
 
         if (event.lid == LID_EVENT_OPEN)
             timer_start_bat_adc_prechg();//开始电池adc检测-充电计时
@@ -112,30 +115,34 @@ void app_event_handle()
     //-----------------------
     if (event.con || event.chg)
     {
+        led_state_handle(event);
         update_power_supply();
+        DEBUG_LOG("[is_chg_in:%d  is_con_in:%d --]\n",is_chg_in(),is_con_in());
+        lightning_cmd();
         event.chg = 0;
         event.con = 0;
+        // DEBUG_LOG("[ACC chg .con ]\n");
     }
-    if (event.power_supply)
-    {
-        // app_set_nor_mode();
+    // if (event.power_supply)
+    // {
+    //     // app_set_nor_mode();
 
-        if (is_case_power_supply())
-        {
-            lightning_en_cmd(ACC1_ID0_PORT, ACC1_ID0_PIN);
-            lightning_en_cmd(ACC2_ID1_PORT, ACC2_ID1_PIN);
-        }
-        event.power_supply = 0;
-    }
+    //     // if (is_case_power_supply())
+    //     {
+    //         lightning_cmd();
+    //         DEBUG_LOG("[ACC --11]\n");
+    //     }
+    //     event.power_supply = 0;
+    // }
 
     //-----------------------
     // 耳机连接事件
     //-----------------------
-    if(event.bud_connect)
-    {
-        app_buds_in_box_check_start();
-        event.bud_connect = 0;
-    }
+    // if(event.bud_connect)
+    // {
+    //     app_buds_in_box_check_start();
+    //     event.bud_connect = 0;
+    // }
     
     //-----------------------
     // 耳机在盒事件
@@ -156,7 +163,10 @@ void app_event_handle()
     //-----------------------
     if (event.charge)
     {
+        // DEBUG_LOG("[event.charge:%d]\n",event.charge);
+        // set_bat_full();
         _debug_charger_gp0();
+        // led_state_handle(event);
         event.charge = 0;
     }
 
@@ -187,7 +197,7 @@ void app_event_handle()
         adc_deinit();
 
         app_case_handle(event);
-        //led_state_handle(event);
+        led_state_handle(event);
 
         // _debug_charger_gp0();
 
@@ -216,6 +226,8 @@ void app_event_handle()
         event.timer_1s = 0;
         // app_buds_in_box_check_start();
     }
+   event.intr.gp0 = 0;
+
 }
 
 
@@ -236,9 +248,20 @@ void NVIC_Configuration(void)
  void app_main(void)
 {
     uart_debug_init();
-    printf("\nB235 HW EVT FW ver 1.7.5 Application\n");
+    // printf("\nB235 HW EVT FW ver 1.7.5 Application\n");
+    printf("=========================\n");
+    printf("XM-D1 V0.0.1 %s(%s)\n",__DATE__,__TIME__);
+    printf("=========================\n");
 
-    flash_read();
+    if(flash_read() == 0)
+    {
+        uint8_t _soc = get_soc();
+        if(_soc < 100 && _soc > 1)
+        {
+            get_soc_power_on(_soc);
+        }
+        DEBUG_LOG("[flash read soc:%d]\n",_soc);
+    }
     // flash_test();
     
     // //检测按键和lid
@@ -250,8 +273,7 @@ void NVIC_Configuration(void)
     //检测尾插，发送lightning
     // charger_gp0_check_power_on();//延时700ms
     update_power_supply(); //这个可以放在
-    DEBUG_LOG("[is_chg_in:%d]",is_chg_in());
-    DEBUG_LOG("[is_con_in:%d]",is_con_in());
+    DEBUG_LOG("[is_chg_in:%d  is_con_in:%d]\n",is_chg_in(),is_con_in());
     if(is_case_power_supply())
     {
         DEBUG_LOG("[ACC]\n");
@@ -262,7 +284,7 @@ void NVIC_Configuration(void)
         delay_ms(10);
     }
 
-    //等待-让电流平缓
+    //等待-让电流平缓0
     // delay_ms(100);
 
     bud_cmd_init();
@@ -285,6 +307,10 @@ void NVIC_Configuration(void)
     timer9_init_led_pwm();
     timer_start_bat_adc_prechg();
     app_buds_in_box_check_start();
+
+    led_key_press_set();
+    // delay_ms(500);
+
 
     while (1)
     {

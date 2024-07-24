@@ -60,6 +60,7 @@ typedef enum{
 typedef enum{
     ACT_CLOSE,
     ACT_OPEN,
+    ACT_CLOSE_OPEN,
     ACT_PWM_UP,
     ACT_PWM_DOWN,
 }led_action_t;

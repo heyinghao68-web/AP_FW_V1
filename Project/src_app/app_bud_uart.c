@@ -142,33 +142,33 @@ uint8_t bud_uart_tx_retry(uint8_t bud_id, bud_cmd_t cmd, uint8_t try)
         }
     }
 
-    if(bud_uart[bud_id].is_connect != bud_uart[bud_id].is_connect_old)
-    {
-        if(bud_uart[bud_id].is_connect_count++ > 3)
-        {
-            bud_uart[bud_id].is_connect_old = bud_uart[bud_id].is_connect;
-            if (bud_id == BUD_ID_LFET )
-            {
-                if (bud_uart[bud_id].is_connect == 0)//只考虑断开时候
-                {
-                    event.bud_connect = bud_uart[bud_id].is_connect ? BUD_EVENT_CONNECT_LEFT : BUD_EVENT_DISCONNECT_LEFT;
-                    DEBUG_LOG("[left %s]\n", event.bud_connect == BUD_EVENT_CONNECT_LEFT ? "connect" : "disconnect");
-                }
-            }
-            if (bud_id == BUD_ID_RIGHT)
-            {
-                if (bud_uart[bud_id].is_connect == 0)//只考虑断开时候
-                {
-                    event.bud_connect = bud_uart[bud_id].is_connect ? BUD_EVENT_CONNECT_RIGHT : BUD_EVENT_DISCONNECT_RIGHT;
-                    DEBUG_LOG("[right %s]\n", event.bud_connect == BUD_EVENT_CONNECT_RIGHT ? "connect" : "disconnect");
-                }
-            }
-        }
-    }
-    else
-    {
-        bud_uart[bud_id].is_connect_count = 0;
-    }
+    // if(bud_uart[bud_id].is_connect != bud_uart[bud_id].is_connect_old)
+    // {
+    //     if(bud_uart[bud_id].is_connect_count++ > 3)
+    //     {
+    //         bud_uart[bud_id].is_connect_old = bud_uart[bud_id].is_connect;
+    //         if (bud_id == BUD_ID_LFET )
+    //         {
+    //             if (bud_uart[bud_id].is_connect == 0)//只考虑断开时候
+    //             {
+    //                 event.bud_connect = bud_uart[bud_id].is_connect ? BUD_EVENT_CONNECT_LEFT : BUD_EVENT_DISCONNECT_LEFT;
+    //                 DEBUG_LOG("[left %s]\n", event.bud_connect == BUD_EVENT_CONNECT_LEFT ? "connect" : "disconnect");
+    //             }
+    //         }
+    //         if (bud_id == BUD_ID_RIGHT)
+    //         {
+    //             if (bud_uart[bud_id].is_connect == 0)//只考虑断开时候
+    //             {
+    //                 event.bud_connect = bud_uart[bud_id].is_connect ? BUD_EVENT_CONNECT_RIGHT : BUD_EVENT_DISCONNECT_RIGHT;
+    //                 DEBUG_LOG("[right %s]\n", event.bud_connect == BUD_EVENT_CONNECT_RIGHT ? "connect" : "disconnect");
+    //             }
+    //         }
+    //     }
+    // }
+    // else
+    // {
+    //     bud_uart[bud_id].is_connect_count = 0;
+    // }
     return ret;
 #else
     uint8_t ret = 1;//0--OK
@@ -496,10 +496,10 @@ void app_uart_send_one_cmd_1(uint8_t bud_id, uint8_t cmd)
 }
 
 //2.发送一个指令到左右耳 (cmd->buds)
-#define app_uart_send_one_cmd_LR(cmd)        \
-    {                                        \
-        const uint8_t _cmd[1] = {cmd};       \
-        _app_uart_send_cmds_LR(10, _cmd, 1); \
+void app_uart_send_one_cmd_LR(cmd)        
+    {                                        
+        const uint8_t _cmd[1] = {cmd};       
+        _app_uart_send_cmds_LR(10, _cmd, 1); 
     }
 
 //发送指令集到一个耳机 (cmds->bud) 外部使用 app_uart_send_cmds

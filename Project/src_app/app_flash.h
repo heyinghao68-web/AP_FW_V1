@@ -12,6 +12,7 @@
 typedef struct {
     uint32_t ver;
     uint32_t adc_cali;
+    uint32_t soc;
     uint32_t check;
 } flash_data_t;
 
@@ -19,6 +20,10 @@ typedef struct {
 extern flash_data_t flash_data;
 
 void flash_save(void);
-void flash_read(void);
+uint8_t flash_read(void);
+
+
+void save_soc(uint8_t soc);
+uint8_t get_soc(void);
 #endif
 

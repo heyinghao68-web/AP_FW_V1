@@ -38,6 +38,7 @@ void case_charger_clear_param(void);
 
 
 void bat_soc_update(void);
+void get_soc_power_on(uint8_t _soc);
 
 #ifdef __cplusplus
 }

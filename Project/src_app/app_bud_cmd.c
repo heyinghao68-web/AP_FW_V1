@@ -166,15 +166,18 @@ uint8_t get_bud_charge_status(uint8_t bud)
 // #if USE_NEW_BORAD
 //     return 1;
 // #else
+
+
+
     uint8_t bud_charge_status; //Bud charging state [0: not charging, 1: charging]
-    if(BUD_ID_LFET == bud)
-    {
-        bud_charge_status = gpio_read(BOOST_EN_LEFT_PORT,BOOST_EN_LEFT_PIN);
-    }
-    else
-    {
-        bud_charge_status =gpio_read(BOOST_EN_RIGHT_PORT,BOOST_EN_RIGHT_PIN);
-    }
+    // if(BUD_ID_LFET == bud)
+    // {
+        bud_charge_status = app_bud_is_inbox(bud) || bud_uart_is_connect(bud) ;//在盒/通讯都会充电
+    // }
+    // else
+    // {
+    //     bud_charge_status = is_boost_en_right_on();
+    // }
     return bud_charge_status;
 // #endif
 }
@@ -418,7 +421,7 @@ void budLR_cmd_tx(uint8_t bud,bud_cmd_t cmd)
             bud_str[bud].load_len= bud_str_load_len_base + 3;
 
 #if DEBUG_54_CMD
-            DEBUG_LOG("[54- %s bat:%d, case:%d, bud:%d]\n", 
+            DEBUG_LOG("[send bat- %s bat:%d, case:%d, bud:%d]\n", 
             bud == BUD_ID_LFET ? "LFET" : "RIGHT",
             bud_str[bud].load[0], bud_str[bud].load[1], bud_str[bud].load[2]);
 #endif

@@ -17,9 +17,12 @@ void rtc_init_500ms(void)
 void rtc_init_30s(void)
 {
     DEBUG_LOG("\n[rtc_init_30s]\n");
-    RTC_init_1(25000);//重新计时 --中断后关闭
+#if TEST_SLEEP_SHORT
+    RTC_init_1(25000); // 重新计时 --中断后关闭
+#else
+    RTC_init_1(65500); // 重新计时 --中断后关闭
+#endif
 }
-
 
 void _debug_power_mode(uint8_t _value)
 {
@@ -56,6 +59,7 @@ void gpio_sleep(void)
 
     GPIO_InitStructure.Pin = Pin;
     GPIO_InitStructure.Pin &= ~CON_DET_MCU_PIN;    // 排除 CON_DET_MCU_PIN
+    GPIO_InitStructure.Pin &= ~GP0_PIN;    // 排除 GP0_PIN
     GPIO_InitPeripheral(GPIOB, &GPIO_InitStructure);
 
     GPIO_InitStructure.Pin = Pin;
@@ -151,7 +155,7 @@ void case_sleep(uint8_t is_short)
     Lid_detect_ExtiInit(LID_DETECT_PORT, LID_DETECT_PIN);
     ChargePlugExtiInit(CHG_PG_L_PORT, CHG_PG_L_PIN);//test
     ConDetMcuExtiInit(CON_DET_MCU_PORT, CON_DET_MCU_PIN);
-
+    Gp0ExtiInit(GP0_PORT, GP0_PIN);
 //----------------------------
 #if DEBUG_IN_SLEEP
     DBG_ConfigPeriph(DBG_STOP, ENABLE);
@@ -262,6 +266,8 @@ void app_sleep_mode_handle(void)
 
     case POWER_MODE_LOW_POWER:
         case_sleep(1);
+
+
         set_boost(1);
         set_boost_en(BUD_ID_LFET,1);
         set_boost_en(BUD_ID_RIGHT,1);
@@ -270,18 +276,35 @@ void app_sleep_mode_handle(void)
         set_boost_en(BUD_ID_LFET,0);
         set_boost_en(BUD_ID_RIGHT,0);
 
+
         if (is_case_power_supply() == 1 || // 有线插入
         is_case_charging() == 1 ||     // 无线充电
+        is_case_charge_full() == 1 ||     // 无线充电在座上
         is_key_press() == 1 ||         // 按键按下
-        is_lid_open() == 1           // 盖子开启
+        is_lid_open() == 1  ||         // 盖子开启
+        get_gp0_inir() == 1 //无线充
         )
         {
-            DEBUG_LOG ("[key:%d,lid:%d,con:%d,chg:%d --]\n",is_key_press(), is_lid_open(), is_con_in(), is_chg_in());
+            DEBUG_LOG("[key:%d,lid:%d,con:%d,chg:%d,gp0:%d --]\n", is_key_press(), is_lid_open(), is_con_in(), is_chg_in(), get_gp0_inir());
             set_power_mode(POWER_MODE_NORAL);
-#if USE_WAKEUP_DELAY        
-        app_case_wakeup_delay();
+#if USE_WAKEUP_DELAY
+            app_case_wakeup_delay();
 #endif
 
+            break;
+        }
+        
+        //耳机需要充电，不用休眠
+        if(bud_uart_is_connect(BUD_ID_LFET) && is_bud_bat_full(BUD_ID_LFET)==0)
+        {
+            DEBUG_LOG ("[left charge]\n");
+            set_power_mode(POWER_MODE_NORAL);
+            break;
+        }
+        if(bud_uart_is_connect(BUD_ID_RIGHT) && is_bud_bat_full(BUD_ID_RIGHT)==0)
+        {
+            DEBUG_LOG ("[right charge]\n");
+            set_power_mode(POWER_MODE_NORAL);
             break;
         }
 
@@ -296,14 +319,20 @@ void app_sleep_mode_handle(void)
         break;
 
     case POWER_MODE_SLEEP:
+
         if (is_case_power_supply() == 1 || // 有线插入
-            is_case_charging() == 1 ||     // 无线充电
-            is_key_press() == 1 ||         // 按键按下
-            is_lid_open() == 1           // 盖子开启
+        is_case_charging() == 1 ||     // 无线充电
+        is_case_charge_full() == 1 ||     // 无线充电在座上
+        is_key_press() == 1 ||         // 按键按下
+        is_lid_open() == 1          // 盖子开启
         )
         {
-            DEBUG_LOG ("[key:%d,lid:%d,con:%d,chg:%d --]\n",is_key_press(), is_lid_open(), is_con_in(), is_chg_in());
+            DEBUG_LOG("[key:%d,lid:%d,con:%d,chg:%d,gp0:%d --]\n", is_key_press(), is_lid_open(), is_con_in(), is_chg_in());
             set_power_mode(POWER_MODE_NORAL);
+#if USE_WAKEUP_DELAY
+            app_case_wakeup_delay();
+#endif
+
             break;
         }
 
@@ -337,9 +366,9 @@ void app_sleep_mode_handle(void)
         }
         else
         {
-            if(is_key_press() || is_lid_open() || is_case_power_supply() || is_case_charging())
+            if(is_key_press() || is_lid_open() || is_case_power_supply() || is_case_charging() || get_gp0_inir())
             {
-                DEBUG_LOG ("[key:%d,lid:%d,con:%d,chg:%d -]\n",is_key_press(), is_lid_open(), is_con_in(), is_chg_in());
+                DEBUG_LOG ("[key:%d,lid:%d,con:%d,chg:%d gp0:%d-]\n",is_key_press(), is_lid_open(), is_con_in(), is_chg_in(), get_gp0_inir());
                 DEBUG_LOG("\n[wakeup]\n");
                 set_power_mode(POWER_MODE_NORAL);                
             }

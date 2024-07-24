@@ -93,6 +93,11 @@ void led_display_soc(uint16_t secs)
     led_reset_rgb_ch_val();
     led_status.cnt_trg = secs;
     led_light_up();
+
+    // led_timer_on();
+    // led_status.act = ACT_CLOSE_OPEN;
+    // led_status.disp = LED_BLINK;
+    // led_status.cnt_trg = secs;
 }
 
 void led_display_charge_err_blink(void)
@@ -140,6 +145,18 @@ void led_key_press_set(void)
     led_status.disp = LED_BLINK;
     led_timer_on();
 }
+
+// void led_key_press_set_2(void)
+// {
+//     // led_reset_rgb_ch_val();
+//     led_status.ch = RGB_CH_B;
+//     led_status.t_bre = 0;
+//     led_status.cnt = 0;
+//     led_status.act = ACT_CLOSE_OPEN;
+//     led_status.disp = LED_BLINK;
+//     led_timer_on();
+// }
+
 
 void led_short_press_set(void)
 {
@@ -513,6 +530,15 @@ void TIM5_IRQHandler(void)
                         pwm_tmp -= PWM_BLINK_DIF;
                     else
                         pwm_tmp = 0;
+                }
+                break;
+            case ACT_CLOSE_OPEN:
+                if (pwm_tmp > PWM_BLINK_DIF)
+                    pwm_tmp -= PWM_BLINK_DIF;
+                else
+                {
+                    pwm_tmp = 0;
+                    led_light_up();
                 }
                 break;
             case ACT_OPEN:

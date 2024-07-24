@@ -117,7 +117,7 @@ void factory_mode_handle(void)
 
                     adc_init(); // 800ua
 
-                    buffer_uart_debug_tx[DEBUG_POS_DATA0] = get_case_soc();
+                    buffer_uart_debug_tx[DEBUG_POS_DATA0] = get_case_bat_soc();
                     Reference_Voltage_Switch(ADC_REFENCE_Volt_VREF); // 降低功耗
                     adc_deinit();
 

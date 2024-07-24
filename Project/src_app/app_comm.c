@@ -228,7 +228,7 @@ void chg_int_handle(void)
         if(is_chg_in() == 0)
         {
             DEBUG_LOG("\n\n--------------------\n[intr- chg out]\n--------------------\n");
-            event.chg = CHG_EVENT_IN;
+            event.chg = CHG_EVENT_OUT;
         }
         break;
     default:
@@ -275,12 +275,13 @@ void lightning_cmd(void)
     lightning_en_cmd(ACC1_ID0_PORT, ACC1_ID0_PIN);
     lightning_en_cmd(ACC2_ID1_PORT, ACC2_ID1_PIN);
     acc1_acc2_dis();
+    DEBUG_LOG("[ACC --]\n");
 }
 
 void lightning_handle_update(void)
 {
     static uint8_t count = 0;
-    if (count++ > 10)
+    if (count++ > 1)
     {
         count = 0;
         // update_power_supply();
@@ -329,7 +330,7 @@ void update_power_supply(void)
 
 //---------------------------
 //电池电量
-#define CASE_BAT_POWER_EMPTY        5   //
+#define CASE_BAT_POWER_EMPTY        1   //
 #define CASE_BAT_POWER_LOW          30  // <30
 #define CASE_BAT_POWER_NORMAL       90  // <90
 #define CASE_BAT_POWER_FULL         95  // >95

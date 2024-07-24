@@ -46,6 +46,7 @@ typedef struct
     chg_int_event_t chg;    // 充电口
     key_int_event_t key;    // 按键
     lid_int_event_t lid;    // 盖子
+    uint8_t gp0;    // gp0--hi
     // det_int_event_t det[2]; // det的中断
 } int_event_t;
 
@@ -130,7 +131,7 @@ typedef struct
     int_event_t intr; // 中断
     // 左/右 --进出
     bud_event_t bud; // 耳机（在不在盒）
-    bud_connect_event_t bud_connect; // 耳机（在不在盒）
+    // bud_connect_event_t bud_connect; // 耳机（在不在盒）
 
     // 定时
     uint8_t rtc_timer_event; // rtc的定时，可能会比较久，30s

@@ -295,7 +295,7 @@ void app_buds_in_box_handle(void)
 //         return;
 
 
-    io_store_before_send();
+    // io_store_before_send();
     set_boost(0);
     set_boost_en(BUD_ID_LFET, 1);
     set_boost_en(BUD_ID_RIGHT, 1);
@@ -304,7 +304,7 @@ void app_buds_in_box_handle(void)
 
     app_bud_is_in_box_handle(BUD_ID_LFET);
     app_bud_is_in_box_handle(BUD_ID_RIGHT);
-    io_restore_after_send(); 
+    // io_restore_after_send(); 
     // set_boost(1);
     // set_boost_en(BUD_ID_LFET, 1);
     // set_boost_en(BUD_ID_RIGHT, 1);

@@ -126,10 +126,15 @@ void app_case_bud_err_check(void)
 
     if (is_reset)
     {
+        if(bud_uart_is_connect(BUD_ID_RIGHT)==0 && bud_uart_is_connect(BUD_ID_LFET)==0 )
+        {
+            set_boost(0);
+        }
         MCO_set(0);//MCO
         set_ldo(0);
         COMP_DeInit();
         delay_ms(800);
+
 
     //     set_boost(0);
     //     set_boost_en(BUD_ID_LFET, 1);
@@ -140,9 +145,9 @@ void app_case_bud_err_check(void)
                
     //     delay_ms(200);
         app_uart_buds_reset();
-    //     DEBUG_LOG("==========================\n");
-    //     DEBUG_LOG(" boost reset \n");
-    //     DEBUG_LOG("==========================\n");
+        DEBUG_LOG("==========================\n");
+        DEBUG_LOG(" boost reset \n");
+        DEBUG_LOG("==========================\n");
     //     // NVIC_SystemReset();
     }
 }
@@ -161,9 +166,19 @@ void app_case_bud_err_check_update(void)
 
 
 //------------------------------------
+uint8_t is_case_discharge(void)
+{
+    return case_obj.charger == CHARGE_IDLE;
+}
+
 uint8_t is_case_charging(void)
 {
     return case_obj.charger == CHARGE_CHARGING;
+}
+
+uint8_t is_case_charge_full(void)
+{
+    return case_obj.charger == CHARGE_FULL;
 }
 
 uint8_t is_case_charging_err(void)
@@ -209,6 +224,8 @@ void charger_gp0_check_power_on(void)
 //在中断中检测高电平，
 void charger_gp0_intr(void)//不需要一直检测
 {
+    static uint8_t charge_old = -1;
+    static uint8_t charge = -1;
     static uint8_t hi_count = 0;
     static uint8_t low_count = 0;
     uint8_t state = 0;
@@ -231,7 +248,7 @@ void charger_gp0_intr(void)//不需要一直检测
         if (hi_count > 22 )
         {
             case_obj.charger = CHARGE_FULL;
-            event.charge = CHARGE_EVENT_FULL;
+            charge = CHARGE_EVENT_FULL;
             hi_count = 30;
         }
     }
@@ -240,12 +257,12 @@ void charger_gp0_intr(void)//不需要一直检测
         if (hi_count <= 21 && hi_count >= 19) // 1s = 50ms * 20
         {
             case_obj.charger = CHARGE_CHARGING;
-            event.charge = CHARGE_EVENT_CHARGING;
+            charge = CHARGE_EVENT_CHARGING;
         }
         else if (hi_count <= 11 && hi_count >= 9) // 500ms = 50ms * 10
         {
             case_obj.charger = CHARGE_ERR;
-            event.charge = CHARGE_EVENT_ERR;
+            charge = CHARGE_EVENT_ERR;
         }
         hi_count = 0;
 
@@ -254,9 +271,14 @@ void charger_gp0_intr(void)//不需要一直检测
         if (low_count > 22)
         {
             case_obj.charger = CHARGE_IDLE;
-            event.charge = CHARGE_EVENT_IDLE;
+            charge = CHARGE_EVENT_IDLE;
             low_count = 20;
         }
+    }
+    if(charge_old != charge)
+    {
+        charge_old = charge;
+        event.charge = charge;
     }
 }
 
@@ -362,14 +384,14 @@ void test_io_out()
 //更新尾插状态
 void set_case_power_supply(uint8_t _is_in)
 {
-    static uint8_t power_supply_old = -1;
-    if(power_supply_old != case_obj.power_supply)
-    {
-        DEBUG_LOG("[power supply:%s]\n", _is_in ? "in" : "out");
-        power_supply_old = case_obj.power_supply;
+    // static uint8_t power_supply_old = -1;
+    // if(power_supply_old != case_obj.power_supply)
+    // {
+    //     DEBUG_LOG("[power supply:%s]\n", _is_in ? "in" : "out");
+    //     power_supply_old = case_obj.power_supply;
         
-        event.power_supply = _is_in?POWER_SUPPLY_EVENT_IN:POWER_SUPPLY_EVENT_OUT;
-    }
+    //     event.power_supply = _is_in?POWER_SUPPLY_EVENT_IN:POWER_SUPPLY_EVENT_OUT;
+    // }
 
     if(_is_in)
     {
@@ -512,6 +534,7 @@ void app_case_handle(app_event_t _event)
             }
             else if (_send_count < 50) // 发update
             {
+                // app_uart_send_one_cmd_LR(cmd_52_wakeupble);
                 app_uart_update();
             }
             else if (_send_count >= 50) // 发ping和update

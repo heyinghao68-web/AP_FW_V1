@@ -56,6 +56,11 @@ extern "C" {
 #define CON_DET_MCU_IRQn           EXTI3_IRQn
 
 
+#define GP0_EXTI_LINE      EXTI_LINE9
+#define GP0_PORT_SOURCE    GPIOB_PORT_SOURCE
+#define GP0_PIN_SOURCE     GPIO_PIN_SOURCE9
+#define GP0_IRQn           EXTI9_5_IRQn
+
 
 
 

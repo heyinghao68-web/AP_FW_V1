@@ -17,6 +17,7 @@ void flash_data_init()
 {
     flash_data.ver = 1;
     flash_data.adc_cali = 0;
+    flash_data.soc = 0;
 }
 
 uint32_t get_check(uint32_t *_data, uint8_t len)
@@ -35,6 +36,7 @@ void _debug_flash()
 {
     DEBUG_LOG("[ver:%x]\n", flash_data.ver);
     DEBUG_LOG("[adc_cali:%x]\n", flash_data.adc_cali);
+    DEBUG_LOG("[soc:%x]\n", flash_data.soc);
 }
 
 void flash_erase()
@@ -95,7 +97,7 @@ void flash_save(void)
 
 
 #define FLASH_READ(num) (*(__IO uint32_t *)(FLASH_WRITE_START_ADDR + num))
-void flash_read(void)
+uint8_t flash_read(void)
 {
     flash_data_t flash_data_read;
     uint32_t _data[10];
@@ -112,14 +114,17 @@ void flash_read(void)
     {
         flash_data.ver = _data[0];
         flash_data.adc_cali = _data[1];
+        flash_data.soc = _data[2];
         _debug_flash();
         DEBUG_LOG("[flash read ok]\n");
+        return 0;
     }
     else
     {
         DEBUG_LOG("[flash chk err]\n");
         flash_data_init();
         flash_save();
+        return 1;
     }
 }
 
@@ -137,6 +142,22 @@ void flash_read(void)
 //     flash_save();
 // }
 
+
+void save_soc(uint8_t soc)
+{
+    static uint8_t soc_old = 0;
+    if(soc != soc_old)
+    {
+        soc_old = soc;
+        flash_data.soc = soc;
+        flash_save();
+    }
+}
+
+uint8_t get_soc(void)
+{
+    return flash_data.soc;
+}
 
 
 

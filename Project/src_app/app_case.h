@@ -70,6 +70,8 @@ void app_case_bud_err_check_update(void);
 void set_case_vol(uint16_t vol);
 uint16_t get_case_vol(void);
 const char* _debug_get_bat_level(uint8_t _value);
+uint8_t is_case_charge_full(void);
+uint8_t is_case_discharge(void);
 
 #endif /* __H__ */
 

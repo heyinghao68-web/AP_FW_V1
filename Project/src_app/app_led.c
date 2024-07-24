@@ -207,6 +207,10 @@ void _led_mode_update()
 //led 状态机
 void led_state_handle(app_event_t _event)
 {
+    if(_event.chg || _event.con)
+    {
+        led_display_on_bat_secs(get_case_bat_level(), LED_DISPLAY_TIME_3S);
+    }
     if(_event.bud)
     {
         if(event.bud == BUD_EVENT_IN_BOX_LEFT)
@@ -233,16 +237,19 @@ void led_state_handle(app_event_t _event)
             {
                 if(_event.key == KEY_EVENT_SHORT_PRESS)
                 {
-                    led_short_press_set();
+                if(app_bud_is_inbox(BUD_ID_LFET) || app_bud_is_inbox(BUD_ID_RIGHT))
+                    set_led_indication(ENABLE, IND_BUDS_SOC, LED_DISPLAY_TIME_3S);
+                else
+                    set_led_indication(ENABLE, IND_CASE_SOC, LED_DISPLAY_TIME_3S);
                 }
                 else if(_event.key == KEY_EVENT_PAIRE_PREPARE)
                 {
-                    led_key_press_set();
+                    set_led_indication(ENABLE, IND_KEY_PRESS, LED_DISPLAY_TIME_60S);
                 }
                 else if(_event.key == KEY_EVENT_PAIRE)
                 {
+                    set_led_indication(ENABLE, IND_BT_PAIRING, LED_DISPLAY_TIME_60S);
                     _pair_timer_1s = 60;
-                    led_bt_pairing_set();
                     led.state = LED_STATE_PAIR;
                 }
             }
@@ -256,7 +263,8 @@ void led_state_handle(app_event_t _event)
                  {
                      set_led_indication(ENABLE, IND_CASE_SOC, LED_DISPLAY_TIME_3S);
                  }
-                //_led_set_mode(LED_MODE_NOR_ON, 3);
+                led.state = LED_STATE_NORMAL;
+                //_led_set_modse(LED_MODE_NOR_ON, 3);
             }
         }
         else
@@ -264,7 +272,8 @@ void led_state_handle(app_event_t _event)
             //配对时候，可以接收reset
             if (_event.key == KEY_EVENT_RESET)
             {
-                led_factory_restore_set();
+                //led_factory_restore_set();
+                set_led_indication(ENABLE, IND_STORE_FACTORY, LED_DISPLAY_TIME_3S);
                 led.state = LED_STATE_RESET;
             }
             else if (_event.lid == LID_EVENT_OPEN)
@@ -291,23 +300,36 @@ void led_state_handle(app_event_t _event)
         }
         else if(_event.key == KEY_EVENT_SHORT_PRESS)
         {
-            _led_set_mode(LED_MODE_NOR_ON, 3);
+            if(app_bud_is_inbox(BUD_ID_LFET) || app_bud_is_inbox(BUD_ID_RIGHT))
+                set_led_indication(ENABLE, IND_BUDS_SOC, LED_DISPLAY_TIME_3S);
+            else
+                set_led_indication(ENABLE, IND_CASE_SOC, LED_DISPLAY_TIME_3S);
+            // _led_set_mode(LED_MODE_NOR_ON, 3);
         }
-        else
-            led_set(COLOR_OFF);          
+//        else
+//            led_set(COLOR_OFF);          
     }
 
-    //充电时候，一直显示电量 
-    if(is_case_charging())
+    static uint8_t event_charge = 0;
+    if(is_case_charging() )
     {
-        led_display_on_bat_secs(get_case_bat_level(), LED_DISPLAY_TIME_3S);
-        //_led_set_mode(LED_MODE_NOR_ON, 3);
+        if( event_charge == 0)
+        {
+            event_charge = 1;
+            led_display_on_bat_secs(get_case_bat_level(), LED_DISPLAY_TIME_3S);
+            DEBUG_LOG("[event charge:%d]\n",_event.charge);
+            //_led_set_mode(LED_MODE_NOR_ON, 3);
+        }
     }
-    else if(is_case_charging_err())//充电出错
+    else
     {
-        led_display_charge_err_blink();
-        //_led_set_mode(LED_MODE_CHARGE_ERR_BLINK, 3);
+        event_charge = 0;
     }
+    //    else if(is_case_charging_err())//充电出错
+    //    {
+    //        led_display_charge_err_blink();
+    //        //_led_set_mode(LED_MODE_CHARGE_ERR_BLINK, 3);
+    //    }
 
     //配对状态维持60秒，其他动作不能影响它
     // if (led.state == LED_STATE_RESET)

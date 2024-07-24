@@ -15,6 +15,7 @@ typedef enum{
     CHG_PG_L_EXIT,
     LID_DETECT_EXIT,
     CON_DET_MCU_EXIT,
+    GP0_EXIT,
 }interrupt_setting_type_t;
 
 typedef struct 
@@ -44,7 +45,9 @@ const interrupt_setting_t interrupt_setting_map[] = {
 
 // {CON_DET_MCU_PORT, CON_DET_MCU_PIN,      GPIO_No_Pull,   CON_DET_MCU_PORT_SOURCE,CON_DET_MCU_PIN_SOURCE, CON_DET_MCU_EXTI_LINE,  EXTI_Trigger_Rising_Falling, CON_DET_MCU_IRQn},
     {CON_DET_MCU_PORT, CON_DET_MCU_PIN,     GPIO_Pull_Up,   CON_DET_MCU_PORT_SOURCE,CON_DET_MCU_PIN_SOURCE, CON_DET_MCU_EXTI_LINE,  EXTI_Trigger_Rising_Falling, CON_DET_MCU_IRQn},
+    {GP0_PORT,          GP0_PIN,            GPIO_Pull_Down,   GP0_PORT_SOURCE,        GP0_PIN_SOURCE,         GP0_EXTI_LINE,          EXTI_Trigger_Rising, GP0_IRQn},
 };
+
 
 
 // #define KEY_INPUT_EXTI_LINE     interrupt_setting_map[BUTTON_EXIT].EXTI_Line
@@ -59,6 +62,7 @@ void _debug_intr_init(uint8_t _intr)
     "CHG_PG_L_EXIT",
     "LID_DETECT_EXIT",
     "CON_DET_MCU_EXIT",
+    "GP0_EXTI_LINE",
     };
 
     DEBUG_LOG("[intr-init:%s]\n",_s[_intr]);
@@ -145,6 +149,12 @@ void Lid_detect_ExtiInit(GPIO_Module* GPIOx, uint16_t Pin)
 void ConDetMcuExtiInit(GPIO_Module* GPIOx, uint16_t Pin)
 {
     InputExtiInit(CON_DET_MCU_EXIT);
+}
+
+
+void Gp0ExtiInit(GPIO_Module* GPIOx, uint16_t Pin)
+{
+    InputExtiInit(GP0_EXIT);
 }
 
 // void KeyInputExtiInit(GPIO_Module* GPIOx, uint16_t Pin)
@@ -605,6 +615,11 @@ void EXTI15_10_IRQHandler(void)
 // }
 
 
+uint8_t get_gp0_inir()
+{
+   uint8_t ret = event.intr.gp0;
+   return ret;
+}
 
 /**
  * @brief  External lines 5 to 9 interrupt.
@@ -623,6 +638,11 @@ void EXTI9_5_IRQHandler(void)
         {
             event.intr.chg = CHG_INT_EVENT_OUT;
         }
+    }
+    if (RESET != EXTI_GetITStatus(GP0_EXTI_LINE))
+    {
+        EXTI_ClrITPendBit(GP0_EXTI_LINE);
+        event.intr.gp0 = 1;
     }
      
 
