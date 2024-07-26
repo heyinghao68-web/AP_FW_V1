@@ -121,6 +121,8 @@ void app_event_handle()
         lightning_cmd();
         delay_ms(1);
         lightning_cmd();
+
+        timer_delay_check_bat_adc();//切换时候，延时检测，等待电压平稳
         event.chg = 0;
         event.con = 0;
         // DEBUG_LOG("[ACC chg .con ]\n");
@@ -264,6 +266,18 @@ void NVIC_Configuration(void)
             get_soc_power_on(_soc);
         }
         DEBUG_LOG("[flash read soc:%d]\n",_soc);
+        if(_soc == 0)
+        {
+            adc_init(); // 800ua
+            ad_battery_div_en();
+            set_ad_battery_div_en(1);
+            delay_ms(400);
+            update_case_soc();
+            Reference_Voltage_Switch(ADC_REFENCE_Volt_VREF); // 降低功耗
+            adc_deinit();
+            set_ad_battery_div_en(0);
+            DEBUG_LOG("[get bat soc:%d]\n",get_case_bat_soc());
+        }
     }
     // flash_test();
     
@@ -313,7 +327,8 @@ void NVIC_Configuration(void)
 
     // led_key_press_set();
     // delay_ms(500);
-    set_led_indication(ENABLE, IND_BUDS_SOC, LED_DISPLAY_TIME_3S);
+    set_led_indication(ENABLE, IND_CASE_SOC, LED_DISPLAY_TIME_3S);
+    delay_ms(5000);
 
 
     while (1)

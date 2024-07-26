@@ -235,18 +235,18 @@ void led_state_handle(app_event_t _event)
         {
             if(led.state != LED_STATE_RESET)//非reset状态
             {
-                if(_event.key == KEY_EVENT_SHORT_PRESS)
+                if (_event.key == KEY_EVENT_SHORT_PRESS)
                 {
-                if(app_bud_is_inbox(BUD_ID_LFET) || app_bud_is_inbox(BUD_ID_RIGHT))
-                    set_led_indication(ENABLE, IND_BUDS_SOC, LED_DISPLAY_TIME_3S);
-                else
-                    set_led_indication(ENABLE, IND_CASE_SOC, LED_DISPLAY_TIME_3S);
+                    if (app_bud_is_inbox(BUD_ID_LFET) || app_bud_is_inbox(BUD_ID_RIGHT))
+                        set_led_indication(ENABLE, IND_BUDS_SOC, LED_DISPLAY_TIME_3S);
+                    else
+                        set_led_indication(ENABLE, IND_CASE_SOC, LED_DISPLAY_TIME_3S);
                 }
-                else if(_event.key == KEY_EVENT_PAIRE_PREPARE)
+                else if (_event.key == KEY_EVENT_PAIRE_PREPARE)
                 {
                     set_led_indication(ENABLE, IND_KEY_PRESS, LED_DISPLAY_TIME_60S);
                 }
-                else if(_event.key == KEY_EVENT_PAIRE)
+                else if (_event.key == KEY_EVENT_PAIRE)
                 {
                     set_led_indication(ENABLE, IND_BT_PAIRING, LED_DISPLAY_TIME_60S);
                     _pair_timer_1s = 60;

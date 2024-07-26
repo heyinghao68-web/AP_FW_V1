@@ -481,8 +481,8 @@ void app_buds_charge_handle(app_event_t _event)
     if(bud[BUD_ID_LFET].en_charge == 1 || bud[BUD_ID_RIGHT].en_charge == 1)
     {
         set_boost(1);
-        set_boost_en(BUD_ID_LFET, 1 );
-        set_boost_en(BUD_ID_RIGHT, 1 );
+        set_boost_en(BUD_ID_LFET, 1);
+        set_boost_en(BUD_ID_RIGHT, 1);
     }
     else
     {

@@ -321,6 +321,20 @@ void set_rgb_red_ch4_val(uint16_t val)
 }
 
 
+void _debug_led(uint8_t _value)
+{
+    const char *_s[] = {
+    "IND_NULL",
+    "IND_CASE_SOC",
+    "IND_BUDS_SOC",
+    "IND_KEY_PRESS",
+    "IND_BT_PAIRING",
+    "IND_STORE_FACTORY",
+    };
+
+    DEBUG_LOG("[led: %s]\n", _s[_value]);
+}
+
 void set_led_indication(FunctionalState cmd, led_indicate_t ind, uint16_t secs)
 {
     bat_level_t level;
@@ -330,67 +344,76 @@ void set_led_indication(FunctionalState cmd, led_indicate_t ind, uint16_t secs)
         led_status.cnt = 0;
         led_status.disp = LED_INDICATE;
         led_status.ind = ind;
+        _debug_led(ind);
         switch(ind)
         {
-            case IND_CASE_SOC:
-                if(BAT_FULL == get_case_bat_level())   //g
-                {
-                    led_status.ch = RGB_CH_G;
-                }
-                else if(BAT_NORMAL == get_case_bat_level()) //
-                {
-                    led_status.ch = RGB_CH_G;
-                }
-                else                                        //r
-                {
-                    led_status.ch = RGB_CH_R;
-                }
-                led_display_soc(secs);
-                break;
-            case IND_BUDS_SOC:
-                if((app_bud_is_inbox(BUD_ID_LFET)) && (app_bud_is_inbox(BUD_ID_RIGHT)))
-                {
-                    level = (get_bud_bat_level(BUD_ID_LFET) >= get_bud_bat_level(BUD_ID_RIGHT)) ? get_bud_bat_level(BUD_ID_RIGHT) : get_bud_bat_level(BUD_ID_LFET);
-                }
-                else if((app_bud_is_inbox(BUD_ID_LFET)))
-                {
-                    level = get_bud_bat_level(BUD_ID_LFET);
-                }
-                else if((app_bud_is_inbox(BUD_ID_RIGHT)))
-                {
-                    level = get_bud_bat_level(BUD_ID_RIGHT);
-                }
-                else
-                {
-                    return;
-                }
-                
-                if(BAT_FULL == level)   //g
-                {
-                    led_status.ch = RGB_CH_G;
-                }
-                else if(BAT_NORMAL == level) //
-                {
-                    led_status.ch = RGB_CH_G;
-                }
-                else                                        //r
-                {
-                    led_status.ch = RGB_CH_R;
-                }
-                led_display_soc(secs);
-                break;
-            case IND_KEY_PRESS:
-                led_key_press_set();
-                break;
-            case IND_BT_PAIRING:
-                led_bt_pairing_set();
-                break;
-            case IND_STORE_FACTORY:
-                led_factory_restore_set();
-                break;
-            default:
-                led_status.disp = LED_CLOSE;
-                break;
+        case IND_CASE_SOC:
+            if (get_case_bat_level() == BAT_EMPTY)
+            {
+                led_status.ch = RGB_CH_R;
+            }
+            else 
+            {
+                led_status.ch = RGB_CH_G;
+            }
+            // if(BAT_FULL == get_case_bat_level())   //g
+            // {
+            //     led_status.ch = RGB_CH_G;
+            // }
+            // else if(BAT_NORMAL == get_case_bat_level()) //
+            // {
+            //     led_status.ch = RGB_CH_G;
+            // }
+            // else                                        //r
+            // {
+            //     led_status.ch = RGB_CH_R;
+            // }
+            led_display_soc(secs);
+            break;
+        case IND_BUDS_SOC:
+            if ((app_bud_is_inbox(BUD_ID_LFET)) && (app_bud_is_inbox(BUD_ID_RIGHT)))
+            {
+                level = (get_bud_bat_level(BUD_ID_LFET) >= get_bud_bat_level(BUD_ID_RIGHT)) ? get_bud_bat_level(BUD_ID_RIGHT) : get_bud_bat_level(BUD_ID_LFET);
+            }
+            else if ((app_bud_is_inbox(BUD_ID_LFET)))
+            {
+                level = get_bud_bat_level(BUD_ID_LFET);
+            }
+            else if ((app_bud_is_inbox(BUD_ID_RIGHT)))
+            {
+                level = get_bud_bat_level(BUD_ID_RIGHT);
+            }
+            else
+            {
+                return;
+            }
+
+            if (BAT_FULL == level) // g
+            {
+                led_status.ch = RGB_CH_G;
+            }
+            else if (BAT_NORMAL == level) //
+            {
+                led_status.ch = RGB_CH_G;
+            }
+            else // r
+            {
+                led_status.ch = RGB_CH_R;
+            }
+            led_display_soc(secs);
+            break;
+        case IND_KEY_PRESS:
+            led_key_press_set();
+            break;
+        case IND_BT_PAIRING:
+            led_bt_pairing_set();
+            break;
+        case IND_STORE_FACTORY:
+            led_factory_restore_set();
+            break;
+        default:
+            led_status.disp = LED_CLOSE;
+            break;
         }
     }
     else

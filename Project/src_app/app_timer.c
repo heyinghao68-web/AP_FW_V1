@@ -75,9 +75,15 @@ void timer_start_bat_adc_prechg(void)
     // set_ad_battery_div_en(1);
     if(set_ad_battery_div_en_timer.is_run == 0)
     {
-        cus_timer_start(&set_ad_battery_div_en_timer, 5);
+        cus_timer_start(&set_ad_battery_div_en_timer, 3);
         set_ad_battery_div_en(1);
     }
+}
+
+void timer_delay_check_bat_adc()
+{
+    cus_timer_start(&set_ad_battery_div_en_timer, 20);//250*10
+    set_ad_battery_div_en(1);
 }
 
 uint8_t timer_check_bat_adc_prechg(void)

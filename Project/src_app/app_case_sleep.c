@@ -275,7 +275,7 @@ void app_sleep_mode_handle(void)
         break;
 
     case POWER_MODE_LOW_POWER:
-        case_sleep(1);
+        case_sleep(1);//短时间休眠
 
         lightning_cmd();
     
@@ -369,7 +369,7 @@ void app_sleep_mode_handle(void)
         //  休眠
         //--------------------------
 REAPEAT_SLEPP:
-        case_sleep(0);
+        case_sleep(0);//长时间休眠
 
         lightning_cmd();
 

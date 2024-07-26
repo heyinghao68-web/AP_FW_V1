@@ -197,7 +197,7 @@ void bat_soc_update(void)
     if (soc_cur != soc_des)
     {
         soc_update_count++;
-        if (soc_update_count > 1)
+        if (soc_update_count > 2)
         {
             soc_update_count = 0;
             if (is_case_discharge() || is_case_charge_full())
