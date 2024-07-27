@@ -306,7 +306,7 @@ void _app_uart_send_cmds_LR(uint8_t bud_type, const uint8_t *p_cmd, uint8_t len)
     const char *_s[] = {
     "OK",
     "ERR",
-    "ERR(lid event)",
+    "ERR(no bud)",
     "ERR(no power)",
     "ERR(fault)",
     "ERR(boost-level-err)",
@@ -479,7 +479,7 @@ uint8_t app_uart_send_one_cmd(uint8_t bud_id, uint8_t cmd)
         // set_bud_en_left_right(0);
         // io_restore_after_send();   
 
-        // delay_ms(2); //
+        delay_ms(2); //
     }
     // else
     // {

@@ -3,7 +3,7 @@
 #define __APP_CONFIG_H__
 
 #define VERSION_SHOW()\
-    printf("XM-D1 V1.0.5 %s(%s)\n",__DATE__,__TIME__);
+    printf("XM-D1 V1.0.8 %s(%s)\n",__DATE__,__TIME__);
 
 
 #define TEST_SLEEP_SHORT 0//
@@ -15,7 +15,7 @@
 #define MCO_MODE_2  1//[默认：1]发送接收开启
 //----------------
 
-#define DEBUG_BUD_ADC 0               // 调试，显示耳机adc
+#define DEBUG_BUD_ADC 1               // 调试，显示耳机adc
 #define KEEP_SEND_WITHOUT_BUD_CHECK 1 // 每次发送，不用检测耳机在盒
 #define TEST_CASE_NO_SUPPLY 0         // 测试，不检测尾插
 #define DEBUG_CHG_SUCC 0              // 跳过chg检测

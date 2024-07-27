@@ -204,10 +204,21 @@ void _led_mode_update()
     }
 }
 
+uint8_t is_led_power_on = 1;
+
+void led_power_on_done()
+{
+    is_led_power_on = 0;
+}
+
 //led 状态机
 void led_state_handle(app_event_t _event)
 {
-    if(_event.chg || _event.con)
+    //重启不用亮灯
+    if (is_led_power_on)
+        return;
+
+    if(_event.chg == CHG_EVENT_IN || _event.con == CON_EVENT_IN)
     {
         led_display_on_bat_secs(get_case_bat_level(), LED_DISPLAY_TIME_3S);
     }
@@ -215,16 +226,19 @@ void led_state_handle(app_event_t _event)
     {
         if(event.bud == BUD_EVENT_IN_BOX_LEFT)
         {
-            led_display_on_bat_secs(get_bud_bat_level(BUD_ID_LFET), LED_DISPLAY_TIME_3S);
+            set_led_indication(ENABLE, IND_BUDS_SOC, LED_DISPLAY_TIME_3S);
+            // led_display_on_bat_secs(get_bud_bat_level(BUD_ID_LFET), LED_DISPLAY_TIME_3S);
         }
-        else if(event.bud == BUD_EVENT_IN_BOX_RIGHT)
+        else if (event.bud == BUD_EVENT_IN_BOX_RIGHT)
         {
-            led_display_on_bat_secs(get_bud_bat_level(BUD_ID_RIGHT), LED_DISPLAY_TIME_3S);
+            set_led_indication(ENABLE, IND_BUDS_SOC, LED_DISPLAY_TIME_3S);
+            // led_display_on_bat_secs(get_bud_bat_level(BUD_ID_RIGHT), LED_DISPLAY_TIME_3S);
         }
-        else
-        {
-            led_display_on_bat_secs(get_case_bat_level(), LED_DISPLAY_TIME_3S);
-        }
+        // else
+        // {
+        //     set_led_indication(ENABLE, IND_CASE_SOC, LED_DISPLAY_TIME_3S);
+        //     // led_display_on_bat_secs(get_case_bat_level(), LED_DISPLAY_TIME_3S);
+        // }
         //_led_set_mode(LED_MODE_BUD_BAT_ON, 3);
         return;
     }
@@ -238,7 +252,20 @@ void led_state_handle(app_event_t _event)
                 if (_event.key == KEY_EVENT_SHORT_PRESS)
                 {
                     if (app_bud_is_inbox(BUD_ID_LFET) || app_bud_is_inbox(BUD_ID_RIGHT))
-                        set_led_indication(ENABLE, IND_BUDS_SOC, LED_DISPLAY_TIME_3S);
+                    {
+                        if(is_case_charging())
+                        {
+                            
+                        }
+                        else if(is_case_charge_full())
+                        {
+
+                        }
+                        else
+                        {
+                            set_led_indication(ENABLE, IND_BUDS_SOC, LED_DISPLAY_TIME_3S);
+                        }
+                    }
                     else
                         set_led_indication(ENABLE, IND_CASE_SOC, LED_DISPLAY_TIME_3S);
                 }
@@ -316,7 +343,8 @@ void led_state_handle(app_event_t _event)
         if( event_charge == 0)
         {
             event_charge = 1;
-            led_display_on_bat_secs(get_case_bat_level(), LED_DISPLAY_TIME_3S);
+            set_led_indication(ENABLE, IND_CASE_SOC, LED_DISPLAY_TIME_3S);
+            // led_display_on_bat_secs(get_case_bat_level(), LED_DISPLAY_TIME_3S);
             DEBUG_LOG("[event charge:%d]\n",_event.charge);
             //_led_set_mode(LED_MODE_NOR_ON, 3);
         }

@@ -45,7 +45,7 @@ const interrupt_setting_t interrupt_setting_map[] = {
 
 // {CON_DET_MCU_PORT, CON_DET_MCU_PIN,      GPIO_No_Pull,   CON_DET_MCU_PORT_SOURCE,CON_DET_MCU_PIN_SOURCE, CON_DET_MCU_EXTI_LINE,  EXTI_Trigger_Rising_Falling, CON_DET_MCU_IRQn},
     {CON_DET_MCU_PORT, CON_DET_MCU_PIN,     GPIO_Pull_Up,   CON_DET_MCU_PORT_SOURCE,CON_DET_MCU_PIN_SOURCE, CON_DET_MCU_EXTI_LINE,  EXTI_Trigger_Rising_Falling, CON_DET_MCU_IRQn},
-    {GP0_PORT,          GP0_PIN,            GPIO_Pull_Down,   GP0_PORT_SOURCE,        GP0_PIN_SOURCE,         GP0_EXTI_LINE,          EXTI_Trigger_Rising, GP0_IRQn},
+    {GP0_PORT,          GP0_PIN,            GPIO_No_Pull,   GP0_PORT_SOURCE,        GP0_PIN_SOURCE,         GP0_EXTI_LINE,          EXTI_Trigger_Rising, GP0_IRQn},
 };
 
 
@@ -1109,7 +1109,7 @@ void TIM2_IRQHandler(void)
 
 void IntInit(void)
 {
-    //IWDG_Init();
+    // IWDG_Init();
     KeyInputExtiInit(BUTTON_PORT,BUTTON_PIN);
     Lid_detect_ExtiInit(LID_DETECT_PORT, LID_DETECT_PIN);
     ChargePlugExtiInit(CHG_PG_L_PORT, CHG_PG_L_PIN);//test

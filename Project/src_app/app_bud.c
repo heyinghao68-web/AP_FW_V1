@@ -274,7 +274,7 @@ void app_buds_in_box_handle(void)
     //连接不正常,只发送一次
     if(bud_uart_is_connect(BUD_ID_LFET)==0 || bud_uart_is_connect(BUD_ID_RIGHT)==0)
     {
-        if(buds_in_box_check_count ++>= 40)
+        if(buds_in_box_check_count ++>= 30)
         {
             buds_in_box_check_count = 1;
             app_buds_in_box_check_start();
@@ -282,7 +282,7 @@ void app_buds_in_box_handle(void)
     }
     else
     {
-        buds_in_box_check_count = 39;
+        buds_in_box_check_count = 29;
     }
 
     if(buds_in_box_check_once == 0)

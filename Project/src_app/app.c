@@ -204,6 +204,7 @@ void app_event_handle()
         led_state_handle(event);
 
         // _debug_charger_gp0();
+        led_power_on_done();
 
         event.main_timer = 0;
         event.timer_500ms = 0;
@@ -327,8 +328,8 @@ void NVIC_Configuration(void)
 
     // led_key_press_set();
     // delay_ms(500);
-    set_led_indication(ENABLE, IND_CASE_SOC, LED_DISPLAY_TIME_3S);
-    delay_ms(5000);
+    // set_led_indication(ENABLE, IND_CASE_SOC, LED_DISPLAY_TIME_3S);
+    // delay_ms(5000);
 
 
     while (1)
