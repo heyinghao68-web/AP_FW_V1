@@ -13,6 +13,7 @@ typedef struct {
     uint32_t ver;
     uint32_t adc_cali;
     uint32_t soc;
+    uint32_t full;
     uint32_t check;
 } flash_data_t;
 

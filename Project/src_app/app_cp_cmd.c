@@ -49,12 +49,12 @@ cmd_list_t cmd_list[CMD_LIST_MAX] =
 bsys_t bsys_l =
 {
     .RL = 'L',
-    .ba = {1, 2, 3, 4, 5, 6},
-    .ca = {1, 2, 3, 4, 5, 6},
-    .fv = {1, 2, 3},
-    .fu = {4, 5, 6},
-    .hv = {7, 8, 9},
-    .cv = {2, 3, 4},
+    // .ba = {1, 2, 3, 4, 5, 6},
+    // .ca = {1, 2, 3, 4, 5, 6},
+    // .fv = {1, 2, 3},
+    // .fu = {4, 5, 6},
+    // .hv = {7, 8, 9},
+    // .cv = {2, 3, 4},
     .pair = 1,
     .radio = 1,
     .role = "PRI",
@@ -71,12 +71,12 @@ bsys_t bsys_l =
 bsys_t bsys_r =
 {
     .RL = 'R',
-    .ba = {1, 2, 3, 4, 5, 6},
-    .ca = {1, 2, 3, 4, 5, 6},
-    .fv = {1, 2, 3},
-    .fu = {4, 5, 6},
-    .hv = {7, 8, 9},
-    .cv = {2, 3, 4},
+    // .ba = {1, 2, 3, 4, 5, 6},
+    // .ca = {1, 2, 3, 4, 5, 6},
+    // .fv = {1, 2, 3},
+    // .fu = {4, 5, 6},
+    // .hv = {7, 8, 9},
+    // .cv = {2, 3, 4},
     .pair = 1,
     .radio = 1,
     .role = "SEC",
@@ -116,8 +116,8 @@ gg_t gg =
 };
 torch_t torch =
 {
-    .ltemp = 26,
-    .rtemp = 27
+    .ltemp = 0,
+    .rtemp = 0
 };
 cp_case_status_t cp_case_status=
 {
@@ -240,6 +240,9 @@ void str_copy(uint8_t *str1,uint16_t str1_len,uint8_t *str2,uint16_t str2_len)
     }
 }
 
+torch_t torch_none;
+bsys_t bsys_none;
+bsys_t *bsys;
 
 void cmd_handler(uint8_t *cmd, uint32_t cmd_len)
 {
@@ -264,31 +267,84 @@ void cmd_handler(uint8_t *cmd, uint32_t cmd_len)
     case _TSETELPPA:
         break;
     case _BSYS_L:
+        if (bud_uart_is_connect(BUD_ID_LFET) == 0)
+        {
+            // memset(&bsys, 0, sizeof(bsys));
+            bsys = &bsys_none;
+        }
+        else
+        {
+            bsys = &bsys_l;
+
+            if (bud_info[BUD_ID_LFET][BUD_FLAG_B1_POS] & BUD_FLAG_B1_MASTER)
+                str_copy(bsys->role, 3, "PRI", 3);
+            else
+                str_copy(bsys->role, 3, "SEC", 3);
+
+            if (bud_info[BUD_ID_LFET][BUD_FLAG_B1_POS] & BUD_FLAG_B1_PAIRING)
+                bsys->pair = 1;
+            else
+                bsys->pair = 0;
+            if (bud_info[BUD_ID_LFET][BUD_FLAG_B2_POS] & 1)
+                bsys->radio = 1;
+            else
+                bsys->radio = 0;
+
+            // bsys->role = (bud_info[BUD_ID_LFET][BUD_FLAG_B1_POS]&BUD_FLAG_B1_MASTER)?"PRI":"SEC";
+            // memcpy(&bsys, &bsys_l, sizeof(bsys_l));
+            // bytes_copy(&(bsys),&(bsys_l),sizeof(bsys_l));
+        }
         sprintf((char *)buffer_uart_debug_tx,
                 "<bsys-L-BA:%02X%02X%02X%02X%02X%02X-CA:%02X%02X%02X%02X%02X%02X-\
 FV:%1x.%1x.%1x-FU:%1d.%1d.%1d-HV:%1d.%1d.%1d-CV:%1d.%1d.%1d\
 -P%1d-R%1d-%3s-S0:0x%02X-S1:0x%02X-S2:0x%02X-L:%02d-T:%05d-%1d>\n",
-                bsys_l.ba[0], bsys_l.ba[1], bsys_l.ba[2], bsys_l.ba[3], bsys_l.ba[4], bsys_l.ba[5],
-                bsys_l.ca[0], bsys_l.ca[1], bsys_l.ca[2], bsys_l.ca[3], bsys_l.ca[4], bsys_l.ca[5],
-                bsys_l.fv[0], bsys_l.fv[1], bsys_l.fv[2],
-                bsys_l.fu[0], bsys_l.fu[1], bsys_l.fu[2],
-                bsys_l.hv[0], bsys_l.hv[1], bsys_l.hv[2],
-                bsys_l.cv[0], bsys_l.cv[1], bsys_l.cv[2],
-                bsys_l.pair, bsys_l.radio, bsys_l.role, bsys_l.s0, bsys_l.s1, bsys_l.s2, bsys_l.len, bsys_l.time, bsys_l.link
+                bsys->ba[0], bsys->ba[1], bsys->ba[2], bsys->ba[3], bsys->ba[4], bsys->ba[5],
+                bsys->ca[0], bsys->ca[1], bsys->ca[2], bsys->ca[3], bsys->ca[4], bsys->ca[5],
+                bsys->fv[0], bsys->fv[1], bsys->fv[2],
+                bsys->fu[0], bsys->fu[1], bsys->fu[2],
+                bsys->hv[0], bsys->hv[1], bsys->hv[2],
+                bsys->cv[0], bsys->cv[1], bsys->cv[2],
+                bsys->pair, bsys->radio, bsys->role, bsys->s0, bsys->s1, bsys->s2, bsys->len, bsys->time, bsys->link
                );
         break;
     case _BSYS_R:
+        // bsys_t bsys;
+        if (bud_uart_is_connect(BUD_ID_RIGHT) == 0)
+        {
+            // memset(&bsys, 0, sizeof(bsys));
+            bsys = &bsys_none;
+            // memset(&bsys_r, 0, sizeof(bsys_r));
+        }
+        else
+        {
+            bsys = &bsys_r;
+            if (bud_info[BUD_ID_RIGHT][BUD_FLAG_B1_POS] & BUD_FLAG_B1_MASTER)
+                str_copy(bsys->role, 3, "PRI", 3);
+            else
+                str_copy(bsys->role, 3, "SEC", 3);
+            if (bud_info[BUD_ID_RIGHT][BUD_FLAG_B1_POS] & BUD_FLAG_B1_PAIRING)
+                bsys->pair = 1;
+            else
+                bsys->pair = 0;
+            if (bud_info[BUD_ID_RIGHT][BUD_FLAG_B2_POS] & 1)
+                bsys->radio = 1;
+            else
+                bsys->radio = 0;
+            // bsys->role = (bud_info[BUD_ID_RIGHT][BUD_FLAG_B1_POS]&BUD_FLAG_B1_MASTER)?"PRI":"SEC";
+            // memcpy(&bsys, &bsys_r, sizeof(bsys_r));
+            // bytes_copy(&(bsys),&(bsys_l),sizeof(bsys_l));
+        }
         sprintf((char *)buffer_uart_debug_tx, 
                 "<bsys-R-BA:%02X%02X%02X%02X%02X%02X-CA:%02X%02X%02X%02X%02X%02X-\
 FV:%1x.%1x.%1x-FU:%1d.%1d.%1d-HV:%1d.%1d.%1d-CV:%1d.%1d.%1d\
 -P%1d-R%1d-%s-S0:0x%02X-S1:0x%02X-S2:0x%02X-L:%02d-T:%05d-%1d>\n",
-                bsys_r.ba[0], bsys_r.ba[1], bsys_r.ba[2], bsys_r.ba[3], bsys_r.ba[4], bsys_r.ba[5],
-                bsys_r.ca[0], bsys_r.ca[1], bsys_r.ca[2], bsys_r.ca[3], bsys_r.ca[4], bsys_r.ca[5],
-                bsys_r.fv[0], bsys_r.fv[1], bsys_r.fv[2],
-                bsys_r.fu[0], bsys_r.fu[1], bsys_r.fu[2],
-                bsys_r.hv[0], bsys_r.hv[1], bsys_r.hv[2],
-                bsys_r.cv[0], bsys_r.cv[1], bsys_r.cv[2],
-                bsys_r.pair, bsys_r.radio, bsys_r.role, bsys_r.s0, bsys_r.s1, bsys_r.s2, bsys_r.len, bsys_r.time, bsys_r.link
+                bsys->ba[0], bsys->ba[1], bsys->ba[2], bsys->ba[3], bsys->ba[4], bsys->ba[5],
+                bsys->ca[0], bsys->ca[1], bsys->ca[2], bsys->ca[3], bsys->ca[4], bsys->ca[5],
+                bsys->fv[0], bsys->fv[1], bsys->fv[2],
+                bsys->fu[0], bsys->fu[1], bsys->fu[2],
+                bsys->hv[0], bsys->hv[1], bsys->hv[2],
+                bsys->cv[0], bsys->cv[1], bsys->cv[2],
+                bsys->pair, bsys->radio, bsys->role, bsys->s0, bsys->s1, bsys->s2, bsys->len, bsys->time, bsys->link
                );
         break;
     case  _lid:
@@ -304,6 +360,34 @@ FV:%1x.%1x.%1x-FU:%1d.%1d.%1d-HV:%1d.%1d.%1d-CV:%1d.%1d.%1d\
     case _BATMAN:
         timer_start_bat_adc_prechg();
 
+        uint8_t lsoc = 0;
+        uint8_t lcs = 0;
+        uint16_t lvol = 0;
+        uint16_t lcurrent = 0;
+        uint8_t llink = 0;
+
+        uint8_t rsoc = 0;
+        uint8_t rcs = 0;
+        uint16_t rvol = 0;
+        uint16_t rcurrent = 0;
+        uint8_t rlink = 0;
+
+        if (bud_uart_is_connect(BUD_ID_LFET) )
+        {
+            lsoc = batman.lsoc;
+            lcs = batman.lcs;
+            lvol = batman.lvol;
+            lcurrent = batman.lcurrent;
+            llink = batman.llink;
+        }
+        if (bud_uart_is_connect(BUD_ID_RIGHT) )
+        {
+            rsoc = batman.rsoc;
+            rcs = batman.rcs;
+            rvol = batman.rvol;
+            rcurrent = batman.rcurrent;
+            rlink = batman.rlink;
+        }
         batman.case_soc = get_case_bat_soc();
         batman.case_vol = get_case_vol();
         batman.case_cs =  get_case_charge_status();
@@ -311,38 +395,79 @@ FV:%1x.%1x.%1x-FU:%1d.%1d.%1d-HV:%1d.%1d.%1d-CV:%1d.%1d.%1d\
         sprintf((char *)buffer_uart_debug_tx,
                 "<batman-%03d%%-V:%04d-CS:%02d-L-%03d%%-CS:%02d-V:%04d-I:%04d-%01d-R-%03d%%-CS:%02d-V:%04d-I:%04d-%01d>\n",
                 batman.case_soc, batman.case_vol, batman.case_cs,
-                batman.lsoc, batman.lcs, batman.lvol, batman.lcurrent, batman.llink,
-                batman.rsoc, batman.rcs, batman.rvol, batman.rcurrent, batman.rlink
+                lsoc, lcs, lvol, lcurrent, llink,
+                rsoc, rcs, rvol, rcurrent, rlink
                );
         break;
     case _GG:
         gg.vol = get_case_vol();
-        gg.current = 200 - (gg.vol/100);
-        gg.temp = 25;
+        gg.current = 100 - (gg.vol/100) 
+        + (is_case_open()?2:0) 
+        + (app_bud_is_inbox(BUD_ID_LFET)?3:0)
+        + (app_bud_is_inbox(BUD_ID_RIGHT)?3:0);
+        gg.temp = 252;
         gg.soc = get_case_bat_soc();
         gg.h = 2;
         gg.hv = 2;
 
         sprintf((char *)buffer_uart_debug_tx,
                 "<gg-v=%04d, i=%04d, t=%02.1f, c=%03d, h=%03d, hv=%03d>\n",
-                gg.vol, gg.current, (gg.temp / 10.0), gg.soc, gg.h, gg.hv);
+                gg.vol, gg.current, (gg.temp/10.0 ), gg.soc, gg.h, gg.hv);
         break;
     case _TORCH_B:
+        torch_t torch;
+        torch.ltemp = 0;
+        torch.rtemp = 0;
+        if(bud_uart_is_connect(BUD_ID_LFET) == 0)
+        {
+            torch.ltemp = torch.ltemp;
+
+        }
+        if(bud_uart_is_connect(BUD_ID_RIGHT) == 0)
+        {
+            torch.rtemp = torch.rtemp;
+        }
         sprintf((char *)buffer_uart_debug_tx,
                 "<torch-L-%03d-R-%03d>\n",
                 torch.ltemp, torch.rtemp);
         break;
     case _SCPSV_R:
+        if(bud_uart_is_connect(BUD_ID_RIGHT) )
+        {
+            // memset(&bsys_r, 0, sizeof(bsys_r));
+            bsys = &bsys_r; 
+        }
+        else
+        {
+            bsys = &bsys_none; 
+        }
+        // sprintf((char *)buffer_uart_debug_tx,
+        //         "<scpsv-%d.%d.%d-%d-%d-%d-R>\n",
+        //         bsys_r.scp_fw[0],bsys_r.scp_fw[1],bsys_r.scp_fw[2],
+        // bsys_r.scp_arch[0],bsys_r.scp_arch[1],bsys_r.scp_arch[2]);
         sprintf((char *)buffer_uart_debug_tx,
-                "<scpsv-%d.%d.%d-%d-%d-%d-R>\n",
-                bsys_r.scp_fw[0],bsys_r.scp_fw[1],bsys_r.scp_fw[2],
-        bsys_r.scp_arch[0],bsys_r.scp_arch[1],bsys_r.scp_arch[2]);
+                "<scpsv-%x.%x.%x-%x-%x-%x-R>\n",
+                bsys->scp_fw[0], bsys->scp_fw[1], bsys->scp_fw[2],
+                bsys->scp_arch[0], bsys->scp_arch[1], bsys->scp_arch[2]);
         break;
     case _SCPSV_L:
+        if (bud_uart_is_connect(BUD_ID_LFET) )
+        {
+            bsys = &bsys_l; 
+            // memset(&bsys_l, 0, sizeof(bsys_l));
+        }
+        else
+        {
+            bsys = &bsys_none; 
+        }
+        // sprintf((char *)buffer_uart_debug_tx,
+        //         "<scpsv-%d.%d.%d-%d-%d-%d-L>\n",
+        //         bsys_l.scp_fw[0],bsys_l.scp_fw[1],bsys_l.scp_fw[2],
+        // bsys_l.scp_arch[0],bsys_l.scp_arch[1],bsys_l.scp_arch[2]);
         sprintf((char *)buffer_uart_debug_tx,
-                "<scpsv-%d.%d.%d-%d-%d-%d-L>\n",
-                bsys_l.scp_fw[0],bsys_l.scp_fw[1],bsys_l.scp_fw[2],
-        bsys_l.scp_arch[0],bsys_l.scp_arch[1],bsys_l.scp_arch[2]);
+                "<scpsv-%x.%x.%x-%x-%x-%x-L>\n",
+                bsys->scp_fw[0], bsys->scp_fw[1], bsys->scp_fw[2],
+                bsys->scp_arch[0], bsys->scp_arch[1], bsys->scp_arch[2]);
         break;
     case _SR:
         delay_us(200);

@@ -265,8 +265,8 @@ void app_sleep_mode_handle(void)
             //同时不在盒
             //耳机在盒且充满
             if ((app_bud_is_inbox(BUD_ID_LFET)==0 && app_bud_is_inbox(BUD_ID_RIGHT) == 0)|| 
-                (app_bud_is_inbox(BUD_ID_LFET) && is_bud_bat_full(BUD_ID_LFET)) ||
-                (app_bud_is_inbox(BUD_ID_RIGHT) && is_bud_bat_full(BUD_ID_RIGHT)))
+                ((app_bud_is_inbox(BUD_ID_LFET) && is_bud_bat_full(BUD_ID_LFET)) &&
+                (app_bud_is_inbox(BUD_ID_RIGHT) && is_bud_bat_full(BUD_ID_RIGHT))))
             {
                 set_power_mode(POWER_MODE_LOW_POWER);
             }

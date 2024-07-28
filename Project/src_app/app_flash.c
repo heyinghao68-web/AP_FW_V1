@@ -18,6 +18,7 @@ void flash_data_init()
     flash_data.ver = 1;
     flash_data.adc_cali = 0;
     flash_data.soc = 0;
+    flash_data.full = 0;
 }
 
 uint32_t get_check(uint32_t *_data, uint8_t len)
@@ -37,6 +38,7 @@ void _debug_flash()
     DEBUG_LOG("[ver:%x]\n", flash_data.ver);
     DEBUG_LOG("[adc_cali:%x]\n", flash_data.adc_cali);
     DEBUG_LOG("[soc:%x]\n", flash_data.soc);
+    DEBUG_LOG("[full:%x]\n", flash_data.full);
 }
 
 void flash_erase()
@@ -115,6 +117,7 @@ uint8_t flash_read(void)
         flash_data.ver = _data[0];
         flash_data.adc_cali = _data[1];
         flash_data.soc = _data[2];
+        flash_data.full = _data[3];
         _debug_flash();
         DEBUG_LOG("[flash read ok]\n");
         return 0;
@@ -154,10 +157,21 @@ void save_soc(uint8_t soc)
     }
 }
 
+
 uint8_t get_soc(void)
 {
     return flash_data.soc;
 }
 
+void save_full(uint16_t full)
+{
+    flash_data.full = full;
+    flash_save();
+}
 
+
+uint16_t get_full(void)
+{
+    return flash_data.full;
+}
 

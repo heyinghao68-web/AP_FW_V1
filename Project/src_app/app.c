@@ -168,8 +168,8 @@ void app_event_handle()
     if (event.charge)
     {
         // DEBUG_LOG("[event.charge:%d]\n",event.charge);
-        // set_bat_full();
         _debug_charger_gp0();
+        set_bat_full();
         // led_state_handle(event);
         event.charge = 0;
     }
@@ -262,7 +262,20 @@ void NVIC_Configuration(void)
     if(flash_read() == 0)
     {
         uint8_t _soc = get_soc();
-        if(_soc < 100 && _soc > 1)
+        uint16_t _full = get_full();
+        DEBUG_LOG("[flash read full:%d]\n", _full);
+        if(_full > 3000 && _full< 5000)
+        {
+            set_offset_full(_full);
+        }
+        else 
+        {
+            set_offset_full(4197);
+            DEBUG_LOG("[full:4197]\n");
+        }
+
+
+        if(_soc <= 100 && _soc >= 1)
         {
             get_soc_power_on(_soc);
         }

@@ -214,7 +214,7 @@ return;
     ADCConvertedValue = get_bud_det_adc_value(bud_id);
     set_io_cricket(0);
 
-
+    
     is_in_box = ((ADCConvertedValue > AD_BUDS_DET_VALUE) ? (0) : (1));
 
 #if DEBUG_BUD_ADC

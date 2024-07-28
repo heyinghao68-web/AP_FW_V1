@@ -62,7 +62,8 @@ const uint16_t soc_charge[CASE_SOC_ARRAY_SIZE]= {
 
 
 const uint16_t soc_discharge[CASE_SOC_ARRAY_SIZE] = {
-3363,3376,3387,3397,3407,3418,3428,3439,3448,3458,
+3184,3250,3298,3330,3358,3379,3397,3429,3448,3458,//修改使得最低电压降低
+// 3363,3376,3387,3397,3407,3418,3428,3439,3448,3458,
 3516,3524,3532,3539,3546,3552,3556,3561,3565,3570,
 3574,3578,3582,3586,3590,3595,3600,3604,3609,3613,
 3618,3623,3627,3633,3637,3642,3648,3653,3658,3664,
@@ -81,10 +82,10 @@ const uint16_t soc_discharge[CASE_SOC_ARRAY_SIZE] = {
 //     case_chg.t_cv = 0;
 // }
 
-uint8_t case_soc_cal(uint8_t length, uint16_t bat_vol, const uint16_t * soc_buf, uint16_t _offset)
+uint8_t case_soc_cal(uint8_t length, uint16_t bat_vol, const uint16_t * soc_buf)
 {
     uint8_t len, low, high, mid;
-    #define soc_map(x) (soc_buf[x] + _offset)
+    #define soc_map(x) (soc_buf[x] )
 
     if(bat_vol <= soc_map(0))
         return 0;
@@ -155,7 +156,7 @@ uint8_t case_soc_cal(uint8_t length, uint16_t bat_vol, const uint16_t * soc_buf,
 uint8_t soc_des;
 uint8_t soc_count;
 uint8_t soc_cur;//显示的
-uint16_t bat_vol_charging_full = 4214;
+uint16_t bat_vol_charging_full = 0;
 uint16_t bat_vol_charging_offset = 0;
 uint16_t bat_vol_discharg_offset = 0;
 uint8_t _is_first_chg = 1;//上电
@@ -164,6 +165,36 @@ uint8_t soc_update_count = 0;
 
 uint8_t is_charge_count = 0;
 uint8_t is_charge_step = 0;
+
+
+typedef enum  
+{
+    BAT_CHARGE_NONE,
+    BAT_CHARGING_STEP1,
+    BAT_CHARGING_TO_99,
+    BAT_CHARGING_FULL,
+    BAT_DISCHARGE,
+}bat_charge_state_t;
+
+bat_charge_state_t bat_charge_state = BAT_CHARGE_NONE;
+
+void _debug_bat_charge(uint8_t _value)
+{
+    const char *_s[] = {
+    "BAT_CHARGE_NONE",
+    "BAT_CHARGING_STEP1",
+    "BAT_CHARGING_TO_99",
+    "BAT_CHARGING_FULL",
+    "BAT_DISCHARGE",
+    };
+
+    DEBUG_LOG("[bat soc charge state: %s]\n", _s[_value]);
+}
+
+void set_offset_full(uint16_t full)
+{
+    bat_vol_charging_full = full;
+}
 
 void get_soc_power_on(uint8_t _soc)
 {
@@ -187,8 +218,7 @@ void set_bat_soc(uint8_t _soc)
             soc_cur = soc_des;
             DEBUG_LOG("[bat soc first charge]"); 
         }
-    }
-    
+    }    
 }
 
 //刷新显示时间
@@ -197,101 +227,103 @@ void bat_soc_update(void)
     if (soc_cur != soc_des)
     {
         soc_update_count++;
-        if (soc_update_count > 2)
+        if (soc_update_count > 2)//刷新频率
         {
             soc_update_count = 0;
-            if (is_case_discharge() || is_case_charge_full())
+
+            switch (bat_charge_state)
             {
-                if (soc_cur > soc_des)
-                {
-                    soc_cur--;
-                    soc_count = 0;
-                }
-                else
-                {
-                    // if (soc_count++ > 10)
-                    // {
-                    //     soc_count = 0;
-                    //     soc_cur++;
-                    // }
-                }
-            }
-            if (is_case_charging())
-            {
+							
+            case BAT_CHARGING_TO_99:
+                // soc_des = 99;
+            case BAT_CHARGING_STEP1:
                 if (soc_cur < soc_des)
                 {
                     soc_cur++;
-                    soc_count = 0;
-                    DEBUG_LOG("[bat soc soc_cur:%d soc_des:%d]\n", soc_cur,soc_des); 
+                    DEBUG_LOG("[bat soc soc_cur:%d soc_des:%d]\n", soc_cur,soc_des);
+                    save_soc(soc_cur); // 记录在flash
                 }
-                else
+                break;
+
+            case BAT_CHARGING_FULL://不能下降
+                if (soc_cur < soc_des)
                 {
-                    // if (soc_count++ > 10)
-                    // {
-                    //     soc_count = 0;
-                    //     soc_cur--;
-                    // }
+                    soc_cur++;
+                    save_soc(soc_cur); // 记录在flash
                 }
-                save_soc(soc_cur);//记录在flash
+                break;
+
+            case BAT_DISCHARGE:
+                if (soc_cur > soc_des)
+                {
+                    soc_cur--;
+                    save_soc(soc_cur); // 记录在flash
+                }
+                break;
             }
             set_case_bat_soc(soc_cur);
-        }
-    }
-
-    if(is_case_charging())//93-100 耗时约12分钟
-    {
-        if(is_charge_step == 3)
-        {
-            if (soc_des >= 93)
-            {
-                is_charge_count++;
-                if (is_charge_count++ > 100)//间隔时间累加
-                {
-                    is_charge_count = 0;
-                    soc_des++;
-                    if (soc_des >= 99)
-                    {
-                        soc_des = 99;
-                    }
-                    DEBUG_LOG("[bat soc charging ++:%d]", soc_des); 
-                }
-            }
+            DEBUG_LOG("[bat soc:%d%%(->%d)]\n", soc_cur, soc_des);
+            _debug_bat_charge(bat_charge_state);
         }
     }
 }
 
 void set_bat_full()
 {
-    if (is_case_charge_full() ) // 只运行一次
+    if (is_case_charge_full()) // 只运行一次
     {
-        set_bat_soc(100);
-        soc_cur = 100;
+        // set_bat_soc(100);
+        // soc_cur = 100;
         DEBUG_LOG("[bat soc full -]\n");
+        // update_case_soc();
     }
 }
 
-uint8_t is_full_old = 0;
+
+
+bat_charge_state_t bat_charge_state_old = BAT_CHARGE_NONE;
+
+void calc_offset()
+{
+    //实测的full值大，需要降低
+    if (bat_vol_charging_full > soc_charge[CASE_CHARGE_ARRAY_SIZE - 1])
+        bat_vol_charging_offset = bat_vol_charging_full - soc_charge[CASE_CHARGE_ARRAY_SIZE - 1];
+    else
+        bat_vol_charging_offset = soc_charge[CASE_CHARGE_ARRAY_SIZE - 1] - bat_vol_charging_full;
+    DEBUG_LOG("[bat soc offset:%s %d]\n", bat_vol_charging_full > soc_charge[CASE_CHARGE_ARRAY_SIZE - 1]?"-":"+", bat_vol_charging_offset);
+}
+
 //更新bat电压/百分比
 void update_case_soc(void)
 {
     uint8_t len;
     uint8_t bat_soc = 0;    
     uint16_t *soc_buf;
-    uint16_t bat_vol = get_case_bat_vol();
+    uint16_t bat_vol_org = get_case_bat_vol();
+    uint16_t bat_vol ;
 
+    bat_vol = bat_vol_org;
     if(bat_vol > 5500)
     {
         DEBUG_LOG("[bat soc err:%d]\n",bat_vol); 
         return;
     }
-    // case_cnt++;
-    // if(case_cnt <2)
-    //     return;
+
+    calc_offset();
+    if (bat_vol_charging_full > soc_charge[CASE_CHARGE_ARRAY_SIZE - 1])
+    {
+        bat_vol -= bat_vol_charging_offset;
+    }
+    else
+    {
+        bat_vol += bat_vol_charging_offset;
+    }
+    DEBUG_LOG("[bat soc bat_vol:%d]\n", bat_vol);
 
     // uint8_t is_charging = (is_case_charging() || is_case_power_supply());
     if(is_case_charging())//充电中/尾插接入
     {
-        is_full_old = 0;
+//        is_full_old = 0;
 
         //充电
         soc_buf = (uint16_t *)&soc_charge[0];
@@ -299,75 +331,41 @@ void update_case_soc(void)
         // case_chg.t_total += case_cnt;
         if(bat_vol < soc_charge[CASE_CHARGE_ARRAY_SIZE-1])
         {
-            bat_soc = case_soc_cal(len, bat_vol, soc_buf, 0);
+            bat_soc = case_soc_cal(len, bat_vol, soc_buf);
             // bat_soc = case_soc_cal(len, bat_vol, soc_buf, bat_vol_charging_offset);
             // DEBUG_LOG("[bat soc charging:%d%%]\n", bat_soc); 
-            // case_chg.t_cv = 0;
-            is_charge_step = 1;
+            bat_charge_state = BAT_CHARGING_STEP1;
         }
         else
         {
-            if(is_charge_step<2)
-            {
-                is_charge_step = 2;
-                bat_soc = 93;
-            }
-            else if(is_charge_step==2)
-            {
-                is_charge_step = 3;
-            }
-        //     case_chg.t_cv += case_cnt;  //2s,+1
-        //     if(case_chg.t_cv > CASE_CHARGER_TIME_CV)
-        //     {
-        //         bat_soc = 100;
-        //         if(case_chg.t_cv > 800)
-        //             case_chg.t_cv = 800;
-        //     }else
-        //     {
-        //         if(case_chg.t_cv < CASE_CHARGER_TIME_CV94)
-        //             bat_soc = 93;
-        //         else if(case_chg.t_cv < CASE_CHARGER_TIME_CV95)
-        //             bat_soc = 94;
-        //         else if(case_chg.t_cv < CASE_CHARGER_TIME_CV96)
-        //             bat_soc = 95;
-        //         else if(case_chg.t_cv < CASE_CHARGER_TIME_CV97)
-        //             bat_soc = 96;
-        //         else if(case_chg.t_cv < CASE_CHARGER_TIME_CV98)
-        //             bat_soc = 97;
-        //         else if(case_chg.t_cv < CASE_CHARGER_TIME_CV99)
-        //             bat_soc = 98;
-        //         else if(case_chg.t_cv < CASE_CHARGER_TIME_CV100)
-        //             bat_soc = 99;
-        //         else
-        //             bat_soc = 100;
-        //     }
+            bat_charge_state = BAT_CHARGING_TO_99;
+            bat_soc = 99;
         }
     }
-    else if (is_case_charge_full() && is_full_old == 0) // 只运行一次
+    else if (is_case_charge_full()) // 只运行一次
     {
-        is_charge_step = 4;
-        is_full_old = 1;
+        bat_charge_state = BAT_CHARGING_FULL;
+        if(bat_charge_state_old != bat_charge_state)
+        {
+            // bat_charge_state_old = bat_charge_state;
+            bat_vol_charging_full = bat_vol_org;
+            DEBUG_LOG("[bat soc full:%d]\n",bat_vol_charging_full); 
+            calc_offset();
+            save_full(bat_vol_charging_full);
+        }
         bat_soc = 100;
-        DEBUG_LOG("[bat soc full]\n");
-        // bat_vol_charging_full = bat_vol;
-        // if (bat_vol_charging_full > soc_charge[CASE_CHARGE_ARRAY_SIZE - 1])
-        //     bat_vol_charging_offset = bat_vol_charging_full - soc_charge[CASE_CHARGE_ARRAY_SIZE - 1];
-        // else
-        //     bat_vol_charging_offset = 0;
-        // DEBUG_LOG("[bat soc offset:%d]", bat_vol_charging_offset);
     }
     else
     {
-        is_full_old = 1;
-        is_charge_step = 0;
+        bat_charge_state = BAT_DISCHARGE;
         //放电
         soc_buf = (uint16_t *)&soc_discharge[0];
         len = CASE_SOC_ARRAY_SIZE;
-        bat_soc = case_soc_cal(len, bat_vol, soc_buf,0);
+        bat_soc = case_soc_cal(len, bat_vol, soc_buf);
     }
+    bat_charge_state_old = bat_charge_state;
 
-    if(is_charge_step != 3)
-        set_bat_soc(bat_soc);
+    set_bat_soc(bat_soc);
 
     // set_case_bat_soc(bat_soc);
     set_case_vol(bat_vol);

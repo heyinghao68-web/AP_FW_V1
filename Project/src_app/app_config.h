@@ -3,7 +3,7 @@
 #define __APP_CONFIG_H__
 
 #define VERSION_SHOW()\
-    printf("XM-D1 V1.0.8 %s(%s)\n",__DATE__,__TIME__);
+    printf("XM-D1 V1.0.9 %s(%s)\n",__DATE__,__TIME__);
 
 
 #define TEST_SLEEP_SHORT 0//

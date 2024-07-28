@@ -27,6 +27,7 @@ extern "C" {
 #define BUD_FLAG_B1_80              0x80//未知
 #define BUD_FLAG_B1_10              0x10//未知，蓝牙已连接?
 
+#define BUD_FLAG_B2_POS             22
 
 #define BUD_FLAG_B2_BLE_AD          0x01//蓝牙广播1，关闭广播0
 #define BUD_FLAG_B2_80              0x80//未知
