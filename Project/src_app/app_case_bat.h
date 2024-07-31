@@ -15,10 +15,10 @@ typedef struct{
 }case_charger_t;
 
 
-#define CASE_SOC_ARRAY_SIZE         100
-#define CASE_CHARGE_ARRAY_SIZE      93
-#define CASE_CHARGE_TIME_TOTAL      30*120  //2h
-#define CASE_CHARGER_TIME_CV        30*20   //20min
+// #define CASE_SOC_ARRAY_SIZE         100
+// #define CASE_CHARGE_ARRAY_SIZE      93
+// #define CASE_CHARGE_TIME_TOTAL      30*120  //2h
+// #define CASE_CHARGER_TIME_CV        30*20   //20min
 
 void case_charger_clear_param(void);
 void case_charger_clear_param(void);
@@ -37,9 +37,12 @@ void case_charger_clear_param(void);
 #define CASE_CHARGER_TIME_CV100     600
 
 
+#define DEFAULT_FULL_VALUE 4197//4101//4300//4197
+
 void bat_soc_update(void);
 void get_soc_power_on(uint8_t _soc);
 void update_case_soc(void);
+void bat_need_wait_adc(void);
 #ifdef __cplusplus
 }
 #endif

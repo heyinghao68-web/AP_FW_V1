@@ -230,7 +230,8 @@ uint16_t get_case_bat_vol(void)
 #ifdef USED_VOLT_VREFBUFF
     //bat_vol = adc_vol*2.048/0xfff*1375/375 = 0.00179*adc_vol= 1.83*adc_vol(mV);
     //bat_vol = adc_vol*2.048/0xfff*1360/360 = 1.89*adv_vol;
-    bat_vol = adc_vol * 1.89; //mV
+    bat_vol = adc_vol * 1.94; //mV
+    // bat_vol = adc_vol * 1.89; //mV
 #else
     //bat_vol = adc_vol*3.3/0xfff*1375/375 = 2.95*adc_vol(mV);
     //bat_vol = adc_vol*3.3/0xfff*1360/360 = 3.04*adc_vol(mV);

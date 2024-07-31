@@ -294,7 +294,7 @@ void lightning_handle_update(void)
 }
 
 
-
+//1s刷新
 void bat_adc_check(void)
 {
     uint8_t delay_count_1s = 10;

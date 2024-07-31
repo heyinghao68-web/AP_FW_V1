@@ -5,18 +5,17 @@
 #define VERSION_SHOW()\
     printf("XM-D1 V1.0.9 %s(%s)\n",__DATE__,__TIME__);
 
-
-#define TEST_SLEEP_SHORT 0//
-#define USE_DELAY_SEND_WHEN_5V_OFF 1//发送前检测到boost-en关闭时候，先开启en，然后延时发送
-#define USE_WAKEUP_DELAY  1//[默认：1]使用唤醒延时
+#define TEST_SLEEP_SHORT 0           //[默认：0]缩短长休眠时间
+#define USE_DELAY_SEND_WHEN_5V_OFF 1 //[默认：1]发送前检测到boost-en关闭时候，先开启en，然后延时发送
+#define USE_WAKEUP_DELAY 1           //[默认：1]使用唤醒延时
 //----------------
-//二选一
-#define MCO_MODE_1  0//[默认：0]发送时候才开 - 需要延时 -失败率高点
-#define MCO_MODE_2  1//[默认：1]发送接收开启
+// 二选一
+#define MCO_MODE_1 0 //[默认：0]发送时候才开 - 需要延时 -失败率高点
+#define MCO_MODE_2 1 //[默认：1]发送接收开启
 //----------------
 
 #define DEBUG_BUD_ADC 1               // 调试，显示耳机adc
-#define KEEP_SEND_WITHOUT_BUD_CHECK 1 // 每次发送，不用检测耳机在盒
+#define KEEP_SEND_WITHOUT_BUD_CHECK 1 //[默认：1] 每次发送，不用检测耳机在盒
 #define TEST_CASE_NO_SUPPLY 0         // 测试，不检测尾插
 #define DEBUG_CHG_SUCC 0              // 跳过chg检测
 #define DEBUG_CON_SUCC 0              // 跳过con检测

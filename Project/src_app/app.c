@@ -29,8 +29,6 @@ void app_event_handle()
     //-----------------------
     factory_mode_handle();
 
-
-
     //-----------------------
     // 低功耗处理
     //-----------------------
@@ -169,7 +167,14 @@ void app_event_handle()
     {
         // DEBUG_LOG("[event.charge:%d]\n",event.charge);
         _debug_charger_gp0();
-        set_bat_full();
+        // if(event.charge == CHARGE_EVENT_FULL )
+        //     set_bat_full();
+        if(event.charge == CHARGE_EVENT_CHARGING ||
+        event.charge == CHARGE_EVENT_FULL)
+        {
+            bat_need_wait_adc();
+            timer_start_bat_adc_prechg();
+        }
         // led_state_handle(event);
         event.charge = 0;
     }
@@ -263,15 +268,15 @@ void NVIC_Configuration(void)
     {
         uint8_t _soc = get_soc();
         uint16_t _full = get_full();
-        DEBUG_LOG("[flash read full:%d]\n", _full);
+        DEBUG_LOG("[bat (flash) read real-full:%d]\n",_full);
         if(_full > 3000 && _full< 5000)
         {
             set_offset_full(_full);
         }
         else 
         {
-            set_offset_full(4197);
-            DEBUG_LOG("[full:4197]\n");
+            set_offset_full(DEFAULT_FULL_VALUE);
+            DEBUG_LOG("[bat (flash) set real-full init:%d]\n",DEFAULT_FULL_VALUE);
         }
 
 
@@ -279,7 +284,7 @@ void NVIC_Configuration(void)
         {
             get_soc_power_on(_soc);
         }
-        DEBUG_LOG("[flash read soc:%d]\n",_soc);
+        DEBUG_LOG("[bat (flash) read soc:%d%%]\n",_soc);
         if(_soc == 0)
         {
             adc_init(); // 800ua
@@ -290,7 +295,7 @@ void NVIC_Configuration(void)
             Reference_Voltage_Switch(ADC_REFENCE_Volt_VREF); // 降低功耗
             adc_deinit();
             set_ad_battery_div_en(0);
-            DEBUG_LOG("[get bat soc:%d]\n",get_case_bat_soc());
+            DEBUG_LOG("[bat (init) soc:%d%%]\n",get_case_bat_soc());
         }
     }
     // flash_test();
