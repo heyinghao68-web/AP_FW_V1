@@ -199,10 +199,13 @@ void case_sleep(uint8_t is_short)
     //     set_boost_en(BUD_ID_RIGHT,get_bud_en_charge(BUD_ID_RIGHT));
     // }
 
+    event.rtc_timer_event = 0;
     //-----------------------------------
     //  进入休眠
     //-----------------------------------
     PWR_EnterSTOP2Mode(PWR_STOPENTRY_WFI,PWR_CTRL3_RAM1RET|PWR_CTRL3_RAM2RET);//STOP2 自动关闭休眠模块
+    RTC_EnableWakeUp(DISABLE);
+    RTC_DeInit();
 
 
     //开启耳机中断
@@ -268,7 +271,8 @@ void app_sleep_mode_handle(void)
                 ((app_bud_is_inbox(BUD_ID_LFET) && is_bud_bat_full(BUD_ID_LFET)) &&
                 (app_bud_is_inbox(BUD_ID_RIGHT) && is_bud_bat_full(BUD_ID_RIGHT))))
             {
-                set_power_mode(POWER_MODE_LOW_POWER);
+                set_power_mode(POWER_MODE_SLEEP);
+                // set_power_mode(POWER_MODE_LOW_POWER);
             }
         }
         enter_deep_sleep_timer = 0;
@@ -277,7 +281,9 @@ void app_sleep_mode_handle(void)
     case POWER_MODE_LOW_POWER:
         case_sleep(1);//短时间休眠
 
-        lightning_cmd();
+        event.rtc_timer_event = 0;
+
+        // lightning_cmd();
     
         set_boost(1);
         set_boost_en(BUD_ID_LFET,1);
@@ -380,10 +386,15 @@ REAPEAT_SLEPP:
         //     DEBUG_LOG("[LOW-POWER !]\n");
             
         // }
-
-        if (event.rtc_timer_event == 1)
+        if(is_key_press() || is_lid_open() || is_case_power_supply() || is_case_charging() || get_gp0_inir())
         {
-            event.rtc_timer_event = 0;
+            DEBUG_LOG ("[key:%d,lid:%d,con:%d,chg:%d gp0:%d-]\n",is_key_press(), is_lid_open(), is_con_in(), is_chg_in(), get_gp0_inir());
+            DEBUG_LOG("\n[wakeup]\n");
+            set_power_mode(POWER_MODE_NORAL);                
+        }
+        else if (event.rtc_timer_event == 1)
+        {
+            // event.rtc_timer_event = 0;
 
             // 重复进入休眠
             if (enter_deep_sleep_count == 0 || enter_deep_sleep_count > 10)
@@ -400,19 +411,7 @@ REAPEAT_SLEPP:
             set_power_mode(POWER_MODE_TIMER_WAKEUP);
             event.main_timer = 1;//生成一个事件
         }
-        else
-        {
-            if(is_key_press() || is_lid_open() || is_case_power_supply() || is_case_charging() || get_gp0_inir())
-            {
-                DEBUG_LOG ("[key:%d,lid:%d,con:%d,chg:%d gp0:%d-]\n",is_key_press(), is_lid_open(), is_con_in(), is_chg_in(), get_gp0_inir());
-                DEBUG_LOG("\n[wakeup]\n");
-                set_power_mode(POWER_MODE_NORAL);                
-            }
-            // if(is_lid_open())
-            // {
-            //     event.is_sleep_wakeup = 1;
-            // }
-        }
+        event.rtc_timer_event = 0;
 
 
 

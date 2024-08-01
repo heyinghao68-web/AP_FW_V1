@@ -356,15 +356,15 @@ uint8_t app_uart_send_one_cmd(uint8_t bud_id, uint8_t cmd)
     uint8_t ret = 1;
     uint8_t fault = 0;
 
-    bat_level_t level = get_case_bat_level();
-    if (level == BAT_EMPTY)//低电量不发送
-    {
-        static bat_level_t level_old = -1;
-        if(level_old != level)
-            DEBUG_LOG("[case bat empty]\n");
-        level_old = level;
-        return 3;
-    }
+    // bat_level_t level = get_case_bat_level();
+    // if (level == BAT_EMPTY)//低电量不发送
+    // {
+    //     static bat_level_t level_old = -1;
+    //     if(level_old != level)
+    //         DEBUG_LOG("[case bat empty]\n");
+    //     level_old = level;
+    //     return 3;
+    // }
 
     // if( bud_uart[bud_id].is_fault == 1)
     // {
@@ -381,6 +381,7 @@ uint8_t app_uart_send_one_cmd(uint8_t bud_id, uint8_t cmd)
         return 5;
     }
 #endif
+
 
 #if KEEP_SEND_WITHOUT_BUD_CHECK
     if(1)

@@ -443,7 +443,7 @@ void update_case_soc(void)
     }
 
     bat_level_t level = get_case_bat_level();
-    DEBUG_LOG("[bat (get)soc:%d%%(->%d) vol:%d(%d) level:%s {%s} chg:%d]\n", 
+    DEBUG_LOG("[bat (get)soc:%03d%%(->%03d) vol:%04d(%04d) level:%s {%s} chg:%d]\n", 
     soc_cur,soc_des, bat_vol,bat_vol_org, _debug_get_bat_level(level), 
     is_case_charging()?"charging":(is_case_charge_full()?"full":"discharge"), chg);
 }
