@@ -11,7 +11,7 @@
 //简化，对齐32位
 typedef struct {
     uint32_t ver;
-    uint32_t adc_cali;
+    uint32_t mode;
     uint32_t soc;
     uint32_t full;
     uint32_t check;

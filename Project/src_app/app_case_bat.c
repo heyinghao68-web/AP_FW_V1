@@ -234,7 +234,10 @@ void bat_need_wait_adc(void)
     wait_adc_update = 1;
 }
 
-
+// void bat_soc_save()
+// {
+//     save_soc(soc_cur);
+// }
 
 //刷新显示时间
 void bat_soc_update(void)

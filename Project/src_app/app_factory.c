@@ -29,6 +29,7 @@
 #define DEBUG_RX_HEAD_BUFFER_LEN    8   //4~(tota_len-1) 实测自收发不丢数据，其他丢失
 
 #define DEBUG_TEST_CMD_ONOFF        0x81
+#define DEBUG_TEST_CP_MODE_ONOFF    0x82
 #define DEBUG_BOOST_VOL             0x01
 #define DEBUG_CASE_BAT_VOL          0x02
 #define DEBUG_CASE_SOC              0x03
@@ -54,51 +55,80 @@
 #define DEBUG_BUDS_CAP              0x17
 #define DEBUG_BUDS_CHG              0x18    //充电状态
 
-uint8_t is_running = 0;
+uint8_t is_factory_running = 0;
 
-uint8_t debug_fw_version[3] = {1,7,5};
+uint8_t debug_fw_version[3] ;
 uint8_t is_factory_state(void)
 {
-    return is_running;
+    return is_factory_running;
 }
 
-uint8_t is_first_running = 0;
+uint8_t is_cmd_running = 0;
+
+void set_cmd_state()
+{
+    is_cmd_running = 1;
+}
+
+uint8_t is_cmd_state(void)
+{
+    return is_cmd_running;
+}
 
 void factory_mode_handle(void)
 {
     uint16_t rx_len;
-    uint8_t buffer_uart_debug_rx[20];
-    uint8_t buffer_uart_debug_tx[20];
+    uint8_t buffer_uart_debug_rx[32];
+    uint8_t buffer_uart_debug_tx[32];
 
     if (is_case_power_supply() == 0)
+    {
+        is_cmd_running = 0;
+        is_factory_running = 0;
         return;
+    }
 
-    if (is_first_running)
-        rx_len = uart_debug_receive_timeout(buffer_uart_debug_rx, sizeof(buffer_uart_debug_rx), 3);//延时影响主程序速度
+    if (is_cmd_running || is_factory_running)
+        rx_len = uart_debug_receive_timeout(buffer_uart_debug_rx, sizeof(buffer_uart_debug_rx), 5);//延时影响主程序速度
     else
         rx_len = uart_debug_receive_timeout(buffer_uart_debug_rx, sizeof(buffer_uart_debug_rx), 0);
         
     if(rx_len)
     {
-        is_first_running = 1;
-        // DEBUG_LOG_EN(0)
-        cmd_handler(buffer_uart_debug_rx, rx_len);
-
-        //uart_debug_send(buffer_uart_debug_rx,rx_len);
-        bytes_copy(&(buffer_uart_debug_tx[0]), &(buffer_uart_debug_rx[0]), rx_len);
-        if (buffer_uart_debug_rx[DEBUG_POS_HEAD1] == DEBUG_CMD_HEAD1 && buffer_uart_debug_rx[DEBUG_POS_HEAD2] == DEBUG_CMD_HEAD2)
+        if (buffer_uart_debug_rx[DEBUG_POS_HEAD1] != DEBUG_CMD_HEAD1 && buffer_uart_debug_rx[DEBUG_POS_HEAD2] != DEBUG_CMD_HEAD2)
         {
+            cmd_handler(buffer_uart_debug_rx, rx_len);
+        }
+        //uart_debug_send(buffer_uart_debug_rx,rx_len);
+        else if (buffer_uart_debug_rx[DEBUG_POS_HEAD1] == DEBUG_CMD_HEAD1 && buffer_uart_debug_rx[DEBUG_POS_HEAD2] == DEBUG_CMD_HEAD2)
+        {
+            bytes_copy(&(buffer_uart_debug_tx[0]), &(buffer_uart_debug_rx[0]), rx_len);
             if(buffer_uart_debug_rx[DEBUG_POS_CMD] == DEBUG_TEST_CMD_ONOFF)
             {
-                is_running = buffer_uart_debug_rx[DEBUG_POS_DATA0];
+                is_factory_running = buffer_uart_debug_rx[DEBUG_POS_DATA0];
             }
 
-            if(is_running == 1)
+            if(buffer_uart_debug_rx[DEBUG_POS_CMD] == DEBUG_TEST_CP_MODE_ONOFF)//0x82 切换cp模式
+            {
+                uint8_t mode_1 = buffer_uart_debug_rx[DEBUG_POS_DATA0]>0?1:0; //变成debug，不保存，复位恢复
+                set_cp_mode(mode_1);
+                DEBUG_LOG_EN(mode_1==0);
+                if(mode_1 == 0)
+                {
+                    is_cmd_running = 0; // 退出
+                    is_factory_running = 0;//退出，否则不能打印全？
+                }
+                //
+                uint8_t mode = buffer_uart_debug_rx[DEBUG_POS_DATA1]>0?1:0;//变成debug，保存，复位有效
+                flash_save_cp_mode(mode);//复位起效
+            }
+
+            if(is_factory_running == 1)
             {
                 switch (buffer_uart_debug_rx[DEBUG_POS_CMD])
                 {
 //                case DEBUG_TEST_CMD_ONOFF:
-//                    is_running = buffer_uart_debug_rx[DEBUG_POS_DATA0];
+//                    is_factory_running = buffer_uart_debug_rx[DEBUG_POS_DATA0];
 //                    break;
                 case DEBUG_BOOST_VOL:
                     // bytes_copy(&(buffer_uart_debug_tx[0]), &(buffer_uart_debug_rx[0]), DEBUG_RX_HEAD_BUFFER_LEN);
@@ -137,10 +167,13 @@ void factory_mode_handle(void)
                     buffer_uart_debug_tx[DEBUG_POS_DATA1] = app_bud_is_inbox(BUD_ID_RIGHT);
                     break;
                 case DEBUG_SW_VERSION:
-                    buffer_uart_debug_tx[DEBUG_POS_DATA0] = debug_fw_version[0];
-                    buffer_uart_debug_tx[DEBUG_POS_DATA1] = debug_fw_version[1];
-                    buffer_uart_debug_tx[DEBUG_POS_DATA2] = debug_fw_version[2];
-                    rx_len = 0x0b;
+                    uint8_t *ver = VERSION_SHOW();
+                    bytes_copy(&(buffer_uart_debug_tx[0]), ver, 13);
+
+                    // buffer_uart_debug_tx[DEBUG_POS_DATA0] = ver[0];
+                    // buffer_uart_debug_tx[DEBUG_POS_DATA0] = ver[1];
+                    // buffer_uart_debug_tx[DEBUG_POS_DATA2] = ver[2];
+                    rx_len = 0x0a+13;
                     // total_len = 0x0B;
                     break;
                 case DEBUG_KEY_STATUS:

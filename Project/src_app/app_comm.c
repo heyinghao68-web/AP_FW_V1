@@ -9,6 +9,19 @@ app_event_t event;
 uint8_t _debug = 1;
 
 
+uint8_t _is_cp_mode = 1;
+
+uint8_t is_cp_mode()
+{
+    return _is_cp_mode;
+}
+
+
+void set_cp_mode(uint8_t mode)
+{
+    _is_cp_mode = mode;
+}
+
 
 //----------------------------------------------------
 // 输出口 的IO状态
@@ -419,6 +432,50 @@ void input_scan(void)
     }
 }
 
+
+uint8_t _cp_timer = 0;
+uint8_t _en_cp = 1;
+void cp_mode_handle(app_event_t _event)
+{
+    if(_event.main_timer)
+    {
+        if(_en_cp)
+        {
+            _cp_timer ++;
+            if(_cp_timer > 15*4)
+            {
+                _en_cp = 0;
+                DEBUG_LOG("[cp mode off]\n");
+            }
+        }
+        else
+        {
+            _cp_timer = 100;
+        }
+    }
+    if(is_case_open() == 0 && _en_cp == 1)
+    {
+        if (_event.key == KEY_EVENT_RESET) // 切换cp
+        {
+            if (is_case_power_supply())
+            {
+                uint8_t mode = is_cp_mode();
+                if (mode)
+                {
+                    mode = 0;
+                    cp_mode_set();// 橙色 --debug
+                }
+                else
+                {
+                    mode = 1;
+                    set_led_indication(ENABLE, IND_KEY_PRESS, LED_DISPLAY_TIME_1S); // 白色
+                }
+                flash_save_cp_mode(mode);//复位起效
+                DEBUG_LOG("[cp mode:%d]\n", mode);
+            }
+        }
+    }
+}
 //---------------------------
 //充满：高电平
 //充电：连续1/2次的高或低，

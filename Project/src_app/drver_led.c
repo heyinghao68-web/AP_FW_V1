@@ -146,6 +146,19 @@ void led_key_press_set(void)
     led_timer_on();
 }
 
+
+
+void cp_mode_set(void)
+{
+    led_reset_rgb_ch_val();
+    led_status.ch = RGB_CH_R;
+    led_status.t_bre = 0;
+    led_status.cnt = 0;
+    led_status.act = ACT_OPEN;
+    led_status.disp = LED_BLINK;
+    led_timer_on();
+}
+
 // void led_key_press_set_2(void)
 // {
 //     // led_reset_rgb_ch_val();

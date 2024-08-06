@@ -16,9 +16,9 @@ uint8_t flash_len = sizeof(flash_data)/4;
 void flash_data_init()
 {
     flash_data.ver = 1;
-    flash_data.adc_cali = 0;
+    flash_data.mode = is_cp_mode();//默认
     flash_data.soc = 0;
-    flash_data.full = 0;
+    flash_data.full = DEFAULT_FULL_VALUE;
 }
 
 uint32_t get_check(uint32_t *_data, uint8_t len)
@@ -35,10 +35,10 @@ uint32_t get_check(uint32_t *_data, uint8_t len)
 
 void _debug_flash()
 {
-    DEBUG_LOG("[ver:%x]\n", flash_data.ver);
-    DEBUG_LOG("[adc_cali:%x]\n", flash_data.adc_cali);
-    DEBUG_LOG("[soc:%x]\n", flash_data.soc);
-    DEBUG_LOG("[full:%x]\n", flash_data.full);
+    DEBUG_LOG("[ver:%d]\n", flash_data.ver);
+    DEBUG_LOG("[mode:%d]\n", flash_data.mode);
+    DEBUG_LOG("[soc:%d]\n", flash_data.soc);
+    DEBUG_LOG("[full:%d]\n", flash_data.full);
 }
 
 void flash_erase()
@@ -115,16 +115,16 @@ uint8_t flash_read(void)
     if(chk == _data[flash_len-1])
     {
         flash_data.ver = _data[0];
-        flash_data.adc_cali = _data[1];
+        flash_data.mode = _data[1];
         flash_data.soc = _data[2];
         flash_data.full = _data[3];
-        _debug_flash();
-        DEBUG_LOG("[flash read ok]\n");
+        // _debug_flash();
+        // DEBUG_LOG("[flash read ok]\n");
         return 0;
     }
     else
     {
-        DEBUG_LOG("[flash chk err]\n");
+        // DEBUG_LOG("[flash chk err]\n");
         flash_data_init();
         flash_save();
         return 1;
@@ -140,7 +140,7 @@ uint8_t flash_read(void)
 //     flash_read();
 
 //     flash_data.ver = 0x11223344;
-//     flash_data.adc_cali = 0x55667788;
+//     flash_data.mode = 0x55667788;
 //     DEBUG_LOG("[flash save]\n");
 //     flash_save();
 // }
@@ -175,3 +175,13 @@ uint16_t get_full(void)
     return flash_data.full;
 }
 
+void flash_save_cp_mode(uint8_t mode)
+{
+    flash_data.mode = mode;
+    flash_save();
+}
+
+uint8_t flash_get_cp_mode(void)
+{
+    return flash_data.mode;
+}

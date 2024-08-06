@@ -68,28 +68,7 @@ void app_event_handle()
         event.intr.con = 0;
     }
 
-    //-----------------------
-    // 按键
-    //-----------------------
-    if (event.key)
-    {
-        // app_set_nor_mode();
-        led_state_handle(event);
-        if(is_case_open())
-        {
-            if (event.key == KEY_EVENT_PAIRE)
-            {
-                // app_uart_reset();//test
-                app_uart_pair();
-            }
 
-            if (event.key == KEY_EVENT_RESET)
-            {
-                app_uart_reset();
-            }
-        }
-        event.key = 0;
-    }
 
     //-----------------------
     // 开关盖
@@ -186,6 +165,7 @@ void app_event_handle()
     {
         key_handle();
 
+        //------------------------------------------
          //使用adc -用完关闭
         adc_init();//800ua
 
@@ -204,9 +184,11 @@ void app_event_handle()
 #endif
         Reference_Voltage_Switch(ADC_REFENCE_Volt_VREF);//降低功耗
         adc_deinit();
+        //------------------------------------------
 
         app_case_handle(event);
         led_state_handle(event);
+        cp_mode_handle(event);
 
         // _debug_charger_gp0();
         led_power_on_done();
@@ -215,6 +197,29 @@ void app_event_handle()
         event.timer_500ms = 0;
 
         // _debug_all_boost_io();
+    }
+
+    //-----------------------
+    // 按键
+    //-----------------------
+    if (event.key)
+    {
+        // app_set_nor_mode();
+        //led_state_handle(event);
+        if(is_case_open())
+        {
+            if (event.key == KEY_EVENT_PAIRE)
+            {
+                // app_uart_reset();//test
+                app_uart_pair();
+            }
+
+            if (event.key == KEY_EVENT_RESET)
+            {
+                app_uart_reset();
+            }
+        }
+        event.key = 0;
     }
 
     //-----------------------
@@ -257,15 +262,40 @@ void NVIC_Configuration(void)
 
  void app_main(void)
 {
-    uart_debug_init();
-    // printf("\nB235 HW EVT FW ver 1.7.5 Application\n");
-    printf("=========================\n");
-    // printf("XM-D1 V1.0.1 %s(%s)\n",__DATE__,__TIME__);
-    VERSION_SHOW();
-    printf("=========================\n");
-
-    if(flash_read() == 0)
+    uint8_t flash_ret = flash_read();
+    if(flash_ret == 0)
     {
+        set_cp_mode(flash_get_cp_mode());
+    }
+
+    uart_debug_init();
+
+    if(is_cp_mode())
+    {
+        printf("\nB235 HW EVT FW ver 1.7.5 Application\n");
+        DEBUG_LOG_EN(0);
+    }
+    else
+    {
+        printf("=========================\n");
+        printf(VERSION_SHOW());
+        printf("=========================\n");
+    }
+
+    //debug flash
+    if(flash_ret == 0)
+    {
+        _debug_flash();
+        DEBUG_LOG("[flash read ok]\n");
+    }
+    else
+    {
+        DEBUG_LOG("[flash chk err]\n");
+    }
+
+    if(flash_ret == 0)
+    {
+
         uint8_t _soc = get_soc();
         uint16_t _full = get_full();
         DEBUG_LOG("[bat (flash) read real-full:%d]\n",_full);
@@ -285,7 +315,7 @@ void NVIC_Configuration(void)
             get_soc_power_on(_soc);
         }
         DEBUG_LOG("[bat (flash) read soc:%d%%]\n",_soc);
-        if(_soc == 0)
+        if(_soc == 0)//等待soc变化时候，再保存
         {
             adc_init(); // 800ua
             ad_battery_div_en();

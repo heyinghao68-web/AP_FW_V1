@@ -2,8 +2,10 @@
 #ifndef __APP_CONFIG_H__
 #define __APP_CONFIG_H__
 
+
+
 #define VERSION_SHOW()\
-    printf("XM-D1 V1.0.10 %s(%s)\n",__DATE__,__TIME__);
+    "XM-D1 V.0.11 " ##__DATE__ ##"(" ##__TIME__ ##")\n"
 
 #define TEST_SLEEP_SHORT 0           //[默认：0]缩短长休眠时间
 #define USE_DELAY_SEND_WHEN_5V_OFF 1 //[默认：1]发送前检测到boost-en关闭时候，先开启en，然后延时发送

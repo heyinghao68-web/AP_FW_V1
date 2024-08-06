@@ -206,6 +206,9 @@ void con_int_handle(void);
 void bat_adc_check(void);
 extern uint8_t is_get_first_bat_done;
 
+uint8_t is_cp_mode();
+void set_cp_mode(uint8_t mode);
+void cp_mode_handle(app_event_t _event);
 
 void test_io(void);
 #endif

@@ -235,6 +235,7 @@ void case_sleep(uint8_t is_short)
 // 深度睡眠计时
 uint8_t enter_deep_sleep_timer = 0;
 uint8_t enter_deep_sleep_count = 0;
+uint8_t enter_deep_sleep_count_max = 20;
 //------------------------------------------
 //定时-唤醒 --检测耳机在盒
 //按键-唤醒 --回到关机模式（延时进入sleep）
@@ -396,10 +397,18 @@ REAPEAT_SLEPP:
         {
             // event.rtc_timer_event = 0;
 
-            // 重复进入休眠
-            if (enter_deep_sleep_count == 0 || enter_deep_sleep_count > 10)
+            if(get_case_bat_level() == BAT_EMPTY)
             {
-                enter_deep_sleep_count = 10;
+                enter_deep_sleep_count_max = 200;
+            }
+            else
+            {
+                enter_deep_sleep_count_max = 20;
+            }
+            // 重复进入休眠
+            if (enter_deep_sleep_count == 0 || enter_deep_sleep_count > enter_deep_sleep_count_max)
+            {
+                enter_deep_sleep_count = enter_deep_sleep_count_max;
             }
             else
             {

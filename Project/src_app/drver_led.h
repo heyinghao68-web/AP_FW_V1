@@ -29,6 +29,7 @@ extern "C" {
 
 
 
+#define LED_DISPLAY_TIME_1S             50      //20ms*N
 #define LED_DISPLAY_TIME_2S             50*2      //20ms*N
 #define LED_DISPLAY_TIME_3S             50*3
 #define LED_DISPLAY_TIME_8S             50*8

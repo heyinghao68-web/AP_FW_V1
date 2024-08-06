@@ -260,6 +260,7 @@ void cmd_handler(uint8_t *cmd, uint32_t cmd_len)
     if(cmd_id != _CMD_ERROR)
     {
         uart_debug_send(cmd, cmd_len);
+        set_cmd_state();
     }
     memset(buffer_uart_debug_tx, 0, sizeof(buffer_uart_debug_tx));
     switch(cmd_id)

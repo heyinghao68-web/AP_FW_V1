@@ -211,12 +211,14 @@ void led_power_on_done()
     is_led_power_on = 0;
 }
 
+
 //led 状态机
 void led_state_handle(app_event_t _event)
 {
     //重启不用亮灯
     if (is_led_power_on)
         return;
+
 
     if(_event.chg == CHG_EVENT_IN || _event.con == CON_EVENT_IN)
     {
