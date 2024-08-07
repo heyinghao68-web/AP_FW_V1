@@ -89,7 +89,7 @@ void factory_mode_handle(void)
     }
 
     if (is_cmd_running || is_factory_running)
-        rx_len = uart_debug_receive_timeout(buffer_uart_debug_rx, sizeof(buffer_uart_debug_rx), 5);//延时影响主程序速度
+        rx_len = uart_debug_receive_timeout(buffer_uart_debug_rx, sizeof(buffer_uart_debug_rx), 8);//延时影响主程序速度
     else
         rx_len = uart_debug_receive_timeout(buffer_uart_debug_rx, sizeof(buffer_uart_debug_rx), 0);
         

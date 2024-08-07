@@ -107,6 +107,9 @@ uint8_t is_case_open(void)
 // 如果通讯失败，发送一次resest
 void app_case_bud_err_check(void)
 {
+    if (is_cmd_state()) // cp模式下不做处理
+        return;
+
     if(get_case_bat_level() == BAT_EMPTY)
         return;
     uint8_t is_reset = 0;

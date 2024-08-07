@@ -450,6 +450,10 @@ uint8_t app_uart_send_one_cmd(uint8_t bud_id, uint8_t cmd)
             retry = 30;
         }
 
+        if(is_cmd_state())
+        {
+            retry = 2;
+        }
         ret = bud_uart_tx_retry(bud_id, cmd, retry);
 
 
