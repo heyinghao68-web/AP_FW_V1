@@ -164,6 +164,7 @@ void app_event_handle()
     if (event.main_timer)
     {
         key_handle();
+        led_state_handle(event);
 
         //------------------------------------------
          //使用adc -用完关闭
@@ -187,7 +188,6 @@ void app_event_handle()
         //------------------------------------------
 
         app_case_handle(event);
-        led_state_handle(event);
         cp_mode_handle(event);
 
         // _debug_charger_gp0();

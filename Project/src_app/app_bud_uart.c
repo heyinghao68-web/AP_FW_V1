@@ -447,7 +447,7 @@ uint8_t app_uart_send_one_cmd(uint8_t bud_id, uint8_t cmd)
         uint8_t retry = 4;
         if(is_important_cmd(cmd))
         {
-            retry = 30;
+            retry = 10;
         }
 
         if(is_cmd_state())

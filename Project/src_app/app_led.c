@@ -255,15 +255,15 @@ void led_state_handle(app_event_t _event)
                 {
                     if (app_bud_is_inbox(BUD_ID_LFET) || app_bud_is_inbox(BUD_ID_RIGHT))
                     {
-                        if(is_case_charging())
-                        {
+                        // if(is_case_charging())
+                        // {
                             
-                        }
-                        else if(is_case_charge_full())
-                        {
+                        // }
+                        // else if(is_case_charge_full())
+                        // {
 
-                        }
-                        else
+                        // }
+                        // else
                         {
                             set_led_indication(ENABLE, IND_BUDS_SOC, LED_DISPLAY_TIME_3S);
                         }
