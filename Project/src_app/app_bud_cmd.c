@@ -221,6 +221,7 @@ void bud_cmd_tx_retry(uint8_t bud)
         if(len>16)len=16;
         memset(_s,0,50);
         memcpy(_s,(uint8_t *)&(bud_str[bud].head1), len);
+        _s[len-1] = bud_str[bud].crc;
         DEBUG_LOG("[T2(%s)][%02X %02X %02X %02X %02X %02X %02X %02X %02X %02X %02X %02X %02X %02X %02X %02X %02X]\n", 
         bud==BUD_ID_LFET?"l":"r",_s[0],_s[1],_s[2],_s[3],_s[4],_s[5],_s[6],_s[7],_s[8],_s[9],_s[10],_s[11],_s[12],_s[13],_s[14],_s[15],_s[16]
         );
@@ -368,6 +369,7 @@ void bud_cmd_tx(uint8_t bud,bud_cmd_t cmd)
         if(len>16)len=16;
         memset(_s,0,50);
         memcpy(_s,(uint8_t *)&(bud_str[bud].head1), len);
+        _s[len-1] = bud_str[bud].crc;
 
         DEBUG_LOG("[T1(%s)][%02X %02X %02X %02X %02X %02X %02X %02X %02X %02X %02X %02X %02X %02X %02X %02X %02X][%02X]\n", 
         bud==BUD_ID_LFET?"l":"r",_s[0],_s[1],_s[2],_s[3],_s[4],_s[5],_s[6],_s[7],_s[8],_s[9],_s[10],_s[11],_s[12],_s[13],_s[14],_s[15],_s[16],_s[5]
@@ -482,6 +484,22 @@ void budLR_cmd_tx(uint8_t bud,bud_cmd_t cmd)
             bud_str[bud].load_len= bud_str_load_len_base + 20;
             bytes_copy(&(bud_str[bud].load[0]), &case_sn[0], CASE_SN_LEN);
             break;
+                    
+        //FF BC 00 0A 50 D8 00 04 01 F5 
+        case cmd_D8:
+            // bud_str[bud].seq = 0x50;
+            bud_str[bud].load[0] = 1;//test
+            bud_str[bud].load_len= bud_str_load_len_base + 1;
+            break;
+
+        //FF BC 00 0B 0F DA 00 05 01 01 8C 
+        case cmd_DA:
+            //bud_str[bud].seq = 0x0F;
+            bud_str[bud].load[0] = bud == BUD_ID_LFET?1:2;//test
+            bud_str[bud].load[1] = 1;
+            bud_str[bud].load_len= bud_str_load_len_base + 2;
+            break;
+
         case cmd_5E_ping:
         case cmd_5C_reset:        
         default://无参数命令集合，直接发送
@@ -505,6 +523,7 @@ void budLR_cmd_tx(uint8_t bud,bud_cmd_t cmd)
         if(len>16)len=16;
         memset(_s,0,50);
         memcpy(_s,(uint8_t *)&(bud_str[bud].head1), len);
+        _s[len-1] = bud_str[bud].crc;
 
         DEBUG_LOG("[T1(%s)][%02X %02X %02X %02X %02X %02X %02X %02X %02X %02X %02X %02X %02X %02X %02X %02X %02X][%02X]\n", 
         bud==BUD_ID_LFET?"l":"r",_s[0],_s[1],_s[2],_s[3],_s[4],_s[5],_s[6],_s[7],_s[8],_s[9],_s[10],_s[11],_s[12],_s[13],_s[14],_s[15],_s[16],_s[5]

@@ -5,8 +5,11 @@
 
 
 #define VERSION_SHOW()\
-    "XM-D1 V.0.11 " ##__DATE__ ##"(" ##__TIME__ ##")\n"
+    "XM-D1 V.0.12 (" ##__DATE__ ##"-" ##__TIME__ ##")\n"
 
+
+#define TEST_DFT 0                   //[默认：0]测试升级
+#define DEBUG_NO_CP_MODE 0           //[默认：0]cp mode，否则debug mode
 #define TEST_SLEEP_SHORT 0           //[默认：0]缩短长休眠时间
 #define USE_DELAY_SEND_WHEN_5V_OFF 1 //[默认：1]发送前检测到boost-en关闭时候，先开启en，然后延时发送
 #define USE_WAKEUP_DELAY 1           //[默认：1]使用唤醒延时

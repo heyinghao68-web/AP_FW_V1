@@ -535,6 +535,15 @@ void app_case_handle(app_event_t _event)
             //     app_case_wakeup_delay();
             // }
 
+#if TEST_DFT
+            app_uart_send_one_cmd(BUD_ID_LFET, cmd_DA);
+            app_uart_send_one_cmd(BUD_ID_RIGHT, cmd_DA);
+
+            app_uart_send_one_cmd(BUD_ID_LFET, cmd_D8);
+            app_uart_send_one_cmd(BUD_ID_RIGHT, cmd_D8);
+            break;
+#endif
+
             if (_send_count < 1)
             {
                 app_uart_lid_open();
@@ -555,6 +564,8 @@ void app_case_handle(app_event_t _event)
                 {
                     app_uart_ping();
                 }
+
+
             }
             if (_send_count > 59) // 重复
             {

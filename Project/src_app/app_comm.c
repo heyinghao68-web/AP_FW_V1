@@ -8,8 +8,12 @@ app_event_t event;
 
 uint8_t _debug = 1;
 
-
+#if DEBUG_NO_CP_MODE
+uint8_t _is_cp_mode = 0;
+#else
 uint8_t _is_cp_mode = 1;
+#endif
+
 
 uint8_t is_cp_mode()
 {
@@ -286,8 +290,10 @@ void lightning_cmd(void)
 {
     acc1_acc2_en();
     lightning_en_cmd(ACC1_ID0_PORT, ACC1_ID0_PIN);
+    acc1_dis();
     lightning_en_cmd(ACC2_ID1_PORT, ACC2_ID1_PIN);
-    acc1_acc2_dis();
+    acc2_dis();
+    // acc1_acc2_dis();
     DEBUG_LOG("[ACC --]\n");
 }
 
@@ -459,19 +465,20 @@ void cp_mode_handle(app_event_t _event)
         {
             if (is_case_power_supply())
             {
-                uint8_t mode = is_cp_mode();
-                if (mode)
-                {
-                    mode = 0;
-                    cp_mode_set();// 橙色 --debug
-                }
-                else
-                {
-                    mode = 1;
+                // uint8_t mode = is_cp_mode();
+                // if (mode)
+                // {
+                //     mode = 0;
+                //     cp_mode_set();// 橙色 --debug
+                // }
+                // else
+                // {
+                    uint8_t mode = 1;
                     set_led_indication(ENABLE, IND_KEY_PRESS, LED_DISPLAY_TIME_1S); // 白色
-                }
+                    printf(VERSION_SHOW());
+                // }
                 flash_save_cp_mode(mode);//复位起效
-                DEBUG_LOG("[cp mode:%d]\n", mode);
+                DEBUG_LOG("[cp mode:%d(reset-active)]\n", mode);
             }
         }
     }

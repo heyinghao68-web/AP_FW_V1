@@ -11,16 +11,16 @@ void cmd_send_byte(uint8_t send_byte,GPIO_Module* GPIOx, uint16_t Pin)
         if((send_byte>>i)&(0x01))
         {
             GPIOx->PBC = Pin;//write 0 
-            delay(5);// 1.7us
+            delay(6);// 1.7us
             GPIOx->PBSC = Pin;// write 1
-            delay(38);// 8us
+            delay(41);// 8us
         }
         else
         {
             GPIOx->PBC = Pin;//write 0 
-            delay(31);// 6.75us
+            delay(34);// 6.75us
             GPIOx->PBSC = Pin;// write 1
-            delay(12);// 2.975us
+            delay(13);// 2.975us
         }
     }
 #else

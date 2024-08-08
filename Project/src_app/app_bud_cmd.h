@@ -41,6 +41,11 @@ typedef enum
     cmd_96_sn          = 0x96,
     cmd_97             = 0x97,
 
+    cmd_D8             = 0xD8,
+    cmd_D9             = 0xD9,
+    cmd_DA             = 0xDA,
+    cmd_DB             = 0xDB,
+
     //cmd_58 指令的3种长度，指令还是58，长度不同
     // cmd_58_26h_len             = 0x81,
     // cmd_58_0fh_len             = 0x82,

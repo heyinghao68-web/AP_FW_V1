@@ -188,7 +188,11 @@ uint8_t get_con_0v(void);
 uint8_t get_charger_gp0(void);
 
 void acc1_acc2_en(void);
-void acc1_acc2_dis(void);
+// void acc1_acc2_dis(void);
+
+void acc1_dis(void);
+void acc2_dis(void);
+
 void io_cricket_en(void);
 void io_cricket_dis(void);
 void bud_en_left_right_en(void);
