@@ -5,7 +5,7 @@
 
 
 #define VERSION_SHOW()\
-    "XM-D1 V.0.12 (" ##__DATE__ ##"-" ##__TIME__ ##")\n"
+    "XM-D1 V.0.13 (" ##__DATE__ ##"-" ##__TIME__ ##")\n"
 
 
 #define TEST_DFT 0                   //[默认：0]测试升级
