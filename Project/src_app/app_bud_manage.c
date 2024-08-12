@@ -6,93 +6,117 @@ uint32_t bud_flag[2];
 uint8_t bud_info[2][BUD_INFO_LEN];//get left ,store to left,send to right
 uint8_t bud_tx_retry_cnt[2];
 
-void key_check(void)
-{
-    static uint8_t last_key=0;
-    uint8_t current_key;
+uint8_t bud_update[2][200];
 
-    current_key = get_key();
-    if(current_key!=last_key)//下降沿事件
-    {
-        if(0==current_key)
-        {
-            if(get_lid()==1)
-            {
-                if(bud_info[BUD_ID_LFET][BUD_FLAG_B1_POS]&BUD_FLAG_B1_MASTER)
-                {
-                    bud_cmd_tx(BUD_ID_LFET,cmd_50_key);
-                    bud_flag_handler(BUD_ID_LFET);
-                }
-                if(bud_info[BUD_ID_RIGHT][BUD_FLAG_B1_POS]&BUD_FLAG_B1_MASTER)
-                {
-                    bud_cmd_tx(BUD_ID_RIGHT,cmd_50_key);
-                    bud_flag_handler(BUD_ID_RIGHT);
-                }
-            }
-            else
-            {
-                bud_cmd_tx(BUD_ID_LFET,cmd_50_key);
-                bud_flag_handler(BUD_ID_LFET);
-                bud_cmd_tx(BUD_ID_RIGHT,cmd_50_key);
-                bud_flag_handler(BUD_ID_RIGHT);
-            }
-            if((bud_info[BUD_ID_LFET][BUD_FLAG_B1_POS]&BUD_FLAG_B1_MASTER)==(bud_info[BUD_ID_RIGHT][BUD_FLAG_B1_POS]&BUD_FLAG_B1_MASTER))
-            {//耳机没配对
-                bud_cmd_tx(BUD_ID_LFET,cmd_50_key);
-                bud_flag_handler(BUD_ID_LFET);
-                bud_cmd_tx(BUD_ID_RIGHT,cmd_50_key);
-                bud_flag_handler(BUD_ID_RIGHT);
-            }
-        }
-        last_key = current_key;
-    }
+
+void bud_update_set_flag(uint8_t bud, uint8_t flag)
+{
+    bud_update[bud][200-1] = flag;
 }
 
-void lid_check(void)
+uint8_t bud_update_get_flag(uint8_t bud)
 {
-    static uint8_t last_lid=0;
-    uint8_t current_lid;
+    return bud_update[bud][200-1];
+}
+
+
+void bud_update_set_len(uint8_t bud, uint8_t len)
+{
+    bud_update[bud][200-2] = len;
+}
+
+uint8_t bud_update_get_len(uint8_t bud)
+{
+    return bud_update[bud][200-2];
+}
+
+// void key_check(void)
+// {
+//     static uint8_t last_key=0;
+//     uint8_t current_key;
+
+//     current_key = get_key();
+//     if(current_key!=last_key)//下降沿事件
+//     {
+//         if(0==current_key)
+//         {
+//             if(get_lid()==1)
+//             {
+//                 if(bud_info[BUD_ID_LFET][BUD_FLAG_B1_POS]&BUD_FLAG_B1_MASTER)
+//                 {
+//                     bud_cmd_tx(BUD_ID_LFET,cmd_50_key);
+//                     bud_flag_handler(BUD_ID_LFET);
+//                 }
+//                 if(bud_info[BUD_ID_RIGHT][BUD_FLAG_B1_POS]&BUD_FLAG_B1_MASTER)
+//                 {
+//                     bud_cmd_tx(BUD_ID_RIGHT,cmd_50_key);
+//                     bud_flag_handler(BUD_ID_RIGHT);
+//                 }
+//             }
+//             else
+//             {
+//                 bud_cmd_tx(BUD_ID_LFET,cmd_50_key);
+//                 bud_flag_handler(BUD_ID_LFET);
+//                 bud_cmd_tx(BUD_ID_RIGHT,cmd_50_key);
+//                 bud_flag_handler(BUD_ID_RIGHT);
+//             }
+//             if((bud_info[BUD_ID_LFET][BUD_FLAG_B1_POS]&BUD_FLAG_B1_MASTER)==(bud_info[BUD_ID_RIGHT][BUD_FLAG_B1_POS]&BUD_FLAG_B1_MASTER))
+//             {//耳机没配对
+//                 bud_cmd_tx(BUD_ID_LFET,cmd_50_key);
+//                 bud_flag_handler(BUD_ID_LFET);
+//                 bud_cmd_tx(BUD_ID_RIGHT,cmd_50_key);
+//                 bud_flag_handler(BUD_ID_RIGHT);
+//             }
+//         }
+//         last_key = current_key;
+//     }
+// }
+
+// void lid_check(void)
+// {
+//     static uint8_t last_lid=0;
+//     uint8_t current_lid;
     
-    current_lid = get_lid();
-    if(last_lid!=current_lid)//lid change
-    {
-        bud_cmd_tx(BUD_ID_LFET,cmd_52_wakeupble);
-        bud_flag_handler(BUD_ID_LFET);
-        bud_cmd_tx(BUD_ID_RIGHT,cmd_52_wakeupble);
-        bud_flag_handler(BUD_ID_RIGHT);
-        last_lid = current_lid;
-    }
-}
+//     current_lid = get_lid();
+//     if(last_lid!=current_lid)//lid change
+//     {
+//         bud_cmd_tx(BUD_ID_LFET,cmd_52_wakeupble);
+//         bud_flag_handler(BUD_ID_LFET);
+//         bud_cmd_tx(BUD_ID_RIGHT,cmd_52_wakeupble);
+//         bud_flag_handler(BUD_ID_RIGHT);
+//         last_lid = current_lid;
+//     }
+// }
 
-void bud_wakeup(uint8_t bud)
-{
-    if(BUD_ID_LFET == bud)
-    {
-        gpio_off(BOOST_EN_LEFT_PORT,BOOST_EN_LEFT_PIN);//boost en loadswitch
-        // gpio_off(BUD_PRECHG_LEFT_PORT,BUD_PRECHG_LEFT_PIN);//pre charge
-        // gpio_off(BUD_EN_LEFT_PORT,BUD_EN_LEFT_PIN);//bud en
-        delay_ms(50);//10ms 不唤醒，15~16ms是临界值，20ms能唤醒，使用50ms保证唤醒
+// void bud_wakeup(uint8_t bud)
+// {
+//     if(BUD_ID_LFET == bud)
+//     {
+//         gpio_off(BOOST_EN_LEFT_PORT,BOOST_EN_LEFT_PIN);//boost en loadswitch
+//         // gpio_off(BUD_PRECHG_LEFT_PORT,BUD_PRECHG_LEFT_PIN);//pre charge
+//         // gpio_off(BUD_EN_LEFT_PORT,BUD_EN_LEFT_PIN);//bud en
+//         delay_ms(50);//10ms 不唤醒，15~16ms是临界值，20ms能唤醒，使用50ms保证唤醒
 
-        gpio_on(DEAD_CASE_L_PORT,DEAD_CASE_L_PIN);//LDO
-        gpio_on(BOOST_EN_PORT,BOOST_EN_PIN);//BOOST 5V
-        gpio_on(BOOST_EN_LEFT_PORT,BOOST_EN_LEFT_PIN);//boost en loadswitch
-        // gpio_on(BUD_PRECHG_LEFT_PORT,BUD_PRECHG_LEFT_PIN);//pre charge
-        // gpio_on(BUD_EN_LEFT_PORT,BUD_EN_LEFT_PIN);//bud en
-    }
-    else
-    {
-        gpio_off(BOOST_EN_RIGHT_PORT,BOOST_EN_RIGHT_PIN);//boost en loadswitch
-        // gpio_off(BUD_PRECHG_RIGHT_PORT,BUD_PRECHG_RIGHT_PIN);//pre charge
-        // gpio_off(BUD_EN_RIGHT_PORT,BUD_EN_RIGHT_PIN);//bud en
-        delay_ms(50);//10ms 不唤醒，15~16ms是临界值，20ms能唤  醒，使用50ms保证唤醒
+//         gpio_on(DEAD_CASE_L_PORT,DEAD_CASE_L_PIN);//LDO
+//         gpio_on(BOOST_EN_PORT,BOOST_EN_PIN);//BOOST 5V
+//         gpio_on(BOOST_EN_LEFT_PORT,BOOST_EN_LEFT_PIN);//boost en loadswitch
+//         // gpio_on(BUD_PRECHG_LEFT_PORT,BUD_PRECHG_LEFT_PIN);//pre charge
+//         // gpio_on(BUD_EN_LEFT_PORT,BUD_EN_LEFT_PIN);//bud en
+//     }
+//     else
+//     {
+//         gpio_off(BOOST_EN_RIGHT_PORT,BOOST_EN_RIGHT_PIN);//boost en loadswitch
+//         // gpio_off(BUD_PRECHG_RIGHT_PORT,BUD_PRECHG_RIGHT_PIN);//pre charge
+//         // gpio_off(BUD_EN_RIGHT_PORT,BUD_EN_RIGHT_PIN);//bud en
+//         delay_ms(50);//10ms 不唤醒，15~16ms是临界值，20ms能唤  醒，使用50ms保证唤醒
 
-        gpio_on(DEAD_CASE_L_PORT,DEAD_CASE_L_PIN);//LDO
-        gpio_on(BOOST_EN_PORT,BOOST_EN_PIN);//BOOST 5V
-        gpio_on(BOOST_EN_RIGHT_PORT,BOOST_EN_RIGHT_PIN);//boost en loadswitch
-        // gpio_on(BUD_PRECHG_RIGHT_PORT,BUD_PRECHG_RIGHT_PIN);//pre charge
-        // gpio_on(BUD_EN_RIGHT_PORT,BUD_EN_RIGHT_PIN);//bud en
-    }
-}
+//         gpio_on(DEAD_CASE_L_PORT,DEAD_CASE_L_PIN);//LDO
+//         gpio_on(BOOST_EN_PORT,BOOST_EN_PIN);//BOOST 5V
+//         gpio_on(BOOST_EN_RIGHT_PORT,BOOST_EN_RIGHT_PIN);//boost en loadswitch
+//         // gpio_on(BUD_PRECHG_RIGHT_PORT,BUD_PRECHG_RIGHT_PIN);//pre charge
+//         // gpio_on(BUD_EN_RIGHT_PORT,BUD_EN_RIGHT_PIN);//bud en
+//     }
+// }
 
 
 
@@ -233,74 +257,74 @@ void bud_sleep(uint8_t bud)
     gpio_off(BOOST_EN_LEFT_PORT,BOOST_EN_LEFT_PIN);//boost en loadswitch
 }
 
-void bud_state_manage(uint8_t bud)
-{
-    switch(bud_state[bud])
-    {
-        case bud_state_sleep:
-        //    bud_sleep(bud);
-        //    delay_ms(1000);
-        //    *p_bud_state = bud_state_wakeup;
-            break;
-        case bud_state_wakeup:
-            bud_wakeup(bud);
-            bud_state[bud]++;
-            break;
-        case bud_state_checkbud:
-            bud_state[bud]++;
-            break;
-        case bud_state_5e_ping:
-            bud_cmd_tx(bud,cmd_5E_ping);
-            break;
-        case bud_state_64_version:
-            bud_cmd_tx(bud,cmd_64_case_ver);
-            break;
-        case bud_state_54_case_bat:
-            bud_cmd_tx(bud,cmd_54_bat);
-            break;
-        case bud_state_56_bud_lid:
-            bud_cmd_tx(bud,cmd_56_case_lid);
-            break;
-        case bud_state_52_key:
-            bud_cmd_tx(bud,cmd_52_wakeupble);
-            break;
-        default:
-            break;
-    }
-}
+// void bud_state_manage(uint8_t bud)
+// {
+//     switch(bud_state[bud])
+//     {
+//         case bud_state_sleep:
+//         //    bud_sleep(bud);
+//         //    delay_ms(1000);
+//         //    *p_bud_state = bud_state_wakeup;
+//             break;
+//         case bud_state_wakeup:
+//             bud_wakeup(bud);
+//             bud_state[bud]++;
+//             break;
+//         case bud_state_checkbud:
+//             bud_state[bud]++;
+//             break;
+//         case bud_state_5e_ping:
+//             bud_cmd_tx(bud,cmd_5E_ping);
+//             break;
+//         case bud_state_64_version:
+//             bud_cmd_tx(bud,cmd_64_case_ver);
+//             break;
+//         case bud_state_54_case_bat:
+//             bud_cmd_tx(bud,cmd_54_bat);
+//             break;
+//         case bud_state_56_bud_lid:
+//             bud_cmd_tx(bud,cmd_56_case_lid);
+//             break;
+//         case bud_state_52_key:
+//             bud_cmd_tx(bud,cmd_52_wakeupble);
+//             break;
+//         default:
+//             break;
+//     }
+// }
 
-void bud_flag_handler(uint8_t bud)
-{
-    uint8_t i=0;
-    uint8_t rx_success=0;
+// void bud_flag_handler(uint8_t bud)
+// {
+//     uint8_t i=0;
+//     uint8_t rx_success=0;
     
-    if(bud_flag[bud]&BUD_FLAG_WAIT_RX)
-    {
-        bud_flag[bud] &= ~BUD_FLAG_WAIT_RX;
-        if(bud_cmd_rx(bud)==0)
-        {
-            rx_success =1;
-            return;
-        }
-        else
-        {
-            for(i=0;i<(BUD_TX_RETRY-1);i++)
-            {
-                bud_cmd_tx(bud,bud_str[bud].cmd);
-                if(bud_cmd_rx(bud)==0)
-                {
-                    rx_success =1;
-                    break;
-                }
-            }
-        }
+//     if(bud_flag[bud]&BUD_FLAG_WAIT_RX)
+//     {
+//         bud_flag[bud] &= ~BUD_FLAG_WAIT_RX;
+//         if(bud_cmd_rx(bud)==0)
+//         {
+//             rx_success =1;
+//             return;
+//         }
+//         else
+//         {
+//             for(i=0;i<(BUD_TX_RETRY-1);i++)
+//             {
+//                 bud_cmd_tx(bud,bud_str[bud].cmd);
+//                 if(bud_cmd_rx(bud)==0)
+//                 {
+//                     rx_success =1;
+//                     break;
+//                 }
+//             }
+//         }
 
-        if(0==rx_success)
-        {
-            bud_state[bud] = bud_state_wakeup;
-        }
-    }
-}
+//         if(0==rx_success)
+//         {
+//             bud_state[bud] = bud_state_wakeup;
+//         }
+//     }
+// }
 
 void bud_rx_cmd_handler(uint8_t bud,bud_cmd_t cmd)
 {
@@ -367,7 +391,7 @@ void bud_rx_cmd_handler(uint8_t bud,bud_cmd_t cmd)
             }
             bud_state[bud]=bud_state_54_case_bat;
 
- #if DEBUG_MASTER           
+#if DEBUG_MASTER           
             DEBUG_LOG("[master, L(%d),R(%d)]\n",
             bud_info[BUD_ID_LFET][BUD_FLAG_B1_POS]&BUD_FLAG_B1_MASTER,
             bud_info[BUD_ID_RIGHT][BUD_FLAG_B1_POS]&BUD_FLAG_B1_MASTER
@@ -413,7 +437,20 @@ void bud_rx_cmd_handler(uint8_t bud,bud_cmd_t cmd)
             break;  
 
         case cmd_D9:
+            if(bud_str[bud].rx_load_len > 5)
+            {
+                bytes_copy(&(bud_update[bud][0]), &(bud_str[bud].rx_buffer[8]), bud_str[bud].rx_load_len - 3);
+                bud_update_set_flag(bud, 1);
+            }
+            else
+            {
+                bud_update_set_flag(bud, 0);
+            }
+            bud_state[bud]++;
+            break;  
+
         case cmd_DB:
+            bud_state[bud]++;
             break;  
             
         default:
@@ -421,13 +458,13 @@ void bud_rx_cmd_handler(uint8_t bud,bud_cmd_t cmd)
     }
 }
 
-void bud_manage(void)
-{
-    bud_state_manage(BUD_ID_LFET);
-    bud_flag_handler(BUD_ID_LFET);
-    bud_state_manage(BUD_ID_RIGHT);
-    bud_flag_handler(BUD_ID_RIGHT);
-}
+// void bud_manage(void)
+// {
+//     bud_state_manage(BUD_ID_LFET);
+//     bud_flag_handler(BUD_ID_LFET);
+//     bud_state_manage(BUD_ID_RIGHT);
+//     bud_flag_handler(BUD_ID_RIGHT);
+// }
 
 
 #define SRAM2_START_ADDR   0x20004000
