@@ -5,10 +5,10 @@
 
 
 #define VERSION_SHOW()\
-    "XM-D1 V.0.13 (" ##__DATE__ ##"-" ##__TIME__ ##")\n"
+    "XM-D1 V1.0.14 (R" ##__DATE__ ##"-" ##__TIME__ ##")\n"
 
 
-#define TEST_DFT 1                   //[默认：0]测试升级
+#define TEST_DFT 0                   //[默认：0]测试升级
 #define DEBUG_NO_CP_MODE 1           //[默认：0]cp mode，否则debug mode
 #define TEST_SLEEP_SHORT 0           //[默认：0]缩短长休眠时间
 #define USE_DELAY_SEND_WHEN_5V_OFF 1 //[默认：1]发送前检测到boost-en关闭时候，先开启en，然后延时发送
@@ -39,11 +39,11 @@
 #define DEBUG_54_CMD 1       //[默认：0] 显示54命令
 
 // #define DEBUG_NO_USE_BUD_DET 1 //[默认：0] 禁止bud det部分，（硬件不稳定，影响调试）
-#define DEBUG_UART_DATA 1      //[默认：0] 串口数据字符串格式
+#define DEBUG_UART_DATA 0      //[默认：0] 串口数据字符串格式
 #define DEBUG_STATE 1          //[默认：0] 调试-显示灯状态
 #define USE_NEW_BORAD 1        //[默认：1] 新版子 1：使用
 #define DEBUG_UART_SHORT 0     //[默认：0] 1：通讯debug数据缩短
-#define DEBUG_UART_FULL 1     //[默认：0] 1：通讯debug数据
+#define DEBUG_UART_FULL 0     //[默认：0] 1：通讯debug数据
 #define DEBUG_BUD_BAT 1        //[默认：0] 1：调试耳机电量
 #define DEBUG_IN_SLEEP 1       //[默认：0] 休眠模式下jlnk调试
 
