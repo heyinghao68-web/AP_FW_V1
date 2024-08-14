@@ -5,6 +5,7 @@
 
 typedef enum {
     CHARGE_IDLE,
+    CHARGE_PRE_CHARGING,
     CHARGE_CHARGING,
     CHARGE_FULL,
     CHARGE_ERR,

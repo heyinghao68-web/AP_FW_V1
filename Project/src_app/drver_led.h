@@ -104,6 +104,7 @@ void led_bt_pairing_set(void);
 void led_factory_restore_set(void);
 void led_display_on_secs(led_rgb_ch_t ch , uint16_t secs);
 
+void set_led_indication(FunctionalState cmd, led_indicate_t ind, uint16_t secs);
 
 
 
