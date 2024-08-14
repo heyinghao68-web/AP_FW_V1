@@ -112,6 +112,7 @@ typedef enum
 {
     CHARGE_EVENT_NONE = 0,
     CHARGE_EVENT_IDLE,
+    CHARGE_EVENT_PRE_CHARGING,
     CHARGE_EVENT_CHARGING,
     CHARGE_EVENT_ERR,
     CHARGE_EVENT_FULL,
@@ -144,6 +145,7 @@ typedef struct
     //闭盖-超时
     uint8_t lid_close_timeout;
     uint8_t is_sleep_wakeup;
+    uint8_t is_gp0_exist;
 
     //
     // uint8_t wait_det;

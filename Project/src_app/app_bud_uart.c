@@ -223,6 +223,7 @@ const uint8_t lid_open_cmd_list[] = {
     cmd_52_wakeupble, 
     cmd_54_bat, 
     cmd_56_case_lid, 
+    cmd_96_sn,
     // cmd_96_sn,
     };
 
@@ -236,6 +237,7 @@ const uint8_t lid_close_cmd_list[] = {
     cmd_56_case_lid, 
     cmd_54_bat, 
     cmd_56_case_lid, 
+    cmd_96_sn,
     // cmd_52_wakeupble, 
     };
 
@@ -661,7 +663,7 @@ start:  //出错3次则退出
     set_boost(1);
 
 
-    printf("***Factory start***.\n");
+    DEBUG_LOG("***Factory start***.\n");
 
     budR_cmd_tx_retry(cmd_54_bat, 2);
     delay_ms(2);
@@ -792,7 +794,7 @@ start:  //出错3次则退出
     delay_ms(2);
     budL_cmd_tx_retry(cmd_5A_set_role, 2);
 
-    printf("***Factory complete***.\n");
+    DEBUG_LOG("***Factory complete***.\n");
 }
 
 

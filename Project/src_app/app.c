@@ -149,6 +149,7 @@ void app_event_handle()
         // if(event.charge == CHARGE_EVENT_FULL )
         //     set_bat_full();
         if(event.charge == CHARGE_EVENT_CHARGING ||
+        event.charge == CHARGE_EVENT_PRE_CHARGING ||
         event.charge == CHARGE_EVENT_FULL)
         {
             bat_need_wait_adc();
@@ -157,6 +158,7 @@ void app_event_handle()
         // led_state_handle(event);
         event.charge = 0;
     }
+
 
     //-----------------------
     // 250ms

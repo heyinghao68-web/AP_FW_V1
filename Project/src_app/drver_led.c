@@ -148,10 +148,10 @@ void led_key_press_set(void)
 
 
 
-void cp_mode_set(void)
+void cp_mode_set(led_rgb_ch_t led_rgb_ch)
 {
     led_reset_rgb_ch_val();
-    led_status.ch = RGB_CH_R;
+    led_status.ch = led_rgb_ch;
     led_status.t_bre = 0;
     led_status.cnt = 0;
     led_status.act = ACT_OPEN;

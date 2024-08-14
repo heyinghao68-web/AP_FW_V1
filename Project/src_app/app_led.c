@@ -222,7 +222,8 @@ void led_state_handle(app_event_t _event)
 
     if(_event.chg == CHG_EVENT_IN || _event.con == CON_EVENT_IN)
     {
-        led_display_on_bat_secs(get_case_bat_level(), LED_DISPLAY_TIME_3S);
+        set_led_indication(ENABLE, IND_CASE_SOC, LED_DISPLAY_TIME_3S);
+        // led_display_on_bat_secs(get_case_bat_level(), LED_DISPLAY_TIME_3S);
     }
     if(_event.bud)
     {
@@ -339,22 +340,23 @@ void led_state_handle(app_event_t _event)
 //            led_set(COLOR_OFF);          
     }
 
-    static uint8_t event_charge = 0;
-    if(is_case_charging() )
+    // static uint8_t event_charge = 0;
+    // if(_event.is_gp0_exist)
+    if(_event.charge == CHARGE_EVENT_PRE_CHARGING)
+    // if(is_case_charging() )
     {
-        if( event_charge == 0)
-        {
-            event_charge = 1;
+        // if( event_charge == 0)
+        // {
+        //     event_charge = 1;
             set_led_indication(ENABLE, IND_CASE_SOC, LED_DISPLAY_TIME_3S);
             // led_display_on_bat_secs(get_case_bat_level(), LED_DISPLAY_TIME_3S);
-            DEBUG_LOG("[event charge:%d]\n",_event.charge);
             //_led_set_mode(LED_MODE_NOR_ON, 3);
-        }
+        // }
     }
-    else
-    {
-        event_charge = 0;
-    }
+    // else
+    // {
+    //     event_charge = 0;
+    // }
     //    else if(is_case_charging_err())//充电出错
     //    {
     //        led_display_charge_err_blink();

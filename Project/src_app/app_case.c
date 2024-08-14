@@ -180,7 +180,7 @@ uint8_t is_case_discharge(void)
 
 uint8_t is_case_charging(void)
 {
-    return case_obj.charger == CHARGE_CHARGING;
+    return case_obj.charger == CHARGE_CHARGING || case_obj.charger == CHARGE_PRE_CHARGING;
 }
 
 uint8_t is_case_charge_full(void)
@@ -235,7 +235,33 @@ void charger_gp0_intr(void)//不需要一直检测
     static uint8_t charge = -1;
     static uint8_t hi_count = 0;
     static uint8_t low_count = 0;
+    // static uint8_t charge_exist = 0;
     uint8_t state = 0;
+
+    if (is_case_discharge())
+    {
+        // if (charge_exist == 0)
+        // {
+            if (get_charger_gp0())
+            {
+                case_obj.charger = CHARGE_PRE_CHARGING;
+                charge = CHARGE_EVENT_PRE_CHARGING;
+
+
+                // charge_exist = 1;
+                // event.is_gp0_exist = 1;
+                // led_state_handle(event);
+                // event.is_gp0_exist = 0;
+                // DEBUG_LOG("**********************\n");
+                led_power_on_done();//低电量-拔尾插复位-休眠过快
+                charger_check_once();
+            }
+        // }
+    }
+    // else
+    // {
+    //     // charge_exist = 0;
+    // }
 
     if(check_charger_once == 0)
         return;
@@ -265,6 +291,9 @@ void charger_gp0_intr(void)//不需要一直检测
         {
             case_obj.charger = CHARGE_CHARGING;
             charge = CHARGE_EVENT_CHARGING;
+
+            // event.is_gp0_exist = 1;
+            // led_state_handle(event);
         }
         else if (hi_count <= 11 && hi_count >= 9) // 500ms = 50ms * 10
         {
@@ -286,6 +315,7 @@ void charger_gp0_intr(void)//不需要一直检测
     {
         charge_old = charge;
         event.charge = charge;
+        led_state_handle(event);
     }
 }
 
@@ -294,6 +324,7 @@ void _debug_charger_gp0(void)
     static charger_t _mode_old = -1;
     const char *_s[] = {
     "CHARGE_IDLE",
+    "CHARGE_PRE_CHARGING",
     "CHARGE_CHARGING",
     "CHARGE_FULL",
     "CHARGE_ERR",

@@ -184,6 +184,9 @@ void case_sleep(uint8_t is_short)
 #if USE_NEW_BORAD == 0
     set_ldo(1); //霍尔需要电源
 #endif
+    set_boost_en(BUD_ID_LFET,0); 
+    set_boost_en(BUD_ID_RIGHT,0); 
+    set_boost(0); 
 
     gpio_sleep();//降低功耗
 
@@ -214,7 +217,6 @@ void case_sleep(uint8_t is_short)
     RCC_MCO_output_init();//设置MCO -不耗电 --休眠后会失效
 
     DEBUG_LOG("\n[wakeup !]\n");
-
 
     app_bud_init();
     gpio_init();
@@ -248,7 +250,9 @@ void app_sleep_mode_handle(void)
     case POWER_MODE_NORAL:
         // sleep_count = 0;
 
-        if (is_case_power_supply() == 0 &&
+        //在低电量时候（关盖....），直接进入低功耗
+        if (//is_case_power_supply() == 0 &&
+        is_chg_in() == 0 &&// 
         is_case_charging() == 0 &&
         is_key_press() == 0 &&
         is_lid_open() == 0  
@@ -279,67 +283,68 @@ void app_sleep_mode_handle(void)
         enter_deep_sleep_timer = 0;
         break;
 
-    case POWER_MODE_LOW_POWER:
-        case_sleep(1);//短时间休眠
+//     case POWER_MODE_LOW_POWER:
+//         case_sleep(1);//短时间休眠
 
-        event.rtc_timer_event = 0;
+//         event.rtc_timer_event = 0;
 
-        // lightning_cmd();
+//         // lightning_cmd();
     
-        set_boost(1);
-        set_boost_en(BUD_ID_LFET,1);
-        set_boost_en(BUD_ID_RIGHT,1);
-        delay_us(300);//小于300，不能保持蓝牙未连接状态
-        set_boost(0);
-        set_boost_en(BUD_ID_LFET,0);
-        set_boost_en(BUD_ID_RIGHT,0);
+//         set_boost(1);
+//         set_boost_en(BUD_ID_LFET,1);
+//         set_boost_en(BUD_ID_RIGHT,1);
+//         delay_us(300);//小于300，不能保持蓝牙未连接状态
+//         set_boost(0);
+//         set_boost_en(BUD_ID_LFET,0);
+//         set_boost_en(BUD_ID_RIGHT,0);
 
 
-        if (is_case_power_supply() == 1 || // 有线插入
-        is_case_charging() == 1 ||     // 无线充电
-        is_case_charge_full() == 1 ||     // 无线充电在座上
-        is_key_press() == 1 ||         // 按键按下
-        is_lid_open() == 1  ||         // 盖子开启
-        get_gp0_inir() == 1 //无线充
-        )
-        {
-            DEBUG_LOG("[key:%d,lid:%d,con:%d,chg:%d,gp0:%d --]\n", is_key_press(), is_lid_open(), is_con_in(), is_chg_in(), get_gp0_inir());
-            set_power_mode(POWER_MODE_NORAL);
-#if USE_WAKEUP_DELAY
-            app_case_wakeup_delay();
-#endif
+//         if (//is_case_power_supply() == 1 || // 有线插入
+//         is_case_charging() == 1 ||     // 无线充电
+//         is_case_charge_full() == 1 ||     // 无线充电在座上
+//         is_key_press() == 1 ||         // 按键按下
+//         is_lid_open() == 1  ||         // 盖子开启
+//         get_gp0_inir() == 1 //无线充
+//         )
+//         {
+//             DEBUG_LOG("[key:%d,lid:%d,con:%d,chg:%d,gp0:%d --]\n", is_key_press(), is_lid_open(), is_con_in(), is_chg_in(), get_gp0_inir());
+//             set_power_mode(POWER_MODE_NORAL);
+// #if USE_WAKEUP_DELAY
+//             app_case_wakeup_delay();
+// #endif
 
-            break;
-        }
+//             break;
+//         }
         
-        //耳机需要充电，不用休眠
-        if(bud_uart_is_connect(BUD_ID_LFET) && is_bud_bat_full(BUD_ID_LFET)==0)
-        {
-            DEBUG_LOG ("[left charge]\n");
-            set_power_mode(POWER_MODE_NORAL);
-            break;
-        }
-        if(bud_uart_is_connect(BUD_ID_RIGHT) && is_bud_bat_full(BUD_ID_RIGHT)==0)
-        {
-            DEBUG_LOG ("[right charge]\n");
-            set_power_mode(POWER_MODE_NORAL);
-            break;
-        }
+//         //耳机需要充电，不用休眠
+//         if(bud_uart_is_connect(BUD_ID_LFET) && is_bud_bat_full(BUD_ID_LFET)==0)
+//         {
+//             DEBUG_LOG ("[left charge]\n");
+//             set_power_mode(POWER_MODE_NORAL);
+//             break;
+//         }
+//         if(bud_uart_is_connect(BUD_ID_RIGHT) && is_bud_bat_full(BUD_ID_RIGHT)==0)
+//         {
+//             DEBUG_LOG ("[right charge]\n");
+//             set_power_mode(POWER_MODE_NORAL);
+//             break;
+//         }
 
-        //进入长时间休眠
-        if (enter_deep_sleep_timer++ > 100)
-        {
-#if USE_WAKEUP_DELAY        
-            app_case_deep_wakeup_delay();
-#endif
-            set_power_mode(POWER_MODE_SLEEP);
-            enter_deep_sleep_timer = 0;
-        }
-        break;
+//         //进入长时间休眠
+//         if (enter_deep_sleep_timer++ > 100)
+//         {
+// #if USE_WAKEUP_DELAY        
+//             app_case_deep_wakeup_delay();
+// #endif
+//             set_power_mode(POWER_MODE_SLEEP);
+//             enter_deep_sleep_timer = 0;
+//         }
+//         break;
 
     case POWER_MODE_SLEEP:
 
-        if (is_case_power_supply() == 1 || // 有线插入
+        if (//is_case_power_supply() == 1 || // 有线插入
+        is_chg_in() == 1 ||// 有线插入
         is_case_charging() == 1 ||     // 无线充电
         is_case_charge_full() == 1 ||     // 无线充电在座上
         is_key_press() == 1 ||         // 按键按下
@@ -372,12 +377,10 @@ void app_sleep_mode_handle(void)
                 break;
             }
         }
-        else{
-            DEBUG_LOG ("[low bat - sleep]\n");
-
+        else
+        {
+            DEBUG_LOG("[low bat - sleep]\n");
         }
-
-
 
         app_uart_buds_sleep();
 
@@ -396,7 +399,8 @@ REAPEAT_SLEPP:
         //     DEBUG_LOG("[LOW-POWER !]\n");
             
         // }
-        if(is_key_press() || is_lid_open() || is_case_power_supply() || is_case_charging() || get_gp0_inir())
+        // if(is_key_press() || is_lid_open() || is_case_power_supply() || is_case_charging() || get_gp0_inir())
+        if(is_key_press() || is_lid_open()  || is_chg_in()  || event.intr.con || is_case_charging() || get_gp0_inir())
         {
             DEBUG_LOG ("[key:%d,lid:%d,con:%d,chg:%d gp0:%d-]\n",is_key_press(), is_lid_open(), is_con_in(), is_chg_in(), get_gp0_inir());
             DEBUG_LOG("\n[wakeup]\n");
