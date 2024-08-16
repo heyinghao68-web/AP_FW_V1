@@ -14,13 +14,14 @@ extern "C" {
 #define LED_DISPLAY_BRIGHTNESS_MAX      300
 #define PWM_BLINK_DIF                   16
 
-#define PWM_BLINK_DIF                   120
+// #define PWM_BLINK_DIF                   120
 #define PWM_BLINK_DONW_COUNT01          10
 #define PWM_BLINK_DOWN_COUNT02          25
 #define PWM_BLINK_UP_COUNT01            10
 #define PWM_BLINK_UP_COUNT02            25
 
-#define PWM_BREATH_DIF                  120    //50
+#define PWM_BREATH_DIF                  16    //50
+// #define PWM_BREATH_DIF                  120    //50
 #define PWM_BRIGHT_DOWN_COUNT01         10    //21
 #define PWM_BRIGHT_DOWN_COUNT02         43    //25
 #define PWM_BRIGHT_UP_COUNT01           10    //21

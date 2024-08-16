@@ -16,7 +16,7 @@ typedef enum
 
 
 void led_state_handle(app_event_t _event);
-void led_set(led_color_t _color);
+// void led_set(led_color_t _color);
 void led_power_on_done();
 
 #endif /* __H__ */

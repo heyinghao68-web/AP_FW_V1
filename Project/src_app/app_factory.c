@@ -184,22 +184,23 @@ void factory_mode_handle(void)
                     break;
                 case DEBUG_SET_LED_R:
                     if (0x01 == buffer_uart_debug_rx[DEBUG_POS_DATA0]) // 打开
-                        led_set(COLOR_R);
+                        cp_mode_set(RGB_CH_R); // 白色
+
                     else if (0x00 == buffer_uart_debug_rx[DEBUG_POS_DATA0])
-                        led_set(COLOR_OFF);
+                        led_display_off(); // 
 
                     break;
                 case DEBUG_SET_LED_G:
                     if (0x01 == buffer_uart_debug_rx[DEBUG_POS_DATA0])
-                        led_set(COLOR_G);
+                        cp_mode_set(RGB_CH_G); // 白色
                     else if (0x00 == buffer_uart_debug_rx[DEBUG_POS_DATA0])
-                        led_set(COLOR_OFF);
+                        led_display_off(); // 
                     break;
                 case DEBUG_SET_LED_B:
                     if (0x01 == buffer_uart_debug_rx[DEBUG_POS_DATA0])
-                        led_set(COLOR_B);
+                        cp_mode_set(RGB_CH_B); // 白色
                     else if (0x00 == buffer_uart_debug_rx[DEBUG_POS_DATA0])
-                        led_set(COLOR_OFF);
+                        led_display_off(); // 
                     break;
                 case DEBUG_SET_RGB_ONOFF:
                     break;

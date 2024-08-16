@@ -326,6 +326,11 @@ void bud_sleep(uint8_t bud)
 //     }
 // }
 
+uint8_t is_pairing(uint8_t bud)
+{
+    return bud_info[bud][BUD_FLAG_B1_POS] & BUD_FLAG_B1_PAIRING;
+}
+
 void bud_rx_cmd_handler(uint8_t bud,bud_cmd_t cmd)
 {
     if(cmd!=(bud_str[bud].cmd+1))

@@ -20,7 +20,8 @@ void rtc_init_30s(void)
 #if TEST_SLEEP_SHORT
     RTC_init_1(25000); // 重新计时 --中断后关闭
 #else
-    RTC_init_1(65500); // 重新计时 --中断后关闭
+    // RTC_init_1(65500); // 重新计时 --中断后关闭
+    RTC_init_1(62000); // 重新计时 --中断后关闭  需要短于26s
 #endif
 }
 
@@ -202,6 +203,7 @@ void case_sleep(uint8_t is_short)
     //     set_boost_en(BUD_ID_RIGHT,get_bud_en_charge(BUD_ID_RIGHT));
     // }
 
+    IWDG_ReloadKey();
     event.rtc_timer_event = 0;
     //-----------------------------------
     //  进入休眠
@@ -231,6 +233,34 @@ void case_sleep(uint8_t is_short)
     TIM2_Configuration();
     timer5_Configuration();
     timer9_init_led_pwm();
+}
+
+uint8_t app_sleep_check(uint8_t bud)
+{
+    //不在盒
+    if(app_bud_is_inbox(bud) == 0)
+    {
+        return 1;
+    }
+    else
+    {
+        //在盒
+
+        //没通讯
+        if(bud_uart_is_connect(bud) == 0)
+        {
+            return 1;
+        }
+        else
+        {
+            // 充满
+            if (is_bud_bat_full(bud))
+            {
+                return 1;
+            }
+        }
+    }
+    return 0;
 }
 
 //---------------------------------------
@@ -272,13 +302,18 @@ void app_sleep_mode_handle(void)
             event.lid_close_timeout = 0;
             //同时不在盒
             //耳机在盒且充满
-            if ((app_bud_is_inbox(BUD_ID_LFET)==0 && app_bud_is_inbox(BUD_ID_RIGHT) == 0)|| 
-                ((app_bud_is_inbox(BUD_ID_LFET) && is_bud_bat_full(BUD_ID_LFET)) &&
-                (app_bud_is_inbox(BUD_ID_RIGHT) && is_bud_bat_full(BUD_ID_RIGHT))))
+            
+            if(app_sleep_check(BUD_ID_LFET) && app_sleep_check(BUD_ID_RIGHT))
             {
                 set_power_mode(POWER_MODE_SLEEP);
-                // set_power_mode(POWER_MODE_LOW_POWER);
             }
+            // if ((app_bud_is_inbox(BUD_ID_LFET)==0 && app_bud_is_inbox(BUD_ID_RIGHT) == 0)|| 
+            //     ((app_bud_is_inbox(BUD_ID_LFET) && is_bud_bat_full(BUD_ID_LFET)) &&
+            //     (app_bud_is_inbox(BUD_ID_RIGHT) && is_bud_bat_full(BUD_ID_RIGHT))))
+            // {
+            //     set_power_mode(POWER_MODE_SLEEP);
+            //     // set_power_mode(POWER_MODE_LOW_POWER);
+            // }
         }
         enter_deep_sleep_timer = 0;
         break;
@@ -409,7 +444,9 @@ REAPEAT_SLEPP:
         else if (event.rtc_timer_event == 1)
         {
             // event.rtc_timer_event = 0;
+#if TEST_NO_SLEEP_DELAY
 
+#else
             if(get_case_bat_level() == BAT_EMPTY)
             {
                 enter_deep_sleep_count_max = 200;
@@ -429,7 +466,7 @@ REAPEAT_SLEPP:
                 enter_deep_sleep_count--;
                 goto REAPEAT_SLEPP;
             }
-
+#endif
             set_power_mode(POWER_MODE_TIMER_WAKEUP);
             event.main_timer = 1;//生成一个事件
         }

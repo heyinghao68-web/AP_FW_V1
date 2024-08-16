@@ -165,6 +165,8 @@ void app_event_handle()
     //-----------------------
     if (event.main_timer)
     {
+        // IWDG_ReloadKey();
+        
         key_handle();
         led_state_handle(event);
 
@@ -229,6 +231,7 @@ void app_event_handle()
     //-----------------------
     if (event.timer_1s)
     {
+        IWDG_ReloadKey();
         bat_soc_update();//soc处理
         app_buds_charge_handle(event); // 充电处理
         charger_check_once();          // 开启一次充电器状态检测
@@ -282,6 +285,8 @@ void NVIC_Configuration(void)
         printf("=========================\n");
         printf(VERSION_SHOW());
         printf("=========================\n");
+
+        reset_reason();
     }
 
     //debug flash
@@ -384,6 +389,7 @@ void NVIC_Configuration(void)
 
     while (1)
     {
+        // int_test();
         app_event_handle();
     }
 }

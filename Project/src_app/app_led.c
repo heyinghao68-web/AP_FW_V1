@@ -38,171 +38,31 @@ uint16_t _pair_timer_1s = 0;
 
 
 
-#if  DEBUG_STATE
-void _debug_led_mode(led_mode_t mode, uint8_t _time_sec)
-{
-    static led_mode_t _mode_old = -1;
-    const char *_s[] = {
-    "LED_MODE_BLINK",
-    "LED_MODE_NOR_ON",
-    "LED_MODE_BUD_BAT_ON",
-    "LED_MODE_PAIR_PREPARE_ON",
-    "LED_MODE_PAIR_BLINK",
-    "LED_MODE_CHARGE_ERR_BLINK",
-    "LED_MODE_RESET_BLINK",
-    "LED_MODE_OFF",
-    };
-    if(_mode_old != led.mode)
-    {
-        DEBUG_LOG("\n[led mode:%s sec:%d]\n",  _s[mode], _time_sec);
-        _mode_old = led.mode;
-    }
-}
-#else
-#define  _debug_led_mode(x,y)
-#endif
-
-void _led_set_mode(led_mode_t _mode, uint8_t _time_sec)
-{
-    led.mode = _mode;
-    _timer_50ms = 0;
-    _timer_250ms = 0;
-    _timer_1s = 0;
-    led_on_sec = _time_sec;
-}
+// #if  DEBUG_STATE
+// void _debug_led_mode(led_mode_t mode, uint8_t _time_sec)
+// {
+//     static led_mode_t _mode_old = -1;
+//     const char *_s[] = {
+//     "LED_MODE_BLINK",
+//     "LED_MODE_NOR_ON",
+//     "LED_MODE_BUD_BAT_ON",
+//     "LED_MODE_PAIR_PREPARE_ON",
+//     "LED_MODE_PAIR_BLINK",
+//     "LED_MODE_CHARGE_ERR_BLINK",
+//     "LED_MODE_RESET_BLINK",
+//     "LED_MODE_OFF",
+//     };
+//     if(_mode_old != led.mode)
+//     {
+//         DEBUG_LOG("\n[led mode:%s sec:%d]\n",  _s[mode], _time_sec);
+//         _mode_old = led.mode;
+//     }
+// }
+// #else
+// #define  _debug_led_mode(x,y)
+// #endif
 
 
-void led_set(led_color_t _color)
-{
-    switch (_color)
-    {
-    case COLOR_R:
-        gpio_on(LED_RED_PORT, LED_RED_PIN);
-        gpio_off(LED_BLUE_PORT, LED_BLUE_PIN);
-        gpio_off(LED_GREEN_PORT, LED_GREEN_PIN);
-        break;
-    case COLOR_G:
-        gpio_off(LED_RED_PORT, LED_RED_PIN);
-        gpio_off(LED_BLUE_PORT, LED_BLUE_PIN);
-        gpio_on(LED_GREEN_PORT, LED_GREEN_PIN);
-        break;
-    case COLOR_B:
-        gpio_off(LED_RED_PORT, LED_RED_PIN);
-        gpio_on(LED_BLUE_PORT, LED_BLUE_PIN);
-        gpio_off(LED_GREEN_PORT, LED_GREEN_PIN);
-        break;
-    case COLOR_WHITE:
-        gpio_on(LED_RED_PORT, LED_RED_PIN);
-        gpio_on(LED_BLUE_PORT, LED_BLUE_PIN);
-        gpio_on(LED_GREEN_PORT, LED_GREEN_PIN);
-        break;
-    case COLOR_OFF:
-        gpio_off(LED_RED_PORT, LED_RED_PIN);
-        gpio_off(LED_BLUE_PORT, LED_BLUE_PIN);
-        gpio_off(LED_GREEN_PORT, LED_GREEN_PIN);
-        break;
-    }
-}
-
-
-void led_on_case_bat_level()
-{
-    switch (get_case_bat_level())
-    {
-    case BAT_FULL:
-        led_set(COLOR_G);          
-        break;
-    
-    case BAT_NORMAL:
-        led_set(COLOR_B);          
-        break;
-
-    case BAT_LOW:
-    case BAT_EMPTY:
-        led_set(COLOR_R);          
-        break;
-    }
-}
-
-
-void led_on_bud_bat_level(uint8_t bud_id)
-{
-    bat_level_t level = get_bud_bat_level(bud_id);
-
-    switch (level)
-    {
-    case BAT_FULL:
-        led_set(COLOR_G);          
-        break;
-    
-    case BAT_NORMAL:
-        led_set(COLOR_B);          
-        break;
-
-    case BAT_LOW:
-    case BAT_EMPTY:
-        led_set(COLOR_R);          
-        break;
-    }
-}
-
-//处理灯的不同模式下的亮/关灯动作
-void _led_mode_update()
-{         
-    _debug_led_mode(led.mode, led_on_sec);
-    switch (led.mode)
-    {
-    case LED_MODE_NOR_ON:
-        led_on_case_bat_level();
-        break;
-    case LED_MODE_BUD_BAT_ON:
-        if(event.bud == BUD_EVENT_IN_BOX_LEFT)
-            led_on_bud_bat_level(BUD_ID_LFET);
-        else if(event.bud == BUD_EVENT_IN_BOX_RIGHT)
-            led_on_bud_bat_level(BUD_ID_RIGHT);
-        else
-            led_on_case_bat_level();
-        break;
-    case LED_MODE_PAIR_PREPARE_ON:
-        led_set(COLOR_WHITE);
-        break;
-    case LED_MODE_PAIR_BLINK:
-        if(_timer_1s % 2 == 0)
-            led_set(COLOR_WHITE);
-        else
-            led_set(COLOR_OFF);
-        break;
-    case LED_MODE_CHARGE_ERR_BLINK:
-        if (_timer_1s % 2 == 0)
-            led_set(COLOR_R);
-        else
-            led_set(COLOR_OFF);
-        break;
-    case LED_MODE_RESET_BLINK:
-        if(_timer_1s % 2 == 0)
-            led_set(COLOR_R);
-        else
-            led_set(COLOR_OFF);
-        break;
-    }
-
-    if(_timer_1s >= led_on_sec)
-    {
-        led.mode = LED_MODE_OFF;
-
-        //这里，可以放在state处理部分
-        if (led.state == LED_STATE_RESET)//reset --> pair
-        {
-            _led_set_mode(LED_MODE_PAIR_BLINK, _pair_timer_1s);
-            led.state = LED_STATE_PAIR;
-        }
-    }
-
-    if(led.mode == LED_MODE_OFF)
-    {
-        led_set(COLOR_OFF);          
-    }
-}
 
 uint8_t is_led_power_on = 1;
 
@@ -246,43 +106,44 @@ void led_state_handle(app_event_t _event)
         return;
     }
     // static uint16_t _reset_timer_1s = 0;
+
+    //开盖事件比开盖状态更快，待优化
     if(is_case_open())
     {
-        if(led.state != LED_STATE_PAIR)//非配对状态
+        switch (led.state)
         {
-            if(led.state != LED_STATE_RESET)//非reset状态
+        case LED_STATE_NORMAL:
+            if (is_pairing(BUD_ID_LFET) || is_pairing(BUD_ID_RIGHT))
             {
-                if (_event.key == KEY_EVENT_SHORT_PRESS)
-                {
-                    if (app_bud_is_inbox(BUD_ID_LFET) || app_bud_is_inbox(BUD_ID_RIGHT))
-                    {
-                        // if(is_case_charging())
-                        // {
-                            
-                        // }
-                        // else if(is_case_charge_full())
-                        // {
-
-                        // }
-                        // else
-                        {
-                            set_led_indication(ENABLE, IND_BUDS_SOC, LED_DISPLAY_TIME_3S);
-                        }
-                    }
-                    else
-                        set_led_indication(ENABLE, IND_CASE_SOC, LED_DISPLAY_TIME_3S);
-                }
-                else if (_event.key == KEY_EVENT_PAIRE_PREPARE)
-                {
-                    set_led_indication(ENABLE, IND_KEY_PRESS, LED_DISPLAY_TIME_60S);
-                }
-                else if (_event.key == KEY_EVENT_PAIRE)
-                {
-                    set_led_indication(ENABLE, IND_BT_PAIRING, LED_DISPLAY_TIME_60S);
-                    _pair_timer_1s = 60;
-                    led.state = LED_STATE_PAIR;
-                }
+                DEBUG_LOG("led - pair-1\n");
+                led.state = LED_STATE_PAIR;
+                set_led_indication(ENABLE, IND_BT_PAIRING, LED_DISPLAY_TIME_60S);
+                break;
             }
+
+            if (_event.key == KEY_EVENT_SHORT_PRESS)
+            {
+                DEBUG_LOG("led - press\n");
+                if (app_bud_is_inbox(BUD_ID_LFET) || app_bud_is_inbox(BUD_ID_RIGHT))
+                {
+                    set_led_indication(ENABLE, IND_BUDS_SOC, LED_DISPLAY_TIME_3S);
+                }
+                else
+                    set_led_indication(ENABLE, IND_CASE_SOC, LED_DISPLAY_TIME_3S);
+            }
+            else if (_event.key == KEY_EVENT_PAIRE_PREPARE)
+            {
+                DEBUG_LOG("led - pre-press\n");
+                set_led_indication(ENABLE, IND_KEY_PRESS, LED_DISPLAY_TIME_60S);
+            }
+            // else if (_event.key == KEY_EVENT_PAIRE)
+            // {
+            //     DEBUG_LOG("led - pair\n");
+            //     set_led_indication(ENABLE, IND_BT_PAIRING, LED_DISPLAY_TIME_60S);
+            //     led.state = LED_STATE_PAIR;
+            //     break;
+            // }
+
             if (_event.lid == LID_EVENT_CLOSE)
             {
                  if(app_bud_is_inbox(BUD_ID_LFET) || app_bud_is_inbox(BUD_ID_RIGHT))
@@ -294,38 +155,56 @@ void led_state_handle(app_event_t _event)
                      set_led_indication(ENABLE, IND_CASE_SOC, LED_DISPLAY_TIME_3S);
                  }
                 led.state = LED_STATE_NORMAL;
-                //_led_set_modse(LED_MODE_NOR_ON, 3);
             }
-        }
-        else
-        {
-            //配对时候，可以接收reset
+
+            break;
+
+        case LED_STATE_PAIR:
             if (_event.key == KEY_EVENT_RESET)
             {
                 //led_factory_restore_set();
+                DEBUG_LOG("led - reset\n");
                 set_led_indication(ENABLE, IND_STORE_FACTORY, LED_DISPLAY_TIME_3S);
                 led.state = LED_STATE_RESET;
             }
-            else if (_event.lid == LID_EVENT_OPEN)
+            if (_event.lid == LID_EVENT_CLOSE)
             {
-                if(app_bud_is_inbox(BUD_ID_LFET) || app_bud_is_inbox(BUD_ID_RIGHT))
-                   set_led_indication(ENABLE, IND_BUDS_SOC, LED_DISPLAY_TIME_8S);
-                else
-                   set_led_indication(ENABLE, IND_CASE_SOC, LED_DISPLAY_TIME_8S);
+                led.state = LED_STATE_NORMAL;
+                led_display_off();
             }
+
+            if (is_pairing(BUD_ID_LFET) == 0 && is_pairing(BUD_ID_RIGHT) == 0)
+            {
+                DEBUG_LOG("led - pair done\n");
+                led.state = LED_STATE_NORMAL;
+                set_led_indication(ENABLE, IND_CASE_SOC, LED_DISPLAY_TIME_3S);
+            }
+            break;
+
+        case LED_STATE_RESET:
+            if (is_pairing(BUD_ID_LFET) || is_pairing(BUD_ID_RIGHT))
+            {
+                led.state = LED_STATE_PAIR;
+                set_led_indication(ENABLE, IND_BT_PAIRING, LED_DISPLAY_TIME_60S);
+            }
+            break;
         }
     }
     else
     {
+        led.state = LED_STATE_NORMAL;
         if (_event.lid == LID_EVENT_OPEN)
         {
-            if(app_bud_is_inbox(BUD_ID_LFET) || app_bud_is_inbox(BUD_ID_RIGHT))
+            if (is_pairing(BUD_ID_LFET)==0 && is_pairing(BUD_ID_RIGHT) ==0)
             {
-                set_led_indication(ENABLE, IND_BUDS_SOC, LED_DISPLAY_TIME_8S);
-            }
-            else
-            {
-                set_led_indication(ENABLE, IND_CASE_SOC, LED_DISPLAY_TIME_8S);
+                if(app_bud_is_inbox(BUD_ID_LFET) || app_bud_is_inbox(BUD_ID_RIGHT))
+                {
+                    set_led_indication(ENABLE, IND_BUDS_SOC, LED_DISPLAY_TIME_8S);
+                }
+                else
+                {
+                    set_led_indication(ENABLE, IND_CASE_SOC, LED_DISPLAY_TIME_8S);
+                }
             }
         }
         else if(_event.key == KEY_EVENT_SHORT_PRESS)
@@ -334,64 +213,28 @@ void led_state_handle(app_event_t _event)
                 set_led_indication(ENABLE, IND_BUDS_SOC, LED_DISPLAY_TIME_3S);
             else
                 set_led_indication(ENABLE, IND_CASE_SOC, LED_DISPLAY_TIME_3S);
-            // _led_set_mode(LED_MODE_NOR_ON, 3);
         }
-//        else
-//            led_set(COLOR_OFF);          
     }
 
-    // static uint8_t event_charge = 0;
-    // if(_event.is_gp0_exist)
+
     if(_event.charge == CHARGE_EVENT_PRE_CHARGING)
-    // if(is_case_charging() )
     {
-        // if( event_charge == 0)
-        // {
-        //     event_charge = 1;
-            set_led_indication(ENABLE, IND_CASE_SOC, LED_DISPLAY_TIME_3S);
-            // led_display_on_bat_secs(get_case_bat_level(), LED_DISPLAY_TIME_3S);
-            //_led_set_mode(LED_MODE_NOR_ON, 3);
-        // }
+        set_led_indication(ENABLE, IND_CASE_SOC, LED_DISPLAY_TIME_3S);
     }
-    // else
-    // {
-    //     event_charge = 0;
-    // }
-    //    else if(is_case_charging_err())//充电出错
-    //    {
-    //        led_display_charge_err_blink();
-    //        //_led_set_mode(LED_MODE_CHARGE_ERR_BLINK, 3);
-    //    }
 
-    //配对状态维持60秒，其他动作不能影响它
-    // if (led.state == LED_STATE_RESET)
+    // if(_event.main_timer)
     // {
-    //     if(_reset_timer_1s == 0)
+    //     _timer_250ms ++;
+    //     if(_timer_250ms >= 2)
     //     {
-    //         led.state = LED_STATE_PAIR;
+    //         _timer_250ms = 0;
+    //         _timer_1s++;
+    //         // if (_pair_timer_1s)
+    //         // {
+    //         //     _pair_timer_1s--;
+    //         // }
     //     }
     // }
-    if (led.state == LED_STATE_PAIR)
-    {
-        if(_pair_timer_1s == 0)
-        {
-            led.state = LED_STATE_NORMAL;
-        }
-    }
-
-    if(_event.main_timer)
-    {
-        _timer_250ms ++;
-        if(_timer_250ms >= 2)
-        {
-            _timer_250ms = 0;
-            _timer_1s++;
-            if (_pair_timer_1s)
-            {
-                _pair_timer_1s--;
-            }
-        }
-    }
 }
 
 

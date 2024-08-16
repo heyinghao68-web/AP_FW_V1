@@ -809,21 +809,60 @@ void RTC_WKUP_IRQHandler(void)
 //     }
 // }
 
+typedef struct 
+{
+    uint8_t para;
+    uint8_t *s;
+}reset_reason_t;
+
+reset_reason_t reset_reason_map[] =
+{
+    {RCC_CTRLSTS_FLAG_IWDGRSTF, "IWDG Reset"},
+    {RCC_CTRLSTS_FLAG_PORRSTF, "POR Reset"},
+    {RCC_CTRLSTS_FLAG_SFTRSTF, "Software Reset"},
+    {RCC_CTRLSTS_FLAG_LPWRRSTF, "Low Power Reset"},
+    {RCC_CTRLSTS_FLAG_PINRSTF, "pin Reset"},
+    {RCC_LDCTRL_FLAG_LDEMCRSTF, "Low Power Emc Reset"},
+};
+
+void reset_reason()
+{
+    for (uint8_t i = 0; i < sizeof(reset_reason_map)/sizeof(reset_reason_map[0]); i++)
+    {
+        reset_reason_t reset_reason = reset_reason_map[i];
+        if(RCC_GetFlagStatus(reset_reason.para) != RESET)
+        {
+            DEBUG_LOG("[%s ]\n", reset_reason.s);
+            RCC_ClrFlag();
+            break;
+        }
+    }
+}
+
+// #define SYSCLK_FREQ 480000
+// __IO uint32_t LsiFreq     = 40000;
 void IWDG_Init(void)
 {
+    DBG_ConfigPeriph(DBG_IWDG_STOP,ENABLE);
+    // if (SysTick_Config(SYSCLK_FREQ / 1000))
+    // {
+    //    /* Capture error */
+    //    DEBUG_LOG("\r\n IWDG Reset! \r\n");
+    // //    while (1);
+    // }
     /* Check if the system has resumed from IWDG reset */
-    if (RCC_GetFlagStatus(RCC_CTRLSTS_FLAG_IWDGRSTF) != RESET)
-    {
-       /* IWDGRST flag set */
-       log_info("\r\n IWDG Reset! \r\n");
-       /* Clear reset flags */
-       RCC_ClrFlag();
-    }
-    else
-    {
-       /* IWDGRST flag is not set */
-       log_info("\r\n IWDG Not Reset! \r\n");
-    }
+    // if (RCC_GetFlagStatus(RCC_CTRLSTS_FLAG_IWDGRSTF) != RESET)
+    // {
+    //    /* IWDGRST flag set */
+    //    DEBUG_LOG("\r\n IWDG Reset! \r\n");
+    //    /* Clear reset flags */
+    //    RCC_ClrFlag();
+    // }
+    // else
+    // { 
+    //    /* IWDGRST flag is not set */
+    //    DEBUG_LOG("\r\n IWDG Not Reset! \r\n");
+    // }
     
     /* Enable write access to IWDG_PR and IWDG_RLR registers */
     IWDG_WriteConfig(IWDG_WRITE_ENABLE);
@@ -835,6 +874,7 @@ void IWDG_Init(void)
                             = T / (40Khz /DIV)
                             DIV4 = 0.1ms  DIV256=6.4ms   */
     IWDG_CntReload(0x0FFF);// 10s/6.4ms    max 0xFFF 26214.4ms  26s
+    // IWDG_CntReload(LsiFreq / 128);
     /* Reload IWDG counter */
     IWDG_ReloadKey();
     /* Enable IWDG (the LSI oscillator will be enabled by hardware) */
@@ -1109,7 +1149,7 @@ void TIM2_IRQHandler(void)
 
 void IntInit(void)
 {
-    // IWDG_Init();
+    IWDG_Init();
     KeyInputExtiInit(BUTTON_PORT,BUTTON_PIN);
     Lid_detect_ExtiInit(LID_DETECT_PORT, LID_DETECT_PIN);
     ChargePlugExtiInit(CHG_PG_L_PORT, CHG_PG_L_PIN);//test
@@ -1123,12 +1163,14 @@ void IntInit(void)
 
 void int_test(void)
 {
+    LEDInit(LED2_PORT,LED2_PIN);
     while (1)
     {
         IWDG_ReloadKey();
-        //delay_ms(100);
+        delay_ms(1000);
+			// delay_ms(1000);
         //PWR_EnterSTOP2Mode(PWR_STOPENTRY_WFI,PWR_CTRL3_RAM1RET|PWR_CTRL3_RAM2RET);
-        LEDBlink(LED1_PORT,LED1_PIN); 
+        LEDBlink(LED2_PORT, LED2_PIN);
     }
 }
 

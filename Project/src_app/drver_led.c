@@ -361,7 +361,8 @@ void set_led_indication(FunctionalState cmd, led_indicate_t ind, uint16_t secs)
         switch(ind)
         {
         case IND_CASE_SOC:
-            if (get_case_bat_level() == BAT_EMPTY)
+            bat_level_t bat_level = get_case_bat_level();
+            if (bat_level == BAT_EMPTY || bat_level == BAT_LOW)
             {
                 led_status.ch = RGB_CH_R;
             }

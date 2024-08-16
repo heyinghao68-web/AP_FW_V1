@@ -66,6 +66,7 @@ void key_check(void);
 void lid_check(void);
 // void case_sleep(void);
 void sleep_test(void);
+uint8_t is_pairing(uint8_t bud);
 
 
 #ifdef __cplusplus

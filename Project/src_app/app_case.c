@@ -634,10 +634,13 @@ void app_case_handle(app_event_t _event)
                     //     app_uart_wakeup();//发送特定指令
                     // }
                     app_uart_ping();
-                    if (wake_up_count++ > 8)
+                // app_uart_lid_close();
+                    app_uart_update();
+
+                    if (wake_up_count++ > 7)
                     {
                         wake_up_count = 0;
-                        app_uart_update();
+                        // app_uart_update();
 
                         // if (mode == POWER_MODE_TIMER_WAKEUP)
                         // if(is_key_press() == 0 && is_lid_open()== 0 && is_case_power_supply() ==0)
