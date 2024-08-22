@@ -296,14 +296,27 @@ void app_buds_in_box_handle(void)
 
 
     // io_store_before_send();
+#if OCP_6280
+    io_store_before_send();
+    if (bud_uart_is_connect(BUD_ID_LFET) == 0)
+        set_boost_en(BUD_ID_LFET, 0);
+    if (bud_uart_is_connect(BUD_ID_RIGHT) == 0)
+        set_boost_en(BUD_ID_RIGHT, 0);
+    delay_ms(200); //
+    if (bud_uart_is_connect(BUD_ID_LFET) == 0)
+        app_bud_is_in_box_handle(BUD_ID_LFET);
+    if (bud_uart_is_connect(BUD_ID_RIGHT) == 0)
+        app_bud_is_in_box_handle(BUD_ID_RIGHT);
+    io_restore_after_send(); 
+#else
     set_boost(0);
     set_boost_en(BUD_ID_LFET, 1);
     set_boost_en(BUD_ID_RIGHT, 1);
     // delay_ms(80);
-    delay_ms(400);//
-
+    delay_ms(400); //
     app_bud_is_in_box_handle(BUD_ID_LFET);
     app_bud_is_in_box_handle(BUD_ID_RIGHT);
+#endif
     // io_restore_after_send(); 
     // set_boost(1);
     // set_boost_en(BUD_ID_LFET, 1);

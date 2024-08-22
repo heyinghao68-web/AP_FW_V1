@@ -50,14 +50,15 @@ typedef enum
 extern bud_state_t bud_state[2];
 extern uint32_t bud_flag[2];
 extern uint8_t bud_info[2][BUD_INFO_LEN];
-extern uint8_t bud_update[2][200];
+extern uint8_t bud_update[200];
 
 void bud_update_set_len(uint8_t bud, uint8_t len);
 uint8_t bud_update_get_len(uint8_t bud);
 void bud_update_set_flag(uint8_t bud, uint8_t flag);
 uint8_t bud_update_get_flag(uint8_t bud);
 
-
+void bud_update_set_ver_flag(uint8_t bud, uint8_t ver_is_update);
+uint8_t bud_update_get_ver_flag(uint8_t bud);
 
 void bud_manage(void);
 void bud_manage_test(void);
@@ -67,6 +68,7 @@ void lid_check(void);
 // void case_sleep(void);
 void sleep_test(void);
 uint8_t is_pairing(uint8_t bud);
+void clear_bud_info_flag(uint8_t bud);
 
 
 #ifdef __cplusplus

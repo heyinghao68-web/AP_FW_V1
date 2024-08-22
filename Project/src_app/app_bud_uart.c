@@ -280,6 +280,7 @@ const uint8_t wakeup_cmd_list[] = {
 const uint8_t important_cmd[] = {
     cmd_52_wakeupble, 
     cmd_50_key, 
+    cmd_D8, 
 };
 
 uint8_t is_important_cmd(uint8_t cmd)
@@ -295,7 +296,6 @@ uint8_t is_important_cmd(uint8_t cmd)
 }
 
 //------------------------------------
-uint8_t app_uart_send_one_cmd(uint8_t bud_id, uint8_t cmd);
 
 
 
@@ -484,9 +484,16 @@ uint8_t app_uart_send_one_cmd(uint8_t bud_id, uint8_t cmd)
 #endif
         COMP_DeInit();//看有否影响
         // set_bud_en_left_right(0);
-        // io_restore_after_send();   
-
-        delay_ms(2); //
+        // io_restore_after_send();
+        if (is_gener_1())
+        {
+            delay_us(10);
+        }
+        else
+        {
+            // delay_us(100);
+            delay_ms(2); //
+        }
     }
     // else
     // {
@@ -503,11 +510,11 @@ void app_uart_send_one_cmd_1(uint8_t bud_id, uint8_t cmd)
 }
 
 //2.发送一个指令到左右耳 (cmd->buds)
-void app_uart_send_one_cmd_LR(cmd)        
-    {                                        
-        const uint8_t _cmd[1] = {cmd};       
-        _app_uart_send_cmds_LR(10, _cmd, 1); 
-    }
+void app_uart_send_one_cmd_LR(uint8_t cmd)
+{
+    const uint8_t _cmd[1] = {cmd};
+    _app_uart_send_cmds_LR(10, _cmd, 1);
+}
 
 //发送指令集到一个耳机 (cmds->bud) 外部使用 app_uart_send_cmds
 void _app_uart_send_cmds(uint8_t bud_id, const uint8_t *p_cmd, uint8_t len)

@@ -1,0 +1,290 @@
+#include "app_comm.h"
+
+
+
+
+//---------------------------
+//升级处理
+uint8_t is_bud_updating = 0;
+uint8_t is_bud_updating_old = 0;
+uint16_t bud_update_step = 0;
+
+uint8_t bud_update_is_updating()
+{
+    return is_bud_updating;
+}
+
+
+uint8_t is_ver_data_avilable (uint8_t *data)
+{
+    return data[0] || data[1] || data[2];
+}
+
+typedef enum {
+    VER_NONE,
+    VER_LEFT_NEW,
+    VER_RIGHT_NEW,
+    FW_VER_SAME,
+} ver_compare_t;
+
+ver_compare_t ver_compare = VER_NONE;
+
+uint8_t is_ver_left_new()
+{
+    return ver_compare == VER_LEFT_NEW;
+}
+
+
+
+
+ver_compare_t bud_lr_ver_compare()
+{
+    for (uint8_t i = 0; i < 3; i++)
+    {
+#if DFU_TO_LOW
+        int16_t c = (int16_t)bsys_r.fv[i] - (int16_t)bsys_l.fv[i];
+#else
+        int16_t c = (int16_t)bsys_l.fv[i] - (int16_t)bsys_r.fv[i];
+#endif
+        if(c > 0)
+        {
+            return VER_LEFT_NEW;
+        }
+        if (c < 0)
+        {
+            return VER_RIGHT_NEW;
+        }
+    }
+    return FW_VER_SAME;
+}
+
+void bud_connect_handle(uint8_t bud)
+{
+    static uint8_t is_in_box_old[2];
+    uint8_t is_in_box = app_bud_is_inbox(bud);
+    if(is_in_box)
+    {
+        if(is_in_box_old[bud] == 0)
+        {
+            app_uart_send_one_cmd(bud, cmd_64_case_ver);
+
+            //如果pending有版本，发送apply
+            bsys_t *p_bsys = (bud == BUD_ID_LFET) ? &bsys_l : &bsys_r;
+            if (is_ver_data_avilable(&p_bsys->fu[0]))
+            {
+                DEBUG_LOG("[DFU apply %s]\n",  bud == BUD_ID_LFET ? "LFET" : "RIGHT");
+                app_uart_send_one_cmd(bud, cmd_56_case_lid);
+                app_uart_send_one_cmd(bud, cmd_D0);
+                //
+                // set_cmd_58_send_len(0x26);
+                // app_uart_send_one_cmd(bud, cmd_58);//test
+                // app_uart_send_one_cmd(bud, cmd_58);//test
+                // set_cmd_58_send_len(0x0F);//test
+                // app_uart_send_one_cmd(bud, cmd_58);//test
+                // app_uart_send_one_cmd(bud, cmd_58);//test
+                app_uart_send_one_cmd(bud, cmd_5C_reset);
+            }
+        }
+    }
+    else
+    {
+        // 清除旧的信息
+        clear_bud_info_flag(bud);
+    }
+    is_in_box_old[bud] = is_in_box;
+}
+
+
+uint8_t update_try_cnt = 0;//升级尝试次数
+uint8_t update_try_timer = 0;//
+
+uint8_t is_gener_1()
+{
+    if(update_try_cnt > 5)
+    {
+        return 1;
+    }
+    return 0;
+}
+
+void bud_update_handle(void)
+{
+    //两个耳机同时连接
+    if (bud_uart_is_connect(BUD_ID_LFET) && bud_uart_is_connect(BUD_ID_RIGHT))
+    {
+        if(bud_update_get_ver_flag(BUD_ID_LFET) && bud_update_get_ver_flag(BUD_ID_RIGHT))
+        {
+                //版本非0
+                if (is_ver_data_avilable(&bsys_l.fv[0]) &&
+                    is_ver_data_avilable(&bsys_r.fv[0]))
+                {
+                    uint8_t is_ver_data_avilable_left = is_ver_data_avilable(&bsys_l.fu[0]);
+                    uint8_t is_ver_data_avilable_right = is_ver_data_avilable(&bsys_r.fu[0]);
+
+                    ver_compare = bud_lr_ver_compare();
+                    //版本不同
+                    if (ver_compare == VER_LEFT_NEW ||
+                        ver_compare == VER_RIGHT_NEW)
+                    {
+                        event.dfu_ver_diff = 1;
+                        led_state_handle(event);
+                        event.dfu_ver_diff = 0;
+                        DEBUG_LOG("[DFU new: %s(%x-%x)(%x-%x)]\n", 
+                        ver_compare == VER_LEFT_NEW ? "left" : "right", 
+                        bsys_l.fv[0],
+                        bsys_r.fv[0],
+                        bsys_l.fu[0],
+                        bsys_r.fu[0]
+                        );
+                        // 有pending，不升级，升级完成后会出现pend
+                        if (is_ver_data_avilable_left == 0 && is_ver_data_avilable_right == 0) 
+                        {
+                            if (event.timer_1s) // 没有运行dfu时候，计时重试
+                            {
+                                if (update_try_timer++ > 10)
+                                {
+                                    update_try_timer = 0;
+                                    is_bud_updating = 0;
+                                }
+                            }
+                            if (is_bud_updating == 0)
+                            {
+       
+
+                                if (update_try_cnt < 10)
+                                {
+                                    is_bud_updating = 1;
+                                    bud_update_step = 1;
+                                    DEBUG_LOG("[DFU step 1(%d)]\n", update_try_cnt);
+                                }
+                            }
+                        } //
+                    }
+                    else
+                    {
+                        is_bud_updating = 0;
+                    }
+                }
+        }
+    }
+    else
+    {
+        update_try_cnt = 0;
+    }
+
+    if (is_lid_open())
+    {
+        return;
+    }
+    update_try_timer = 0;
+    
+    bud_connect_handle(BUD_ID_LFET);
+    bud_connect_handle(BUD_ID_RIGHT);
+
+
+    //不在盒，清除版本更新标志
+    if(app_bud_is_inbox(BUD_ID_LFET) == 0)
+    {
+        bud_update_set_ver_flag(BUD_ID_LFET, 0);
+        is_bud_updating = 0;
+    }
+    if(app_bud_is_inbox(BUD_ID_RIGHT) == 0)
+    {
+        bud_update_set_ver_flag(BUD_ID_RIGHT, 0);
+        is_bud_updating = 0;
+    }
+
+    if(is_bud_updating_old != is_bud_updating)
+    {
+        DEBUG_LOG("[DFU %s]\n",is_bud_updating?"update!":"normal");
+        is_bud_updating_old = is_bud_updating;
+    }
+
+    if (is_bud_updating == 0)
+    {
+        bud_update_step = 0;
+    }
+    else
+    {
+        //---------------------------
+        // 升级中
+        //---------------------------
+        if(bud_update_step == 1)
+        {
+            event.dfu_done = 0;
+            app_uart_send_one_cmd_LR(cmd_DA);
+            bud_update_step = 2;
+            DEBUG_LOG("[DFU step 2]\n");
+        }
+        if(bud_update_step == 2)
+        {
+            uint8_t check_count = 0;
+            uint32_t cmd_timeout_count = 0;
+            uint32_t cmd_count = 0;
+            while (cmd_timeout_count < 300)
+            {
+                //开盖退出 --
+                if (is_lid_open())
+                {
+                    is_bud_updating = 0;
+                    break;
+                }
+
+                if(check_count++ > 100)//间隔查询
+                {
+                    check_count = 0;
+                    app_uart_send_one_cmd_LR(cmd_54_bat);
+                    app_uart_send_one_cmd_LR(cmd_56_case_lid);
+                }
+
+                app_uart_send_one_cmd_LR(cmd_D8);
+                if(event.dfu_get_vaild)
+                {
+                    event.dfu_get_vaild = 0;
+                    cmd_timeout_count = 0;
+                }
+                // app_uart_send_one_cmd(BUD_ID_LFET,cmd_D8);
+                // app_uart_send_one_cmd(BUD_ID_RIGHT,cmd_D8);
+                if(event.dfu_done == 1)
+                {
+                    event.dfu_done = 0;
+                    bud_update_step = 3;
+                    DEBUG_LOG("[DFU step 3(done)]\n");
+                    break;
+                }
+                cmd_timeout_count ++;
+                cmd_count ++;
+                //delay_ms(50);
+                IWDG_ReloadKey();
+                DEBUG_LOG("[DFU count :% 6d(try: % 6d)%d]\n", cmd_count, cmd_timeout_count,is_gener_1());
+            }
+            if(bud_update_step != 3)
+            {
+                is_bud_updating = 0;
+                update_try_cnt ++;
+                app_uart_send_one_cmd_LR(cmd_5C_reset);
+                DEBUG_LOG("[DFU timeout !]\n");
+            }
+        }
+        if(bud_update_step == 3)
+        {
+            app_uart_send_one_cmd_LR(cmd_DA);
+            app_uart_send_one_cmd_LR(cmd_64_case_ver);
+            app_uart_send_one_cmd_LR(cmd_56_case_lid);
+            app_uart_send_one_cmd_LR(cmd_D0);
+            bud_update_step = 4; 
+            DEBUG_LOG("[DFU step 4]\n");
+        }
+        else
+        {
+            is_bud_updating = 0;
+        }
+        // DEBUG_LOG("[DFU step:%d]\n",bud_update_step);
+    }
+}
+//---------------------------
+
+
+
+
+

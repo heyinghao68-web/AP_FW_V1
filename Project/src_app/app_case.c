@@ -492,6 +492,8 @@ void app_case_handle(app_event_t _event)
     static uint8_t _send_count_1 = 0;
     static uint8_t wake_up_count = 0;
 
+
+
     if(is_factory_state())
     {
         return;
@@ -505,6 +507,11 @@ void app_case_handle(app_event_t _event)
     if(POWER_MODE_LOW_POWER == get_power_mode())
     {
         return;
+    }
+
+    if(is_cmd_state())
+    {
+        app_uart_send_one_cmd_LR(cmd_64_case_ver);
     }
 
     // 开关盖事件
@@ -566,14 +573,6 @@ void app_case_handle(app_event_t _event)
             //     app_case_wakeup_delay();
             // }
 
-#if TEST_DFT
-            app_uart_send_one_cmd(BUD_ID_LFET, cmd_DA);
-            app_uart_send_one_cmd(BUD_ID_RIGHT, cmd_DA);
-
-            app_uart_send_one_cmd(BUD_ID_LFET, cmd_D8);
-            app_uart_send_one_cmd(BUD_ID_RIGHT, cmd_D8);
-            break;
-#endif
 
             if (_send_count < 1)
             {

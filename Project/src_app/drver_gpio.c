@@ -915,8 +915,11 @@ void set_boost(uint8_t on_off)
 
 void set_boost_en(uint8_t bud_id, uint8_t on_off)
 {
-    on_off = on_off>0?0:1;
-// #if USE_NEW_BORAD==0//test
+#if OCP_6280
+#else
+    on_off = on_off > 0 ? 0 : 1;
+#endif
+    // #if USE_NEW_BORAD==0//test
     if (bud_id == BUD_ID_LFET)
         _set_gpio(BOOST_EN_LEFT_PORT, BOOST_EN_LEFT_PIN, on_off);
     else

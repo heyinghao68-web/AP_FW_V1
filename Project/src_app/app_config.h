@@ -5,13 +5,24 @@
 
 
 #define VERSION_SHOW()\
-    "XM-D1-CP V1.0.15 (" ##__DATE__ ##"-" ##__TIME__ ##")\n"
+    "XM-D1-CP V1.0.16 (temp" ##__DATE__ ##"-" ##__TIME__ ##")\n"
 
+//----------------
+// 硬件版本选择
+//----------------
+#define OCP_6280 0                   //1:新的ovp 6280，高电平使能  //0：旧的8024
+#define PRO1_VER 0                   //1:修改灯 R->B B->R
+
+#define DFU_TO_LOW 0                 //[默认：0] 1：测试降级
+
+//----------------
+#define DEBUG_DFU 1                  //[默认：0] 1：D8/D9
+#define DEBUG_DFU_D9 0               //[默认：0] 1：D9数据
 #define TEST_NO_SLEEP_DELAY 0        //[默认：0] 1：加速测试，休眠后唤醒，不做延时
-#define DEBUG_UART_DATA 0            //[默认：0] 串口数据字符串格式
+#define DEBUG_UART_DATA 0            //[默认：0] 1: 串口数据字符串格式
 #define DEBUG_UART_FULL 0            //[默认：0] 1：通讯debug数据
-#define TEST_DFT 0                   //[默认：0]测试升级
-#define DEBUG_NO_CP_MODE 0           //[默认：0]cp mode，否则debug mode
+#define TEST_DFU 0                   //[默认：0]测试升级
+#define DEBUG_NO_CP_MODE 1           //[默认：0]cp mode，否则debug mode
 #define TEST_SLEEP_SHORT 0           //[默认：0]缩短长休眠时间
 #define USE_DELAY_SEND_WHEN_5V_OFF 1 //[默认：1]发送前检测到boost-en关闭时候，先开启en，然后延时发送
 #define USE_WAKEUP_DELAY 1           //[默认：1]使用唤醒延时

@@ -5,7 +5,8 @@
 #define bud_str_total_len_base 6//head1, head2,total len 2, seq,crc
 
 // const uint8_t case_fw_versino[3]={1,8,7};
-const uint8_t case_fw_versino[3]={1,9,4};
+
+const uint8_t case_fw_versino[3]={1,7,7};
 const uint8_t case_hw_versino[3]={0,0,1};
 // uint8_t case_sn[CASE_SN_LEN] = {0x47, 0x4D, 0x56, 0x58, 0x4C, 0x32, 0x50, 0x38, 0x48, 0x38, 0x54, 0x54, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00};
 uint8_t case_sn[CASE_SN_LEN] = {0x48, 0x30, 0x34, 0x43, 0x47, 0x51, 0x45, 0x56, 0x4c, 0x58, 0x32, 0x59, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00}; // H04CGQEVLX2Y 
@@ -410,6 +411,27 @@ void uart_buds_async_send(uint8_t bud,uint8_t *p_buff, uint16_t length)
     uart_budLR_send(p_buff, length);
 }
 
+uint8_t is_bud_ver_new(uint8_t bud)
+{
+    uint8_t new = 0;
+    if (bud == BUD_ID_LFET)
+    {
+        if (is_ver_left_new())
+        {
+            new = 1;
+        }
+    }
+    else
+    {
+        if (is_ver_left_new() == 0)
+        {
+            new = 1;
+        }
+    }
+
+    return new;
+}
+
 void budLR_cmd_tx(uint8_t bud,bud_cmd_t cmd)
 {
     bud_str[bud].head1 = BUD_CMD_HEAD1;
@@ -447,7 +469,7 @@ void budLR_cmd_tx(uint8_t bud,bud_cmd_t cmd)
             if(bud_flag[get_op_bud_ID(bud)]&BUD_FLAG_GET_BUD_INFO)
             {
                 bud_str[bud].load_len= bud_str_load_len_base + 1 + BUD_INFO_LEN;
-                bytes_copy(&(bud_str[bud].load[1]),&(bud_info[get_op_bud_ID(bud)][0]),BUD_INFO_LEN);
+                bytes_copy(&(bud_str[bud].load[1]),&(bud_info[get_op_bud_ID(bud)][0]),BUD_INFO_LEN);//发送对方的
             }
             else
             {
@@ -497,27 +519,37 @@ void budLR_cmd_tx(uint8_t bud,bud_cmd_t cmd)
             bud_str[bud].load_len= bud_str_load_len_base + 20;
             bytes_copy(&(bud_str[bud].load[0]), &case_sn[0], CASE_SN_LEN);
             break;
-                    
-        //FF BC 00 0A 50 D8 00 04 01 F5 
+
+        case cmd_D0:
+            bytes_copy(&(bud_str[bud].load[0]), &(bud_info[bud][0]), BUD_INFO_LEN); 
+            bytes_copy(&(bud_str[bud].load[12]), &(bud_info[get_op_bud_ID(bud)][12]), 6); 
+            bud_str[bud].load_len = bud_str_load_len_base + BUD_INFO_LEN;
+            break;
+
+        //FF BC 00 10 09 D8 00 0A 01 7E 00 02 01 00 FD 64
         case cmd_D8:
             // bud_str[bud].seq = 0x50;
-            if(bud_update_get_flag(bud))
+            //新的1，旧的2
+            bud_str[bud].load[0] = is_bud_ver_new(bud)?1:2;//bud == BUD_ID_LFET ? 2 : 1;
+            if (bud_update_get_flag(bud))
             {
-                bud_update_set_flag(bud,0);
-                bud_update[bud][0] = bud == BUD_ID_LFET?2:1;
-                bytes_copy(&(bud_str[bud].load[0]), &bud_update[bud][0], bud_update_get_len(bud));
+                bud_update_set_flag(bud, 0);
+                bytes_copy(&(bud_str[bud].load[1]), &bud_update[0], bud_update_get_len(bud));
+                bud_str[bud].load_len = bud_str_load_len_base + bud_update_get_len(bud) + 1;
+// #if DEBUG_DFU
+//                 DEBUG_LOG("[DFU - D8(%s) - tran]\n",bud==BUD_ID_LFET?"L":"R");
+// #endif
             }
             else
             {
-                bud_str[bud].load[0] = bud == BUD_ID_LFET ? 2 : 1;
+                // FF BC 00 0A 50 D8 00 04 01 F5 //01
                 bud_str[bud].load_len = bud_str_load_len_base + 1;
             }
             break;
 
         //FF BC 00 0B 0F DA 00 05 01 01 8C 
         case cmd_DA:
-            bud_str[bud].seq = 0x0F;
-            bud_str[bud].load[0] = bud == BUD_ID_LFET?2:1;
+            bud_str[bud].load[0] = is_bud_ver_new(bud)?1:2;
             bud_str[bud].load[1] = 1;
             bud_str[bud].load_len= bud_str_load_len_base + 2;
             break;

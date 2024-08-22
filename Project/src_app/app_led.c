@@ -18,6 +18,7 @@ typedef enum
     LED_STATE_NORMAL,
     LED_STATE_PAIR,
     LED_STATE_RESET,
+    LED_STATE_VER_ERR,
 } led_state_t;
 
 
@@ -115,7 +116,7 @@ void led_state_handle(app_event_t _event)
         case LED_STATE_NORMAL:
             if (is_pairing(BUD_ID_LFET) || is_pairing(BUD_ID_RIGHT))
             {
-                DEBUG_LOG("led - pair-1\n");
+                DEBUG_LOG("led - pair\n");
                 led.state = LED_STATE_PAIR;
                 set_led_indication(ENABLE, IND_BT_PAIRING, LED_DISPLAY_TIME_60S);
                 break;
@@ -157,6 +158,11 @@ void led_state_handle(app_event_t _event)
                 led.state = LED_STATE_NORMAL;
             }
 
+            if (_event.dfu_ver_diff)
+            {
+                led.state = LED_STATE_VER_ERR;
+                set_led_indication(ENABLE, IND_VER_ERR, LED_DISPLAY_TIME_300S);
+            }
             break;
 
         case LED_STATE_PAIR:
@@ -186,6 +192,26 @@ void led_state_handle(app_event_t _event)
             {
                 led.state = LED_STATE_PAIR;
                 set_led_indication(ENABLE, IND_BT_PAIRING, LED_DISPLAY_TIME_60S);
+            }
+            break;
+
+        case LED_STATE_VER_ERR:
+            if (_event.lid == LID_EVENT_CLOSE)
+            {
+                led.state = LED_STATE_NORMAL;
+                led_display_off();
+            }
+            if (_event.key == KEY_EVENT_PAIRE_PREPARE)
+            {
+                DEBUG_LOG("led - pre-press 1\n");
+                set_led_indication(ENABLE, IND_KEY_PRESS, LED_DISPLAY_TIME_60S);
+            }
+            if (is_pairing(BUD_ID_LFET) || is_pairing(BUD_ID_RIGHT))
+            {
+                DEBUG_LOG("led - pair-1\n");
+                led.state = LED_STATE_PAIR;
+                set_led_indication(ENABLE, IND_BT_PAIRING, LED_DISPLAY_TIME_60S);
+                break;
             }
             break;
         }

@@ -52,8 +52,10 @@ void led_display_off(void)
 {
     //led_timer_off();
     //update_rgb_ch_val(RGB_CH_RGB, 0);
+    led_reset_rgb_ch_val();
     led_status.ch = RGB_CH_B;
     led_shut_down();
+
 }
 
 void led_display_on_bat_secs(bat_level_t level, uint16_t secs)
@@ -184,6 +186,20 @@ void led_bt_pairing_set(void)
     led_status.t_bre = 0;
     led_status.cnt = 0;
     led_status.ch = RGB_CH_B;
+    led_status.cnt_trg = LED_DISPLAY_TIME_300S; //LED_DISPLAY_TIME_60S;
+    led_status.act = ACT_PWM_UP;
+    led_status.disp = LED_BREATH;
+    led_status.ind = IND_BT_PAIRING;
+    led_timer_on();
+}
+
+
+void led_bud_ver_err_set(void)
+{
+    led_reset_rgb_ch_val();
+    led_status.t_bre = 0;
+    led_status.cnt = 0;
+    led_status.ch = RGB_CH_R;
     led_status.cnt_trg = LED_DISPLAY_TIME_300S; //LED_DISPLAY_TIME_60S;
     led_status.act = ACT_PWM_UP;
     led_status.disp = LED_BREATH;
@@ -325,12 +341,20 @@ void set_rgb_green_ch2_val(uint16_t val)
 
 void set_rgb_blue_ch3_val(uint16_t val)
 {
+#if PRO1_VER
+    TIM9->CCDAT4 = val;
+#else
     TIM9->CCDAT2 = val;
+#endif
 }
 
 void set_rgb_red_ch4_val(uint16_t val)
 {
+#if PRO1_VER
+    TIM9->CCDAT2 = val;
+#else
     TIM9->CCDAT4 = val;
+#endif
 }
 
 
@@ -343,6 +367,7 @@ void _debug_led(uint8_t _value)
     "IND_KEY_PRESS",
     "IND_BT_PAIRING",
     "IND_STORE_FACTORY",
+    "IND_VER_ERR",
     };
 
     DEBUG_LOG("[led: %s]\n", _s[_value]);
@@ -424,6 +449,9 @@ void set_led_indication(FunctionalState cmd, led_indicate_t ind, uint16_t secs)
             break;
         case IND_STORE_FACTORY:
             led_factory_restore_set();
+            break;
+        case IND_VER_ERR:
+            led_bud_ver_err_set();
             break;
         default:
             led_status.disp = LED_CLOSE;

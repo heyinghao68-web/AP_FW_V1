@@ -6,6 +6,7 @@ extern "C" {
 #endif
 
 #include "n32l40x.h"
+#include "app_config.h"
 
 
 #define CASE_BAT_EMPTY      3300
@@ -14,7 +15,13 @@ extern "C" {
 #define CASE_BAT_FULL       4200    //701540-400电池---4200mV; 黑色电池---4350
 
 //#define AD_BUDS_DET_VALUE   3300    /// defined USED_VOLT_VREFBUFF---3300
-	#define AD_BUDS_DET_VALUE   1000  //使用133K下拉后，平时1.5V，插入耳机后0.15V
+#if OCP_6280 
+// 700/3500
+#define AD_BUDS_DET_VALUE 1500
+#else
+// 使用133K下拉后，平时1.5V，插入耳机后0.15V
+#define AD_BUDS_DET_VALUE 1000 
+#endif
 
 #define ADC_CH_AD_LEFT_DET_DIV      ADC_CH_7_PA6
 #define ADC_CH_AD_RIGHT_DET_DIV     ADC_CH_8_PA7

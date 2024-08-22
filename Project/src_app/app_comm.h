@@ -146,7 +146,9 @@ typedef struct
     uint8_t lid_close_timeout;
     uint8_t is_sleep_wakeup;
     uint8_t is_gp0_exist;
-
+    uint8_t dfu_get_vaild;
+    uint8_t dfu_done;
+    uint8_t dfu_ver_diff;
     //
     // uint8_t wait_det;
 } app_event_t;
@@ -213,4 +215,5 @@ void set_cp_mode(uint8_t mode);
 void cp_mode_handle(app_event_t _event);
 
 void test_io(void);
+
 #endif

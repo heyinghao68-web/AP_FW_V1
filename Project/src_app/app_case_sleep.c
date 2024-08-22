@@ -246,10 +246,10 @@ uint8_t app_sleep_check(uint8_t bud)
     {
         //在盒
 
-        //没通讯
+        //没通讯 - 考虑耳机没电 --预充时间不定
         if(bud_uart_is_connect(bud) == 0)
         {
-            return 1;
+            // return 2;
         }
         else
         {
@@ -377,6 +377,7 @@ void app_sleep_mode_handle(void)
 //         break;
 
     case POWER_MODE_SLEEP:
+        DEBUG_LOG("[key:%d,lid:%d,con:%d,chg:%d,gp0:%d --]\n", is_key_press(), is_lid_open(), is_con_in(), is_chg_in());
 
         if (//is_case_power_supply() == 1 || // 有线插入
         is_chg_in() == 1 ||// 有线插入
@@ -386,7 +387,7 @@ void app_sleep_mode_handle(void)
         is_lid_open() == 1          // 盖子开启
         )
         {
-            DEBUG_LOG("[key:%d,lid:%d,con:%d,chg:%d,gp0:%d --]\n", is_key_press(), is_lid_open(), is_con_in(), is_chg_in());
+            // DEBUG_LOG("[key:%d,lid:%d,con:%d,chg:%d,gp0:%d --]\n", is_key_press(), is_lid_open(), is_con_in(), is_chg_in());
             set_power_mode(POWER_MODE_NORAL);
 #if USE_WAKEUP_DELAY
             app_case_wakeup_delay();

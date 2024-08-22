@@ -231,6 +231,8 @@ void app_event_handle()
     //-----------------------
     if (event.timer_1s)
     {
+        bud_update_handle();
+
         IWDG_ReloadKey();
         bat_soc_update();//soc处理
         app_buds_charge_handle(event); // 充电处理
@@ -389,7 +391,6 @@ void NVIC_Configuration(void)
 
     while (1)
     {
-        // int_test();
         app_event_handle();
     }
 }

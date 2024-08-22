@@ -36,12 +36,20 @@ uint8_t is_boost_en_on(void)
 
 uint8_t is_boost_en_left_on(void)
 {
+#if OCP_6280
+    return gpio_read(BOOST_EN_LEFT_PORT, BOOST_EN_LEFT_PIN);
+#else
     return gpio_read(BOOST_EN_LEFT_PORT, BOOST_EN_LEFT_PIN)==0;
+#endif
 }
 
 uint8_t is_boost_en_right_on(void)
 {
+#if OCP_6280
+    return gpio_read(BOOST_EN_RIGHT_PORT, BOOST_EN_RIGHT_PIN);
+#else
     return gpio_read(BOOST_EN_RIGHT_PORT, BOOST_EN_RIGHT_PIN)==0;
+#endif
 }
 
 uint8_t is_boost_en_x_on(uint8_t bud_id)
@@ -520,6 +528,9 @@ void cp_mode_handle(app_event_t _event)
         }
     }
 }
+
+
+
 //---------------------------
 //充满：高电平
 //充电：连续1/2次的高或低，

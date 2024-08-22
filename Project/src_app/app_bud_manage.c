@@ -6,28 +6,41 @@ uint32_t bud_flag[2];
 uint8_t bud_info[2][BUD_INFO_LEN];//get left ,store to left,send to right
 uint8_t bud_tx_retry_cnt[2];
 
-uint8_t bud_update[2][200];
+uint8_t bud_update[200];
 
+uint8_t bud_get_ver[2] = {0,0};
+
+
+
+void bud_update_set_ver_flag(uint8_t bud, uint8_t ver_is_update)
+{
+    bud_get_ver[bud] = ver_is_update;
+}
+
+uint8_t bud_update_get_ver_flag(uint8_t bud)
+{
+    return bud_get_ver[bud];
+}
 
 void bud_update_set_flag(uint8_t bud, uint8_t flag)
 {
-    bud_update[bud][200-1] = flag;
+    bud_update[200-1] = flag;
 }
 
 uint8_t bud_update_get_flag(uint8_t bud)
 {
-    return bud_update[bud][200-1];
+    return bud_update[200-1];
 }
 
 
 void bud_update_set_len(uint8_t bud, uint8_t len)
 {
-    bud_update[bud][200-2] = len;
+    bud_update[200-2] = len;
 }
 
 uint8_t bud_update_get_len(uint8_t bud)
 {
-    return bud_update[bud][200-2];
+    return bud_update[200-2];
 }
 
 // void key_check(void)
@@ -328,9 +341,18 @@ void bud_sleep(uint8_t bud)
 
 uint8_t is_pairing(uint8_t bud)
 {
+    if(bud_uart_is_connect(bud) == 0)
+        return 0;
     return bud_info[bud][BUD_FLAG_B1_POS] & BUD_FLAG_B1_PAIRING;
 }
 
+void clear_bud_info_flag(uint8_t bud)
+{
+    bud_flag[bud] &= ~BUD_FLAG_GET_BUD_INFO;
+}
+
+uint32_t  d9_count= 0;
+uint32_t  d9_long_count= 0;
 void bud_rx_cmd_handler(uint8_t bud,bud_cmd_t cmd)
 {
     if(cmd!=(bud_str[bud].cmd+1))
@@ -388,6 +410,7 @@ void bud_rx_cmd_handler(uint8_t bud,bud_cmd_t cmd)
                 bytes_copy(&(bsys_r.fv[0]), &(bud_str[bud].rx_buffer[8 + 12]), 3);
                 bytes_copy(&(bsys_r.fu[0]), &(bud_str[bud].rx_buffer[8 + 15]), 3);
             }
+            bud_update_set_ver_flag(bud, 1);
 
             bud_flag[bud] |= BUD_FLAG_GET_BUD_INFO;
             if(bud_str[bud].rx_load_len >4)
@@ -403,11 +426,13 @@ void bud_rx_cmd_handler(uint8_t bud,bud_cmd_t cmd)
             );
 #endif
 
-            if((bud_info[BUD_ID_LFET][BUD_FLAG_B1_POS]&BUD_FLAG_B1_MASTER)==(bud_info[BUD_ID_RIGHT][BUD_FLAG_B1_POS]&BUD_FLAG_B1_MASTER))
+            if ((bud_info[BUD_ID_LFET][BUD_FLAG_B1_POS] & BUD_FLAG_B1_MASTER) == (bud_info[BUD_ID_RIGHT][BUD_FLAG_B1_POS] & BUD_FLAG_B1_MASTER))
             {
-
-                bud_uart_tx_retry(BUD_ID_LFET, cmd_5A_set_role, 3); 
-                bud_uart_tx_retry(BUD_ID_RIGHT, cmd_5A_set_role, 3);
+                if(bud_update_is_updating() == 0)
+                {
+                    bud_uart_tx_retry(BUD_ID_LFET, cmd_5A_set_role, 3);
+                    bud_uart_tx_retry(BUD_ID_RIGHT, cmd_5A_set_role, 3);
+                }
 
                 // bud_cmd_tx(BUD_ID_LFET,cmd_5A_set_role);
                 // bud_flag_handler(BUD_ID_LFET);
@@ -425,37 +450,78 @@ void bud_rx_cmd_handler(uint8_t bud,bud_cmd_t cmd)
             bud_state[bud]++;
             break;
         case cmd_65:
+            extern  bsys_t bsys_l;
             extern  bsys_t bsys_r;
-            // FF BC 00 24 03 65 00 1E 03 07 02 00 00 00 06 08 08 01 00 00 01 09 04 01 07 07 00 00 01 00 00 00 00 00 00 C2
-            bsys_r.scp_fw[0] = bud_str[bud].load[0];
-            bsys_r.scp_fw[1] = bud_str[bud].load[1];
-            bsys_r.scp_fw[2] = bud_str[bud].load[2];
-
-            bsys_r.scp_arch[0] = bud_str[bud].load[10];
-            bsys_r.scp_arch[1] = bud_str[bud].load[11];
-            bsys_r.scp_arch[2] = bud_str[bud].load[12];
+            if (bud == BUD_ID_LFET)
+            {
+                // FF BC 00 24 03 65 00 1E 03 07 02 00 00 00 02 06 04 01 00 00 01 07 07 01 07 07 00 00 01 03 04 01 01 06 00 C1
+                //-----------------------------------------------------------------------------------------|--------------|
+                bytes_copy(&(bsys_l.scp_fw[0]), &(bud_str[bud].rx_buffer[8 + 21]), 3); // 03 07 02
+                bytes_copy(&(bsys_l.scp_arch[0]), &(bud_str[bud].rx_buffer[8 + 24]), 3);
+            }
+            else
+            {
+                bytes_copy(&(bsys_r.scp_fw[0]), &(bud_str[bud].rx_buffer[8 + 21]), 3); 
+                bytes_copy(&(bsys_r.scp_arch[0]), &(bud_str[bud].rx_buffer[8 + 24]), 3);
+            }
 
             bud_state[bud]++;
             break;  
         case cmd_53:
             bud_state[bud]=bud_state_64_version;;
-            break;  
-
+            break;
+        case cmd_D1:
+            bud_state[bud]++;
+            break;
         case cmd_D9:
             if(bud_str[bud].rx_load_len > 5)
             {
-                bytes_copy(&(bud_update[bud][0]), &(bud_str[bud].rx_buffer[8]), bud_str[bud].rx_load_len - 3);
+                // FF BC 00 11 1A D9 00 0B 02 01 7E 00 02 01 00 FD 8D
+                //-------------------|--|--|--|--------------------|
+                // len = b-3-2
+                uint8_t len = bud_str[bud].rx_load_len - 5; // 2字节长度和1字节校验和固定 02 01
+                bud_update_set_len(0, len);
+                bytes_copy(&(bud_update[0]), &(bud_str[bud].rx_buffer[8 + 2]), len);
                 bud_update_set_flag(bud, 1);
+                event.dfu_get_vaild = 1;
+#if DEBUG_DFU
+                if (bud_str[bud].rx_load_len > 100)
+                {
+                    ++d9_long_count;
+                }
+                DEBUG_LOG("[DFU (%s) - recv(len:%d, count:%d(long:%d)]\n",bud==BUD_ID_LFET?"L":"R",len, ++d9_count, d9_long_count);
+
+#if DEBUG_DFU_D9
+                uint8_t *_s = &(bud_update[0]);
+                DEBUG_LOG("[DFU (%s)][",bud==BUD_ID_LFET?"L":"R");
+                for (uint8_t i = 0; i < len; i++)
+                {
+                    DEBUG_LOG("%02X ", _s[i]);
+                }
+                DEBUG_LOG("]\n");
+#endif
+#endif
+
             }
             else
             {
+                // FF BC 00 0B 10 D9 00 05 02 01 37
                 bud_update_set_flag(bud, 0);
+                if(bud_str[bud].rx_buffer[8+1] == 2)
+                {
+                    event.dfu_done = 1;
+                    d9_count = 0;
+                    d9_long_count = 0;
+                    DEBUG_LOG("[DFU - update done]\n");
+                }
             }
             bud_state[bud]++;
             break;  
 
         case cmd_DB:
             bud_state[bud]++;
+            d9_count = 0;
+            d9_long_count = 0;
             break;  
             
         default:

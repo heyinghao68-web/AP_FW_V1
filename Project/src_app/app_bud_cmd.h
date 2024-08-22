@@ -9,8 +9,8 @@ extern "C" {
 
 #define BUD_CMD_HEAD1           0xFF
 #define BUD_CMD_HEAD2           0xBC
-#define BUD_RX_BUFFER_SIZE      100
-#define BUD_TX_LOAD_SIZE        100
+#define BUD_RX_BUFFER_SIZE      200
+#define BUD_TX_LOAD_SIZE        200
 #define BUD_RX_HEAD_BUFFER_LEN  8   //4~(tota_len-1) 实测自收发不丢数据，其他丢失
 #define CASE_SN_LEN             20
 
@@ -41,6 +41,8 @@ typedef enum
     cmd_96_sn          = 0x96,
     cmd_97             = 0x97,
 
+    cmd_D0             = 0xD0,
+    cmd_D1             = 0xD1,
     cmd_D8             = 0xD8,
     cmd_D9             = 0xD9,
     cmd_DA             = 0xDA,
