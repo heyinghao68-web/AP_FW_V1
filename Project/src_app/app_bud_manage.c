@@ -394,8 +394,8 @@ void bud_rx_cmd_handler(uint8_t bud,bud_cmd_t cmd)
 
             break;          
         case cmd_57:
-            extern bsys_t bsys_l ;
-            extern bsys_t bsys_r ;
+//            extern bsys_t bsys_l ;
+//            extern bsys_t bsys_r ;
             if (bud == BUD_ID_LFET)
             {
                 bytes_copy(&(bsys_l.ba[0]), &(bud_str[bud].rx_buffer[8]), 6);
@@ -450,8 +450,8 @@ void bud_rx_cmd_handler(uint8_t bud,bud_cmd_t cmd)
             bud_state[bud]++;
             break;
         case cmd_65:
-            extern  bsys_t bsys_l;
-            extern  bsys_t bsys_r;
+//            extern  bsys_t bsys_l;
+//            extern  bsys_t bsys_r;
             if (bud == BUD_ID_LFET)
             {
                 // FF BC 00 24 03 65 00 1E 03 07 02 00 00 00 02 06 04 01 00 00 01 07 07 01 07 07 00 00 01 03 04 01 01 06 00 C1
@@ -470,6 +470,8 @@ void bud_rx_cmd_handler(uint8_t bud,bud_cmd_t cmd)
         case cmd_53:
             bud_state[bud]=bud_state_64_version;;
             break;
+        case cmd_97:
+        case cmd_7F:
         case cmd_D1:
             bud_state[bud]++;
             break;

@@ -21,7 +21,7 @@ void rtc_init_30s(void)
     RTC_init_1(25000); // 重新计时 --中断后关闭
 #else
     // RTC_init_1(65500); // 重新计时 --中断后关闭
-    RTC_init_1(62000); // 重新计时 --中断后关闭  需要短于26s
+    RTC_init_1(61000); // 重新计时 --中断后关闭  需要短于26s
 #endif
 }
 
@@ -229,6 +229,7 @@ void case_sleep(uint8_t is_short)
 // set_boost(1);
 // set_boost_en(BUD_ID_LFET, 1);
 // set_boost_en(BUD_ID_RIGHT, 1);
+    IWDG_ReloadKey();
 
     TIM2_Configuration();
     timer5_Configuration();
@@ -281,12 +282,11 @@ void app_sleep_mode_handle(void)
         // sleep_count = 0;
 
         //在低电量时候（关盖....），直接进入低功耗
-        if (//is_case_power_supply() == 0 &&
-        is_chg_in() == 0 &&// 
-        is_case_charging() == 0 &&
-        is_key_press() == 0 &&
-        is_lid_open() == 0  
-        )
+        if (                    // is_case_power_supply() == 0 &&
+            is_chg_in() == 0 && //
+            is_case_charging() == 0 &&
+            is_key_press() == 0 &&
+            is_lid_open() == 0)
         {
             if(get_case_bat_level() == BAT_EMPTY)
             {
@@ -452,9 +452,13 @@ REAPEAT_SLEPP:
             {
                 enter_deep_sleep_count_max = 200;
             }
+            else if(get_case_bat_level() == BAT_LOW)
+            {
+                enter_deep_sleep_count_max = 100;
+            }
             else
             {
-                enter_deep_sleep_count_max = 20;
+                enter_deep_sleep_count_max = 30;
             }
             // 重复进入休眠
             if (enter_deep_sleep_count == 0 || enter_deep_sleep_count > enter_deep_sleep_count_max)
@@ -475,10 +479,17 @@ REAPEAT_SLEPP:
 
 
 
-        timer_start_bat_adc_prechg();
+        //timer_start_bat_adc_prechg();
+        set_ad_battery_div_en(1);
 #if USE_WAKEUP_DELAY        
         app_case_deep_wakeup_delay();
 #endif
+
+        adc_init();//800ua
+        update_case_soc();
+        set_ad_battery_div_en(0);
+        Reference_Voltage_Switch(ADC_REFENCE_Volt_VREF);//降低功耗
+        adc_deinit();
         break;
 
     case POWER_MODE_TIMER_WAKEUP:

@@ -6,6 +6,7 @@ extern "C" {
 #endif
 
 #include "n32l40x.h"
+#include "app_config.h"
 
 extern uint8_t case_cnt;
 
@@ -36,8 +37,11 @@ void case_charger_clear_param(void);
 #define CASE_CHARGER_TIME_CV99      240
 #define CASE_CHARGER_TIME_CV100     600
 
-
+#if USE_400MAH_HI
+#define DEFAULT_FULL_VALUE 4349
+#else
 #define DEFAULT_FULL_VALUE 4197//4101//4300//4197
+#endif
 
 void bat_soc_update(void);
 void get_soc_power_on(uint8_t _soc);

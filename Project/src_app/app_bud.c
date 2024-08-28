@@ -190,7 +190,7 @@ void app_bud_set_in_box(uint8_t bud_id, uint8_t is_in_box)
         DEBUG_LOG("[%s %s]\n", bud_id == BUD_ID_LFET? "LFET" : "RIGHT", is_in_box? "in box" : "out box");
         // p_bud->event(bud_id, is_in_box);
         app_bud_event_handler(bud_id, is_in_box);
-        led_state_handle(event);
+        // led_state_handle(event);
         bud[bud_id]._is_in_box_old = bud[bud_id].is_in_box;
     }
 }
@@ -263,6 +263,27 @@ uint8_t buds_in_box_check_count = 0;
 
 //耳机处理 ,放在250ms
 //断开时候立即检测，长时间检测一次(250*20=5000ms)
+
+uint8_t buds_check_count[2];
+void bud_check(uint8_t bud)
+{
+    uint8_t state = bud_uart_is_connect(bud);
+    if (state == 0)
+    {
+        if (buds_check_count[bud]++ == 2)
+        {
+            app_buds_in_box_check_start();
+        }
+        else if (buds_check_count[bud] == 30)
+        {
+            buds_check_count[bud] = 3; // 重复
+        }
+    }
+    else
+    {
+        buds_check_count[bud] = 0;
+    }
+}
 void app_buds_in_box_handle(void)
 {
 #if DEBUG_BUD_SUCC
@@ -271,19 +292,22 @@ void app_buds_in_box_handle(void)
     return;
 #endif
 
-    //连接不正常,只发送一次
-    if(bud_uart_is_connect(BUD_ID_LFET)==0 || bud_uart_is_connect(BUD_ID_RIGHT)==0)
-    {
-        if(buds_in_box_check_count ++>= 30)
-        {
-            buds_in_box_check_count = 1;
-            app_buds_in_box_check_start();
-        }
-    }
-    else
-    {
-        buds_in_box_check_count = 29;
-    }
+    bud_check(BUD_ID_LFET);
+    bud_check(BUD_ID_RIGHT);
+
+    // //连接不正常,只发送一次
+    // if(bud_uart_is_connect(BUD_ID_LFET)==0 || bud_uart_is_connect(BUD_ID_RIGHT)==0)
+    // {
+    //     if(buds_in_box_check_count ++>= 30)
+    //     {
+    //         buds_in_box_check_count = 1;
+    //         app_buds_in_box_check_start();
+    //     }
+    // }
+    // else
+    // {
+    //     buds_in_box_check_count = 29;
+    // }
 
     if(buds_in_box_check_once == 0)
         return;
@@ -476,7 +500,7 @@ void app_buds_charge_handle(app_event_t _event)
     // }
 
     //有尾插，不用考虑电量
-    if(is_con_in() || is_chg_in())
+    if(is_chg_in())
     {
         
     }

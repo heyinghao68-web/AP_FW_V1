@@ -37,183 +37,183 @@ void uart_debug_gpio_init()
 // #if USE_NEW_BORAD
 #if USE_LPUART
 
-void RCC_LPUART_Configuration(uint32_t LPUART_CLK_SRC)
-{
-    /* Enable GPIO clock */
-    RCC_EnableAPB2PeriphClk(USART_debug_GPIO_CLK, ENABLE);
+// void RCC_LPUART_Configuration(uint32_t LPUART_CLK_SRC)
+// {
+//     /* Enable GPIO clock */
+//     RCC_EnableAPB2PeriphClk(USART_debug_GPIO_CLK, ENABLE);
 
-    switch(LPUART_CLK_SRC)
-    {
-        case RCC_LPUARTCLK_SRC_LSE:
-        {            
-            RCC_EnableAPB1PeriphClk (RCC_APB1_PERIPH_PWR, ENABLE); 
-            PWR->CTRL1 |= PWR_CTRL1_DRBP;
-            /* Configures the External Low Speed oscillator (LSE) */
-            RCC_ConfigLse(RCC_LSE_ENABLE,0x1FF);
-            while (RCC_GetFlagStatus(RCC_LDCTRL_FLAG_LSERD) == RESET)
-            {
-            }
-            /* Specifies the LPUART clock source, LSE selected as LPUART clock */
-            RCC_ConfigLPUARTClk(RCC_LPUARTCLK_SRC_LSE);
-        }
-        break;
-        case RCC_LPUARTCLK_SRC_HSI:
-        {
-            /* Configures the High Speed Internal RC clock (HSI) */
-            RCC_ConfigHsi(RCC_HSI_ENABLE);
-            while (RCC_GetFlagStatus(RCC_CTRL_FLAG_HSIRDF) == RESET)
-            {
-            }
-            /* Specifies the LPUART clock source, HSI selected as LPUART clock */
-            RCC_ConfigLPUARTClk(RCC_LPUARTCLK_SRC_HSI);
-        }
-        break;
-        case RCC_LPUARTCLK_SRC_SYSCLK:
-        {
-            /* Specifies the LPUART clock source, SYSCLK selected as LPUART clock */
-            RCC_ConfigLPUARTClk(RCC_LPUARTCLK_SRC_SYSCLK);
-        }
-        break;
-        default:
-        {
-            /* Specifies the LPUART clock source, APB1 selected as LPUART clock */
-            RCC_ConfigLPUARTClk(RCC_LPUARTCLK_SRC_APB1);
-        }
-        break;
-    }    
+//     switch(LPUART_CLK_SRC)
+//     {
+//         case RCC_LPUARTCLK_SRC_LSE:
+//         {            
+//             RCC_EnableAPB1PeriphClk (RCC_APB1_PERIPH_PWR, ENABLE); 
+//             PWR->CTRL1 |= PWR_CTRL1_DRBP;
+//             /* Configures the External Low Speed oscillator (LSE) */
+//             RCC_ConfigLse(RCC_LSE_ENABLE,0x1FF);
+//             while (RCC_GetFlagStatus(RCC_LDCTRL_FLAG_LSERD) == RESET)
+//             {
+//             }
+//             /* Specifies the LPUART clock source, LSE selected as LPUART clock */
+//             RCC_ConfigLPUARTClk(RCC_LPUARTCLK_SRC_LSE);
+//         }
+//         break;
+//         case RCC_LPUARTCLK_SRC_HSI:
+//         {
+//             /* Configures the High Speed Internal RC clock (HSI) */
+//             RCC_ConfigHsi(RCC_HSI_ENABLE);
+//             while (RCC_GetFlagStatus(RCC_CTRL_FLAG_HSIRDF) == RESET)
+//             {
+//             }
+//             /* Specifies the LPUART clock source, HSI selected as LPUART clock */
+//             RCC_ConfigLPUARTClk(RCC_LPUARTCLK_SRC_HSI);
+//         }
+//         break;
+//         case RCC_LPUARTCLK_SRC_SYSCLK:
+//         {
+//             /* Specifies the LPUART clock source, SYSCLK selected as LPUART clock */
+//             RCC_ConfigLPUARTClk(RCC_LPUARTCLK_SRC_SYSCLK);
+//         }
+//         break;
+//         default:
+//         {
+//             /* Specifies the LPUART clock source, APB1 selected as LPUART clock */
+//             RCC_ConfigLPUARTClk(RCC_LPUARTCLK_SRC_APB1);
+//         }
+//         break;
+//     }    
     
-    /* Enable LPUART Clock */    
-    RCC_EnableRETPeriphClk(RCC_RET_PERIPH_LPUART, ENABLE);
-}
+//     /* Enable LPUART Clock */    
+//     RCC_EnableRETPeriphClk(RCC_RET_PERIPH_LPUART, ENABLE);
+// }
 
-void uart_debug_init(void)
-{
-    LPUART_InitType LPUART_InitStructure;
-    NVIC_InitType NVIC_InitStructure;
+// void uart_debug_init(void)
+// {
+//     LPUART_InitType LPUART_InitStructure;
+//     NVIC_InitType NVIC_InitStructure;
     
-    /* Enable GPIO clock */
-    RCC_EnableAPB2PeriphClk(USART_debug_GPIO_CLK, ENABLE);
-    /* Enable USART Clock */
-    USART_debug_RCC_EnableAPBxPeriphClk(USART_debug_CLK, ENABLE);
-    /* System Clocks Configuration */
-    RCC_LPUART_Configuration(RCC_LPUARTCLK_SRC_APB1); ///
+//     /* Enable GPIO clock */
+//     RCC_EnableAPB2PeriphClk(USART_debug_GPIO_CLK, ENABLE);
+//     /* Enable USART Clock */
+//     USART_debug_RCC_EnableAPBxPeriphClk(USART_debug_CLK, ENABLE);
+//     /* System Clocks Configuration */
+//     RCC_LPUART_Configuration(RCC_LPUARTCLK_SRC_APB1); ///
     
-    /* Enable the USARTz Interrupt */
-    NVIC_InitStructure.NVIC_IRQChannel                   = USART_debug_IRQ;
-    NVIC_InitStructure.NVIC_IRQChannelPreemptionPriority = 0;
-    NVIC_InitStructure.NVIC_IRQChannelSubPriority        = 1;
-    NVIC_InitStructure.NVIC_IRQChannelCmd                = ENABLE;
-    NVIC_Init(&NVIC_InitStructure);
+//     /* Enable the USARTz Interrupt */
+//     NVIC_InitStructure.NVIC_IRQChannel                   = USART_debug_IRQ;
+//     NVIC_InitStructure.NVIC_IRQChannelPreemptionPriority = 0;
+//     NVIC_InitStructure.NVIC_IRQChannelSubPriority        = 1;
+//     NVIC_InitStructure.NVIC_IRQChannelCmd                = ENABLE;
+//     NVIC_Init(&NVIC_InitStructure);
     
-    // Initialize FIFO structure
-    uint32_t err_code = app_fifo_init(&fifo_uart_debug_rx, buffer_uart_debug_rx, (uint16_t)sizeof(buffer_uart_debug_rx));
+//     // Initialize FIFO structure
+//     uint32_t err_code = app_fifo_init(&fifo_uart_debug_rx, buffer_uart_debug_rx, (uint16_t)sizeof(buffer_uart_debug_rx));
     
-    uart_debug_gpio_init();
+//     uart_debug_gpio_init();
     
-    LPUART_DeInit();
-    LPUART_StructInit(&LPUART_InitStructure);
-    LPUART_InitStructure.BaudRate            = 921600;
-    //LPUART_InitStructure.WordLength          = USART_WL_8B;
-    //LPUART_InitStructure.StopBits            = USART_STPB_1;
-    LPUART_InitStructure.Parity              = LPUART_PE_NO;
-    LPUART_InitStructure.RtsThreshold        = LPUART_RTSTH_FIFOFU;
-    LPUART_InitStructure.HardwareFlowControl = LPUART_HFCTRL_NONE;
-    LPUART_InitStructure.Mode                = LPUART_MODE_RX | LPUART_MODE_TX;
+//     LPUART_DeInit();
+//     LPUART_StructInit(&LPUART_InitStructure);
+//     LPUART_InitStructure.BaudRate            = 921600;
+//     //LPUART_InitStructure.WordLength          = USART_WL_8B;
+//     //LPUART_InitStructure.StopBits            = USART_STPB_1;
+//     LPUART_InitStructure.Parity              = LPUART_PE_NO;
+//     LPUART_InitStructure.RtsThreshold        = LPUART_RTSTH_FIFOFU;
+//     LPUART_InitStructure.HardwareFlowControl = LPUART_HFCTRL_NONE;
+//     LPUART_InitStructure.Mode                = LPUART_MODE_RX | LPUART_MODE_TX;
 
-    LPUART_Init(&LPUART_InitStructure);
-    //LPUART_ConfigInt(LPUART_INT_FIFO_NE, ENABLE);
-    LPUART_ConfigInt(LPUART_INT_FIFO_NE, DISABLE);
-    //LPUART_ConfigInt(LPUART_INT_TXC, ENABLE);
-}
+//     LPUART_Init(&LPUART_InitStructure);
+//     //LPUART_ConfigInt(LPUART_INT_FIFO_NE, ENABLE);
+//     LPUART_ConfigInt(LPUART_INT_FIFO_NE, DISABLE);
+//     //LPUART_ConfigInt(LPUART_INT_TXC, ENABLE);
+// }
 
-void uart_debug_close(void)
-{
-    LPUART_DeInit();
-}
+// void uart_debug_close(void)
+// {
+//     LPUART_DeInit();
+// }
 
 
-void uart_debug_send(uint8_t *p_buff, uint16_t length)
-{
-    uint16_t i = 0;
+// void uart_debug_send(uint8_t *p_buff, uint16_t length)
+// {
+//     uint16_t i = 0;
 
-    LPUART_ConfigInt(LPUART_INT_FIFO_NE, DISABLE);
-    for(i = 0; i < length; i++)
-    {
-        /* Send one byte from USART */
-        LPUART_SendData(p_buff[i]);
-        /* Loop until USARTy DAT register is empty */
-        //while (LPUART_GetFlagStatus(USART_FLAG_TXDE) == RESET)
-        while (LPUART_GetFlagStatus(LPUART_FLAG_TXC) == RESET)
-        {
-        }
-        LPUART_ClrFlag(LPUART_FLAG_TXC);
-    }
-    delay_us(5);
-    ///LPUART_ConfigInt(LPUART_INT_FIFO_NE, ENABLE);
-    ///delay_us(5);
-    uart_debug_rx_flush();
-}
+//     LPUART_ConfigInt(LPUART_INT_FIFO_NE, DISABLE);
+//     for(i = 0; i < length; i++)
+//     {
+//         /* Send one byte from USART */
+//         LPUART_SendData(p_buff[i]);
+//         /* Loop until USARTy DAT register is empty */
+//         //while (LPUART_GetFlagStatus(USART_FLAG_TXDE) == RESET)
+//         while (LPUART_GetFlagStatus(LPUART_FLAG_TXC) == RESET)
+//         {
+//         }
+//         LPUART_ClrFlag(LPUART_FLAG_TXC);
+//     }
+//     delay_us(5);
+//     ///LPUART_ConfigInt(LPUART_INT_FIFO_NE, ENABLE);
+//     ///delay_us(5);
+//     uart_debug_rx_flush();
+// }
 
-#if 1
-/* retarget the C library printf function to the LPUART */
-int fputc(int ch, FILE* f)
-{
-    LPUART_SendData((uint8_t)ch);
-    while (LPUART_GetFlagStatus(LPUART_FLAG_TXC) == RESET)
-        ;
-    LPUART_ClrFlag(LPUART_FLAG_TXC);
+// #if 1
+// /* retarget the C library printf function to the LPUART */
+// int fputc(int ch, FILE* f)
+// {
+//     LPUART_SendData((uint8_t)ch);
+//     while (LPUART_GetFlagStatus(LPUART_FLAG_TXC) == RESET)
+//         ;
+//     LPUART_ClrFlag(LPUART_FLAG_TXC);
 
-    return (ch);
-}
-#endif
+//     return (ch);
+// }
+// #endif
 
-uint16_t uart_debug_receive_timeout(uint8_t *p_buff, uint16_t rx_length, uint16_t timeout_ms)
-{
-    uint16_t i = 0;
-    uint32_t real_len = 0;
-    uint32_t real_len_temp;
+// uint16_t uart_debug_receive_timeout(uint8_t *p_buff, uint16_t rx_length, uint16_t timeout_ms)
+// {
+//     uint16_t i = 0;
+//     uint32_t real_len = 0;
+//     uint32_t real_len_temp;
 
-    do
-    {
-        real_len_temp = rx_length - real_len;
-        if(NRF_SUCCESS == app_fifo_read(&fifo_uart_debug_rx, p_buff + real_len, &real_len_temp))
-        {
-            i = 0;
-            real_len += real_len_temp;
-            if(real_len >= rx_length)
-            {
-                break;
-            }
-        }
-        else
-        {
-            i++;
-            delay_ms(1);
-        }
-    }
-    while(i < timeout_ms);
+//     do
+//     {
+//         real_len_temp = rx_length - real_len;
+//         if(NRF_SUCCESS == app_fifo_read(&fifo_uart_debug_rx, p_buff + real_len, &real_len_temp))
+//         {
+//             i = 0;
+//             real_len += real_len_temp;
+//             if(real_len >= rx_length)
+//             {
+//                 break;
+//             }
+//         }
+//         else
+//         {
+//             i++;
+//             delay_ms(1);
+//         }
+//     }
+//     while(i < timeout_ms);
 
-    return real_len;
-}
+//     return real_len;
+// }
 
-void uart_debug_rx_flush(void)
-{
-    app_fifo_flush(&fifo_uart_debug_rx);
-}
+// void uart_debug_rx_flush(void)
+// {
+//     app_fifo_flush(&fifo_uart_debug_rx);
+// }
 
-/**
- * @brief  This function handles global interrupt request.
- */
-void USART_debug_IRQHandler(void)
-{
-    uint8_t rx_data;
-    if (LPUART_GetIntStatus(LPUART_INT_FIFO_NE) != RESET)
-    {
-        /* Read one byte from the receive data register */
-        rx_data = LPUART_ReceiveData();
-        app_fifo_put(&fifo_uart_debug_rx,rx_data);
-    }
-}
+// /**
+//  * @brief  This function handles global interrupt request.
+//  */
+// void USART_debug_IRQHandler(void)
+// {
+//     uint8_t rx_data;
+//     if (LPUART_GetIntStatus(LPUART_INT_FIFO_NE) != RESET)
+//     {
+//         /* Read one byte from the receive data register */
+//         rx_data = LPUART_ReceiveData();
+//         app_fifo_put(&fifo_uart_debug_rx,rx_data);
+//     }
+// }
 
 #else
 
@@ -321,7 +321,8 @@ uint16_t uart_debug_receive_timeout(uint8_t *p_buff, uint16_t rx_length, uint16_
         else
         {
             i++;
-            delay_ms(1);
+            // if (timeout_ms != 0)//不能增加，会有接收bug？？
+                delay_ms(1);
         }
     }
     while(i < timeout_ms);

@@ -281,6 +281,7 @@ const uint8_t important_cmd[] = {
     cmd_52_wakeupble, 
     cmd_50_key, 
     cmd_D8, 
+    cmd_7C,
 };
 
 uint8_t is_important_cmd(uint8_t cmd)
@@ -485,7 +486,7 @@ uint8_t app_uart_send_one_cmd(uint8_t bud_id, uint8_t cmd)
         COMP_DeInit();//看有否影响
         // set_bud_en_left_right(0);
         // io_restore_after_send();
-        if (is_gener_1())
+        if (is_cmd_delay_short())
         {
             delay_us(10);
         }
@@ -643,6 +644,12 @@ void app_uart_buds_sleep(void)
 void app_uart_54(void)
 {
     app_uart_send_one_cmd_LR(cmd_54_bat);
+}
+
+// uint8_t clear_mac_count = 0;
+void clear_bud_mac()
+{
+    app_uart_send_one_cmd_LR(cmd_7E);
 }
 
 #define budR_cmd_tx_retry(cmd,try) if( app_uart_send_one_cmd(BUD_ID_RIGHT, cmd) != 0 ){goto start;}

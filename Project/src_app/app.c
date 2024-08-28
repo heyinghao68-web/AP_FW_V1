@@ -1,7 +1,7 @@
 
 #include "app.h"
 #include "app_includes.h"
-
+#include "cortex_chipid_binding.h"
 
 void read_power_on()
 {
@@ -130,6 +130,8 @@ void app_event_handle()
     //-----------------------
     if (event.bud)
     {
+        app_uart_send_one_cmd_LR(cmd_54_bat);
+        led_state_handle(event);
         //在其他地方处理.
 
         // app_case_handle(event);
@@ -194,6 +196,8 @@ void app_event_handle()
         app_case_handle(event);
         cp_mode_handle(event);
 
+        // app_buds_charge_handle(event); // 5V充电处理
+
         // _debug_charger_gp0();
         led_power_on_done();
 
@@ -237,7 +241,7 @@ void app_event_handle()
         bat_soc_update();//soc处理
         app_buds_charge_handle(event); // 充电处理
         charger_check_once();          // 开启一次充电器状态检测
-        // app_bud_charge_handle();  // 耳机充电
+        // app_bud_charge_handle();  // 5V耳机充电
         // app_case_charge_handle(); // 仓充电
         lightning_handle_update(); // 间隔10s 发送
 
@@ -249,7 +253,6 @@ void app_event_handle()
         // app_buds_in_box_check_start();
     }
    event.intr.gp0 = 0;
-
 }
 
 
@@ -266,7 +269,7 @@ void NVIC_Configuration(void)
 }
 
 
-
+bool uid_state;
  void app_main(void)
 {
     uint8_t flash_ret = flash_read();
@@ -276,6 +279,12 @@ void NVIC_Configuration(void)
     }
 
     uart_debug_init();
+    ChipUIDInitial();
+    uid_state = ChipUIDAlgo_Check();
+    if(uid_state == false)
+    {
+        printf("\nreset - err\n");
+    }
 
     if(is_cp_mode())
     {
@@ -299,6 +308,7 @@ void NVIC_Configuration(void)
     }
     else
     {
+        flash_save();//初始值保存
         DEBUG_LOG("[flash chk err]\n");
     }
 
@@ -388,6 +398,10 @@ void NVIC_Configuration(void)
     // set_led_indication(ENABLE, IND_CASE_SOC, LED_DISPLAY_TIME_3S);
     // delay_ms(5000);
 
+#if UID_ENCRYPT
+    if(uid_state == false)
+        return;
+#endif
 
     while (1)
     {

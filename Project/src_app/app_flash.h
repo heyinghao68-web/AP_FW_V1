@@ -6,7 +6,8 @@
 // 使用flash 35312-40000--0x9C40
 // 				+ 0x4000 = 0xDC40
 // 					        使用 E000
-#define FLASH_WRITE_START_ADDR (0x800E000)
+#define FLASH_WRITE_START_ADDR (0x801E000)//__at_0x0801FFF4
+// #define FLASH_WRITE_START_ADDR (0x800E000)
 
 //简化，对齐32位
 typedef struct {

@@ -67,7 +67,7 @@ uint16_t _pair_timer_1s = 0;
 
 uint8_t is_led_power_on = 1;
 
-void led_power_on_done()
+void led_power_on_done(void)
 {
     is_led_power_on = 0;
 }
@@ -88,22 +88,25 @@ void led_state_handle(app_event_t _event)
     }
     if(_event.bud)
     {
-        if(event.bud == BUD_EVENT_IN_BOX_LEFT)
+        if (is_case_open())
         {
-            set_led_indication(ENABLE, IND_BUDS_SOC, LED_DISPLAY_TIME_3S);
-            // led_display_on_bat_secs(get_bud_bat_level(BUD_ID_LFET), LED_DISPLAY_TIME_3S);
+            if (event.bud == BUD_EVENT_IN_BOX_LEFT)
+            {
+                set_led_indication(ENABLE, IND_BUDS_SOC, LED_DISPLAY_TIME_3S);
+                // led_display_on_bat_secs(get_bud_bat_level(BUD_ID_LFET), LED_DISPLAY_TIME_3S);
+            }
+            else if (event.bud == BUD_EVENT_IN_BOX_RIGHT)
+            {
+                set_led_indication(ENABLE, IND_BUDS_SOC, LED_DISPLAY_TIME_3S);
+                // led_display_on_bat_secs(get_bud_bat_level(BUD_ID_RIGHT), LED_DISPLAY_TIME_3S);
+            }
+            else
+            {
+                set_led_indication(ENABLE, IND_BUDS_SOC, LED_DISPLAY_TIME_3S);
+                // led_display_on_bat_secs(get_case_bat_level(), LED_DISPLAY_TIME_3S);
+            }
+            //_led_set_mode(LED_MODE_BUD_BAT_ON, 3);
         }
-        else if (event.bud == BUD_EVENT_IN_BOX_RIGHT)
-        {
-            set_led_indication(ENABLE, IND_BUDS_SOC, LED_DISPLAY_TIME_3S);
-            // led_display_on_bat_secs(get_bud_bat_level(BUD_ID_RIGHT), LED_DISPLAY_TIME_3S);
-        }
-        // else
-        // {
-        //     set_led_indication(ENABLE, IND_CASE_SOC, LED_DISPLAY_TIME_3S);
-        //     // led_display_on_bat_secs(get_case_bat_level(), LED_DISPLAY_TIME_3S);
-        // }
-        //_led_set_mode(LED_MODE_BUD_BAT_ON, 3);
         return;
     }
     // static uint16_t _reset_timer_1s = 0;
@@ -125,11 +128,11 @@ void led_state_handle(app_event_t _event)
             if (_event.key == KEY_EVENT_SHORT_PRESS)
             {
                 DEBUG_LOG("led - press\n");
-                if (app_bud_is_inbox(BUD_ID_LFET) || app_bud_is_inbox(BUD_ID_RIGHT))
-                {
-                    set_led_indication(ENABLE, IND_BUDS_SOC, LED_DISPLAY_TIME_3S);
-                }
-                else
+                // if (app_bud_is_inbox(BUD_ID_LFET) || app_bud_is_inbox(BUD_ID_RIGHT))
+                // {
+                //     set_led_indication(ENABLE, IND_BUDS_SOC, LED_DISPLAY_TIME_3S);
+                // }
+                // else
                     set_led_indication(ENABLE, IND_CASE_SOC, LED_DISPLAY_TIME_3S);
             }
             else if (_event.key == KEY_EVENT_PAIRE_PREPARE)
@@ -147,15 +150,15 @@ void led_state_handle(app_event_t _event)
 
             if (_event.lid == LID_EVENT_CLOSE)
             {
-                 if(app_bud_is_inbox(BUD_ID_LFET) || app_bud_is_inbox(BUD_ID_RIGHT))
-                 {
-                     set_led_indication(ENABLE, IND_BUDS_SOC, LED_DISPLAY_TIME_3S);
-                 }
-                 else
-                 {
+                //  if(app_bud_is_inbox(BUD_ID_LFET) || app_bud_is_inbox(BUD_ID_RIGHT))
+                //  {
+                //      set_led_indication(ENABLE, IND_BUDS_SOC, LED_DISPLAY_TIME_3S);
+                //  }
+                //  else
+                //  {
                      set_led_indication(ENABLE, IND_CASE_SOC, LED_DISPLAY_TIME_3S);
-                 }
-                led.state = LED_STATE_NORMAL;
+                //  }
+                // led.state = LED_STATE_NORMAL;
             }
 
             if (_event.dfu_ver_diff)
@@ -170,7 +173,7 @@ void led_state_handle(app_event_t _event)
             {
                 //led_factory_restore_set();
                 DEBUG_LOG("led - reset\n");
-                set_led_indication(ENABLE, IND_STORE_FACTORY, LED_DISPLAY_TIME_3S);
+                set_led_indication(ENABLE, IND_STORE_FACTORY, LED_DISPLAY_TIME_60S);
                 led.state = LED_STATE_RESET;
             }
             if (_event.lid == LID_EVENT_CLOSE)
@@ -221,23 +224,30 @@ void led_state_handle(app_event_t _event)
         led.state = LED_STATE_NORMAL;
         if (_event.lid == LID_EVENT_OPEN)
         {
-            if (is_pairing(BUD_ID_LFET)==0 && is_pairing(BUD_ID_RIGHT) ==0)
+            // if (is_pairing(BUD_ID_LFET)==0 && is_pairing(BUD_ID_RIGHT) ==0)
+            // {
+            //     if(app_bud_is_inbox(BUD_ID_LFET) || app_bud_is_inbox(BUD_ID_RIGHT))
+            //     {
+            //         set_led_indication(ENABLE, IND_BUDS_SOC, LED_DISPLAY_TIME_8S);
+            //     }
+            //     else
+            //     {
+            if (get_case_bat_level() == BAT_EMPTY)
             {
-                if(app_bud_is_inbox(BUD_ID_LFET) || app_bud_is_inbox(BUD_ID_RIGHT))
-                {
-                    set_led_indication(ENABLE, IND_BUDS_SOC, LED_DISPLAY_TIME_8S);
-                }
-                else
-                {
-                    set_led_indication(ENABLE, IND_CASE_SOC, LED_DISPLAY_TIME_8S);
-                }
+                set_led_indication(ENABLE, IND_CASE_SOC, LED_DISPLAY_TIME_3S);
             }
+            else
+            {
+                set_led_indication(ENABLE, IND_CASE_SOC, LED_DISPLAY_TIME_8S);
+            }
+            //     }
+            // }
         }
         else if(_event.key == KEY_EVENT_SHORT_PRESS)
         {
-            if(app_bud_is_inbox(BUD_ID_LFET) || app_bud_is_inbox(BUD_ID_RIGHT))
-                set_led_indication(ENABLE, IND_BUDS_SOC, LED_DISPLAY_TIME_3S);
-            else
+            // if(app_bud_is_inbox(BUD_ID_LFET) || app_bud_is_inbox(BUD_ID_RIGHT))
+            //     set_led_indication(ENABLE, IND_BUDS_SOC, LED_DISPLAY_TIME_3S);
+            // else
                 set_led_indication(ENABLE, IND_CASE_SOC, LED_DISPLAY_TIME_3S);
         }
     }

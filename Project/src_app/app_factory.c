@@ -65,7 +65,7 @@ uint8_t is_factory_state(void)
 
 uint8_t is_cmd_running = 0;
 
-void set_cmd_state()
+void set_cmd_state(void)
 {
     is_cmd_running = 1;
 }

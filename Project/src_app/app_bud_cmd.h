@@ -37,6 +37,8 @@ typedef enum
     cmd_65             = 0x65,
 
     cmd_7C             = 0x7C,
+    cmd_7E             = 0x7E,
+    cmd_7F             = 0x7F,
 
     cmd_96_sn          = 0x96,
     cmd_97             = 0x97,

@@ -15,7 +15,7 @@ uint8_t _is_cp_mode = 1;
 #endif
 
 
-uint8_t is_cp_mode()
+uint8_t is_cp_mode(void)
 {
     return _is_cp_mode;
 }
@@ -110,8 +110,8 @@ void io_restore_after_send(void)
 // #define KEY_15S_LONG_TIME 60//250*4*15 5秒
 
 #define KEY_1S_LONG_TIME 1*BASE_TIME_1S
-#define KEY_5S_LONG_TIME 3*BASE_TIME_1S
-#define KEY_15S_LONG_TIME 8*BASE_TIME_1S
+#define KEY_5S_LONG_TIME 5*BASE_TIME_1S
+#define KEY_15S_LONG_TIME 13*BASE_TIME_1S
 
 typedef enum
 {
@@ -361,8 +361,8 @@ void update_power_supply(void)
 
 //---------------------------
 //电池电量
-#define CASE_BAT_POWER_EMPTY        1   //
-#define CASE_BAT_POWER_LOW          10  // <30
+#define CASE_BAT_POWER_EMPTY        5   //
+#define CASE_BAT_POWER_LOW          15  // <30
 #define CASE_BAT_POWER_NORMAL       90  // <90
 #define CASE_BAT_POWER_FULL         95  // >95
 
@@ -461,7 +461,7 @@ void cp_mode_handle(app_event_t _event)
         if(_en_cp)
         {
             _cp_timer ++;
-            if(_cp_timer > 15*4)
+            if(_cp_timer > 20*4)
             {
                 _en_cp = 0;
                 DEBUG_LOG("[cp mode off]\n");

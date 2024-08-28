@@ -69,7 +69,7 @@ void IntInit(void);
 void int_test(void);
 
 void RTC_init_1(uint32_t _time);
-void reset_reason();
+void reset_reason(void);
 
 
 // void budl_detect_exti_Enable(FunctionalState cmd);

@@ -98,9 +98,9 @@ void bud_connect_handle(uint8_t bud)
 uint8_t update_try_cnt = 0;//升级尝试次数
 uint8_t update_try_timer = 0;//
 
-uint8_t is_gener_1()
+uint8_t is_cmd_delay_short()
 {
-    if(update_try_cnt > 5)
+    if(update_try_cnt&1 == 0)
     {
         return 1;
     }
@@ -145,13 +145,12 @@ void bud_update_handle(void)
                                 {
                                     update_try_timer = 0;
                                     is_bud_updating = 0;
+                                    // update_try_cnt = 0;
                                 }
                             }
                             if (is_bud_updating == 0)
                             {
-       
-
-                                if (update_try_cnt < 10)
+                                if (update_try_cnt < 50)
                                 {
                                     is_bud_updating = 1;
                                     bud_update_step = 1;
@@ -167,12 +166,19 @@ void bud_update_handle(void)
                 }
         }
     }
-    else
+    // else
+    // {
+    //     update_try_cnt = 0;
+    // }
+
+    //开盖
+    if (is_lid_open() )
     {
         update_try_cnt = 0;
+        return;
     }
-
-    if (is_lid_open())
+    //仓电量不够/没充电
+    if (get_case_bat_level() < BAT_NORMAL && is_case_discharge())
     {
         return;
     }
@@ -218,10 +224,11 @@ void bud_update_handle(void)
         }
         if(bud_update_step == 2)
         {
-            uint8_t check_count = 0;
+            uint16_t check_count = 0;
+            uint16_t check_count_max = 800;
             uint32_t cmd_timeout_count = 0;
             uint32_t cmd_count = 0;
-            while (cmd_timeout_count < 300)
+            while (cmd_timeout_count < check_count_max)
             {
                 //开盖退出 --
                 if (is_lid_open())
@@ -230,7 +237,21 @@ void bud_update_handle(void)
                     break;
                 }
 
-                if(check_count++ > 100)//间隔查询
+                if(bud_uart_is_connect(BUD_ID_LFET)==0 || bud_uart_is_connect(BUD_ID_RIGHT)==0)
+                {
+                    check_count_max = 100;
+                    if(bud_uart_is_connect(BUD_ID_LFET)==0 && bud_uart_is_connect(BUD_ID_RIGHT)==0)
+                    {
+                        check_count_max = 20;
+                    }
+                }
+                else
+                {
+                    check_count_max = 800;
+                }
+
+                if(check_count++ > 100 ||
+                cmd_timeout_count == 20)//间隔查询
                 {
                     check_count = 0;
                     app_uart_send_one_cmd_LR(cmd_54_bat);
@@ -256,7 +277,7 @@ void bud_update_handle(void)
                 cmd_count ++;
                 //delay_ms(50);
                 IWDG_ReloadKey();
-                DEBUG_LOG("[DFU count :% 6d(try: % 6d)%d]\n", cmd_count, cmd_timeout_count,is_gener_1());
+                DEBUG_LOG("[DFU count :% 6d(try: % 6d)%d]\n", cmd_count, cmd_timeout_count,update_try_cnt);
             }
             if(bud_update_step != 3)
             {

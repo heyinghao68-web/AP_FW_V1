@@ -825,7 +825,7 @@ reset_reason_t reset_reason_map[] =
     {RCC_LDCTRL_FLAG_LDEMCRSTF, "Low Power Emc Reset"},
 };
 
-void reset_reason()
+void reset_reason(void)
 {
     for (uint8_t i = 0; i < sizeof(reset_reason_map)/sizeof(reset_reason_map[0]); i++)
     {

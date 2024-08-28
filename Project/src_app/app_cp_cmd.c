@@ -8,7 +8,7 @@
 
 #define CMD_THL
 
-cmd_list_t cmd_list[CMD_LIST_MAX] =
+const cmd_list_t cmd_list[CMD_LIST_MAX] =
 {
     {_TSETELPPA, sizeof("TSETELPPA") - 1, "TSETELPPA"},
     {_BSYS_L, sizeof("BSYS-L") - 1, "BSYS-L"},
@@ -128,7 +128,7 @@ cp_case_status_t cp_case_status=
 cp_cmd_info_t cp_cmd_info;
 
 
-uint32_t bytes_equal_num(uint8_t *souce, uint8_t *targe, uint32_t len) //return the num of equal bytes
+uint32_t bytes_equal_num(uint8_t *souce, const uint8_t *targe, uint32_t len) //return the num of equal bytes
 {
     uint32_t i = 0;
 
@@ -491,6 +491,7 @@ FV:%1x.%1x.%1x-FU:%1d.%1d.%1d-HV:%1d.%1d.%1d-CV:%1d.%1d.%1d\
     case _CCLR_B:
         sprintf((char *)buffer_uart_debug_tx,
                 "<cclr-B>\n\n");
+        clear_bud_mac();
         break;
     case _BHR_L:
         sprintf((char *)buffer_uart_debug_tx,

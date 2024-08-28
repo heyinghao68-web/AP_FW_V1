@@ -12,6 +12,16 @@ void led_reset_rgb_ch_val(void)
     led_status.pwm.val_b = 0;
 }
 
+void led_reset_rgb_ch_val_beside(led_rgb_ch_t cn)
+{
+    if (cn != RGB_CH_R)
+        led_status.pwm.val_r = 0;
+    if (cn != RGB_CH_G)
+        led_status.pwm.val_g = 0;
+    if (cn != RGB_CH_B)
+        led_status.pwm.val_b = 0;
+}
+
 void led_timer_on(void)
 {
     TIM_Enable(TIM5, ENABLE);
@@ -88,19 +98,40 @@ void led_display_on_secs(led_rgb_ch_t ch , uint16_t secs)
     led_light_up();
 }
 
-void led_display_soc(uint16_t secs)
+led_rgb_ch_t last_cn = RGB_CH_RGB;
+void led_display_soc(uint16_t secs, uint8_t reset)
 {
     led_timer_off();    ///
 
-    led_reset_rgb_ch_val();
-    led_status.cnt_trg = secs;
-    led_light_up();
+    if (last_cn != led_status.ch)
+    {
+        last_cn = led_status.ch;
+        led_reset_rgb_ch_val();
+        led_status.act = ACT_CLOSE_OPEN;
+        led_status.disp = LED_BLINK;
+        led_timer_on();
+    }
+    else
+    {
+        if(reset)
+        {
+            led_reset_rgb_ch_val();
+        }
+        else
+        {
+            led_reset_rgb_ch_val_beside(led_status.ch);
+        }
+        led_status.cnt_trg = secs;
+        led_light_up();
+    }
 
     // led_timer_on();
     // led_status.act = ACT_CLOSE_OPEN;
     // led_status.disp = LED_BLINK;
     // led_status.cnt_trg = secs;
 }
+
+
 
 void led_display_charge_err_blink(void)
 {
@@ -373,8 +404,16 @@ void _debug_led(uint8_t _value)
     DEBUG_LOG("[led: %s]\n", _s[_value]);
 }
 
+uint8_t is_level_low(bat_level_t level)
+{
+    return (level == BAT_LOW || level == BAT_EMPTY);
+}
+
 void set_led_indication(FunctionalState cmd, led_indicate_t ind, uint16_t secs)
 {
+    bat_level_t bat_level = BAT_NONE;
+    bat_level_t level_l = BAT_NONE;
+    bat_level_t level_r = BAT_NONE;
     bat_level_t level;
     
     if(ENABLE == cmd)
@@ -383,11 +422,18 @@ void set_led_indication(FunctionalState cmd, led_indicate_t ind, uint16_t secs)
         led_status.disp = LED_INDICATE;
         led_status.ind = ind;
         _debug_led(ind);
+
+        bat_level = get_case_bat_level();
+        if (bud_uart_is_connect(BUD_ID_LFET))
+            level_l = get_bud_bat_level(BUD_ID_LFET);
+        if (bud_uart_is_connect(BUD_ID_RIGHT))
+            level_r = get_bud_bat_level(BUD_ID_RIGHT);
         switch(ind)
         {
         case IND_CASE_SOC:
-            bat_level_t bat_level = get_case_bat_level();
-            if (bat_level == BAT_EMPTY || bat_level == BAT_LOW)
+            if (is_level_low(bat_level) ||
+                is_level_low(level_l) ||
+                is_level_low(level_r))
             {
                 led_status.ch = RGB_CH_R;
             }
@@ -407,42 +453,69 @@ void set_led_indication(FunctionalState cmd, led_indicate_t ind, uint16_t secs)
             // {
             //     led_status.ch = RGB_CH_R;
             // }
-            led_display_soc(secs);
+            led_display_soc(secs,0);
             break;
         case IND_BUDS_SOC:
-            if ((app_bud_is_inbox(BUD_ID_LFET)) && (app_bud_is_inbox(BUD_ID_RIGHT)))
+
+            if (event.bud == BUD_EVENT_IN_BOX_LEFT)
             {
-                level = (get_bud_bat_level(BUD_ID_LFET) >= get_bud_bat_level(BUD_ID_RIGHT)) ? get_bud_bat_level(BUD_ID_RIGHT) : get_bud_bat_level(BUD_ID_LFET);
+                if (is_level_low(level_l))
+                    led_status.ch = RGB_CH_R;
+                else
+                    led_status.ch = RGB_CH_G;
             }
-            else if ((app_bud_is_inbox(BUD_ID_LFET)))
+            else if (event.bud == BUD_EVENT_IN_BOX_RIGHT)
             {
-                level = get_bud_bat_level(BUD_ID_LFET);
-            }
-            else if ((app_bud_is_inbox(BUD_ID_RIGHT)))
-            {
-                level = get_bud_bat_level(BUD_ID_RIGHT);
-            }
-            else
-            {
-                return;
+                if (is_level_low(level_r))
+                    led_status.ch = RGB_CH_R;
+                else
+                    led_status.ch = RGB_CH_G;
             }
 
-            if (BAT_FULL == level) // g
-            {
-                led_status.ch = RGB_CH_G;
-            }
-            else if (BAT_NORMAL == level) //
-            {
-                led_status.ch = RGB_CH_G;
-            }
-            else // r
-            {
-                led_status.ch = RGB_CH_R;
-            }
-            led_display_soc(secs);
+            // if ((app_bud_is_inbox(BUD_ID_LFET)) && (app_bud_is_inbox(BUD_ID_RIGHT)))
+            // {
+            //     level = (get_bud_bat_level(BUD_ID_LFET) >= get_bud_bat_level(BUD_ID_RIGHT)) ? get_bud_bat_level(BUD_ID_RIGHT) : get_bud_bat_level(BUD_ID_LFET);
+            // }
+            // else if ((app_bud_is_inbox(BUD_ID_LFET)))
+            // {
+            //     level = get_bud_bat_level(BUD_ID_LFET);
+            // }
+            // else if ((app_bud_is_inbox(BUD_ID_RIGHT)))
+            // {
+            //     level = get_bud_bat_level(BUD_ID_RIGHT);
+            // }
+            // else
+            // {
+            //     return;
+            // }
+
+            // if (BAT_FULL == level) // g
+            // {
+            //     led_status.ch = RGB_CH_G;
+            // }
+            // else if (BAT_NORMAL == level) //
+            // {
+            //     led_status.ch = RGB_CH_G;
+            // }
+            // else // r
+            // {
+            //     led_status.ch = RGB_CH_R;
+            // }
+
+            // if (is_level_low(level_l) ||
+            //     is_level_low(level_r))
+            // {
+            //     led_status.ch = RGB_CH_R;
+            // }
+            // else
+            // {
+            //     led_status.ch = RGB_CH_G;
+            // }
+            led_display_soc(secs,1);
             break;
         case IND_KEY_PRESS:
             led_key_press_set();
+            led_status.cnt_trg = secs;
             break;
         case IND_BT_PAIRING:
             led_bt_pairing_set();
@@ -607,7 +680,7 @@ void TIM5_IRQHandler(void)
                 }
                 break;
             case ACT_OPEN:
-                if(led_status.t_bre >= PWM_BRIGHT_UP_COUNT02)
+                if(led_status.t_bre >= PWM_BLINK_UP_COUNT02)
                 {
                     led_status.t_bre = 0;
                     //led_timer_off();

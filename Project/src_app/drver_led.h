@@ -12,21 +12,21 @@ extern "C" {
 // #define PWM_BLINK_DIF                   50
 
 #define LED_DISPLAY_BRIGHTNESS_MAX      300
+// #define PWM_BLINK_DIF                   20
 #define PWM_BLINK_DIF                   20
-// #define PWM_BLINK_DIF                   16
 
 // #define PWM_BLINK_DIF                   120
-#define PWM_BLINK_DONW_COUNT01          10
+#define PWM_BLINK_DONW_COUNT01          15
 #define PWM_BLINK_DOWN_COUNT02          25
-#define PWM_BLINK_UP_COUNT01            10
+#define PWM_BLINK_UP_COUNT01            15
 #define PWM_BLINK_UP_COUNT02            25
 
-#define PWM_BREATH_DIF                  16    //50
+#define PWM_BREATH_DIF                  20    //50
 // #define PWM_BREATH_DIF                  120    //50
-#define PWM_BRIGHT_DOWN_COUNT01         10    //21
+#define PWM_BRIGHT_DOWN_COUNT01         25    //21
 #define PWM_BRIGHT_DOWN_COUNT02         43    //25
-#define PWM_BRIGHT_UP_COUNT01           10    //21
-#define PWM_BRIGHT_UP_COUNT02           20    //25
+#define PWM_BRIGHT_UP_COUNT01           21    //21 //
+#define PWM_BRIGHT_UP_COUNT02           25    //25 //PWM 上升计数
 
 
 

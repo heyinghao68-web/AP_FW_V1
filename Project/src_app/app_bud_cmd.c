@@ -8,8 +8,11 @@
 
 const uint8_t case_fw_versino[3]={1,7,7};
 const uint8_t case_hw_versino[3]={0,0,1};
+//序列号
+extern uint8_t case_sn[CASE_SN_LEN];
 // uint8_t case_sn[CASE_SN_LEN] = {0x47, 0x4D, 0x56, 0x58, 0x4C, 0x32, 0x50, 0x38, 0x48, 0x38, 0x54, 0x54, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00};
-uint8_t case_sn[CASE_SN_LEN] = {0x48, 0x30, 0x34, 0x43, 0x47, 0x51, 0x45, 0x56, 0x4c, 0x58, 0x32, 0x59, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00}; // H04CGQEVLX2Y 
+// uint8_t case_sn[CASE_SN_LEN] = {0x48, 0x30, 0x34, 0x43, 0x47, 0x51, 0x45, 0x56, 0x4c, 0x58, 0x32, 0x59, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00}; // H04CGQEVLX2Y 
+uint8_t case_sn[CASE_SN_LEN] = {STR_SN}; // H04CGQEVD18Y 
 
 static uint8_t cmd58_len= 0;
 uint8_t cmd58_str[2][4] = {0};
@@ -432,6 +435,8 @@ uint8_t is_bud_ver_new(uint8_t bud)
     return new;
 }
 
+
+
 void budLR_cmd_tx(uint8_t bud,bud_cmd_t cmd)
 {
     bud_str[bud].head1 = BUD_CMD_HEAD1;
@@ -469,7 +474,13 @@ void budLR_cmd_tx(uint8_t bud,bud_cmd_t cmd)
             if(bud_flag[get_op_bud_ID(bud)]&BUD_FLAG_GET_BUD_INFO)
             {
                 bud_str[bud].load_len= bud_str_load_len_base + 1 + BUD_INFO_LEN;
-                bytes_copy(&(bud_str[bud].load[1]),&(bud_info[get_op_bud_ID(bud)][0]),BUD_INFO_LEN);//发送对方的
+                // if(clear_mac_count)
+                // {
+                //     clear_mac_count --;
+                //     memset(&(bud_info[get_op_bud_ID(bud)][0+6]), 0, 6);
+                //     // bud_info[get_op_bud_ID(bud)][0+21] = 0x0B;//&= ~4;
+                // }
+                bytes_copy(&(bud_str[bud].load[1]),&(bud_info[get_op_bud_ID(bud)][0]),BUD_INFO_LEN);//发送对方的 57自己的
             }
             else
             {
@@ -553,7 +564,14 @@ void budLR_cmd_tx(uint8_t bud,bud_cmd_t cmd)
             bud_str[bud].load[1] = 1;
             bud_str[bud].load_len= bud_str_load_len_base + 2;
             break;
-
+        case cmd_7E:
+            // FF BC 00 0A 7B 7E 00 04 08 1E （！！！！）SEC
+            // FF BC 00 09 64 7E 00 03 31 （！！！）PRI
+            if(bud_info[bud][BUD_FLAG_B1_POS]&BUD_FLAG_B1_MASTER == 0)
+            {
+                bud_str[bud].load[0] = 8;
+                bud_str[bud].load_len = bud_str_load_len_base + 1;
+            }
         case cmd_5E_ping:
         case cmd_5C_reset:        
         default://无参数命令集合，直接发送
@@ -621,19 +639,19 @@ void buffer_remove_head(uint8_t *buffer,uint16_t buffer_len,uint16_t remove_len)
         buffer[i]=buffer[i+remove_len];
     }
 }
-uint16_t uart_bud_receive_timeout(uint8_t bud,uint8_t *p_buff, uint16_t rx_length, uint16_t timeout_ms)
-{
-    uint16_t rx;
-    if(BUD_ID_LFET == bud)
-    {
-        rx=uart_budL_receive_timeout(p_buff,rx_length,timeout_ms);
-    }
-    else
-    {
-        rx=uart_budR_receive_timeout(p_buff,rx_length,timeout_ms);
-    }
-    return rx;
-}
+// uint16_t uart_bud_receive_timeout(uint8_t bud,uint8_t *p_buff, uint16_t rx_length, uint16_t timeout_ms)
+// {
+//     uint16_t rx;
+//     if(BUD_ID_LFET == bud)
+//     {
+//         rx=uart_budL_receive_timeout(p_buff,rx_length,timeout_ms);
+//     }
+//     else
+//     {
+//         rx=uart_budR_receive_timeout(p_buff,rx_length,timeout_ms);
+//     }
+//     return rx;
+// }
 
 // uint8_t bud_cmd_rx(uint8_t bud)
 // {
@@ -801,9 +819,9 @@ uint8_t budLR_cmd_rx(uint8_t bud)
                 if(bud_crc(p_bud_str->rx_buffer,p_bud_str->rx_buffer_counter-1)==p_bud_str->rx_buffer[p_bud_str->rx_buffer_counter-1])
                 {
                     uint8touint16(&(p_bud_str->rx_load_len),p_bud_str->rx_buffer[6],p_bud_str->rx_buffer[7]);
-                    uint8_t bud_rx;
+//                    uint8_t bud_rx;
                     ///uart_debug_send(p_bud_str->rx_buffer,p_bud_str->rx_total_len);//for debug,测试接收成功
-                    bud_rx = bud|0x10;
+//                    bud_rx = bud|0x10;
                     ///uart_debug_send(&bud_rx,1);
 
 

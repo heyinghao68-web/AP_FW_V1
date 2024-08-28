@@ -483,6 +483,7 @@ void app_case_deep_wakeup_delay()
 }
 
 //--------------------------------------------
+// uint8_t sleep_count_when_open = 0;
 void app_case_handle(app_event_t _event)
 {
     static uint8_t _timer_1s = 0;
@@ -573,6 +574,18 @@ void app_case_handle(app_event_t _event)
             //     app_case_wakeup_delay();
             // }
 
+            // if(get_case_bat_level() == BAT_EMPTY)
+            // {
+            //     if(sleep_count_when_open++ == 0 )
+            //     {
+            //     }
+            //     else if(sleep_count_when_open > 2 )
+            //     {
+            //         sleep_count_when_open = 0;
+            //         break;
+            //     }
+            // }
+
 
             if (_send_count < 1)
             {
@@ -585,15 +598,15 @@ void app_case_handle(app_event_t _event)
             }
             else if (_send_count >= 50) // 发ping和update
             {
-                if (_send_count_1++ > 9)
-                {
-                    _send_count_1 = 0;
+                // if (_send_count_1++ > 9)
+                // {
+                //     _send_count_1 = 0;
                     app_uart_update();
-                }
-                else
-                {
+                // }
+                // else
+                // {
                     app_uart_ping();
-                }
+                // }
 
 
             }
@@ -614,6 +627,7 @@ void app_case_handle(app_event_t _event)
         // 后面是54和56
         // 20秒后进入休眠，然后是休眠30秒
         //------------------------------
+        // sleep_count_when_open = 0;
 
         //定时唤醒 - 发送一包后，继续休眠
         {//
@@ -632,11 +646,17 @@ void app_case_handle(app_event_t _event)
                     //     delay_ms(10);
                     //     app_uart_wakeup();//发送特定指令
                     // }
-                    app_uart_ping();
-                // app_uart_lid_close();
-                    app_uart_update();
 
-                    if (wake_up_count++ > 7)
+                    //注意，低电量时候不发送,可能会影响sleep的发送
+
+                    // if(get_case_bat_level() != BAT_EMPTY)
+                    {
+                        app_uart_ping();
+                    // app_uart_lid_close();
+                        app_uart_update();
+                    }
+
+                    if (wake_up_count++ > 2)
                     {
                         wake_up_count = 0;
                         // app_uart_update();
@@ -686,11 +706,11 @@ void app_case_handle(app_event_t _event)
             }
             if (_send_count == 20)
             {
-                
+
                 // if(is_key_press() == 0 && is_lid_open()== 0 && is_case_power_supply() ==0)
                 // {
                 //     set_power_mode(POWER_MODE_SLEEP);
-				// 						//_send_count = 0;
+                // 						//_send_count = 0;
                 // }
                 // else
                 // {
@@ -698,7 +718,7 @@ void app_case_handle(app_event_t _event)
                 // }
                 event.lid_close_timeout = 1;
 
-                 _send_count = 6;//重复发送
+                _send_count = 6; // 重复发送
             }
 
             _send_count++;

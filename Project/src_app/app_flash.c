@@ -126,7 +126,7 @@ uint8_t flash_read(void)
     {
         // DEBUG_LOG("[flash chk err]\n");
         flash_data_init();
-        flash_save();
+        // flash_save();
         return 1;
     }
 }

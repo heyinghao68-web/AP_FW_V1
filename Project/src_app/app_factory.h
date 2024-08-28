@@ -6,6 +6,6 @@
 
 void factory_mode_handle(void);
 uint8_t is_factory_state(void);
-void set_cmd_state();
+void set_cmd_state(void);
 
 #endif
