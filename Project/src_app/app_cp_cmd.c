@@ -123,7 +123,11 @@ cp_case_status_t cp_case_status=
 {
     .lid=1,
     .bout=0,
+#if PRO1_VER
+    .sv={1,4,0}
+#else
     .sv={1,7,7}
+#endif
 };
 cp_cmd_info_t cp_cmd_info;
 
@@ -487,6 +491,7 @@ FV:%1x.%1x.%1x-FU:%1d.%1d.%1d-HV:%1d.%1d.%1d-CV:%1d.%1d.%1d\
     case _COUP:
         sprintf((char *)buffer_uart_debug_tx,
                 "<coup-s>\n");
+        app_uart_couple();
         break;
     case _CCLR_B:
         sprintf((char *)buffer_uart_debug_tx,
@@ -495,11 +500,13 @@ FV:%1x.%1x.%1x-FU:%1d.%1d.%1d-HV:%1d.%1d.%1d-CV:%1d.%1d.%1d\
         break;
     case _BHR_L:
         sprintf((char *)buffer_uart_debug_tx,
-                "<bhr-x>\n\n");
+                "<bhr-l>\n\n");
+        app_reset_bud(BUD_ID_LFET);
         break;
     case _BHR_R:
         sprintf((char *)buffer_uart_debug_tx,
-                "<bhr-x>\n\n");
+                "<bhr-r>\n\n");
+        app_reset_bud(BUD_ID_RIGHT);
         break;
     case _TM_12:
         sprintf((char *)buffer_uart_debug_tx,
@@ -508,10 +515,12 @@ FV:%1x.%1x.%1x-FU:%1d.%1d.%1d-HV:%1d.%1d.%1d-CV:%1d.%1d.%1d\
     case _PAIR_1_L:
         sprintf((char *)buffer_uart_debug_tx,
                 "<pair-1-L>\n");
+        app_uart_couple_x(BUD_ID_LFET);
         break;
     case _PAIR_1_R:
         sprintf((char *)buffer_uart_debug_tx,
                 "<pair-1-R>\n");
+        app_uart_couple_x(BUD_ID_RIGHT);
         break;
     case _PAIR_0_L:
         sprintf((char *)buffer_uart_debug_tx,

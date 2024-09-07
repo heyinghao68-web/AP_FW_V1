@@ -176,6 +176,7 @@ void led_key_press_set(void)
     led_status.cnt = 0;
     led_status.act = ACT_OPEN;
     led_status.disp = LED_BLINK;
+    led_status.cnt_trg = LED_DISPLAY_TIME_2S;
     led_timer_on();
 }
 
@@ -374,6 +375,8 @@ void set_rgb_blue_ch3_val(uint16_t val)
 {
 #if PRO1_VER
     TIM9->CCDAT4 = val;
+#elif V3_VER
+    TIM9->CCDAT4 = val;
 #else
     TIM9->CCDAT2 = val;
 #endif
@@ -382,6 +385,8 @@ void set_rgb_blue_ch3_val(uint16_t val)
 void set_rgb_red_ch4_val(uint16_t val)
 {
 #if PRO1_VER
+    TIM9->CCDAT2 = val;
+#elif V3_VER
     TIM9->CCDAT2 = val;
 #else
     TIM9->CCDAT4 = val;

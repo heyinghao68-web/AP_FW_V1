@@ -287,7 +287,7 @@ void charger_gp0_intr(void)//不需要一直检测
     }
     else
     {
-        if (hi_count <= 21 && hi_count >= 19) // 1s = 50ms * 20
+        if (hi_count <= 21 && hi_count >= 19) // 1s = 50ms * 20(2s周期)
         {
             case_obj.charger = CHARGE_CHARGING;
             charge = CHARGE_EVENT_CHARGING;
@@ -295,7 +295,7 @@ void charger_gp0_intr(void)//不需要一直检测
             // event.is_gp0_exist = 1;
             // led_state_handle(event);
         }
-        else if (hi_count <= 11 && hi_count >= 9) // 500ms = 50ms * 10
+        else if (hi_count <= 11 && hi_count >= 9) // 500ms = 50ms * 10（1s周期）
         {
             case_obj.charger = CHARGE_ERR;
             charge = CHARGE_EVENT_ERR;
@@ -495,15 +495,15 @@ void app_case_handle(app_event_t _event)
 
 
 
-    if(is_factory_state())
-    {
-        return;
-    }
+    // if(is_factory_state())
+    // {
+    //     return;
+    // }
 
-    if(is_get_first_bat_done == 0)
-    {
-        return;
-    }
+    // if(is_get_first_bat_done == 0)
+    // {
+    //     return;
+    // }
 
     if(POWER_MODE_LOW_POWER == get_power_mode())
     {
@@ -653,7 +653,7 @@ void app_case_handle(app_event_t _event)
                     {
                         app_uart_ping();
                     // app_uart_lid_close();
-                        app_uart_update();
+                        app_uart_update();//加速休眠时候的偶尔弹窗的关闭
                     }
 
                     if (wake_up_count++ > 2)

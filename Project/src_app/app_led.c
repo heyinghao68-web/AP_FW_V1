@@ -76,6 +76,11 @@ void led_power_on_done(void)
 //led 状态机
 void led_state_handle(app_event_t _event)
 {
+    // if (_event.lid || _event.key)
+    // {
+    //     led_power_on_done();
+    // }
+
     //重启不用亮灯
     if (is_led_power_on)
         return;

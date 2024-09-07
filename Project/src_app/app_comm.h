@@ -139,6 +139,7 @@ typedef struct
     // uint8_t timer_50ms;      // TIMER2 --
     uint8_t timer_50ms;      // TIMER2 
     uint8_t main_timer;      // TIMER2 --250ms或者其他
+    uint32_t main_timer_1;     
     uint8_t timer_500ms;     // TIMER2 --
     uint8_t timer_1s;       // TIMER2 --
 
@@ -208,12 +209,13 @@ void input_scan(void);
 void chg_int_handle(void);
 void con_int_handle(void);
 void bat_adc_check(void);
-extern uint8_t is_get_first_bat_done;
+// extern uint8_t is_get_first_bat_done;
 
 uint8_t is_cp_mode(void);
 void set_cp_mode(uint8_t mode);
 void cp_mode_handle(app_event_t _event);
 
 void test_io(void);
+void app_reset_bud(uint8_t bud);
 
 #endif

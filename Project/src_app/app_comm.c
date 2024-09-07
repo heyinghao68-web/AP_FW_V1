@@ -385,10 +385,14 @@ bat_level_t convert_case_bat_level(uint8_t soc)
 
 
 //---------------------------
-uint8_t is_get_first_bat_done = 0;//
+// uint8_t is_get_first_bat_done = 0;//
 
 
-
+void app_reset_bud(uint8_t bud)
+{
+    set_boost_en(bud, 0);
+    delay_ms(1000);
+}
 //---------------------------
 
 uint8_t is_key_press(void)

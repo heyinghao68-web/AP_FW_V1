@@ -377,7 +377,7 @@ void app_sleep_mode_handle(void)
 //         break;
 
     case POWER_MODE_SLEEP:
-        DEBUG_LOG("[key:%d,lid:%d,con:%d,chg:%d,gp0:%d --]\n", is_key_press(), is_lid_open(), is_con_in(), is_chg_in());
+        DEBUG_LOG("[key:%d,lid:%d,con:%d,chg:%d,gp0:%d --]\n", is_key_press(), is_lid_open(), is_con_in(), is_chg_in(), get_gp0_inir());
 
         if (//is_case_power_supply() == 1 || // 有线插入
         is_chg_in() == 1 ||// 有线插入
@@ -417,6 +417,8 @@ void app_sleep_mode_handle(void)
         {
             DEBUG_LOG("[low bat - sleep]\n");
         }
+
+        factory_mode_auto();
 
         app_uart_buds_sleep();
 

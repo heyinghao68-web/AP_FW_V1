@@ -27,6 +27,7 @@ extern "C" {
 #define ADC_CH_AD_RIGHT_DET_DIV     ADC_CH_8_PA7
 #define ADC_CH_AD_BATTERY_DIV       ADC_CH_2_PA1
 #define ADC_CH_AD_BOOST_DIV         ADC_CH_3_PA2
+#define ADC_CH_AD_CHG_DIV           ADC_CH_6_PA5
 
 
 

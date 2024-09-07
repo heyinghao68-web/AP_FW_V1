@@ -98,9 +98,15 @@ void bud_connect_handle(uint8_t bud)
 uint8_t update_try_cnt = 0;//升级尝试次数
 uint8_t update_try_timer = 0;//
 
+//1: 10us
+//0: 2ms
 uint8_t is_cmd_delay_short()
 {
-    if(update_try_cnt&1 == 0)
+#if CMD_DELAY_SHORT
+    if (update_try_cnt & 1 == 0)
+#else    
+    if (update_try_cnt & 1 == 1)
+#endif
     {
         return 1;
     }

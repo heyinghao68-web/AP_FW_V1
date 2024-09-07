@@ -63,11 +63,38 @@ void GPIO_Configuration(void)
     GPIO_InitStructure.Pin       = AD_BOOST_DIV_PIN;
     GPIO_InitStructure.GPIO_Mode = GPIO_Mode_Analog;
     GPIO_InitPeripheral(AD_BOOST_DIV_PORT, &GPIO_InitStructure);
+
+    if(is_factory_state())
+    {
+        EXTI_DeInit();//
+        GPIO_InitStructure.Pin = AD_CHG_PG_L_PIN;
+        GPIO_InitStructure.GPIO_Mode = GPIO_Mode_Analog;
+        GPIO_InitPeripheral(AD_CHG_PG_L_PORT, &GPIO_InitStructure);
+    }
+
 }
 
 void adc_deinit(void)
 {
     ADC_DeInit(ADC);
+
+    if (is_factory_state())
+    {
+        // GPIO_InitType GPIO_InitStructure;
+        // GPIO_InitStruct(&GPIO_InitStructure);
+        // GPIO_InitStructure.Pin = CHG_PG_L_PIN; // 尾插0V
+        // GPIO_InitStructure.GPIO_Mode = GPIO_Mode_Input;
+        // GPIO_InitPeripheral(CHG_PG_L_PORT, &GPIO_InitStructure);
+
+
+        // EXTI_DeInit();
+        //开启有唤醒中断
+        KeyInputExtiInit(BUTTON_PORT,BUTTON_PIN);
+        Lid_detect_ExtiInit(LID_DETECT_PORT, LID_DETECT_PIN);
+        ChargePlugExtiInit(CHG_PG_L_PORT, CHG_PG_L_PIN);//test
+        ConDetMcuExtiInit(CON_DET_MCU_PORT, CON_DET_MCU_PIN);
+        Gp0ExtiInit(GP0_PORT, GP0_PIN);
+    }
 }
 
 void adc_init(void)
@@ -197,7 +224,7 @@ uint16_t get_case_boost_voltage(void)
 //bat_vol = adc_vol*3.3/0xfff*1360/360 = 3.04*adc_vol(mV);
     bat_voltage = ADCConvertedValue * 3.04;
 #endif
-    printf("[get_case_boost_voltage, AdcValue:%d, boost_voltage:%d]\n", ADCConvertedValue, bat_voltage);
+    // printf("[get_case_boost_voltage, AdcValue:%d, boost_voltage:%d]\n", ADCConvertedValue, bat_voltage);
 
     boost_level_t boost_level = BOOST_LEVEL_OK;
     if (bat_voltage > BOOST_ADC_HI)
@@ -242,7 +269,29 @@ uint16_t get_case_bat_vol(void)
     return bat_vol;
 }
 
+uint16_t get_chg_adc_vol(void)
+{
+    uint16_t adc_vol=0;
+    uint16_t bat_vol=0;
+    __IO uint16_t ADCConvertedValue;
+    if(is_factory_state())
+    {
 
+        // ADCConvertedValue = ADC_GetData(ADC_CH_2_PA1);
+        Reference_Voltage_Switch(ADC_REFENCE_Volt_VREF);//降低功耗
+        ADCConvertedValue = ADC_GetData(ADC_CH_AD_CHG_DIV);
+        adc_vol = ADCConvertedValue;
+// #ifdef USED_VOLT_VREFBUFF
+//         // bat_vol = adc_vol*2.048/0xfff*250/150 = 1.89*adv_vol;
+//         bat_vol = adc_vol * 0.83; // mV
+// #else
+        bat_vol = adc_vol * 1.34;
+// #endif
+        // case_status.bat.vol = bat_vol;
+    }
+
+    return bat_vol;
+}
 
 uint16_t get_bud_det_adc_value(uint8_t bud_id)
 {

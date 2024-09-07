@@ -6,7 +6,11 @@
 
 // const uint8_t case_fw_versino[3]={1,8,7};
 
+#if PRO1_VER
+const uint8_t case_fw_versino[3]={1,4,0};
+#else
 const uint8_t case_fw_versino[3]={1,7,7};
+#endif
 const uint8_t case_hw_versino[3]={0,0,1};
 //序列号
 extern uint8_t case_sn[CASE_SN_LEN];
@@ -488,17 +492,17 @@ void budLR_cmd_tx(uint8_t bud,bud_cmd_t cmd)
             }
             break;
         case cmd_58:
-            if(0x26 == get_cmd_58_send_len())
+            if(0x26 == get_cmd_58_send_len())//0x20
             {
                 bud_str[bud].load_len = 0x20;
                 bytes_copy(&(bud_str[bud].load[0]), &(bud_info[get_op_bud_ID(bud)][0]), BUD_INFO_LEN);
             }
-            else if(0x0F == get_cmd_58_send_len())
+            else if(0x0F == get_cmd_58_send_len())//0x09
             {
                 bud_str[bud].load_len = 0x09;
                 bytes_copy(&(bud_str[bud].load[0]), &(bud_info[get_op_bud_ID(bud)][0]), 6);
             }
-            else if(0x13 == get_cmd_58_send_len())
+            else if(0x13 == get_cmd_58_send_len())//0x0d
             {
                 bud_str[bud].load_len = 0x0D;
                 bytes_copy(&(bud_str[bud].load[0]), &(bud_info[get_op_bud_ID(bud)][0]), 6);

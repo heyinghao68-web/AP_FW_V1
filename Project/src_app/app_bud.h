@@ -21,5 +21,6 @@ void app_buds_in_box_check_start(void);
 void app_buds_in_box_handle(void);
 void _debug_all_boost_io(void);
 uint8_t get_bud_bat_percent(uint8_t bud_id);
+uint16_t get_bud_adc(uint8_t bud_id);
 
 #endif

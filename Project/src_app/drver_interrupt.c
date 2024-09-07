@@ -1051,6 +1051,13 @@ void TIM2_Configuration(void)
     TIM_Enable(TIM2, ENABLE);
 }
 
+uint8_t run_timer_1s = 0;
+
+uint8_t check_run_timer(void)
+{
+    return run_timer_1s;
+}
+
 
 void TIM2_IRQHandler(void)
 {
@@ -1069,11 +1076,17 @@ void TIM2_IRQHandler(void)
             {
                 _count_2 = 0;
                 event.main_timer = 1;
+                event.main_timer_1 ++;
 
                 if (_count++ >= 4)
                 {
                     _count = 0;
                     event.timer_1s = 1;
+                    run_timer_1s++;
+                    if(run_timer_1s>100)
+                    {
+                        run_timer_1s = 100;
+                    }
                 }
                 if(_count_1++ == 1)
                 {

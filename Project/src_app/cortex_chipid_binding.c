@@ -121,6 +121,8 @@ void U32DataEndiaSwap(uint32_t * pBuffer, uint32_t size)
     }
 }  
 
+
+
 /* store full chipID */
 static char mChipID[UID_CHIP_SIZE];
 

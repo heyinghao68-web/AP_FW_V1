@@ -7,5 +7,9 @@
 void factory_mode_handle(void);
 uint8_t is_factory_state(void);
 void set_cmd_state(void);
+void factory_mode_auto(void);
+void factory_mode_ver_auto(void);
+void factory_con_det_power_on(void);
+void factory_mode_id_auto(void);
 
 #endif

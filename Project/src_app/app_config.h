@@ -5,26 +5,44 @@
 
 
 #define VERSION_SHOW()\
-    "XM-D1-CP V1.0.18 (" ##__DATE__ ##"-" ##__TIME__ ##")\n"
+    "XM-D1-CP V1.0.19 (" ##__DATE__ ##"-" ##__TIME__ ##")\n"
 
 //----------------
 // 硬件版本选择
 //----------------
-#define STR_SN "H04CGQD1N18A"
-#define PRO1_VER 1                   //1:修改灯 R->B B->R
+#define STR_SN "H04CGQD1N19A"
+#define PRO1_VER 0                   //1:修改灯 R->B B->R
+#define V3_VER 0                   //1:修改灯 R->B B->R
     #if PRO1_VER
         #define OCP_6280 1                   //1:新的ovp 6280，高电平使能  //0：旧的8024
-        #define USE_400MAH_HI 1     //1:高压
-        #define STR_SN "H04CGQP1G18A"
+        #define USE_400MAH_HI 0     //1:高压 0：低压
+        #if USE_400MAH_HI
+            #define STR_SN "H04CGQP1G19A"
+            #define VERSION_SHOW()\
+                "XM-D1P1-G-CP V1.0.19 (" ##__DATE__ ##"-" ##__TIME__ ##")\n"
+        #else
+            #define STR_SN "H04CGQP1N19A"
+            #define VERSION_SHOW()\
+                "XM-D1P1-CP V1.0.19 (" ##__DATE__ ##"-" ##__TIME__ ##")\n"
+        #endif
+        
+    #elif V3_VER
+        #define OCP_6280 1                   //1:新的ovp 6280，高电平使能  //0：旧的8024
+        #define USE_400MAH_HI 0     //1:高压
+        #define STR_SN "H04CGQD3N19A"
         #define VERSION_SHOW()\
-            "XM-D1P1-G-CP V1.0.18 (" ##__DATE__ ##"-" ##__TIME__ ##")\n"
+            "XM-D3-CP V1.0.19 (" ##__DATE__ ##"-" ##__TIME__ ##")\n"   
+        // #define LID_LOW_OPEN 1
     #else
         #define USE_400MAH_HI 0
     #endif
+
 #define UID_ENCRYPT 1                //[默认：1] 1：启用UID加密
+#define IGNORE_EMPTY_WHEN_CHG_IN 0   //[默认：0] 1：仓低电量时候，插电可以给耳机充电
 
 #define DFU_TO_LOW 0                 //[默认：0] 1：测试降级
 
+#define CMD_DELAY_SHORT 0            //[默认：1] 1：间隔10us（关注通讯问题）
 //----------------
 #define DEBUG_DFU 1                  //[默认：0] 1：D8/D9
 #define DEBUG_DFU_D9 0               //[默认：0] 1：D9数据

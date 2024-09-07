@@ -17,8 +17,8 @@
 typedef struct
 {
     uint8_t is_connect;
-    uint8_t is_connect_count;
-    uint8_t is_connect_old;
+    // uint8_t is_connect_count;
+    // uint8_t is_connect_old;
 
     uint8_t is_fault;
     uint8_t err_count;//出错计数
@@ -35,6 +35,11 @@ typedef struct
 
 app_bud_uart_t bud_uart[2];
 
+
+uint8_t bud_uart_get_err_cout_in_cmd(uint8_t bud_id)
+{
+    return bud_uart[bud_id].err_count;
+}
 
 
 uint8_t bud_uart_LR_disconnect()
@@ -346,10 +351,9 @@ void _app_uart_send_cmds_LR(uint8_t bud_type, const uint8_t *p_cmd, uint8_t len)
     }
     else
     {
-        DEBUG_LOG("[left:%s(%d)  right:%s(%d)]\n",
-         _s[ret_l]  ,bud_uart[BUD_ID_LFET].err_count
-         ,_s[ret_r] ,bud_uart[BUD_ID_RIGHT].err_count
-         );
+        DEBUG_LOG("[left:%s(%d)%d  right:%s(%d)%d]\n",
+                  _s[ret_l], bud_uart[BUD_ID_LFET].err_count, app_bud_is_inbox(BUD_ID_LFET),
+                  _s[ret_r], bud_uart[BUD_ID_RIGHT].err_count, app_bud_is_inbox(BUD_ID_RIGHT));
     }
 }
 
@@ -453,11 +457,12 @@ uint8_t app_uart_send_one_cmd(uint8_t bud_id, uint8_t cmd)
             retry = 10;
         }
 
-        if(is_cmd_state())
+        if(is_cmd_state() || is_factory_state())
         {
             retry = 2;
         }
         ret = bud_uart_tx_retry(bud_id, cmd, retry);
+        // factory_mode_auto_1();
 
 
         fault = get_fault(bud_id);
@@ -816,6 +821,74 @@ void app_uart_reset(void)
 { 
     send_long2_key_event_to_buds();
 }
+
+
+void app_uart_couple(void)
+{ 
+    uint8_t i;
+    set_cmd_58_send_len(0x26);
+    app_uart_send_one_cmd_LR(cmd_58);
+    app_uart_send_one_cmd_LR(cmd_56_case_lid);
+    app_uart_send_one_cmd_LR(cmd_58);
+
+    for (i = 0; i < 8; i++)
+    {
+        app_uart_send_one_cmd_LR(cmd_54_bat);
+        app_uart_send_one_cmd_LR(cmd_56_case_lid);
+        delay_ms(100);
+    }
+
+    set_cmd_58_send_len(0x0F);
+    app_uart_send_one_cmd_LR(cmd_58);
+    app_uart_send_one_cmd_LR(cmd_56_case_lid);
+    app_uart_send_one_cmd_LR(cmd_58);
+    delay_ms(100);
+
+    set_cmd_58_send_len(0x13);
+    app_uart_send_one_cmd_LR(cmd_58);
+    app_uart_send_one_cmd_LR(cmd_56_case_lid);
+    app_uart_send_one_cmd_LR(cmd_58);
+    delay_ms(100);
+
+    set_cmd_58_send_len(0x26);
+    app_uart_send_one_cmd_LR(cmd_58);
+    app_uart_send_one_cmd_LR(cmd_56_case_lid);
+    app_uart_send_one_cmd_LR(cmd_58);
+}
+
+void app_uart_couple_x(uint8_t bud)
+{ 
+    uint8_t i;
+    set_cmd_58_send_len(0x26);
+    app_uart_send_one_cmd(bud,cmd_58);
+    app_uart_send_one_cmd(bud,cmd_56_case_lid);
+    app_uart_send_one_cmd(bud,cmd_58);
+
+    for (i = 0; i < 8; i++)
+    {
+        app_uart_send_one_cmd(bud,cmd_54_bat);
+        app_uart_send_one_cmd(bud,cmd_56_case_lid);
+        delay_ms(100);
+    }
+
+    set_cmd_58_send_len(0x0F);
+    app_uart_send_one_cmd(bud,cmd_58);
+    app_uart_send_one_cmd(bud,cmd_56_case_lid);
+    app_uart_send_one_cmd(bud,cmd_58);
+    delay_ms(100);
+
+    set_cmd_58_send_len(0x13);
+    app_uart_send_one_cmd(bud,cmd_58);
+    app_uart_send_one_cmd(bud,cmd_56_case_lid);
+    app_uart_send_one_cmd(bud,cmd_58);
+    delay_ms(100);
+
+    set_cmd_58_send_len(0x26);
+    app_uart_send_one_cmd(bud,cmd_58);
+    app_uart_send_one_cmd(bud,cmd_56_case_lid);
+    app_uart_send_one_cmd(bud,cmd_58);
+}
+
 
 
 // uint8_t ms250_cnt_lr=0;

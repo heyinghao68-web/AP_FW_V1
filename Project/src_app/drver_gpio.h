@@ -28,6 +28,10 @@ extern "C" {
 #define CHG_PG_L_PORT           GPIOA
 #define CHG_PG_L_PIN            GPIO_PIN_5 //1    5V plug in, 0 out 
 
+#define AD_CHG_PG_L_PORT        GPIOA
+#define AD_CHG_PG_L_PIN         GPIO_PIN_5  //测试模式用
+
+
 #define AD_RIGHT_DET_DIV_PORT   GPIOA
 #define AD_RIGHT_DET_DIV_PIN    GPIO_PIN_6
 #define AD_LEFT_DET_DIV_PORT    GPIOA

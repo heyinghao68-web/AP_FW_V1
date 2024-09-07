@@ -184,7 +184,7 @@ void app_event_handle()
             update_case_soc();
             // get_bat_percent();
             set_ad_battery_div_en(0);
-            is_get_first_bat_done = 1;
+            // is_get_first_bat_done = 1;
         }
 #if NO_USE_BOOST_ADC == 0
         get_case_boost_voltage();
@@ -200,6 +200,8 @@ void app_event_handle()
 
         // _debug_charger_gp0();
         led_power_on_done();
+
+        factory_mode_auto();
 
         event.main_timer = 0;
         event.timer_500ms = 0;
@@ -235,6 +237,7 @@ void app_event_handle()
     //-----------------------
     if (event.timer_1s)
     {
+        // led_power_on_done();
         bud_update_handle();
 
         IWDG_ReloadKey();
@@ -392,6 +395,13 @@ bool uid_state;
     timer9_init_led_pwm();
     timer_start_bat_adc_prechg();
     app_buds_in_box_check_start();
+
+    //检测一次耳机在盒，更新事件
+    adc_init(); // 800ua
+    app_buds_in_box_handle();
+    Reference_Voltage_Switch(ADC_REFENCE_Volt_VREF); // 降低功耗
+    adc_deinit();
+    factory_con_det_power_on();
 
     // led_key_press_set();
     // delay_ms(500);

@@ -195,6 +195,13 @@ void app_bud_set_in_box(uint8_t bud_id, uint8_t is_in_box)
     }
 }
 
+
+uint16_t bud_adc[2];
+uint16_t get_bud_adc(uint8_t bud_id)
+{
+   return bud_adc[bud_id]; 
+}
+
 //0---不在盒，1---在盒
 void app_bud_is_in_box_handle(uint8_t bud_id)
 {
@@ -214,7 +221,7 @@ return;
     ADCConvertedValue = get_bud_det_adc_value(bud_id);
     set_io_cricket(0);
 
-    
+    bud_adc[bud_id] = ADCConvertedValue;
     is_in_box = ((ADCConvertedValue > AD_BUDS_DET_VALUE) ? (0) : (1));
 
 #if DEBUG_BUD_ADC
@@ -264,24 +271,30 @@ uint8_t buds_in_box_check_count = 0;
 //耳机处理 ,放在250ms
 //断开时候立即检测，长时间检测一次(250*20=5000ms)
 
+uint8_t buds_check_count_max = 30;
 uint8_t buds_check_count[2];
-void bud_check(uint8_t bud)
+void bud_check(uint8_t bud_id)
 {
-    uint8_t state = bud_uart_is_connect(bud);
+    uint8_t state = bud_uart_is_connect(bud_id);
     if (state == 0)
     {
-        if (buds_check_count[bud]++ == 2)
+        if (buds_check_count[bud_id]++ == 2)//首次，可能有临时的断开，间隔一次在检测
         {
             app_buds_in_box_check_start();
         }
-        else if (buds_check_count[bud] == 30)
+        if(bud[bud_id].is_in_box)
+            buds_check_count_max = 30;//在盒，7秒检测 --（后面定时，复位耳机），有可能耳机没电状态
+        else
+            buds_check_count_max = 100;//不在盒，21秒检测 
+
+        if (buds_check_count[bud_id] == buds_check_count_max)
         {
-            buds_check_count[bud] = 3; // 重复
+            buds_check_count[bud_id] = 0; 
         }
     }
     else
     {
-        buds_check_count[bud] = 0;
+        buds_check_count[bud_id] = 0;
     }
 }
 void app_buds_in_box_handle(void)
@@ -333,6 +346,7 @@ void app_buds_in_box_handle(void)
         app_bud_is_in_box_handle(BUD_ID_RIGHT);
     io_restore_after_send(); 
 #else
+    io_store_before_send();
     set_boost(0);
     set_boost_en(BUD_ID_LFET, 1);
     set_boost_en(BUD_ID_RIGHT, 1);
@@ -340,6 +354,7 @@ void app_buds_in_box_handle(void)
     delay_ms(400); //
     app_bud_is_in_box_handle(BUD_ID_LFET);
     app_bud_is_in_box_handle(BUD_ID_RIGHT);
+    io_restore_after_send(); 
 #endif
     // io_restore_after_send(); 
     // set_boost(1);
@@ -500,11 +515,15 @@ void app_buds_charge_handle(app_event_t _event)
     // }
 
     //有尾插，不用考虑电量
+    //涓流时候，耳机没电，可能要不够电
+
+#if IGNORE_EMPTY_WHEN_CHG_IN 
     if(is_chg_in())
     {
         
     }
     else
+#endif
     {
         //仓电量过低，关闭boost
         bat_level_t level = get_case_bat_level();

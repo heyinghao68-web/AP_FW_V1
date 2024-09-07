@@ -790,8 +790,12 @@ uint8_t get_key(void)//1 idle ,0 down
 
 uint8_t get_lid(void)//1 open ,0 close
 {
+#if LID_LOW_OPEN
+    return gpio_read(LID_DETECT_PORT, LID_DETECT_PIN)==0;
+#else
     // return 1;//测试
-    return gpio_read(LID_DETECT_PORT,LID_DETECT_PIN);
+    return gpio_read(LID_DETECT_PORT, LID_DETECT_PIN);
+#endif
 }
 
 uint8_t get_5V(void)//1    5V plug in, 0 out 
