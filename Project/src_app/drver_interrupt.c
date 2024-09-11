@@ -1072,7 +1072,7 @@ void TIM2_IRQHandler(void)
             charger_gp0_intr();
             // event.timer_50ms = 1;
 
-            if (_count_2++ >= 5) // 50ms
+            if (_count_2++ >= 4) // 50ms
             {
                 _count_2 = 0;
                 event.main_timer = 1;

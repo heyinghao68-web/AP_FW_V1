@@ -14,16 +14,16 @@
       <uAC6>0</uAC6>
       <TargetOption>
         <TargetCommonOption>
-          <Device>N32L406MB</Device>
+          <Device>N32L402RB</Device>
           <Vendor>Nationstech</Vendor>
           <PackID>Nationstech.N32L40x_DFP.1.0.1</PackID>
           <PackURL>http://www.keil.com/pack/</PackURL>
-          <Cpu>IRAM(0x20000000,0x6000) IROM(0x08000000,0x20000) CPUTYPE("Cortex-M4") FPU2 CLOCK(12000000) ELITTLE</Cpu>
+          <Cpu>IRAM(0x20000000,0x4000) IROM(0x08000000,0x20000) CPUTYPE("Cortex-M4") FPU2 CLOCK(12000000) ELITTLE</Cpu>
           <FlashUtilSpec></FlashUtilSpec>
           <StartupFile></StartupFile>
-          <FlashDriverDll>UL2CM3(-S0 -C0 -P0 -FD20000000 -FC1000 -FN1 -FF0N32L40x -FS08000000 -FL020000 -FP0($$Device:N32L406MB$Flash\N32L40x.FLM))</FlashDriverDll>
+          <FlashDriverDll>UL2CM3(-S0 -C0 -P0 -FD20000000 -FC1000 -FN1 -FF0N32L40x -FS08000000 -FL010000 -FP0($$Device:N32L402RB$Flash\N32L40x.FLM))</FlashDriverDll>
           <DeviceId>0</DeviceId>
-          <RegisterFile>$$Device:N32L406MB$firmware\CMSIS\device\n32l40x.h</RegisterFile>
+          <RegisterFile>$$Device:N32L402RB$firmware\CMSIS\device\n32l40x.h</RegisterFile>
           <MemoryEnv></MemoryEnv>
           <Cmp></Cmp>
           <Asm></Asm>
@@ -33,7 +33,7 @@
           <SLE66CMisc></SLE66CMisc>
           <SLE66AMisc></SLE66AMisc>
           <SLE66LinkerMisc></SLE66LinkerMisc>
-          <SFDFile>$$Device:N32L406MB$svd\N32L406.svd</SFDFile>
+          <SFDFile>$$Device:N32L402RB$svd\N32L402.svd</SFDFile>
           <bCustSvd>0</bCustSvd>
           <UseEnv>0</UseEnv>
           <BinPath></BinPath>
@@ -83,7 +83,7 @@
             <RunUserProg1>1</RunUserProg1>
             <RunUserProg2>0</RunUserProg2>
             <UserProg1Name>fromelf --bin --output=.\bin\HID_Keyboard.bin .\Objects\HID_Keyboard.axf</UserProg1Name>
-            <UserProg2Name>fromelf --vhx -d --32x1 .\Objects\HID_Keyboard.axf --output=.\bin\HID_Keyboard.dua</UserProg2Name>
+            <UserProg2Name>keil-build-viewer.exe</UserProg2Name>
             <UserProg1Dos16Mode>0</UserProg1Dos16Mode>
             <UserProg2Dos16Mode>0</UserProg2Dos16Mode>
             <nStopA1X>0</nStopA1X>
@@ -138,7 +138,7 @@
           </Flash1>
           <bUseTDR>1</bUseTDR>
           <Flash2>BIN\UL2CM3.DLL</Flash2>
-          <Flash3>"" ()</Flash3>
+          <Flash3></Flash3>
           <Flash4></Flash4>
           <pFcarmOut></pFcarmOut>
           <pFcarmGrp></pFcarmGrp>
@@ -246,7 +246,7 @@
               <IRAM>
                 <Type>0</Type>
                 <StartAddress>0x20000000</StartAddress>
-                <Size>0x6000</Size>
+                <Size>0x4000</Size>
               </IRAM>
               <IROM>
                 <Type>1</Type>
@@ -301,7 +301,7 @@
               <OCR_RVCT9>
                 <Type>0</Type>
                 <StartAddress>0x20000000</StartAddress>
-                <Size>0x6000</Size>
+                <Size>0x4000</Size>
               </OCR_RVCT9>
               <OCR_RVCT10>
                 <Type>0</Type>
@@ -674,26 +674,6 @@
               <FilePath>..\src_app\drver_delay.h</FilePath>
             </File>
             <File>
-              <FileName>drver_budL_uart.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>..\src_app\drver_budL_uart.c</FilePath>
-            </File>
-            <File>
-              <FileName>drver_budL_uart.h</FileName>
-              <FileType>5</FileType>
-              <FilePath>..\src_app\drver_budL_uart.h</FilePath>
-            </File>
-            <File>
-              <FileName>drver_budR_uart.c</FileName>
-              <FileType>1</FileType>
-              <FilePath>..\src_app\drver_budR_uart.c</FilePath>
-            </File>
-            <File>
-              <FileName>drver_budR_uart.h</FileName>
-              <FileType>5</FileType>
-              <FilePath>..\src_app\drver_budR_uart.h</FilePath>
-            </File>
-            <File>
               <FileName>drver_gpio.c</FileName>
               <FileType>1</FileType>
               <FilePath>..\src_app\drver_gpio.c</FilePath>
@@ -802,6 +782,16 @@
               <FileName>app_timer.c</FileName>
               <FileType>1</FileType>
               <FilePath>..\src_app\app_timer.c</FilePath>
+            </File>
+            <File>
+              <FileName>app_bud_dfu.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\src_app\app_bud_dfu.c</FilePath>
+            </File>
+            <File>
+              <FileName>cortex_chipid_binding.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\src_app\cortex_chipid_binding.c</FilePath>
             </File>
           </Files>
         </Group>

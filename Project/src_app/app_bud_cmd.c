@@ -181,7 +181,8 @@ uint8_t get_bud_charge_status(uint8_t bud)
     uint8_t bud_charge_status; //Bud charging state [0: not charging, 1: charging]
     // if(BUD_ID_LFET == bud)
     // {
-        bud_charge_status = app_bud_is_inbox(bud) || bud_uart_is_connect(bud) ;//在盒/通讯都会充电
+        // bud_charge_status = app_bud_is_inbox(bud) || bud_uart_is_connect(bud) ;//在盒/通讯都会充电
+        bud_charge_status = app_bud_is_inbox(bud) && get_bud_en_charge(bud) ;//在盒/通讯都会充电
     // }
     // else
     // {

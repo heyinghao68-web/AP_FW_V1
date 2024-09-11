@@ -130,7 +130,10 @@ void app_event_handle()
     //-----------------------
     if (event.bud)
     {
-        app_uart_send_one_cmd_LR(cmd_54_bat);
+        if (get_case_bat_level() != BAT_EMPTY)//低电量时候，不用发送，否则唤醒蓝牙
+        {
+            app_uart_send_one_cmd_LR(cmd_54_bat);
+        }
         led_state_handle(event);
         //在其他地方处理.
 
@@ -168,6 +171,7 @@ void app_event_handle()
     if (event.main_timer)
     {
         // IWDG_ReloadKey();
+        factory_mode_auto();
         
         key_handle();
         led_state_handle(event);
@@ -194,6 +198,10 @@ void app_event_handle()
         //------------------------------------------
 
         app_case_handle(event);
+        if (get_case_bat_level() == BAT_EMPTY)//低电量时候，及时关闭boost
+        {
+            app_buds_charge_handle(event); // 充电处理
+        }
         cp_mode_handle(event);
 
         // app_buds_charge_handle(event); // 5V充电处理
@@ -201,7 +209,6 @@ void app_event_handle()
         // _debug_charger_gp0();
         led_power_on_done();
 
-        factory_mode_auto();
 
         event.main_timer = 0;
         event.timer_500ms = 0;

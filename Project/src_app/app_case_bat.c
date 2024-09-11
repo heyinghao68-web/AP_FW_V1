@@ -384,7 +384,10 @@ void update_case_soc(void)
     calc_offset();
     if (bat_vol_charging_full > soc_charge[CASE_CHARGE_ARRAY_SIZE - 1])
     {
-        bat_vol -= bat_vol_charging_offset;
+        if(bat_vol >= bat_vol_charging_offset)//电压不能太小
+        {
+            bat_vol -= bat_vol_charging_offset;
+        }
     }
     else
     {

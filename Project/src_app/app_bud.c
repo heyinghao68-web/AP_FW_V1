@@ -278,6 +278,10 @@ void bud_check(uint8_t bud_id)
     uint8_t state = bud_uart_is_connect(bud_id);
     if (state == 0)
     {
+        if(bud[bud_id].is_in_box && get_case_bat_level() == BAT_EMPTY)//低电量时候
+        {
+            return;
+        }
         if (buds_check_count[bud_id]++ == 2)//首次，可能有临时的断开，间隔一次在检测
         {
             app_buds_in_box_check_start();

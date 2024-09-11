@@ -64,7 +64,14 @@ void HardFault_Handler(void)
     /* Go to infinite loop when Hard Fault exception occurs */
     while (1)
     {
+        u32 r_sp;
+        r_sp = __get_MSP();//获取堆栈指针
 
+        printf("SP->0x%x\n",r_sp);
+        printf("LR->0x%x\n", ((u32)(r_sp+20)));
+
+        __set_FAULTMASK(1);
+        NVIC_SystemReset();
     }
 }
 

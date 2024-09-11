@@ -586,6 +586,17 @@ void app_case_handle(app_event_t _event)
             //     }
             // }
 
+            //注意，长按配对情况
+            // if (get_case_bat_level() == BAT_EMPTY) // 低电量时候，及时关闭boost, 充电时候-也要及时关闭 --低电量时候会休眠
+            // {
+            //     if (_send_count > 5)
+            //     {
+            //         if(_send_count%1==0)
+            //         {
+            //             break;
+            //         }
+            //     }
+            // }
 
             if (_send_count < 1)
             {
@@ -680,6 +691,34 @@ void app_case_handle(app_event_t _event)
 
         if (_event.timer_500ms) // 500ms
         {
+            if (get_case_bat_level() == BAT_EMPTY || is_case_charging()) // 低电量时候，及时关闭boost, 充电时候-也要及时关闭 --低电量时候会休眠
+            {
+                if (_send_count < 1)
+                {
+                    app_uart_lid_close();
+                    app_uart_update();
+                }
+                if (_send_count == 3)
+                {
+                    // app_uart_ping();
+                    // app_uart_ping();
+                    // app_uart_ping();
+                    // app_uart_ping();
+                    // app_uart_ping();
+                    // app_uart_update_bt();
+                    app_uart_buds_sleep();
+                    app_uart_buds_sleep();
+                    app_uart_buds_sleep();
+                    app_uart_buds_sleep();
+                    app_uart_buds_sleep();
+                }
+                _send_count ++;//重复
+                if (_send_count == 48)
+                {
+                    _send_count = 3;
+                }
+                break;
+            }
             if (_send_count < 1)
             {
                 app_uart_lid_close();
