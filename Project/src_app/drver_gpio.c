@@ -909,6 +909,11 @@ void boost_dis(void)
 
 void set_boost(uint8_t on_off)
 {
+    if (is_vol_low_in_charge())
+    {
+        on_off = 0;
+    }
+
     _set_gpio(BOOST_EN_PORT, BOOST_EN_PIN, on_off);
 }
 

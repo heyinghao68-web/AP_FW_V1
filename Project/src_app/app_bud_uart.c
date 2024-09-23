@@ -377,6 +377,10 @@ uint8_t app_uart_send_one_cmd(uint8_t bud_id, uint8_t cmd)
     // {
     //     return 4;
     // }
+    if (is_vol_low_in_charge())
+    {
+        return 3;//退出发送，不会出现报错
+    }
 
 
 

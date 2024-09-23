@@ -420,6 +420,9 @@ bool uid_state;
         return;
 #endif
 
+// void test_buds();
+// test_buds();
+
     while (1)
     {
         app_event_handle();
@@ -427,6 +430,32 @@ bool uid_state;
 }
 
 #if 0
+void test_buds()
+{
+    adc_init(); // 800ua
+    set_boost(0);
+    while (1)
+    {
+        // static uint8_t count = 0;
+        // if(count++>100)
+        // {
+        //     count = 0;
+        //     set_boost(1);
+        //     set_boost_en(BUD_ID_LFET, 1);
+        //     set_boost_en(BUD_ID_RIGHT, 1);
+        //     delay_ms(10);
+        //     set_boost(0);
+        // }
+
+        // delay_ms(80);
+        app_bud_is_in_box_handle(BUD_ID_LFET);
+        app_bud_is_in_box_handle(BUD_ID_RIGHT);
+        IWDG_ReloadKey();
+    }
+    Reference_Voltage_Switch(ADC_REFENCE_Volt_VREF); // 降低功耗
+    adc_deinit();
+}
+
 void test_commu()
 {
     app_uart_ping();

@@ -7,7 +7,9 @@
 // const uint8_t case_fw_versino[3]={1,8,7};
 
 #if PRO1_VER
-const uint8_t case_fw_versino[3]={1,4,0};
+const uint8_t case_fw_versino[3]={1,4,0};//手机上显示
+#elif V3_VER
+const uint8_t case_fw_versino[3]={60,85,0};//手机上显示
 #else
 const uint8_t case_fw_versino[3]={1,7,7};
 #endif

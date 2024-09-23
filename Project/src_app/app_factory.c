@@ -148,8 +148,45 @@ void factory_con_det_power_on(void)
 
 uint8_t crc = 0;
 uint8_t id = 0;
+
+#if TEST_AUTO_SEND
+uint8_t en_test_auto = 0;
+#endif
+
 void factory_mode_auto(void)
 {
+#if TEST_AUTO_SEND
+    if(event.main_timer_1 < 3*4)
+    {
+        if(app_bud_is_inbox(BUD_ID_LFET)==0 && app_bud_is_inbox(BUD_ID_RIGHT)==0 
+        && is_key_press()
+        && is_lid_open())
+        {
+            en_test_auto = 1;
+        }
+    }
+    if(event.main_timer_1 > 60*4)
+    {
+        is_factory_running = 0;
+        en_test_auto = 0;
+    }
+    if (en_test_auto)
+    {
+        static uint8_t count = 0;
+        if (count++ < 10)
+        {
+            uint8_t chip1[12];
+            GetUID(chip1);
+            id = chip1[0];
+            crc = bud_crc(chip1, 12);
+
+            factory_mode_ver_auto();
+            delay_ms(100);
+        }
+        is_factory_running = 1;
+    }
+#endif
+
     if(is_factory_running_old != is_factory_running)
     {
         is_factory_running_old = is_factory_running;
@@ -255,15 +292,15 @@ void factory_mode_auto(void)
         {
             if (color_test == 0 || color_test == 9)
             {
-                cp_mode_set(RGB_CH_G);
+                cp_mode_set(RGB_CH_G);//绿
             }
             else if (color_test == 3 || color_test == 12)
             {
-                cp_mode_set(RGB_CH_R);
+                cp_mode_set(RGB_CH_R);//红
             }
             else if (color_test == 6 || color_test == 15)
             {
-                cp_mode_set(RGB_CH_B);
+                cp_mode_set(RGB_CH_B);//白
             }
             if (color_test < 16)
                 color_test++;
@@ -296,70 +333,6 @@ void factory_mode_ver_auto(void)
 }
 
 
-// void factory_mode_id_auto(void)
-// {
-//     if(is_factory_running)
-//     {
-//         uint16_t rx_len;
-//         buffer_uart_debug_tx[DEBUG_POS_HEAD1] = DEBUG_CMD_HEAD1;
-//         buffer_uart_debug_tx[DEBUG_POS_HEAD2] = DEBUG_CMD_HEAD2;
-//         rx_len = 7+12+1;
-//         buffer_uart_debug_tx[DEBUG_POS_LEN_H] = rx_len>>8;
-//         buffer_uart_debug_tx[DEBUG_POS_LEN_L] = rx_len;
-
-//         buffer_uart_debug_tx[DEBUG_POS_CMD] = 0x22;
-
-//         uint8_t chip[12];
-//         GetUID(chip);
-//         bytes_copy(&(buffer_uart_debug_tx[DEBUG_POS_DATA0 ]), chip, 12);
-
-//         buffer_uart_debug_tx[rx_len-1]=0x55;
-//         uart_debug_send(buffer_uart_debug_tx,rx_len);
-//     }
-// }
-
-
-// void factory_mode_auto_1(void)
-// {
-//     if(is_factory_running)
-//     {
-//         uint16_t rx_len;
-//         buffer_uart_debug_tx[DEBUG_POS_HEAD1] = DEBUG_CMD_HEAD1;
-//         buffer_uart_debug_tx[DEBUG_POS_HEAD2] = DEBUG_CMD_HEAD2;
-//         rx_len = 13;
-//         buffer_uart_debug_tx[DEBUG_POS_LEN_H] = rx_len>>8;
-//         buffer_uart_debug_tx[DEBUG_POS_LEN_L] = rx_len;
-//         buffer_uart_debug_tx[DEBUG_POS_CMD] = 0x21;
-//         //------------------
-//         buffer_uart_debug_tx[DEBUG_POS_DATA0] = bud_info[BUD_ID_LFET][BUD_INFO_LEN - 2];//电量
-//         buffer_uart_debug_tx[DEBUG_POS_DATA1] = bud_info[BUD_ID_RIGHT][BUD_INFO_LEN - 2];//电量
-//         //------------------
-//         factory_bud_info_data_t factory_bud_info_data;
-//         factory_bud_info_data.b.bud_l_charge_state = bud_info[BUD_ID_LFET][BUD_INFO_LEN - 1];//充电状态
-//         factory_bud_info_data.b.bud_r_charge_state = bud_info[BUD_ID_RIGHT][BUD_INFO_LEN - 1];
-//         // 0: unknown, 1: discharging, 2: charging, 3: charged]
-//         buffer_uart_debug_tx[DEBUG_POS_DATA1+1] = factory_bud_info_data.byt;
-//         //------------------
-//         send_cout[0]++;
-//         if(bud_uart_get_err_cout_in_cmd(BUD_ID_LFET))
-//         {
-//             err_cout[0]++;
-//         }
-//         send_cout[1]++;
-//         if(bud_uart_get_err_cout_in_cmd(BUD_ID_RIGHT))
-//         {
-//             err_cout[1]++;
-//         }
-
-
-//         // bud_uart[BUD_ID_RIGHT].err_count;
-//         buffer_uart_debug_tx[DEBUG_POS_DATA1+2] = err_cout[0];//成功率
-//         buffer_uart_debug_tx[DEBUG_POS_DATA1+3] = err_cout[1];
-//         //------------------
-//         buffer_uart_debug_tx[rx_len-1]=0x55;
-//         uart_debug_send(buffer_uart_debug_tx,rx_len);
-//     }
-// }
 
 void factory_mode_handle(void)
 {
@@ -377,7 +350,7 @@ void factory_mode_handle(void)
 
 
     if (is_cmd_running )
-        rx_len = uart_debug_receive_timeout(buffer_uart_debug_rx, sizeof(buffer_uart_debug_rx), 8);//延时影响主程序速度
+        rx_len = uart_debug_receive_timeout(buffer_uart_debug_rx, sizeof(buffer_uart_debug_rx), 8);//延时影响主程序速度 ，注意接线自发自收的情况
     else
         rx_len = uart_debug_receive_timeout(buffer_uart_debug_rx, sizeof(buffer_uart_debug_rx), 0);
         

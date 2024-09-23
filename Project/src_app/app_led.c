@@ -81,6 +81,10 @@ void led_state_handle(app_event_t _event)
     //     led_power_on_done();
     // }
 
+    // if (get_case_vol() < 3200)
+    //     return;
+
+
     //重启不用亮灯
     if (is_led_power_on)
         return;
@@ -161,7 +165,10 @@ void led_state_handle(app_event_t _event)
                 //  }
                 //  else
                 //  {
-                     set_led_indication(ENABLE, IND_CASE_SOC, LED_DISPLAY_TIME_3S);
+                if (is_vol_low_in_charge())
+                    set_led_indication(ENABLE, IND_CASE_SOC, LED_DISPLAY_TIME_1S);
+                else
+                    set_led_indication(ENABLE, IND_CASE_SOC, LED_DISPLAY_TIME_3S);
                 //  }
                 // led.state = LED_STATE_NORMAL;
             }
@@ -239,7 +246,14 @@ void led_state_handle(app_event_t _event)
             //     {
             if (get_case_bat_level() == BAT_EMPTY)
             {
-                set_led_indication(ENABLE, IND_CASE_SOC, LED_DISPLAY_TIME_3S);
+                if(is_vol_low_in_charge())
+                {
+                    set_led_indication(ENABLE, IND_CASE_SOC, LED_DISPLAY_TIME_1S);
+                }
+                else
+                {
+                    set_led_indication(ENABLE, IND_CASE_SOC, LED_DISPLAY_TIME_3S);
+                }
             }
             else
             {
@@ -253,7 +267,10 @@ void led_state_handle(app_event_t _event)
             // if(app_bud_is_inbox(BUD_ID_LFET) || app_bud_is_inbox(BUD_ID_RIGHT))
             //     set_led_indication(ENABLE, IND_BUDS_SOC, LED_DISPLAY_TIME_3S);
             // else
-                set_led_indication(ENABLE, IND_CASE_SOC, LED_DISPLAY_TIME_3S);
+                if(is_vol_low_in_charge())
+                    set_led_indication(ENABLE, IND_CASE_SOC, LED_DISPLAY_TIME_1S);
+                else
+                    set_led_indication(ENABLE, IND_CASE_SOC, LED_DISPLAY_TIME_3S);
         }
     }
 

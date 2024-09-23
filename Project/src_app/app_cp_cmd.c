@@ -264,7 +264,7 @@ void cmd_handler(uint8_t *cmd, uint32_t cmd_len)
     if(cmd_id != _CMD_ERROR)
     {
         uart_debug_send(cmd, cmd_len);
-        set_cmd_state();
+        // set_cmd_state();
     }
     memset(buffer_uart_debug_tx, 0, sizeof(buffer_uart_debug_tx));
     switch(cmd_id)
@@ -353,6 +353,7 @@ FV:%1x.%1x.%1x-FU:%1d.%1d.%1d-HV:%1d.%1d.%1d-CV:%1d.%1d.%1d\
                );
         break;
     case  _lid:
+        set_cmd_state();
         cp_case_status.lid = is_lid_open();
         sprintf((char *)buffer_uart_debug_tx, "<lid-%d>\n", cp_case_status.lid);
         break;

@@ -79,6 +79,18 @@ uint16_t get_case_vol(void)
     return case_obj.vol ;
 }
 
+uint8_t is_vol_low_in_charge(void)
+{
+    if(is_case_charging())
+    {
+        if(get_case_vol() < 3100 )//充电时候的电压值
+        {
+            return 1;
+        }
+    }
+    return 0;
+}
+
 bat_level_t get_case_bat_level(void)
 {
 #if DEBUG_LOW_BAT
@@ -492,6 +504,7 @@ void app_case_handle(app_event_t _event)
     static uint8_t _send_count = 0;
     static uint8_t _send_count_1 = 0;
     static uint8_t wake_up_count = 0;
+    static uint8_t cmd_count = 0;
 
 
 
@@ -510,9 +523,16 @@ void app_case_handle(app_event_t _event)
         return;
     }
 
-    if(is_cmd_state())
+    if(is_cmd_state())//cmd模式可能会误入，限制其发送
     {
-        app_uart_send_one_cmd_LR(cmd_64_case_ver);
+        if(cmd_count ++ < 10)
+            app_uart_send_one_cmd_LR(cmd_64_case_ver);
+        else
+          cmd_count = 10;
+    }
+    else
+    {
+        cmd_count = 0;
     }
 
     // 开关盖事件
@@ -706,6 +726,7 @@ void app_case_handle(app_event_t _event)
                     // app_uart_ping();
                     // app_uart_ping();
                     // app_uart_update_bt();
+      
                     app_uart_buds_sleep();
                     app_uart_buds_sleep();
                     app_uart_buds_sleep();
@@ -713,9 +734,9 @@ void app_case_handle(app_event_t _event)
                     app_uart_buds_sleep();
                 }
                 _send_count ++;//重复
-                if (_send_count == 48)
+                if (_send_count == 68)
                 {
-                    _send_count = 3;
+                    _send_count = 3;//重复发送sleep
                 }
                 break;
             }

@@ -111,7 +111,7 @@ void io_restore_after_send(void)
 
 #define KEY_1S_LONG_TIME 1*BASE_TIME_1S
 #define KEY_5S_LONG_TIME 5*BASE_TIME_1S
-#define KEY_15S_LONG_TIME 13*BASE_TIME_1S
+#define KEY_15S_LONG_TIME 15*BASE_TIME_1S
 
 typedef enum
 {
