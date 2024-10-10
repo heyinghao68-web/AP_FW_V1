@@ -244,23 +244,36 @@ void gpio_init(void)
     GPIO_InitPeripheral(CHG_PG_L_PORT, &GPIO_InitStructure);
 
     //
+    // GPIO_InitStruct(&GPIO_InitStructure);
+    // GPIO_InitStructure.Pin        = GP0_PIN;//GP0
+    // GPIO_InitStructure.GPIO_Pull  = GPIO_No_Pull;
+    // GPIO_InitStructure.GPIO_Mode  = GPIO_Mode_Input;
+    // GPIO_InitPeripheral(GP0_PORT, &GPIO_InitStructure);
+
     GPIO_InitStruct(&GPIO_InitStructure);
-    GPIO_InitStructure.Pin        = GP0_PIN;//GP0
+    GPIO_InitStructure.Pin        = CHG_CHARGING_L_PIN;//CHG_CHARGING_L
     GPIO_InitStructure.GPIO_Pull  = GPIO_No_Pull;
     GPIO_InitStructure.GPIO_Mode  = GPIO_Mode_Input;
-    GPIO_InitPeripheral(GP0_PORT, &GPIO_InitStructure);
+    GPIO_InitPeripheral(CHG_CHARGING_L_PORT , &GPIO_InitStructure);
 
-    GPIO_InitStruct(&GPIO_InitStructure);
-    GPIO_InitStructure.Pin        = FAULT_L_OUT_PIN;//FAULT_L_OUT
-    GPIO_InitStructure.GPIO_Pull  = GPIO_Pull_Up;
-    GPIO_InitStructure.GPIO_Mode  = GPIO_Mode_Input;
-    GPIO_InitPeripheral(FAULT_L_OUT_PORT, &GPIO_InitStructure);
 
+    // GPIO_InitStruct(&GPIO_InitStructure);
+    // GPIO_InitStructure.Pin        = FAULT_L_OUT_PIN;//FAULT_L_OUT
+    // GPIO_InitStructure.GPIO_Pull  = GPIO_Pull_Up;
+    // GPIO_InitStructure.GPIO_Mode  = GPIO_Mode_Input;
+    // GPIO_InitPeripheral(FAULT_L_OUT_PORT, &GPIO_InitStructure);
+    
     GPIO_InitStruct(&GPIO_InitStructure);
-    GPIO_InitStructure.Pin        = FAULT_R_OUT_PIN;//FAULT_L_OUT
-    GPIO_InitStructure.GPIO_Pull  = GPIO_Pull_Up;
-    GPIO_InitStructure.GPIO_Mode  = GPIO_Mode_Input;
-    GPIO_InitPeripheral(FAULT_R_OUT_PORT, &GPIO_InitStructure);
+    GPIO_InitStructure.Pin        = CHG_DISABLE_PIN;
+    GPIO_InitStructure.GPIO_Pull  = GPIO_No_Pull;
+    GPIO_InitStructure.GPIO_Mode  = GPIO_Mode_Out_PP;
+    GPIO_InitPeripheral(CHG_DISABLE_PORT, &GPIO_InitStructure);
+
+    // GPIO_InitStruct(&GPIO_InitStructure);
+    // GPIO_InitStructure.Pin        = FAULT_R_OUT_PIN;//FAULT_L_OUT
+    // GPIO_InitStructure.GPIO_Pull  = GPIO_Pull_Up;
+    // GPIO_InitStructure.GPIO_Mode  = GPIO_Mode_Input;
+    // GPIO_InitPeripheral(FAULT_R_OUT_PORT, &GPIO_InitStructure);
 
     GPIO_InitStruct(&GPIO_InitStructure);
     GPIO_InitStructure.Pin        = LID_DETECT_PIN;//霍尔开关
@@ -816,22 +829,29 @@ uint8_t get_con_0v(void)//1    0V plug in (拉低), 0   5V out（ldo上拉）
 }
 
 
-uint8_t get_charger_gp0()//1 满/充/err   0：充/err/idle
+// uint8_t get_charger_gp0()//1 满/充/err   0：充/err/idle
+// {
+//     return gpio_read(GP0_PORT, GP0_PIN) ;
+// }
+
+// CHGLED 引脚 充电中拉低常亮，充满高阻灭灯，充电异常闪烁
+uint8_t get_chg_charging_l()//1:满/err 0:充
 {
-    return gpio_read(GP0_PORT, GP0_PIN) ;
+    return gpio_read(CHG_CHARGING_L_PORT, CHG_CHARGING_L_PIN) ;
 }
 
 
-uint8_t get_fault(uint8_t bud_id)
-{
-#if DEBUG_FAULT_SUCC
-    return 0;
-#endif
-    if (bud_id == BUD_ID_LFET)
-        return gpio_read(FAULT_L_OUT_PORT, FAULT_L_OUT_PIN) == 0 ? 1 : 0;
-    else
-        return gpio_read(FAULT_R_OUT_PORT, FAULT_R_OUT_PIN) == 0 ? 1 : 0;
-}
+
+// uint8_t get_fault(uint8_t bud_id)
+// {
+// #if DEBUG_FAULT_SUCC
+//     return 0;
+// #endif
+//     if (bud_id == BUD_ID_LFET)
+//         return gpio_read(FAULT_L_OUT_PORT, FAULT_L_OUT_PIN) == 0 ? 1 : 0;
+//     else
+//         return gpio_read(FAULT_R_OUT_PORT, FAULT_R_OUT_PIN) == 0 ? 1 : 0;
+// }
 
 
 
@@ -919,8 +939,15 @@ void set_boost(uint8_t on_off)
 
 
 
+void set_chg_disable_en( uint8_t on_off)
+{
+    _set_gpio(CHG_DISABLE_PORT, CHG_DISABLE_PIN, on_off);
+}
 
-
+uint8_t get_chg_disable_en( void )
+{
+    return GPIO_ReadInputDataBit(CHG_DISABLE_PORT,CHG_DISABLE_PIN);
+}
 
 void set_boost_en(uint8_t bud_id, uint8_t on_off)
 {
@@ -1036,6 +1063,8 @@ void bud_boost_right_dis(void)
 }
 
 
+
+
 void acc1_acc2_en(void)
 {
     GPIO_InitType GPIO_InitStructure;
@@ -1124,7 +1153,10 @@ void bud_en_left_right_dis(void)
 //on_off：1左 --0V
 void set_bud_en_left_right(uint8_t on_off) //低：左（芯片B0-A）
 {
+#if LR_REVERSE
+#else
     on_off=on_off>0?0:1;
+#endif
     _set_gpio(BUD_EN_LEFT_RIGHT_PORT, BUD_EN_LEFT_RIGHT_PIN, on_off);
 }
 // #endif

@@ -17,6 +17,13 @@ void ADC_Initial(void)
     ADC_InitStructure.ChsNumber      = 1;
     ADC_Init(ADC, &ADC_InitStructure);
 
+
+    // /* ADC enable temperature  */
+    // ADC_EnableTempSensorVrefint(ENABLE);
+    
+    // /* ADC regular ADC_CH_TEMP_SENSOR configuration */
+    // ADC_ConfigRegularChannel(ADC, ADC_CH_TEMP_SENSOR, 1, ADC_SAMP_TIME_239CYCLES5);
+    
     /* Enable ADC */
     ADC_Enable(ADC, ENABLE);
     /* Check ADC Ready */
@@ -93,7 +100,8 @@ void adc_deinit(void)
         Lid_detect_ExtiInit(LID_DETECT_PORT, LID_DETECT_PIN);
         ChargePlugExtiInit(CHG_PG_L_PORT, CHG_PG_L_PIN);//test
         ConDetMcuExtiInit(CON_DET_MCU_PORT, CON_DET_MCU_PIN);
-        Gp0ExtiInit(GP0_PORT, GP0_PIN);
+        // Gp0ExtiInit(GP0_PORT, GP0_PIN);
+        Gp0ExtiInit(CHG_CHARGING_L_PORT, CHG_CHARGING_L_PIN);
     }
 }
 
@@ -307,6 +315,27 @@ uint16_t get_bud_det_adc_value(uint8_t bud_id)
     return ADCConvertedValue;
 }
 
+// /*Vc0 is the ADC compensation value*/
+// #define Vc0        0    //X
+// /*Tc1 is the temprature compensation value*/
+// #define Tc1        1.5f
+// /*V30 is the voltage value at 30 degree Celsius by factory default*/ 
+// uint16_t  V30 = 0; 
+// uint16_t  ADvalue = 0;
+// uint32_t  temp = 0;
+
+// /*xx mv per degree Celsius  by datasheet define*/
+// #define AVG_SLOPE  0.004f
+// __IO float TempValue;
+
+// float TempCal(uint16_t TempAdVal)
+// {
+//     float Temperate;
+// 	V30 = *(__IO uint32_t*)((uint32_t)0x1FFFF7D0);
+//     /* Get the temperature inside the chip */
+//     Temperate=((V30+Vc0-TempAdVal)*3.3/4095)/AVG_SLOPE+30.0f-Tc1;
+//     return Temperate;
+// }
 
 
 void adc_test(void)

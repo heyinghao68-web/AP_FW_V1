@@ -60,8 +60,10 @@ void gpio_sleep(void)
 
     GPIO_InitStructure.Pin = Pin;
     GPIO_InitStructure.Pin &= ~CON_DET_MCU_PIN;    // 排除 CON_DET_MCU_PIN
-    GPIO_InitStructure.Pin &= ~GP0_PIN;    // 排除 GP0_PIN
+    // GPIO_InitStructure.Pin &= ~GP0_PIN;    // 排除 GP0_PIN
+    GPIO_InitStructure.Pin &= ~CHG_CHARGING_L_PIN;    // 排除 GP0_PIN
     GPIO_InitPeripheral(GPIOB, &GPIO_InitStructure);
+    
 
     GPIO_InitStructure.Pin = Pin;
     GPIO_InitStructure.Pin &= ~BUTTON_PIN; //排除 KEY
@@ -156,7 +158,8 @@ void case_sleep(uint8_t is_short)
     Lid_detect_ExtiInit(LID_DETECT_PORT, LID_DETECT_PIN);
     ChargePlugExtiInit(CHG_PG_L_PORT, CHG_PG_L_PIN);//test
     ConDetMcuExtiInit(CON_DET_MCU_PORT, CON_DET_MCU_PIN);
-    Gp0ExtiInit(GP0_PORT, GP0_PIN);
+    // Gp0ExtiInit(GP0_PORT, GP0_PIN);
+    Gp0ExtiInit(CHG_CHARGING_L_PORT, CHG_CHARGING_L_PIN);
 //----------------------------
 #if DEBUG_IN_SLEEP
     DBG_ConfigPeriph(DBG_STOP, ENABLE);
@@ -264,6 +267,20 @@ uint8_t app_sleep_check(uint8_t bud)
     return 0;
 }
 
+void read_bat_adc_step1(void)
+{
+    set_ad_battery_div_en(1);
+}
+
+void read_bat_adc_step2(void)
+{
+    adc_init(); // 800ua
+    update_case_soc();
+    set_ad_battery_div_en(0);
+    Reference_Voltage_Switch(ADC_REFENCE_Volt_VREF); // 降低功耗
+    adc_deinit();
+}
+
 //---------------------------------------
 // 深度睡眠计时
 uint8_t enter_deep_sleep_timer = 0;
@@ -316,65 +333,15 @@ void app_sleep_mode_handle(void)
             // }
         }
         enter_deep_sleep_timer = 0;
+
+        if(is_cmd_state())
+        {
+            if(get_case_bat_level() != BAT_EMPTY)
+            {
+                set_power_mode(POWER_MODE_NORAL);
+            }
+        }
         break;
-
-//     case POWER_MODE_LOW_POWER:
-//         case_sleep(1);//短时间休眠
-
-//         event.rtc_timer_event = 0;
-
-//         // lightning_cmd();
-    
-//         set_boost(1);
-//         set_boost_en(BUD_ID_LFET,1);
-//         set_boost_en(BUD_ID_RIGHT,1);
-//         delay_us(300);//小于300，不能保持蓝牙未连接状态
-//         set_boost(0);
-//         set_boost_en(BUD_ID_LFET,0);
-//         set_boost_en(BUD_ID_RIGHT,0);
-
-
-//         if (//is_case_power_supply() == 1 || // 有线插入
-//         is_case_charging() == 1 ||     // 无线充电
-//         is_case_charge_full() == 1 ||     // 无线充电在座上
-//         is_key_press() == 1 ||         // 按键按下
-//         is_lid_open() == 1  ||         // 盖子开启
-//         get_gp0_inir() == 1 //无线充
-//         )
-//         {
-//             DEBUG_LOG("[key:%d,lid:%d,con:%d,chg:%d,gp0:%d --]\n", is_key_press(), is_lid_open(), is_con_in(), is_chg_in(), get_gp0_inir());
-//             set_power_mode(POWER_MODE_NORAL);
-// #if USE_WAKEUP_DELAY
-//             app_case_wakeup_delay();
-// #endif
-
-//             break;
-//         }
-        
-//         //耳机需要充电，不用休眠
-//         if(bud_uart_is_connect(BUD_ID_LFET) && is_bud_bat_full(BUD_ID_LFET)==0)
-//         {
-//             DEBUG_LOG ("[left charge]\n");
-//             set_power_mode(POWER_MODE_NORAL);
-//             break;
-//         }
-//         if(bud_uart_is_connect(BUD_ID_RIGHT) && is_bud_bat_full(BUD_ID_RIGHT)==0)
-//         {
-//             DEBUG_LOG ("[right charge]\n");
-//             set_power_mode(POWER_MODE_NORAL);
-//             break;
-//         }
-
-//         //进入长时间休眠
-//         if (enter_deep_sleep_timer++ > 100)
-//         {
-// #if USE_WAKEUP_DELAY        
-//             app_case_deep_wakeup_delay();
-// #endif
-//             set_power_mode(POWER_MODE_SLEEP);
-//             enter_deep_sleep_timer = 0;
-//         }
-//         break;
 
     case POWER_MODE_SLEEP:
         DEBUG_LOG("[key:%d,lid:%d,con:%d,chg:%d,gp0:%d --]\n", is_key_press(), is_lid_open(), is_con_in(), is_chg_in(), get_gp0_inir());
@@ -474,6 +441,12 @@ REAPEAT_SLEPP:
                 goto REAPEAT_SLEPP;
             }
 #endif
+#if NO_COMMU_WHEN_WAKEUP
+            read_bat_adc_step1();
+            delay_ms(50);
+            read_bat_adc_step2(); 
+            goto REAPEAT_SLEPP;
+#endif
             set_power_mode(POWER_MODE_TIMER_WAKEUP);
             event.main_timer = 1;//生成一个事件
         }
@@ -482,16 +455,11 @@ REAPEAT_SLEPP:
 
 
         //timer_start_bat_adc_prechg();
-        set_ad_battery_div_en(1);
+        read_bat_adc_step1();
 #if USE_WAKEUP_DELAY        
         app_case_deep_wakeup_delay();
 #endif
-
-        adc_init();//800ua
-        update_case_soc();
-        set_ad_battery_div_en(0);
-        Reference_Voltage_Switch(ADC_REFENCE_Volt_VREF);//降低功耗
-        adc_deinit();
+        read_bat_adc_step2();
         break;
 
     case POWER_MODE_TIMER_WAKEUP:

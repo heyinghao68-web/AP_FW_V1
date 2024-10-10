@@ -45,7 +45,8 @@ const interrupt_setting_t interrupt_setting_map[] = {
 
 // {CON_DET_MCU_PORT, CON_DET_MCU_PIN,      GPIO_No_Pull,   CON_DET_MCU_PORT_SOURCE,CON_DET_MCU_PIN_SOURCE, CON_DET_MCU_EXTI_LINE,  EXTI_Trigger_Rising_Falling, CON_DET_MCU_IRQn},
     {CON_DET_MCU_PORT, CON_DET_MCU_PIN,     GPIO_Pull_Up,   CON_DET_MCU_PORT_SOURCE,CON_DET_MCU_PIN_SOURCE, CON_DET_MCU_EXTI_LINE,  EXTI_Trigger_Rising_Falling, CON_DET_MCU_IRQn},
-    {GP0_PORT,          GP0_PIN,            GPIO_No_Pull,   GP0_PORT_SOURCE,        GP0_PIN_SOURCE,         GP0_EXTI_LINE,          EXTI_Trigger_Rising, GP0_IRQn},
+    // {GP0_PORT,          GP0_PIN,            GPIO_No_Pull,   GP0_PORT_SOURCE,        GP0_PIN_SOURCE,         GP0_EXTI_LINE,          EXTI_Trigger_Rising, GP0_IRQn},
+    {CHG_CHARGING_L_PORT,  CHG_CHARGING_L_PIN,            GPIO_No_Pull,   GP0_PORT_SOURCE,        GP0_PIN_SOURCE,         GP0_EXTI_LINE,          EXTI_Trigger_Rising, GP0_IRQn},
 };
 
 
@@ -1071,6 +1072,7 @@ void TIM2_IRQHandler(void)
 
             charger_gp0_intr();
             // event.timer_50ms = 1;
+            check_in_timer();
 
             if (_count_2++ >= 4) // 50ms
             {

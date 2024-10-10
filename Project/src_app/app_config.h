@@ -6,13 +6,17 @@
 //----------------
 // 硬件版本选择
 //----------------
+#define D1_GF 1                    //1:修改灯 G->B B->G
 #define PRO1_VER 0                 //1:修改灯 R->B B->R
 #define V3_VER 0                   //1:修改灯 R->B B->R
+#define NO_COMMU_WHEN_WAKEUP 0     //[默认：0] 1：唤醒后，不发送指令，解决唤醒问题
 
 #define UID_ENCRYPT 0               //[默认：1] 1：启用UID加密
 
+
 //----------------//pro1
 #if PRO1_VER
+    #define NO_COMMU_WHEN_WAKEUP 1       //[默认：1] 1：唤醒后，不发送指令
     #define OCP_6280 1          //1:新的ocp 6280，高电平使能  //0：旧的8024
     #define USE_400MAH_HI 0     //1:高压 0：低压
     //--------- //pro1-高压
@@ -35,6 +39,15 @@
     #define VERSION_SHOW()\
         "XM-D1X3-CP V1.0.20 (" ##__DATE__ ##"-" ##__TIME__ ##")\n"   
     // #define LID_LOW_OPEN 1
+#elif D1_GF
+    #define USE_USB 0                   //[默认：1] 1：使用USB
+    #define LR_REVERSE 1                //[默认：1] 1：左右灯反转
+//----------------//1-2D  GF
+    #define OCP_6280 1
+    #define USE_400MAH_HI 1
+    #define STR_SN "H0GFGD1N20A"
+    #define VERSION_SHOW()\
+        "XM-G-D1-GF V1.0.20 (" ##__DATE__ ##"-" ##__TIME__ ##")\n"     
 #else
 //----------------//1-2D
     #define OCP_6280 0
@@ -43,14 +56,13 @@
     #define VERSION_SHOW()\
         "XM-D1-CP V1.0.20 (" ##__DATE__ ##"-" ##__TIME__ ##")\n"    
 
-    #define TEST_AUTO_SEND 0           //[默认：0]1：测试自动发送，用于没有串口接收功能的旧板子
+    #define TEST_AUTO_SEND 1           //[默认：0]1：测试自动发送，用于没有串口接收功能的旧板子
     #if TEST_AUTO_SEND
         #define VERSION_SHOW()\
             "XM-D1-CP*1K V1.0.20(" ##__DATE__ ##"-" ##__TIME__ ##")\n"        
     #endif
 #endif
 //----------------
-
 
 #define DEBUG_NO_CP_MODE 1           //[默认：0]cp mode，否则debug mode
 #define IGNORE_EMPTY_WHEN_CHG_IN 0   //[默认：0] 1：仓低电量时候，插电可以给耳机充电
@@ -61,7 +73,7 @@
 #define DEBUG_DFU_D9 0               //[默认：0] 1：D9数据
 
 #define TEST_NO_SLEEP_DELAY 0        //[默认：0] 1：加速测试，休眠后唤醒，不做延时
-#define TEST_SLEEP_SHORT 0           //[默认：0]缩短长休眠时间
+#define TEST_SLEEP_SHORT 0           //[默认：0] 1：缩短长休眠时间
 
 #define DEBUG_UART_DATA 0            //[默认：0] 1: 串口数据字符串格式
 #define DEBUG_UART_FULL 0            //[默认：0] 1：通讯debug数据

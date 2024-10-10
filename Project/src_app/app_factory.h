@@ -11,5 +11,6 @@ void factory_mode_auto(void);
 void factory_mode_ver_auto(void);
 void factory_con_det_power_on(void);
 void factory_mode_id_auto(void);
+void factory_mode_bud_auto(void);
 
 #endif

@@ -31,11 +31,17 @@ extern "C" {
 #define AD_CHG_PG_L_PORT        GPIOA
 #define AD_CHG_PG_L_PIN         GPIO_PIN_5  //测试模式用
 
-
+#if LR_REVERSE
+#define AD_RIGHT_DET_DIV_PORT   GPIOA
+#define AD_RIGHT_DET_DIV_PIN    GPIO_PIN_7
+#define AD_LEFT_DET_DIV_PORT    GPIOA
+#define AD_LEFT_DET_DIV_PIN     GPIO_PIN_6
+#else
 #define AD_RIGHT_DET_DIV_PORT   GPIOA
 #define AD_RIGHT_DET_DIV_PIN    GPIO_PIN_6
 #define AD_LEFT_DET_DIV_PORT    GPIOA
 #define AD_LEFT_DET_DIV_PIN     GPIO_PIN_7
+#endif
 
 #define MCO_OUT_PORT            GPIOA
 #define MCO_OUT_PIN             GPIO_PIN_8
@@ -61,30 +67,52 @@ extern "C" {
 #define IO_CRICKET_PORT         GPIOB   //耳机检测供电
 #define IO_CRICKET_PIN          GPIO_PIN_0
 
+#if LR_REVERSE
+#define BOOST_EN_LEFT_PORT      GPIOB
+#define BOOST_EN_LEFT_PIN       GPIO_PIN_2//FPF2495 High Enable
+#define BOOST_EN_RIGHT_PORT     GPIOB
+#define BOOST_EN_RIGHT_PIN      GPIO_PIN_1
+#else
 #define BOOST_EN_LEFT_PORT      GPIOB
 #define BOOST_EN_LEFT_PIN       GPIO_PIN_1//FPF2495 High Enable
 #define BOOST_EN_RIGHT_PORT     GPIOB
 #define BOOST_EN_RIGHT_PIN      GPIO_PIN_2
+#endif
 
 #define CON_DET_MCU_PORT        GPIOB
 #define CON_DET_MCU_PIN         GPIO_PIN_3   ///PB3
 
-#define FAULT_L_OUT_PORT        GPIOB //耳机出错  --下拉
-#define FAULT_L_OUT_PIN         GPIO_PIN_5
-#define FAULT_R_OUT_PORT        GPIOB //耳机出错
-#define FAULT_R_OUT_PIN         GPIO_PIN_4
+// #define FAULT_L_OUT_PORT        GPIOB //耳机出错  --下拉
+// #define FAULT_L_OUT_PIN         GPIO_PIN_5
+
+#define CHG_DISABLE_PORT        GPIOB //充电开关
+#define CHG_DISABLE_PIN         GPIO_PIN_5
+
+
+// #define FAULT_R_OUT_PORT        GPIOB //耳机出错
+// #define FAULT_R_OUT_PIN         GPIO_PIN_4
+
+// #define BUD_EN_LEFT_RIGHT_PORT  GPIOB           //选择左右耳机 0：左
+// #define BUD_EN_LEFT_RIGHT_PIN   GPIO_PIN_6      //
 
 #define BUD_EN_LEFT_RIGHT_PORT  GPIOB           //选择左右耳机 0：左
-#define BUD_EN_LEFT_RIGHT_PIN   GPIO_PIN_6      //
+#define BUD_EN_LEFT_RIGHT_PIN   GPIO_PIN_4      //
 
-#define AD_BATTERY_DIV_EN_PORT  GPIOB
-#define AD_BATTERY_DIV_EN_PIN   GPIO_PIN_7
+// #define AD_BATTERY_DIV_EN_PORT  GPIOB
+// #define AD_BATTERY_DIV_EN_PIN   GPIO_PIN_7
+
+#define AD_BATTERY_DIV_EN_PORT  GPIOD
+#define AD_BATTERY_DIV_EN_PIN   GPIO_PIN_0
 
 #define COMP_OUT_PORT           GPIOB
 #define COMP_OUT_PIN            GPIO_PIN_8
 
-#define GP0_PORT                GPIOB//充电器反馈
-#define GP0_PIN                 GPIO_PIN_9
+
+// CHGLED 引脚 充电中拉低常亮，充满高阻灭灯，充电异常闪烁
+#define CHG_CHARGING_L_PORT     GPIOB//充电器反馈
+#define CHG_CHARGING_L_PIN      GPIO_PIN_9
+// #define GP0_PORT                GPIOB//充电器反馈
+// #define GP0_PIN                 GPIO_PIN_9
 
 #define TRI_UART1_TX_PORT       GPIOB
 #define TRI_UART1_TX_PIN        GPIO_PIN_10
@@ -139,7 +167,7 @@ void gpio_toggle(GPIO_Module* GPIOx, uint16_t Pin);
 uint8_t gpio_read(GPIO_Module* GPIOx, uint16_t Pin);
 uint8_t get_key(void);
 uint8_t get_lid(void);
-uint8_t get_fault(uint8_t bud_id);
+// uint8_t get_fault(uint8_t bud_id);
 
 
 void led_blink(void);
@@ -189,7 +217,7 @@ void ad_battery_div_dis(void);
 void set_ad_battery_div_en( uint8_t on_off);
 
 uint8_t get_con_0v(void);
-uint8_t get_charger_gp0(void);
+// uint8_t get_charger_gp0(void);
 
 void acc1_acc2_en(void);
 // void acc1_acc2_dis(void);
@@ -207,6 +235,7 @@ void debug_uart_dis(void);
 void mcu2bud_uart_dis(void);
 
 void gpio_all_pin_analog(void);
+void set_chg_disable_en( uint8_t on_off);
 
 #ifdef __cplusplus
 }

@@ -2,6 +2,10 @@
 #include "app.h"
 #include "app_includes.h"
 #include "cortex_chipid_binding.h"
+#include "hw_config.h"
+#include "usb_pwr.h"
+
+bool uid_state;
 
 void read_power_on()
 {
@@ -19,11 +23,112 @@ void read_power_on()
     }
 }
 
+
+void forbit_jtag()
+{
+    GPIO_InitType GPIO_InitStructure;
+    GPIO_InitStruct(&GPIO_InitStructure);
+    GPIO_InitStructure.Pin = SWD_DATA_MCU_PIN;
+    GPIO_InitStructure.GPIO_Mode = GPIO_Mode_Analog;
+    GPIO_InitPeripheral(SWD_DATA_MCU_PORT, &GPIO_InitStructure);
+    //
+    GPIO_InitStruct(&GPIO_InitStructure);
+    GPIO_InitStructure.Pin = SWD_CLOCK_MCU_PIN;
+    GPIO_InitStructure.GPIO_Mode = GPIO_Mode_Analog;
+    GPIO_InitPeripheral(SWD_CLOCK_MCU_PORT, &GPIO_InitStructure);
+}
+
+
+void forbit_usb()
+{
+    GPIO_InitType GPIO_InitStructure;
+    GPIO_InitStruct(&GPIO_InitStructure);
+    GPIO_InitStructure.Pin = USB_MCU_N_PIN;
+    GPIO_InitStructure.GPIO_Mode = GPIO_Mode_Analog;
+    GPIO_InitPeripheral(USB_MCU_N_PORT, &GPIO_InitStructure);
+    //
+    GPIO_InitStruct(&GPIO_InitStructure);
+    GPIO_InitStructure.Pin = USB_MCU_P_PIN;
+    GPIO_InitStructure.GPIO_Mode = GPIO_Mode_Analog;
+    GPIO_InitPeripheral(USB_MCU_P_PORT, &GPIO_InitStructure);
+}
+
+
+static uint8_t usb_timeout = 0;
+uint8_t check_in_timer()
+{
+    if(usb_timeout>1)
+    {
+        usb_timeout--;
+        // DEBUG_LOG("[usb_timeout=%d]\n",usb_timeout);
+    }
+    else if(usb_timeout==1)
+    {
+        usb_timeout = 0;
+        if (bDeviceState != CONFIGURED)
+        {
+            // EXTI_DeInit();
+            // KeyInputExtiInit(BUTTON_PORT, BUTTON_PIN);
+            // Lid_detect_ExtiInit(LID_DETECT_PORT, LID_DETECT_PIN);
+            // ChargePlugExtiInit(CHG_PG_L_PORT, CHG_PG_L_PIN); // test
+            // ConDetMcuExtiInit(CON_DET_MCU_PORT, CON_DET_MCU_PIN);
+            // // Gp0ExtiInit(GP0_PORT, GP0_PIN);
+            // Gp0ExtiInit(CHG_CHARGING_L_PORT, CHG_CHARGING_L_PIN);
+
+            // forbit_usb();
+            // forbit_jtag();
+            USB_Interrupts_disable();
+            RCC_EnableAPB1PeriphClk(RCC_APB1_PERIPH_USB, DISABLE);
+            DEBUG_LOG("[usb close]\n");
+        }
+    }
+}
+
+
+
+ 
+
+void usb_detect()
+{
+    static uint8_t is_usb_mode = 0;
+    if(is_chg_in() && is_usb_mode==0)
+    {
+        usb_timeout = 20;
+        // forbit_jtag();//禁止jtag，避免产生usb中断
+        is_usb_mode = 1;
+        USB_XtallessIni(RCC_UCDR300M_SRC_OSC300M);
+        if(USB_Config(SYSCLK_VALUE_48MHz) == SUCCESS)//USB must use 48MHz
+        {
+            USB_Init();
+            // Enter_LowPowerMode();
+            // USB_SetSts(0x0800);
+            
+        //     delay_us(200);
+        // DEBUG_LOG("[bDeviceState=%d]\n",bDeviceState);
+            // if (bDeviceState != CONFIGURED)
+            // {
+            //     // usb_dc_deinit();
+            //     RCC_EnableAPB1PeriphClk(RCC_APB1_PERIPH_USB, DISABLE);
+            // }
+            
+            // while (bDeviceState != CONFIGURED)
+            // {
+            //     delay_us(200);
+            //     DEBUG_LOG("[bDeviceState=%d]\n",bDeviceState);
+            // }
+        }
+    }
+}
+
 //------------------------------------------
 
 void app_event_handle()
 {
     static uint8_t count = 0;
+
+#if USE_USB
+     usb_detect();
+#endif
     //-----------------------
     //  量产调试
     //-----------------------
@@ -244,6 +349,10 @@ void app_event_handle()
     //-----------------------
     if (event.timer_1s)
     {
+#if UID_ENCRYPT
+        if(uid_state == false)
+            return;
+#endif
         // led_power_on_done();
         bud_update_handle();
 
@@ -261,6 +370,7 @@ void app_event_handle()
         _debug_all_boost_io();
         event.timer_1s = 0;
         // app_buds_in_box_check_start();
+
     }
    event.intr.gp0 = 0;
 }
@@ -279,9 +389,10 @@ void NVIC_Configuration(void)
 }
 
 
-bool uid_state;
  void app_main(void)
 {
+    uart_debug_init();
+
     uint8_t flash_ret = flash_read();
     if(flash_ret == 0)
     {
@@ -409,7 +520,10 @@ bool uid_state;
     Reference_Voltage_Switch(ADC_REFENCE_Volt_VREF); // 降低功耗
     adc_deinit();
     factory_con_det_power_on();
-
+    
+    set_chg_disable_en(1);
+    
+    // DEBUG_LOG("chg_disable_en:%d\n",get_chg_disable_en());
     // led_key_press_set();
     // delay_ms(500);
     // set_led_indication(ENABLE, IND_CASE_SOC, LED_DISPLAY_TIME_3S);

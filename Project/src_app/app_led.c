@@ -87,10 +87,18 @@ void led_state_handle(app_event_t _event)
 
     //重启不用亮灯
     if (is_led_power_on)
+    {
+        DEBUG_LOG("[led off power on]\n");   
         return;
+    }
 
-
-    if(_event.chg == CHG_EVENT_IN || _event.con == CON_EVENT_IN)
+    if(is_chg_in())
+        set_led_keep_on(1);
+    else
+        set_led_keep_on(0);
+    
+    // if(_event.chg == CHG_EVENT_IN || _event.con == CON_EVENT_IN)
+    if(_event.chg == CHG_EVENT_IN )
     {
         set_led_indication(ENABLE, IND_CASE_SOC, LED_DISPLAY_TIME_3S);
         // led_display_on_bat_secs(get_case_bat_level(), LED_DISPLAY_TIME_3S);
@@ -123,9 +131,16 @@ void led_state_handle(app_event_t _event)
     //开盖事件比开盖状态更快，待优化
     if(is_case_open())
     {
+
         switch (led.state)
         {
         case LED_STATE_NORMAL:
+            // if(is_chg_in())
+            // {
+            //     if(check_rgb_cn_pwm() == 0)
+            //         set_led_indication(ENABLE, IND_BUDS_SOC_KEEP_ON, LED_DISPLAY_TIME_60S);
+            //     // led_display_keep_on();
+            // }
             if (is_pairing(BUD_ID_LFET) || is_pairing(BUD_ID_RIGHT))
             {
                 DEBUG_LOG("led - pair\n");
@@ -137,11 +152,11 @@ void led_state_handle(app_event_t _event)
             if (_event.key == KEY_EVENT_SHORT_PRESS)
             {
                 DEBUG_LOG("led - press\n");
-                // if (app_bud_is_inbox(BUD_ID_LFET) || app_bud_is_inbox(BUD_ID_RIGHT))
-                // {
-                //     set_led_indication(ENABLE, IND_BUDS_SOC, LED_DISPLAY_TIME_3S);
-                // }
-                // else
+                if (app_bud_is_inbox(BUD_ID_LFET) || app_bud_is_inbox(BUD_ID_RIGHT))
+                {
+                    set_led_indication(ENABLE, IND_BUDS_SOC, LED_DISPLAY_TIME_3S);
+                }
+                else
                     set_led_indication(ENABLE, IND_CASE_SOC, LED_DISPLAY_TIME_3S);
             }
             else if (_event.key == KEY_EVENT_PAIRE_PREPARE)
@@ -157,21 +172,21 @@ void led_state_handle(app_event_t _event)
             //     break;
             // }
 
-            if (_event.lid == LID_EVENT_CLOSE)
-            {
-                //  if(app_bud_is_inbox(BUD_ID_LFET) || app_bud_is_inbox(BUD_ID_RIGHT))
-                //  {
-                //      set_led_indication(ENABLE, IND_BUDS_SOC, LED_DISPLAY_TIME_3S);
-                //  }
-                //  else
-                //  {
-                if (is_vol_low_in_charge())
-                    set_led_indication(ENABLE, IND_CASE_SOC, LED_DISPLAY_TIME_1S);
-                else
-                    set_led_indication(ENABLE, IND_CASE_SOC, LED_DISPLAY_TIME_3S);
-                //  }
-                // led.state = LED_STATE_NORMAL;
-            }
+            // if (_event.lid == LID_EVENT_CLOSE)
+            // {
+            //     //  if(app_bud_is_inbox(BUD_ID_LFET) || app_bud_is_inbox(BUD_ID_RIGHT))
+            //     //  {
+            //     //      set_led_indication(ENABLE, IND_BUDS_SOC, LED_DISPLAY_TIME_3S);
+            //     //  }
+            //     //  else
+            //     //  {
+            //     if (is_vol_low_in_charge())
+            //         set_led_indication(ENABLE, IND_CASE_SOC, LED_DISPLAY_TIME_1S);
+            //     else
+            //         set_led_indication(ENABLE, IND_CASE_SOC, LED_DISPLAY_TIME_3S);
+            //     //  }
+            //     // led.state = LED_STATE_NORMAL;
+            // }
 
             if (_event.dfu_ver_diff)
             {
@@ -262,23 +277,28 @@ void led_state_handle(app_event_t _event)
             //     }
             // }
         }
-        else if(_event.key == KEY_EVENT_SHORT_PRESS)
+        else
         {
-            // if(app_bud_is_inbox(BUD_ID_LFET) || app_bud_is_inbox(BUD_ID_RIGHT))
-            //     set_led_indication(ENABLE, IND_BUDS_SOC, LED_DISPLAY_TIME_3S);
-            // else
-                if(is_vol_low_in_charge())
-                    set_led_indication(ENABLE, IND_CASE_SOC, LED_DISPLAY_TIME_1S);
-                else
-                    set_led_indication(ENABLE, IND_CASE_SOC, LED_DISPLAY_TIME_3S);
+            led_shut_down();
         }
+        // else if(_event.key == KEY_EVENT_SHORT_PRESS)
+        // {
+        //     // if(app_bud_is_inbox(BUD_ID_LFET) || app_bud_is_inbox(BUD_ID_RIGHT))
+        //     //     set_led_indication(ENABLE, IND_BUDS_SOC, LED_DISPLAY_TIME_3S);
+        //     // else
+        //         if(is_vol_low_in_charge())
+        //             set_led_indication(ENABLE, IND_CASE_SOC, LED_DISPLAY_TIME_1S);
+        //         else
+        //             set_led_indication(ENABLE, IND_CASE_SOC, LED_DISPLAY_TIME_3S);
+        // }
     }
 
 
-    if(_event.charge == CHARGE_EVENT_PRE_CHARGING)
-    {
-        set_led_indication(ENABLE, IND_CASE_SOC, LED_DISPLAY_TIME_3S);
-    }
+    // if(_event.charge == CHARGE_EVENT_PRE_CHARGING)
+    // {
+    //     set_led_indication(ENABLE, IND_CASE_SOC, LED_DISPLAY_TIME_3S);
+    // }
+
 
     // if(_event.main_timer)
     // {

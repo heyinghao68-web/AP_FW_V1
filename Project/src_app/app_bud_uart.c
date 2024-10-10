@@ -65,41 +65,41 @@ uint8_t bud_uart_tx_retry(uint8_t bud_id, bud_cmd_t cmd, uint8_t try)
 
     set_bud_en_left_right(BUD_ID_LFET == bud_id);//左右耳选择，1左
 
-#if TEST_OLD_BOARD
-    GPIO_InitType GPIO_InitStructure; //左右
-    GPIO_InitStruct(&GPIO_InitStructure);
-    GPIO_InitStructure.Pin        = GPIO_PIN_2;
-    GPIO_InitStructure.GPIO_Mode  = GPIO_Mode_Out_PP;
-    GPIO_InitPeripheral(GPIOA, &GPIO_InitStructure);  
-    _set_gpio(GPIOA, GPIO_PIN_2, BUD_ID_LFET == bud_id?0:1);
-
-
-//这个左右在板子上没用？--直接5V连接的？
-// uint8_t is_l= bud_id == BUD_ID_LFET;
-//     GPIO_InitStruct(&GPIO_InitStructure);//左en
+// #if TEST_OLD_BOARD
+//     GPIO_InitType GPIO_InitStructure; //左右
+//     GPIO_InitStruct(&GPIO_InitStructure);
 //     GPIO_InitStructure.Pin        = GPIO_PIN_2;
 //     GPIO_InitStructure.GPIO_Mode  = GPIO_Mode_Out_PP;
-//     GPIO_InitPeripheral(GPIOB, &GPIO_InitStructure);  
-//     _set_gpio(GPIOB, GPIO_PIN_2, is_l);
+//     GPIO_InitPeripheral(GPIOA, &GPIO_InitStructure);  
+//     _set_gpio(GPIOA, GPIO_PIN_2, BUD_ID_LFET == bud_id?0:1);
 
-//     GPIO_InitStruct(&GPIO_InitStructure);//右en
-//     GPIO_InitStructure.Pin        = GPIO_PIN_13;
+
+// //这个左右在板子上没用？--直接5V连接的？
+// // uint8_t is_l= bud_id == BUD_ID_LFET;
+// //     GPIO_InitStruct(&GPIO_InitStructure);//左en
+// //     GPIO_InitStructure.Pin        = GPIO_PIN_2;
+// //     GPIO_InitStructure.GPIO_Mode  = GPIO_Mode_Out_PP;
+// //     GPIO_InitPeripheral(GPIOB, &GPIO_InitStructure);  
+// //     _set_gpio(GPIOB, GPIO_PIN_2, is_l);
+
+// //     GPIO_InitStruct(&GPIO_InitStructure);//右en
+// //     GPIO_InitStructure.Pin        = GPIO_PIN_13;
+// //     GPIO_InitStructure.GPIO_Mode  = GPIO_Mode_Out_PP;
+// //     GPIO_InitPeripheral(GPIOC, &GPIO_InitStructure);  
+// //     _set_gpio(GPIOC, GPIO_PIN_13, is_l?0:1);
+
+//     GPIO_InitStruct(&GPIO_InitStructure);//IO_Criket
+//     GPIO_InitStructure.Pin        = GPIO_PIN_14;
 //     GPIO_InitStructure.GPIO_Mode  = GPIO_Mode_Out_PP;
-//     GPIO_InitPeripheral(GPIOC, &GPIO_InitStructure);  
-//     _set_gpio(GPIOC, GPIO_PIN_13, is_l?0:1);
+//     GPIO_InitPeripheral(GPIOB, &GPIO_InitStructure);  
+//     _set_gpio(GPIOB, GPIO_PIN_14, 1);
 
-    GPIO_InitStruct(&GPIO_InitStructure);//IO_Criket
-    GPIO_InitStructure.Pin        = GPIO_PIN_14;
-    GPIO_InitStructure.GPIO_Mode  = GPIO_Mode_Out_PP;
-    GPIO_InitPeripheral(GPIOB, &GPIO_InitStructure);  
-    _set_gpio(GPIOB, GPIO_PIN_14, 1);
-
-    GPIO_InitStruct(&GPIO_InitStructure);//ldo
-    GPIO_InitStructure.Pin        = GPIO_PIN_14;
-    GPIO_InitStructure.GPIO_Mode  = GPIO_Mode_Out_PP;
-    GPIO_InitPeripheral(GPIOD, &GPIO_InitStructure);  
-    _set_gpio(GPIOD, GPIO_PIN_14, 0);
-#endif
+//     GPIO_InitStruct(&GPIO_InitStructure);//ldo
+//     GPIO_InitStructure.Pin        = GPIO_PIN_14;
+//     GPIO_InitStructure.GPIO_Mode  = GPIO_Mode_Out_PP;
+//     GPIO_InitPeripheral(GPIOD, &GPIO_InitStructure);  
+//     _set_gpio(GPIOD, GPIO_PIN_14, 0);
+// #endif
     bud_uart[bud_id].err_count = 0;
 
 #if MCO_MODE_1
@@ -142,7 +142,8 @@ uint8_t bud_uart_tx_retry(uint8_t bud_id, bud_cmd_t cmd, uint8_t try)
         else
         {
             bud_uart[bud_id].is_connect = 1;
-            app_bud_set_in_box(bud_id, 1);
+            if(cmd == cmd_54_bat)
+                app_bud_set_in_box(bud_id, 1);
             break;
         }
     }
@@ -469,17 +470,17 @@ uint8_t app_uart_send_one_cmd(uint8_t bud_id, uint8_t cmd)
         // factory_mode_auto_1();
 
 
-        fault = get_fault(bud_id);
-        if(fault)
-        {
-            DEBUG_LOG("[%s - fault]\n", bud_id == BUD_ID_LFET ? "LFET" : "RIGHT");
-            bud_uart[bud_id].is_fault = 1;
-            ret  = 4;
-        }
-        else
-        {
-            bud_uart[bud_id].is_fault = 0;
-        }
+        // fault = get_fault(bud_id);
+        // if(fault)
+        // {
+        //     DEBUG_LOG("[%s - fault]\n", bud_id == BUD_ID_LFET ? "LFET" : "RIGHT");
+        //     bud_uart[bud_id].is_fault = 1;
+        //     ret  = 4;
+        // }
+        // else
+        // {
+        //     bud_uart[bud_id].is_fault = 0;
+        // }
         delay_us(100);
 
         // set_boost_en(BUD_ID_LFET, 0); //

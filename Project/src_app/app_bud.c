@@ -470,20 +470,20 @@ void app_bud_charge_handle(uint8_t bud_id,app_event_t _event)
         // 耳机不在，定时发送一包
         {
             // bud[bud_id].en_charge = 0;
-            if (bud[bud_id].send_when_no_bud_timer++ > 10)
-            {
-                bud[bud_id].send_when_no_bud_timer = 0;
-                DEBUG_LOG("[%s bud send once]\n", bud_id == BUD_ID_LFET ? "LFET" : "RIGHT");
-                bud_uart_test_once(bud_id);
-            }
+            // if (bud[bud_id].send_when_no_bud_timer++ > 10)
+            // {
+            //     bud[bud_id].send_when_no_bud_timer = 0;
+            //     DEBUG_LOG("[%s bud send once]\n", bud_id == BUD_ID_LFET ? "LFET" : "RIGHT");
+            //     bud_uart_test_once(bud_id);
+            // }
         }
 
-        //出错保护，等待它恢复
-        if(get_fault(bud_id))
-        {
-            bud[bud_id].en_charge = 0;
-            // set_boost_en(bud_id, 0);
-        }
+        // //出错保护，等待它恢复
+        // if(get_fault(bud_id))
+        // {
+        //     bud[bud_id].en_charge = 0;
+        //     // set_boost_en(bud_id, 0);
+        // }
     }
 }
 
@@ -546,6 +546,15 @@ void app_buds_charge_handle(app_event_t _event)
     }
     else
     {
+        uint16_t c1 = get_rgb_ch_pwm(RGB_CH_R);
+        uint16_t c2 = get_rgb_ch_pwm(RGB_CH_G);
+        uint16_t c3 = get_rgb_ch_pwm(RGB_CH_B);
+        if(c1 || c2 || c3)
+        {
+            set_boost(1);
+            return;
+        }
+    
         set_boost(0);
         set_boost_en(BUD_ID_LFET, 0);
         set_boost_en(BUD_ID_RIGHT, 0);

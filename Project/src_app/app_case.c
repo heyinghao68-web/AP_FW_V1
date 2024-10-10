@@ -132,43 +132,45 @@ void app_case_bud_err_check(void)
         DEBUG_LOG("==========================\n");
         DEBUG_LOG(" boost reset left\n");
         DEBUG_LOG("==========================\n");
+        delay_ms(200);
     }
-    if(bud_uart_is_connect(BUD_ID_RIGHT)==0 && app_bud_is_inbox(BUD_ID_RIGHT))
+    if (bud_uart_is_connect(BUD_ID_RIGHT) == 0 && app_bud_is_inbox(BUD_ID_RIGHT))
     {
         is_reset = 1;
         set_boost_en(BUD_ID_RIGHT, 0);
         DEBUG_LOG("==========================\n");
         DEBUG_LOG(" boost reset right\n");
         DEBUG_LOG("==========================\n");
+        delay_ms(200);
     }
 
-    if (is_reset)
-    {
-        if(bud_uart_is_connect(BUD_ID_RIGHT)==0 && bud_uart_is_connect(BUD_ID_LFET)==0 )
-        {
-            set_boost(0);
-            app_uart_buds_reset();
-            DEBUG_LOG("==========================\n");
-            DEBUG_LOG(" boost reset \n");
-            DEBUG_LOG("==========================\n");
-        }
-        MCO_set(0);//MCO
-        set_ldo(0);
-        COMP_DeInit();
-        delay_ms(500);
+    // if (is_reset)
+    // {
+    //     if(bud_uart_is_connect(BUD_ID_RIGHT)==0 && bud_uart_is_connect(BUD_ID_LFET)==0 )
+    //     {
+    //         set_boost(0);
+    //         app_uart_buds_reset();
+    //         DEBUG_LOG("==========================\n");
+    //         DEBUG_LOG(" boost reset \n");
+    //         DEBUG_LOG("==========================\n");
+    //     }
+    //     MCO_set(0);//MCO
+    //     set_ldo(0);
+    //     COMP_DeInit();
+    //     delay_ms(500);
 
 
-    //     set_boost(0);
-    //     set_boost_en(BUD_ID_LFET, 1);
-    //     set_boost_en(BUD_ID_RIGHT, 1);
-    //     delay_ms(400);
-    //     set_boost_en(BUD_ID_LFET, 0);
-    //     set_boost_en(BUD_ID_RIGHT, 0);
+    // //     set_boost(0);
+    // //     set_boost_en(BUD_ID_LFET, 1);
+    // //     set_boost_en(BUD_ID_RIGHT, 1);
+    // //     delay_ms(400);
+    // //     set_boost_en(BUD_ID_LFET, 0);
+    // //     set_boost_en(BUD_ID_RIGHT, 0);
                
-    //     delay_ms(200);
+    // //     delay_ms(200);
 
-    //     // NVIC_SystemReset();
-    }
+    // //     // NVIC_SystemReset();
+    // }
 }
 
 
@@ -228,7 +230,8 @@ void charger_gp0_check_power_on(void)
     uint8_t count = 8;
     while (count--)
     {
-        state = get_charger_gp0();
+        // state = get_charger_gp0();
+        state = get_chg_charging_l() && get_5V();
         if(state == 1)
             break;
         delay_ms(100);
@@ -254,7 +257,8 @@ void charger_gp0_intr(void)//不需要一直检测
     {
         // if (charge_exist == 0)
         // {
-            if (get_charger_gp0())
+            // if (get_charger_gp0())
+            if (get_chg_charging_l() == 0 && get_5V())
             {
                 case_obj.charger = CHARGE_PRE_CHARGING;
                 charge = CHARGE_EVENT_PRE_CHARGING;
@@ -285,43 +289,60 @@ void charger_gp0_intr(void)//不需要一直检测
         return;
     }
 
-    state = get_charger_gp0();
+    // state = get_charger_gp0();
+    state = get_chg_charging_l();
     if(state == 1)
     {
         hi_count++;
         low_count = 0;
         if (hi_count > 22 )
         {
-            case_obj.charger = CHARGE_FULL;
-            charge = CHARGE_EVENT_FULL;
+            if(get_5V())
+            {
+                case_obj.charger = CHARGE_FULL;
+                charge = CHARGE_EVENT_FULL;
+            }
             hi_count = 30;
         }
     }
     else
     {
-        if (hi_count <= 21 && hi_count >= 19) // 1s = 50ms * 20(2s周期)
+        if (hi_count <= 21 && hi_count >= 19 && get_5V()) // 1s = 50ms * 20(2s周期)
         {
-            case_obj.charger = CHARGE_CHARGING;
-            charge = CHARGE_EVENT_CHARGING;
+            // case_obj.charger = CHARGE_CHARGING;
+            // charge = CHARGE_EVENT_CHARGING;
+            case_obj.charger = CHARGE_ERR;
+            charge = CHARGE_EVENT_ERR;
 
             // event.is_gp0_exist = 1;
             // led_state_handle(event);
         }
-        else if (hi_count <= 11 && hi_count >= 9) // 500ms = 50ms * 10（1s周期）
-        {
-            case_obj.charger = CHARGE_ERR;
-            charge = CHARGE_EVENT_ERR;
-        }
+        // else if (hi_count <= 11 && hi_count >= 9) // 500ms = 50ms * 10（1s周期）
+        // {
+        //     case_obj.charger = CHARGE_ERR;
+        //     charge = CHARGE_EVENT_ERR;
+        // }
         hi_count = 0;
 
         //
         low_count++;
         if (low_count > 22)
         {
-            case_obj.charger = CHARGE_IDLE;
-            charge = CHARGE_EVENT_IDLE;
+            if (get_5V())
+            {
+                // case_obj.charger = CHARGE_IDLE;
+                // charge = CHARGE_EVENT_IDLE;
+                case_obj.charger = CHARGE_CHARGING;
+                charge = CHARGE_EVENT_CHARGING;
+            }
+            
             low_count = 20;
         }
+    }
+    if (get_5V()==0)
+    {
+        case_obj.charger = CHARGE_IDLE;
+        charge = CHARGE_EVENT_IDLE;
     }
     if(charge_old != charge)
     {
@@ -711,7 +732,11 @@ void app_case_handle(app_event_t _event)
 
         if (_event.timer_500ms) // 500ms
         {
-            if (get_case_bat_level() == BAT_EMPTY || is_case_charging()) // 低电量时候，及时关闭boost, 充电时候-也要及时关闭 --低电量时候会休眠
+            if(is_cmd_state() && get_case_bat_level() != BAT_EMPTY)
+            {
+                
+            }
+            else if (get_case_bat_level() == BAT_EMPTY || is_case_charging() || is_case_charge_full()) // 低电量时候，及时关闭boost, 充电时候-也要及时关闭 --低电量时候会休眠
             {
                 if (_send_count < 1)
                 {
@@ -728,13 +753,13 @@ void app_case_handle(app_event_t _event)
                     // app_uart_update_bt();
       
                     app_uart_buds_sleep();
-                    app_uart_buds_sleep();
-                    app_uart_buds_sleep();
-                    app_uart_buds_sleep();
-                    app_uart_buds_sleep();
+                    // app_uart_buds_sleep();
+                    // app_uart_buds_sleep();
+                    // app_uart_buds_sleep();
+                    // app_uart_buds_sleep();
                 }
                 _send_count ++;//重复
-                if (_send_count == 68)
+                if (_send_count >= 240)//48~20s 68~34s 240~120s
                 {
                     _send_count = 3;//重复发送sleep
                 }

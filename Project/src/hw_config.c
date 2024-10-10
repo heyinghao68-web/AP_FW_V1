@@ -153,6 +153,36 @@ void Leave_LowPowerMode(void)
     }
 }
 
+void USB_Interrupts_disable(void)
+{
+    NVIC_InitType NVIC_InitStructure;
+    EXTI_InitType EXTI_InitStructure;
+
+    /* 2 bit for pre-emption priority, 2 bits for subpriority */
+    NVIC_PriorityGroupConfig(NVIC_PriorityGroup_2);
+
+    /* Enable the USB interrupt */
+    NVIC_InitStructure.NVIC_IRQChannel                   = USB_LP_IRQn;
+    NVIC_InitStructure.NVIC_IRQChannelPreemptionPriority = 1;
+    NVIC_InitStructure.NVIC_IRQChannelSubPriority        = 0;
+    NVIC_InitStructure.NVIC_IRQChannelCmd                = DISABLE;
+    NVIC_Init(&NVIC_InitStructure);
+
+    /* Enable the USB Wake-up interrupt */
+    NVIC_InitStructure.NVIC_IRQChannel                   = USBWakeUp_IRQn;
+    NVIC_InitStructure.NVIC_IRQChannelPreemptionPriority = 0;
+    NVIC_InitStructure.NVIC_IRQChannelCmd                = DISABLE;
+    NVIC_Init(&NVIC_InitStructure);
+
+    /* Configure the EXTI line 17 connected internally to the USB IP */
+    EXTI_ClrITPendBit(EXTI_LINE17);
+    EXTI_InitStructure.EXTI_Line = EXTI_LINE17; 
+    EXTI_InitStructure.EXTI_Mode    = EXTI_Mode_Interrupt;
+    EXTI_InitStructure.EXTI_Trigger = EXTI_Trigger_Rising;
+    EXTI_InitStructure.EXTI_LineCmd = DISABLE;
+    EXTI_InitPeripheral(&EXTI_InitStructure);
+}
+
 /**
  * @brief Configures the USB interrupts.
  */

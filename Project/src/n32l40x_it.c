@@ -140,6 +140,8 @@ void DMA_IRQ_HANDLER(void)
  */
 void USB_LP_IRQHandler(void)
 {
+            DEBUG_LOG("[usb istr]\n");
+
     USB_Istr();
 }
 /**

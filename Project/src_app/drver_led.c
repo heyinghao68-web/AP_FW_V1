@@ -50,6 +50,15 @@ void led_shut_down(void)
     led_timer_on();
 }
 
+void set_rgb_ch_pwm(led_rgb_ch_t ch, uint16_t val);
+void led_display_keep_on(led_rgb_ch_t cn)
+{
+    led_reset_rgb_ch_val();
+    led_status.ch = cn;
+    led_status.act = ACT_KEEP_ON;
+    set_rgb_ch_pwm(led_status.ch, LED_DISPLAY_BRIGHTNESS_MAX);
+}
+
 void led_display_on(void)
 {
     //update_rgb_ch_val(RGB_CH_RGB, LED_DISPLAY_BRIGHTNESS_MAX);
@@ -115,7 +124,11 @@ void led_display_soc(uint16_t secs, uint8_t reset)
     {
         if(reset)
         {
-            led_reset_rgb_ch_val();
+            // led_reset_rgb_ch_val();
+            led_status.act = ACT_CLOSE_OPEN;
+            led_status.disp = LED_BLINK;
+            led_timer_on();
+            return;
         }
         else
         {
@@ -368,7 +381,11 @@ void set_bee_ch1_val(uint16_t val)
 
 void set_rgb_green_ch2_val(uint16_t val)
 {
+#if D1_GF
+    TIM9->CCDAT2 = val;
+#else
     TIM9->CCDAT3 = val;
+#endif
 }
 
 void set_rgb_blue_ch3_val(uint16_t val)
@@ -377,6 +394,8 @@ void set_rgb_blue_ch3_val(uint16_t val)
     TIM9->CCDAT4 = val;
 #elif V3_VER
     TIM9->CCDAT4 = val;
+#elif D1_GF
+    TIM9->CCDAT3 = val;
 #else
     TIM9->CCDAT2 = val;
 #endif
@@ -404,6 +423,7 @@ void _debug_led(uint8_t _value)
     "IND_BT_PAIRING",
     "IND_STORE_FACTORY",
     "IND_VER_ERR",
+    "IND_BUDS_SOC_KEEP_ON",
     };
 
     DEBUG_LOG("[led: %s]\n", _s[_value]);
@@ -412,6 +432,16 @@ void _debug_led(uint8_t _value)
 uint8_t is_level_low(bat_level_t level)
 {
     return (level == BAT_LOW || level == BAT_EMPTY);
+}
+
+uint8_t is_level_full(bat_level_t level)
+{
+    return (level == BAT_FULL   );
+}
+
+void set_led_keep_on(uint8_t onoff)
+{
+    led_status.cnt_endless = onoff;
 }
 
 void set_led_indication(FunctionalState cmd, led_indicate_t ind, uint16_t secs)
@@ -435,6 +465,24 @@ void set_led_indication(FunctionalState cmd, led_indicate_t ind, uint16_t secs)
             level_r = get_bud_bat_level(BUD_ID_RIGHT);
         switch(ind)
         {
+        case IND_BUDS_SOC_KEEP_ON:
+            if (level_l == BAT_NONE && level_r == BAT_NONE)
+            {
+                if (BAT_FULL == get_case_bat_level())
+                    led_status.ch = RGB_CH_G;
+                else
+                    led_status.ch = RGB_CH_R;
+            }
+            else
+            {
+                if (is_level_full(level_l) == 0 || is_level_full(level_r) == 0)
+                    led_status.ch = RGB_CH_R;
+                else
+                    led_status.ch = RGB_CH_G;
+            }
+            led_display_keep_on(led_status.ch);
+            break;
+            
         case IND_CASE_SOC:
             if (is_level_low(bat_level) ||
                 is_level_low(level_l) ||
@@ -464,17 +512,17 @@ void set_led_indication(FunctionalState cmd, led_indicate_t ind, uint16_t secs)
 
             if (event.bud == BUD_EVENT_IN_BOX_LEFT)
             {
-                if (is_level_low(level_l))
-                    led_status.ch = RGB_CH_R;
-                else
+                if (is_level_full(level_l))
                     led_status.ch = RGB_CH_G;
+                else
+                    led_status.ch = RGB_CH_R;
             }
             else if (event.bud == BUD_EVENT_IN_BOX_RIGHT)
             {
-                if (is_level_low(level_r))
-                    led_status.ch = RGB_CH_R;
-                else
+                if (is_level_full(level_r))
                     led_status.ch = RGB_CH_G;
+                else
+                    led_status.ch = RGB_CH_R;
             }
 
             // if ((app_bud_is_inbox(BUD_ID_LFET)) && (app_bud_is_inbox(BUD_ID_RIGHT)))
@@ -597,6 +645,8 @@ void update_rgb_ch_val(led_rgb_ch_t ch )
 }
 
 
+
+
 uint16_t get_rgb_ch_pwm(led_rgb_ch_t ch)
 {
     uint16_t pwm_tmp;
@@ -619,6 +669,11 @@ uint16_t get_rgb_ch_pwm(led_rgb_ch_t ch)
             break;
     }
     return pwm_tmp;
+}
+
+uint16_t check_rgb_cn_pwm()
+{
+    return get_rgb_ch_pwm(led_status.ch);
 }
 
 void set_rgb_ch_pwm(led_rgb_ch_t ch, uint16_t val)
@@ -659,6 +714,8 @@ void TIM5_IRQHandler(void)
         uint16_t pwm_tmp = get_rgb_ch_pwm(led_status.ch);
         switch(led_status.act)
         {
+            case ACT_KEEP_ON:
+                break;
             case ACT_CLOSE:
                 if(led_status.t_bre >= PWM_BLINK_DOWN_COUNT02)
                 {
@@ -677,11 +734,18 @@ void TIM5_IRQHandler(void)
                 break;
             case ACT_CLOSE_OPEN:
                 if (pwm_tmp > PWM_BLINK_DIF)
+                {
                     pwm_tmp -= PWM_BLINK_DIF;
+                    led_status.t_bre = 0;
+                }
                 else
                 {
                     pwm_tmp = 0;
-                    led_light_up();
+                    if(led_status.t_bre >= 20)
+                    {
+                        led_status.t_bre = 0;
+                        led_light_up();
+                    }
                 }
                 break;
             case ACT_OPEN:
@@ -689,6 +753,8 @@ void TIM5_IRQHandler(void)
                 {
                     led_status.t_bre = 0;
                     //led_timer_off();
+                    if(led_status.cnt_endless)
+                        break;
                     if(led_status.cnt >= led_status.cnt_trg)
                     {
                         led_status.cnt = 0;
