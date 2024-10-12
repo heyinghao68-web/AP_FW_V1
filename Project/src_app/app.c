@@ -39,6 +39,20 @@ void forbit_jtag()
 }
 
 
+void forbit_uart()
+{
+    GPIO_InitType GPIO_InitStructure;
+    GPIO_InitStruct(&GPIO_InitStructure);
+    GPIO_InitStructure.Pin = UART_MCU2BUD_PIN;
+    GPIO_InitStructure.GPIO_Mode = GPIO_Mode_Analog;
+    GPIO_InitPeripheral(UART_MCU2BUD_PORT, &GPIO_InitStructure);
+    //
+    GPIO_InitStruct(&GPIO_InitStructure);
+    GPIO_InitStructure.Pin = UART_BUD2MCU_PIN;
+    GPIO_InitStructure.GPIO_Mode = GPIO_Mode_Analog;
+    GPIO_InitPeripheral(UART_BUD2MCU_PORT, &GPIO_InitStructure);
+}
+
 void forbit_usb()
 {
     GPIO_InitType GPIO_InitStructure;
@@ -78,7 +92,7 @@ uint8_t check_in_timer()
             // forbit_usb();
             // forbit_jtag();
             USB_Interrupts_disable();
-            RCC_EnableAPB1PeriphClk(RCC_APB1_PERIPH_USB, DISABLE);
+            // RCC_EnableAPB1PeriphClk(RCC_APB1_PERIPH_USB, DISABLE);
             DEBUG_LOG("[usb close]\n");
         }
     }
@@ -93,7 +107,25 @@ void usb_detect()
     static uint8_t is_usb_mode = 0;
     if(is_chg_in() && is_usb_mode==0)
     {
+        lightning_cmd();
+        usb_port_en();
+        if(get_acc_resp()==1)
+        {
+            set_usb_port(1);
+            DEBUG_LOG("[acc hi]\n");//正面-jtag
+        }
+        if(get_acc_resp()==2)
+        {
+            set_usb_port(0);
+            
+            DEBUG_LOG("[acc low]\n");
+            delay_ms(10);
+            // forbit_uart();
+            DEBUG_LOG_EN(0)
+            uart_debug_close();
+        }
         usb_timeout = 20;
+        delay_ms(100);
         // forbit_jtag();//禁止jtag，避免产生usb中断
         is_usb_mode = 1;
         USB_XtallessIni(RCC_UCDR300M_SRC_OSC300M);

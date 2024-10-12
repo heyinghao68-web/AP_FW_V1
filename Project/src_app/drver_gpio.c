@@ -1049,6 +1049,11 @@ void bud_boost_right_en(void)
 // #endif
 }
 
+
+
+
+
+
 void bud_boost_right_dis(void)
 {    
 // #if USE_NEW_BORAD==0
@@ -1083,24 +1088,125 @@ void acc1_acc2_en(void)
     GPIO_InitPeripheral(ACC2_ID1_PORT, &GPIO_InitStructure);
 }
 
-void acc1_dis(void)
+typedef struct
+{
+    uint16_t pin;
+    GPIO_Module *port;
+} acc_data_t;
+const acc_data_t acc_data[2] =
+{
+    {ACC1_ID0_PIN, ACC1_ID0_PORT},
+    {ACC2_ID1_PIN, ACC2_ID1_PORT}
+};
+
+uint8_t acc_resp[2];
+
+void acc_set_input(uint8_t acc_n)
 {
     GPIO_InitType GPIO_InitStructure;
     GPIO_InitStruct(&GPIO_InitStructure);
-    GPIO_InitStructure.Pin        = ACC1_ID0_PIN;
-    GPIO_InitStructure.GPIO_Mode  = GPIO_Mode_Analog;
-    GPIO_InitPeripheral(ACC1_ID0_PORT, &GPIO_InitStructure);
-
+    GPIO_InitStructure.Pin        = acc_data[acc_n].pin;//CHG_CHARGING_L
+    GPIO_InitStructure.GPIO_Pull  = GPIO_No_Pull;
+    GPIO_InitStructure.GPIO_Mode  = GPIO_Mode_Input;
+    GPIO_InitPeripheral(acc_data[acc_n].port , &GPIO_InitStructure);
 }
+
+void acc_check_resp(uint8_t acc_n)
+{
+    acc_resp[acc_n] = 0;
+    acc_set_input(acc_n);
+    uint8_t count = 0;
+    uint8_t count_change = 0;
+    uint8_t resp_old = 1;
+    while (count++ < 20)
+    {
+        uint8_t  resp = gpio_read(acc_data[acc_n].port, acc_data[acc_n].pin);
+        delay_10us(1);
+        if(resp != resp_old)
+        {
+            resp_old = resp;
+            count_change ++;
+        }
+    }
+    DEBUG_LOG("[acc-%d:%d]\n",acc_n==0?1:2,count_change);
+    if(count_change >= 2)
+        acc_resp[acc_n] = 1;
+}
+
+void acc_dis(uint8_t acc_n)
+{
+    GPIO_InitType GPIO_InitStructure;
+    GPIO_InitStruct(&GPIO_InitStructure);
+    GPIO_InitStructure.Pin        = acc_data[acc_n].pin;
+    GPIO_InitStructure.GPIO_Mode  = GPIO_Mode_Analog;
+    GPIO_InitPeripheral(acc_data[acc_n].port, &GPIO_InitStructure);   
+}
+
+void acc1_dis(void)
+{
+    acc_check_resp(0);
+    acc_dis(0);
+    // GPIO_InitType GPIO_InitStructure;
+    // GPIO_InitStruct(&GPIO_InitStructure);
+    // GPIO_InitStructure.Pin        = ACC1_ID0_PIN;
+    // GPIO_InitStructure.GPIO_Mode  = GPIO_Mode_Analog;
+    // GPIO_InitPeripheral(ACC1_ID0_PORT, &GPIO_InitStructure);
+}
+
+uint8_t get_acc_resp()
+{
+    if(acc_resp[0] && acc_resp[1])
+    {
+        
+    }
+    else if(acc_resp[0])
+    {
+        return 1;
+    }
+    else if(acc_resp[1])
+    {
+        return 2;
+    }
+    return 0;
+}
+
+void usb_port_en()
+{    
+    GPIO_InitType GPIO_InitStructure;
+    
+    GPIO_InitStruct(&GPIO_InitStructure);
+    GPIO_InitStructure.Pin        = COMP_REF_DAC_PIN;
+    GPIO_InitStructure.GPIO_Pull    = GPIO_No_Pull;
+    GPIO_InitStructure.GPIO_Mode  = GPIO_Mode_Out_PP;
+    GPIO_InitPeripheral(COMP_REF_DAC_PORT, &GPIO_InitStructure);
+}
+
+void set_usb_port(uint8_t on_off)
+{    
+    _set_gpio(COMP_REF_DAC_PORT, COMP_REF_DAC_PIN, on_off);
+}
+
+void usb_port_dis()
+{    
+    GPIO_InitType GPIO_InitStructure;
+    GPIO_InitStruct(&GPIO_InitStructure);
+    GPIO_InitStructure.Pin        = COMP_REF_DAC_PIN;
+    GPIO_InitStructure.GPIO_Mode  = GPIO_Mode_Analog;
+    GPIO_InitPeripheral(COMP_REF_DAC_PORT, &GPIO_InitStructure); 
+}
+
+
 
 
 void acc2_dis(void)
 {
-    GPIO_InitType GPIO_InitStructure;
-    GPIO_InitStruct(&GPIO_InitStructure);
-    GPIO_InitStructure.Pin        = ACC2_ID1_PIN;
-    GPIO_InitStructure.GPIO_Mode  = GPIO_Mode_Analog;
-    GPIO_InitPeripheral(ACC2_ID1_PORT, &GPIO_InitStructure);   
+    acc_check_resp(1);
+    acc_dis(1);
+    // GPIO_InitType GPIO_InitStructure;
+    // GPIO_InitStruct(&GPIO_InitStructure);
+    // GPIO_InitStructure.Pin        = ACC2_ID1_PIN;
+    // GPIO_InitStructure.GPIO_Mode  = GPIO_Mode_Analog;
+    // GPIO_InitPeripheral(ACC2_ID1_PORT, &GPIO_InitStructure);   
 }
 
 

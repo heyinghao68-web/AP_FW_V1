@@ -40,7 +40,7 @@
         "XM-D1X3-CP V1.0.20 (" ##__DATE__ ##"-" ##__TIME__ ##")\n"   
     // #define LID_LOW_OPEN 1
 #elif D1_GF
-    #define USE_USB 0                   //[默认：1] 1：使用USB
+    #define USE_USB 1                   //[默认：1] 1：使用USB
     #define LR_REVERSE 1                //[默认：1] 1：左右灯反转
 //----------------//1-2D  GF
     #define OCP_6280 1
