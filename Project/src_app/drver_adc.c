@@ -49,6 +49,8 @@ void RCC_Configuration(void)
     ADC_ConfigClk(ADC_CTRL3_CKMOD_AHB, RCC_ADCHCLK_DIV16);
     RCC_ConfigAdc1mClk(RCC_ADC1MCLK_SRC_HSI, RCC_ADC1MCLK_DIV8);  //selsect HSE as RCC ADC1M CLK Source		
 }
+
+
 void GPIO_Configuration(void)
 {
     GPIO_InitType GPIO_InitStructure;
@@ -71,7 +73,11 @@ void GPIO_Configuration(void)
     GPIO_InitStructure.GPIO_Mode = GPIO_Mode_Analog;
     GPIO_InitPeripheral(AD_BOOST_DIV_PORT, &GPIO_InitStructure);
 
+#if USE_CHG_ADC
+    if(1)
+#else
     if(is_factory_state())
+#endif
     {
         EXTI_DeInit();//
         GPIO_InitStructure.Pin = AD_CHG_PG_L_PIN;
@@ -85,7 +91,11 @@ void adc_deinit(void)
 {
     ADC_DeInit(ADC);
 
+#if USE_CHG_ADC
+    if(1)
+#else
     if (is_factory_state())
+#endif
     {
         // GPIO_InitType GPIO_InitStructure;
         // GPIO_InitStruct(&GPIO_InitStructure);
@@ -101,7 +111,13 @@ void adc_deinit(void)
         ChargePlugExtiInit(CHG_PG_L_PORT, CHG_PG_L_PIN);//test
         ConDetMcuExtiInit(CON_DET_MCU_PORT, CON_DET_MCU_PIN);
         // Gp0ExtiInit(GP0_PORT, GP0_PIN);
-        Gp0ExtiInit(CHG_CHARGING_L_PORT, CHG_CHARGING_L_PIN);
+        // Gp0ExtiInit(CHG_CHARGING_L_PORT, CHG_CHARGING_L_PIN);
+
+        // GPIO_InitType GPIO_InitStructure;
+        // GPIO_InitStruct(&GPIO_InitStructure);
+        // GPIO_InitStructure.Pin = CHG_PG_L_PIN; // 尾插0V
+        // GPIO_InitStructure.GPIO_Mode = GPIO_Mode_Input;
+        // GPIO_InitPeripheral(CHG_PG_L_PORT, &GPIO_InitStructure);
     }
 }
 
@@ -265,7 +281,10 @@ uint16_t get_case_bat_vol(void)
 #ifdef USED_VOLT_VREFBUFF
     //bat_vol = adc_vol*2.048/0xfff*1375/375 = 0.00179*adc_vol= 1.83*adc_vol(mV);
     //bat_vol = adc_vol*2.048/0xfff*1360/360 = 1.89*adv_vol;
-    bat_vol = adc_vol * 1.94; //mV
+    // bat_vol = adc_vol * 1.94; //mV --ad（1M）
+    bat_vol = adc_vol * 1.957; //mV -ad（7300K）根据实际的电压倒推
+    // bat_vol = adc_vol * 2; //mV
+    
     // bat_vol = adc_vol * 1.89; //mV
 #else
     //bat_vol = adc_vol*3.3/0xfff*1375/375 = 2.95*adc_vol(mV);
@@ -273,6 +292,9 @@ uint16_t get_case_bat_vol(void)
     bat_vol = adc_vol * 3.04;
 #endif
     //case_status.bat.vol = bat_vol;
+#if DEBUG_LOW_BAT
+    bat_vol = 3000;
+#endif
 
     return bat_vol;
 }
@@ -282,7 +304,10 @@ uint16_t get_chg_adc_vol(void)
     uint16_t adc_vol=0;
     uint16_t bat_vol=0;
     __IO uint16_t ADCConvertedValue;
+#if USE_CHG_ADC
+#else
     if(is_factory_state())
+#endif
     {
 
         // ADCConvertedValue = ADC_GetData(ADC_CH_2_PA1);

@@ -196,6 +196,11 @@ void key_handle(void)
             event.key = KEY_EVENT_SHORT_PRESS;
             // event.key = KEY_EVENT_RESET;//test
         }
+        else
+        {
+            DEBUG_LOG("\n--------------------\n[key release]\n--------------------\n");
+            event.key = KEY_EVENT_RELEASE;
+        }
         key.state = KEY_STATE_NONE;
         break;
     default:
@@ -533,6 +538,36 @@ void cp_mode_handle(app_event_t _event)
     }
 }
 
+uint16_t chg_adc = 0;
+uint16_t is_chg_adc_5v()
+{
+#if USE_CHG_ADC
+
+    if (chg_adc > 4000 && chg_adc < 6000)
+        return 1;
+    else
+        return 0;
+#else
+    return 1;
+#endif
+}
+
+void update_chg_adc()
+{
+    if(is_chg_in())
+    {
+        if(is_chg_adc_5v()==0)//没有高电压时候，读一次
+        {
+            adc_init();//800ua
+            chg_adc = get_chg_adc_vol();
+            // DEBUG_LOG("[chg=%d]\n",chg_adc);
+            Reference_Voltage_Switch(ADC_REFENCE_Volt_VREF);//降低功耗
+            adc_deinit();    
+        }
+    }
+    else
+        chg_adc = 0;
+}
 
 
 //---------------------------

@@ -10,8 +10,9 @@
 #define PRO1_VER 0                 //1:修改灯 R->B B->R
 #define V3_VER 0                   //1:修改灯 R->B B->R
 #define NO_COMMU_WHEN_WAKEUP 0     //[默认：0] 1：唤醒后，不发送指令，解决唤醒问题
+#define USE_CHG_ADC 1               //[默认：1] 1：使用CHG adc(也是input，分时复用)
 
-#define UID_ENCRYPT 0               //[默认：1] 1：启用UID加密
+#define UID_ENCRYPT 1               //[默认：1] 1：启用UID加密
 
 
 //----------------//pro1
@@ -45,9 +46,9 @@
 //----------------//1-2D  GF
     #define OCP_6280 1
     #define USE_400MAH_HI 1
-    #define STR_SN "H0GFGD1N20A"
+    #define STR_SN "H0GFGD1N21A"
     #define VERSION_SHOW()\
-        "XM-G-D1-GF V1.0.20 (" ##__DATE__ ##"-" ##__TIME__ ##")\n"     
+        "XM-G-D1-GF V1.0.21 (" ##__DATE__ ##"-" ##__TIME__ ##")\n"     
 #else
 //----------------//1-2D
     #define OCP_6280 0
@@ -85,6 +86,12 @@
 #define MCO_MODE_2 1 //[默认：1]发送接收开启
 //----------------
 
+#define TEST_BAT_AD_ON 0            //[默认：0] 1：电池的ad常开，用于测试ad值
+#define LOW_USB_VOL_NO_BOOST 0      //[默认：1] 1：USB低电压不启动boost(ACC失败时候，供电不够)  //用3v供电调试的话，需要设置为0
+#define LOW_BAT_VOL_NO_BOOST 0      //[默认：0] 1：电池低电量不启动boost
+#define TEST_LED_BAT_FULL 0         //[默认：0] 测试，1:显示电池满电量
+#define DEBUG_LED_DATA 1            //[默认：1] 1：DEBUG灯数据
+
 #define DEBUG_BUD_ADC 1               // 调试，显示耳机adc
 #define KEEP_SEND_WITHOUT_BUD_CHECK 1 //[默认：1] 每次发送，不用检测耳机在盒
 #define TEST_CASE_NO_SUPPLY 0         // 测试，不检测尾插
@@ -96,7 +103,7 @@
 #define TEST_BAT_DETECT 0    //[默认：0] 测试，加快adc检测
 #define NO_USE_BOOST_ADC 1   //[默认：1] 测试，不使用BOOST-ADC
 #define TEST_OLD_BOARD 0     //[默认：0] 测试，旧版板子，开启boost相关的IO
-#define DEBUG_NOR_BAT 0      //[默认：0] 测试，电池正常电量
+#define DEBUG_FULL_BAT 0     //[默认：0] 测试，电池满电量
 #define DEBUG_LOW_BAT 0      //[默认：0] 测试，电池low电量
 #define USE_48MHZ_SYSCLK 1   //[默认：1] 1：使用48Mhz 0:64Mhz
 #define KEEP_SEND_WHEN_ERR 0 //[默认：0] 1：就算发送失败，仍继续发送

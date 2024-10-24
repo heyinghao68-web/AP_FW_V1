@@ -278,10 +278,11 @@ void bud_check(uint8_t bud_id)
     uint8_t state = bud_uart_is_connect(bud_id);
     if (state == 0)
     {
-        if(bud[bud_id].is_in_box && get_case_bat_level() == BAT_EMPTY)//低电量时候
-        {
-            return;
-        }
+        // if(bud[bud_id].is_in_box && get_case_bat_level() == BAT_EMPTY)//低电量时候
+        // if(bud[bud_id].is_in_box)
+        // {
+        //     return;
+        // }
         if (buds_check_count[bud_id]++ == 2)//首次，可能有临时的断开，间隔一次在检测
         {
             app_buds_in_box_check_start();
@@ -329,11 +330,6 @@ void app_buds_in_box_handle(void)
     if(buds_in_box_check_once == 0)
         return;
 
-// bud[BUD_ID_LFET].is_in_box = 1;
-// bud[BUD_ID_RIGHT].is_in_box = 1;
-//     buds_in_box_check_once = 0;
-//     // delay_ms(400);//
-//         return;
 
 
     // io_store_before_send();
@@ -487,6 +483,19 @@ void app_bud_charge_handle(uint8_t bud_id,app_event_t _event)
     }
 }
 
+
+
+void app_bud_mac_handle()
+{
+    uint8_t dismatch = is_bud_mac_dismatch();
+    if (dismatch)
+    {
+        DEBUG_LOG("[led dismatch:%d]\n",dismatch);
+        event.bum_mac_dismatch = 1;
+        led_state_handle(event);
+        event.bum_mac_dismatch = 0;
+    }
+}
 
 // void app_bud_close_LR_boost()
 // {

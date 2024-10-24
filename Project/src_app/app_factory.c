@@ -238,7 +238,8 @@ void factory_mode_auto(void)
         {
             uint8_t chip1[12];
             GetUID(chip1);
-            id = chip1[0];
+            id = bud_crc(chip,11);//chip[0];
+            // id = chip1[0];
             crc = bud_crc(chip1, 12);
             // _crc = calcMsgCRC(chip1,12);
 
@@ -255,7 +256,8 @@ void factory_mode_auto(void)
 
         uint8_t chip[12];
         GetUID(chip);
-        id = chip[0];
+        id = bud_crc(chip,11);//chip[0];
+        // id = chip[0];
         crc = bud_crc(chip,12);
 
         factory_mode_ver_auto();
@@ -273,7 +275,7 @@ void factory_mode_auto(void)
         buffer_uart_debug_tx[DEBUG_POS_ID1] = id;
         buffer_uart_debug_tx[DEBUG_POS_ID2] = crc;
 
-        rx_len = 17+7+3+7;
+        rx_len = 17+7+3+7+2;
         buffer_uart_debug_tx[DEBUG_POS_LEN_H] = rx_len>>8;
         buffer_uart_debug_tx[DEBUG_POS_LEN_L] = rx_len;
         buffer_uart_debug_tx[DEBUG_POS_CMD] = 0x20;
@@ -366,6 +368,9 @@ void factory_mode_auto(void)
         factory_info_data_2.b.role_r = (bud_info[BUD_ID_RIGHT][BUD_FLAG_B1_POS]&BUD_FLAG_B1_MASTER)>0?1:0;
         buffer_uart_debug_tx[DEBUG_POS_DATA1 + 24] = factory_info_data_2.byt;
         
+        buffer_uart_debug_tx[DEBUG_POS_DATA1 + 25] = get_case_org_vol()>>8;
+        buffer_uart_debug_tx[DEBUG_POS_DATA1 + 26] = get_case_org_vol();
+               
         buffer_uart_debug_tx[rx_len-1]=0x55;
 
         if(get_power_mode() == POWER_MODE_SLEEP)
@@ -392,6 +397,41 @@ void factory_mode_auto(void)
     }
 }
 
+uint8_t is_bud_lr_mac_same()
+{
+    uint8_t c;
+    for (uint8_t i = 0; i < 6; i++)
+    {
+        c = (int16_t)bsys_r.ba[i] - (int16_t)bsys_l.ca[i];
+        if(c)
+            return 0;
+        c = (int16_t)bsys_l.ba[i] - (int16_t)bsys_r.ca[i];
+        if(c)
+            return 0;
+    }
+    return 1;
+}
+
+uint8_t is_mac_data_avilable (uint8_t *data)
+{
+    return data[0] || data[1] || data[2]|| data[3]|| data[4]|| data[5];
+}
+uint8_t is_bud_mac_dismatch()
+{
+    if (bud_uart_is_connect(BUD_ID_LFET) && bud_uart_is_connect(BUD_ID_RIGHT))
+    {
+        if(bud_update_get_ver_flag(BUD_ID_LFET) && bud_update_get_ver_flag(BUD_ID_RIGHT))
+        {
+            if(is_mac_data_avilable(bsys_l.ba) 
+            && is_mac_data_avilable(bsys_r.ba)//对方的mac可以是0，解绑的时候
+            )
+            {
+                return is_bud_lr_mac_same()==0;
+            }
+        }
+    }
+    return 0;
+}
 
 void factory_mode_ver_auto(void)
 {
@@ -420,29 +460,54 @@ void factory_mode_ver_auto(void)
 }
 
 
-uint8_t is_factory_running_bud_left = 0;
-uint8_t is_factory_running_bud_right = 0;
+// uint8_t is_factory_running_bud_left = 0;
+// uint8_t is_factory_running_bud_right = 0;
+
+
+
+uint8_t mac_send_count = -1;
+uint8_t dismatch_old = 0;
 void factory_mode_bud_auto(void)
 {
     if(is_factory_running)
     {
         uint8_t _en = 0;
-        if(bsys_l.ba[0] != 0)
+        if(event.bud)
         {
-            if(is_factory_running_bud_left == 0)
-            {
-                is_factory_running_bud_left = 1;
-                _en = 1;
-            }
+            mac_send_count = 10;
         }
-        if(bsys_r.ba[0] != 0)
+        uint8_t dismatch = is_bud_mac_dismatch();
+        if (dismatch_old != dismatch)
         {
-            if(is_factory_running_bud_right == 0)
-            {
-                is_factory_running_bud_right = 1;
-                _en = 1;
-            }
+            dismatch_old = dismatch;
+            mac_send_count = 10;
+
         }
+        if (mac_send_count > 0)
+        {
+            mac_send_count--;
+             _en = 1;
+            // is_factory_running_bud_left = 0;
+            // is_factory_running_bud_right = 0;
+        }
+
+        // uint8_t _en = 0;
+        // if(bsys_l.ba[0] != 0)
+        // {
+        //     if(is_factory_running_bud_left == 0)
+        //     {
+        //         is_factory_running_bud_left = 1;
+        //         _en = 1;
+        //     }
+        // }
+        // if(bsys_r.ba[0] != 0)
+        // {
+        //     if(is_factory_running_bud_right == 0)
+        //     {
+        //         is_factory_running_bud_right = 1;
+        //         _en = 1;
+        //     }
+        // }
         if(_en == 0)
             return;
         uint16_t rx_len;
@@ -466,8 +531,9 @@ void factory_mode_bud_auto(void)
     }
     else
     {
-        is_factory_running_bud_left = 0;
-        is_factory_running_bud_right = 0;
+        mac_send_count = 10;
+        // is_factory_running_bud_left = 0;
+        // is_factory_running_bud_right = 0;
     }
 }
 

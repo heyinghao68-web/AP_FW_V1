@@ -92,12 +92,29 @@ uint8_t check_in_timer()
             // forbit_usb();
             // forbit_jtag();
             USB_Interrupts_disable();
-            // RCC_EnableAPB1PeriphClk(RCC_APB1_PERIPH_USB, DISABLE);
+            if (get_acc_resp() == 2)
+            {
+                uart_debug_init();
+                DEBUG_LOG_EN(1)
+            }
+            //  RCC_EnableAPB1PeriphClk(RCC_APB1_PERIPH_USB, DISABLE);
             DEBUG_LOG("[usb close]\n");
         }
     }
 }
 
+
+// // //USB使能连接/断线
+// // //enable:0,断开
+// // //1,允许连接
+// void USB_Port_Set(u8 enable)
+// {
+//         RCC->APB1PCLKEN |= RCC_APB1Periph;
+// RCC->APB2ENR|=1
+// CRH&=0XFFF00FFF;
+// GPIOA->CRH|=0X00033000;
+// PAout(12)=0;
+// }
 
 
  
@@ -128,6 +145,10 @@ void usb_detect()
         delay_ms(100);
         // forbit_jtag();//禁止jtag，避免产生usb中断
         is_usb_mode = 1;
+        if(get_acc_resp()==0)
+        {
+            return;
+        }
         USB_XtallessIni(RCC_UCDR300M_SRC_OSC300M);
         if(USB_Config(SYSCLK_VALUE_48MHz) == SUCCESS)//USB must use 48MHz
         {
@@ -154,13 +175,11 @@ void usb_detect()
 
 //------------------------------------------
 
+
 void app_event_handle()
 {
     static uint8_t count = 0;
-
-#if USE_USB
-     usb_detect();
-#endif
+    
     //-----------------------
     //  量产调试
     //-----------------------
@@ -176,40 +195,16 @@ void app_event_handle()
     //-----------------------
     input_scan();
 
-    //-----------------------
-    // 中断
-    //-----------------------
-    if (event.intr.key) // 按键
-    {
-        key_int_handle();
-        event.intr.key = 0;
-    }
-
-    if (event.intr.lid) // 盖子
-    {
-        led_state_handle(event);
-        lid_int_handle();
-        event.intr.lid = 0;
-    }
-
-    if (event.intr.chg) // 尾插
-    {
-        // led_state_handle(event);
-        chg_int_handle();
-        event.intr.chg = 0;
-    }
-
-    if (event.intr.con) // 尾插(插入-拉低)
-    {
-        con_int_handle();
-        event.intr.con = 0;
-    }
-
-
 
     //-----------------------
     // 开关盖
     //-----------------------
+    if (event.intr.lid) // 盖子
+    {
+        // led_state_handle(event);
+        lid_int_handle();
+        event.intr.lid = 0;
+    }
     if (event.lid)
     {
         // app_set_nor_mode();
@@ -227,8 +222,22 @@ void app_event_handle()
     //-----------------------
     // 尾插
     //-----------------------
+    if (event.intr.chg) // 尾插
+    {
+        // led_state_handle(event);
+        chg_int_handle();
+        event.intr.chg = 0;
+    }
+    if (event.intr.con) // 尾插(插入-拉低)
+    {
+        con_int_handle();
+        event.intr.con = 0;
+    }
+
     if (event.con || event.chg)
     {
+        update_chg_adc();
+        
         led_state_handle(event);
         update_power_supply();
         DEBUG_LOG("[is_chg_in:%d  is_con_in:%d --]\n",is_chg_in(),is_con_in());
@@ -277,7 +286,7 @@ void app_event_handle()
         // app_case_handle(event);
         //灯逻辑
         // led_state_handle(event);
-        DEBUG_LOG("[event-bud:%d]", event.bud);
+        DEBUG_LOG("[event-bud:%d]\n", event.bud);
         event.bud = 0;
     }
 
@@ -301,6 +310,21 @@ void app_event_handle()
         event.charge = 0;
     }
 
+    
+    //-----------------------
+    // 按键
+    //-----------------------
+    if (event.intr.key) // 按键
+    {
+        key_int_handle();
+        event.intr.key = 0;
+    }
+
+
+#if USE_USB
+     usb_detect();
+#endif
+
 
     //-----------------------
     // 250ms
@@ -317,7 +341,7 @@ void app_event_handle()
          //使用adc -用完关闭
         adc_init();//800ua
 
-        app_buds_in_box_handle();
+        app_buds_in_box_handle();//耳机在盒检测
 
         timer_update_all();
         if(timer_check_bat_adc_prechg())
@@ -344,8 +368,10 @@ void app_event_handle()
         // app_buds_charge_handle(event); // 5V充电处理
 
         // _debug_charger_gp0();
-        led_power_on_done();
-
+        if(event.main_timer_1 >= 4)
+        {
+            led_power_on_done();
+        }
 
         event.main_timer = 0;
         event.timer_500ms = 0;
@@ -365,7 +391,16 @@ void app_event_handle()
             if (event.key == KEY_EVENT_PAIRE)
             {
                 // app_uart_reset();//test
-                app_uart_pair();
+                if(is_bud_mac_dismatch())
+                {
+                    // app_uart_reset();
+                    app_uart_couple();
+                    app_uart_pair();
+                }
+                else
+                {
+                    app_uart_pair();
+                }
             }
 
             if (event.key == KEY_EVENT_RESET)
@@ -385,8 +420,12 @@ void app_event_handle()
         if(uid_state == false)
             return;
 #endif
+        app_bud_mac_handle();
+        update_soc_to_99_timer();
+
         // led_power_on_done();
         bud_update_handle();
+        update_chg_adc();
 
         IWDG_ReloadKey();
         bat_soc_update();//soc处理
@@ -397,7 +436,7 @@ void app_event_handle()
         lightning_handle_update(); // 间隔10s 发送
 
         bat_adc_check();//电池定时检测（长时间）
-        app_case_bud_err_check_update(); // 查询耳机出错
+        // app_case_bud_err_check_update(); // 查询耳机出错
 
         _debug_all_boost_io();
         event.timer_1s = 0;
@@ -423,6 +462,7 @@ void NVIC_Configuration(void)
 
  void app_main(void)
 {
+    led_init();
     uart_debug_init();
 
     uint8_t flash_ret = flash_read();
@@ -522,6 +562,8 @@ void NVIC_Configuration(void)
         delay_ms(2);
     }
 
+
+
     //等待-让电流平缓0
     // delay_ms(100);
 
@@ -546,6 +588,12 @@ void NVIC_Configuration(void)
     timer_start_bat_adc_prechg();
     app_buds_in_box_check_start();
 
+    event.power_on = 1;
+    boost_en();
+    set_boost(1);
+    led_state_handle(event);
+    event.power_on = 0;
+    
     //检测一次耳机在盒，更新事件
     adc_init(); // 800ua
     app_buds_in_box_handle();
@@ -565,6 +613,9 @@ void NVIC_Configuration(void)
     if(uid_state == false)
         return;
 #endif
+
+
+
 
 // void test_buds();
 // test_buds();

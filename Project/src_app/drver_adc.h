@@ -23,8 +23,13 @@ extern "C" {
 #define AD_BUDS_DET_VALUE 1000 
 #endif
 
+#if LR_REVERSE
+#define ADC_CH_AD_LEFT_DET_DIV      ADC_CH_8_PA7
+#define ADC_CH_AD_RIGHT_DET_DIV     ADC_CH_7_PA6
+#else
 #define ADC_CH_AD_LEFT_DET_DIV      ADC_CH_7_PA6
 #define ADC_CH_AD_RIGHT_DET_DIV     ADC_CH_8_PA7
+#endif
 #define ADC_CH_AD_BATTERY_DIV       ADC_CH_2_PA1
 #define ADC_CH_AD_BOOST_DIV         ADC_CH_3_PA2
 #define ADC_CH_AD_CHG_DIV           ADC_CH_6_PA5

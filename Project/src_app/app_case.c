@@ -14,6 +14,7 @@ typedef struct
     bat_level_t level;             // 电池
     uint8_t soc;             // 电池百分比
     uint16_t vol;             // 
+    uint16_t vol_org;             // 
     power_supply_t power_supply; // 尾插状态
     case_state_t state;
 }case_t;
@@ -79,6 +80,18 @@ uint16_t get_case_vol(void)
     return case_obj.vol ;
 }
 
+
+void set_case_org_vol(uint16_t vol)
+{
+    case_obj.vol_org = vol;
+}
+
+uint16_t get_case_org_vol(void)
+{
+    return case_obj.vol_org ;
+}
+
+
 uint8_t is_vol_low_in_charge(void)
 {
     if(is_case_charging())
@@ -96,7 +109,7 @@ bat_level_t get_case_bat_level(void)
 #if DEBUG_LOW_BAT
     case_obj.level = BAT_EMPTY;
 #endif
-#if DEBUG_NOR_BAT
+#if DEBUG_FULL_BAT
     case_obj.level = BAT_FULL;
 #endif
     return case_obj.level;
@@ -242,6 +255,11 @@ void charger_gp0_check_power_on(void)
     }
 }
 
+
+uint8_t check_5v()
+{
+    return get_5V() && is_chg_adc_5v();
+}
 //使用TM2 ，50ms中断
 //在中断中检测高电平，
 void charger_gp0_intr(void)//不需要一直检测
@@ -258,7 +276,7 @@ void charger_gp0_intr(void)//不需要一直检测
         // if (charge_exist == 0)
         // {
             // if (get_charger_gp0())
-            if (get_chg_charging_l() == 0 && get_5V())
+            if (get_chg_charging_l() == 0 && check_5v())
             {
                 case_obj.charger = CHARGE_PRE_CHARGING;
                 charge = CHARGE_EVENT_PRE_CHARGING;
@@ -297,7 +315,7 @@ void charger_gp0_intr(void)//不需要一直检测
         low_count = 0;
         if (hi_count > 22 )
         {
-            if(get_5V())
+            if(check_5v())
             {
                 case_obj.charger = CHARGE_FULL;
                 charge = CHARGE_EVENT_FULL;
@@ -307,7 +325,7 @@ void charger_gp0_intr(void)//不需要一直检测
     }
     else
     {
-        if (hi_count <= 21 && hi_count >= 19 && get_5V()) // 1s = 50ms * 20(2s周期)
+        if (hi_count <= 5 && hi_count >= 3 && get_5V()) // 1s = 50ms * 20(2s周期)  ///4hz = 50ms * 4
         {
             // case_obj.charger = CHARGE_CHARGING;
             // charge = CHARGE_EVENT_CHARGING;
@@ -328,7 +346,7 @@ void charger_gp0_intr(void)//不需要一直检测
         low_count++;
         if (low_count > 22)
         {
-            if (get_5V())
+            if (check_5v())
             {
                 // case_obj.charger = CHARGE_IDLE;
                 // charge = CHARGE_EVENT_IDLE;
@@ -339,7 +357,7 @@ void charger_gp0_intr(void)//不需要一直检测
             low_count = 20;
         }
     }
-    if (get_5V()==0)
+    if (check_5v()==0)
     {
         case_obj.charger = CHARGE_IDLE;
         charge = CHARGE_EVENT_IDLE;
@@ -539,10 +557,10 @@ void app_case_handle(app_event_t _event)
     //     return;
     // }
 
-    if(POWER_MODE_LOW_POWER == get_power_mode())
-    {
-        return;
-    }
+    // if(POWER_MODE_LOW_POWER == get_power_mode())
+    // {
+    //     return;
+    // }
 
     if(is_cmd_state())//cmd模式可能会误入，限制其发送
     {
@@ -732,7 +750,11 @@ void app_case_handle(app_event_t _event)
 
         if (_event.timer_500ms) // 500ms
         {
-            if(is_cmd_state() && get_case_bat_level() != BAT_EMPTY)
+            if(is_factory_state() == 0)//产测时候，不休眠，正常发送
+            {
+                
+            }
+            else if(is_cmd_state() && get_case_bat_level() != BAT_EMPTY)
             {
                 
             }
@@ -745,18 +767,32 @@ void app_case_handle(app_event_t _event)
                 }
                 if (_send_count == 3)
                 {
-                    // app_uart_ping();
-                    // app_uart_ping();
-                    // app_uart_ping();
-                    // app_uart_ping();
-                    // app_uart_ping();
-                    // app_uart_update_bt();
-      
-                    app_uart_buds_sleep();
-                    // app_uart_buds_sleep();
-                    // app_uart_buds_sleep();
-                    // app_uart_buds_sleep();
-                    // app_uart_buds_sleep();
+                    uint8_t is_bud_sleep = 0;
+                    // 休眠耳机-关闭蓝牙，不弹窗
+                    if (app_bud_is_inbox(BUD_ID_LFET) && app_bud_is_inbox(BUD_ID_RIGHT))
+                    {
+                        if (is_bud_bat_full(BUD_ID_LFET) && is_bud_bat_full(BUD_ID_RIGHT))
+                        {
+                            is_bud_sleep = 1;
+                        }
+                    }
+                    else if (app_bud_is_inbox(BUD_ID_LFET) && is_bud_bat_full(BUD_ID_LFET))
+                    {
+                        is_bud_sleep = 1;
+                    }
+                    else if (app_bud_is_inbox(BUD_ID_RIGHT) && is_bud_bat_full(BUD_ID_RIGHT))
+                    {
+                        is_bud_sleep = 1;
+                    }
+                    if (is_bud_sleep)
+                    {
+                        app_uart_buds_sleep();
+                    }
+                    else
+                    {
+                        app_uart_update_bt();
+                        app_uart_update();
+                    }
                 }
                 _send_count ++;//重复
                 if (_send_count >= 240)//48~20s 68~34s 240~120s

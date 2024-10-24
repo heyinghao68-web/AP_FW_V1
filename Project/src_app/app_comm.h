@@ -85,6 +85,7 @@ typedef enum
     KEY_EVENT_PAIRE_PREPARE, // 按下1秒左右，进入白灯
     KEY_EVENT_PAIRE,
     KEY_EVENT_RESET,
+    KEY_EVENT_RELEASE,
 } key_event_t;
 
 typedef enum
@@ -150,6 +151,8 @@ typedef struct
     uint8_t dfu_get_vaild;
     uint8_t dfu_done;
     uint8_t dfu_ver_diff;
+    uint8_t bum_mac_dismatch;
+    uint8_t power_on;
     //
     // uint8_t wait_det;
 } app_event_t;

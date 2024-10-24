@@ -95,8 +95,8 @@ void uart_budLR_send(uint8_t *p_buff, uint16_t length)
         {
         }
     }
-    //delay_us(5);
     USART_ConfigInt(USART_budLR, USART_INT_RXDNE, ENABLE);
+    delay_us(5);
     uart_budLR_rx_flush();
 }
 
@@ -150,13 +150,36 @@ void uart_budLR_rx_flush(void)
  */
 void USART_budLR_APBxClkCmd_IRQHandler(void)
 {
+    static uint8_t count = 0;
     uint8_t rx_data;
+		uint8_t recv = 0;
     if (USART_GetIntStatus(USART_budLR, USART_INT_RXDNE) != RESET)
     {
         /* Read one byte from the receive data register */
         rx_data = USART_ReceiveData(USART_budLR);
         app_fifo_put(&fifo_uart_budLR_rx,rx_data);
+        count = 0;
+				recv = 1;
     }
+    
+		if (USART_GetIntStatus(USART_budLR, USART_INT_PEF) != RESET
+    || USART_GetIntStatus(USART_budLR, USART_INT_FEF) != RESET
+    || USART_GetIntStatus(USART_budLR, USART_INT_OREF) != RESET
+    )
+    {
+        // /*Read the STS register first,and the read the DAT 
+        // register to clear the overflow interrupt*/
+        // (void)USART_budLR->STS;
+        // (void)USART_budLR->DAT;
+        USART_ReceiveData(USART_budLR);
+    }
+    else
+    {
+        if (recv == 0)
+            count++;
+    }
+
+//  USART_ClrIntPendingBit(USART_budLR,USART_IT_CTS);
 }
 
 // void USART_budLR_test(void)

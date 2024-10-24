@@ -252,7 +252,7 @@ void gpio_init(void)
 
     GPIO_InitStruct(&GPIO_InitStructure);
     GPIO_InitStructure.Pin        = CHG_CHARGING_L_PIN;//CHG_CHARGING_L
-    GPIO_InitStructure.GPIO_Pull  = GPIO_No_Pull;
+    GPIO_InitStructure.GPIO_Pull  = GPIO_Pull_Up;
     GPIO_InitStructure.GPIO_Mode  = GPIO_Mode_Input;
     GPIO_InitPeripheral(CHG_CHARGING_L_PORT , &GPIO_InitStructure);
 
@@ -816,6 +816,20 @@ uint8_t get_5V(void)//1    5V plug in, 0 out
 #if DEBUG_CHG_SUCC
     return 0;
 #endif
+
+#if USE_CHG_ADC
+    if (1)
+#else
+    if (is_factory_state())
+#endif
+    {
+        GPIO_InitType GPIO_InitStructure;
+        GPIO_InitStruct(&GPIO_InitStructure);
+        GPIO_InitStructure.Pin = CHG_PG_L_PIN; // 尾插0V
+        GPIO_InitStructure.GPIO_Mode = GPIO_Mode_Input;
+        GPIO_InitPeripheral(CHG_PG_L_PORT, &GPIO_InitStructure);
+    }
+
     return gpio_read(CHG_PG_L_PORT,CHG_PG_L_PIN);
 }
 
@@ -929,10 +943,22 @@ void boost_dis(void)
 
 void set_boost(uint8_t on_off)
 {
+#if LOW_BAT_VOL_NO_BOOST
     if (is_vol_low_in_charge())
     {
         on_off = 0;
     }
+#endif
+
+#if LOW_USB_VOL_NO_BOOST
+    if(is_chg_in())//插入--切换成线供电
+    {
+        if(is_chg_adc_5v() == 0)//不够5V，关闭
+        {
+            on_off = 0;
+        }
+    }
+#endif
 
     _set_gpio(BOOST_EN_PORT, BOOST_EN_PIN, on_off);
 }
@@ -988,6 +1014,9 @@ void ad_battery_div_dis(void)
 
 void set_ad_battery_div_en( uint8_t on_off)
 {
+#if TEST_BAT_AD_ON
+    on_off = 1;
+#endif
     _set_gpio(AD_BATTERY_DIV_EN_PORT, AD_BATTERY_DIV_EN_PIN, on_off);
 }
 

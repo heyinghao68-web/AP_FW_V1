@@ -126,7 +126,11 @@ cp_case_status_t cp_case_status=
 #if PRO1_VER
     .sv={1,4,0}
 #else
+#if D1_GF
+    .sv={1,9,4}//
+#else
     .sv={1,7,7}
+#endif
 #endif
 };
 cp_cmd_info_t cp_cmd_info;

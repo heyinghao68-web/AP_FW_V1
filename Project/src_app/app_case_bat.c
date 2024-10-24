@@ -286,6 +286,19 @@ void bat_need_wait_adc(void)
 //     save_soc(soc_cur);
 // }
 
+
+uint16_t soc_to_99_timer_1s = 0;
+void update_soc_to_99_timer()
+{
+    if (bat_charge_state == BAT_CHARGING_TO_99)
+    {
+        if (soc_to_99_timer_1s)
+        {
+            soc_to_99_timer_1s--;
+        }
+    }
+}
+
 //刷新显示时间
 void bat_soc_update(void)
 {
@@ -302,21 +315,26 @@ void bat_soc_update(void)
             {
 							
             case BAT_CHARGING_TO_99:
-                if (soc_cur > CASE_CHARGE_ARRAY_SIZE)
+                if (soc_cur >= CASE_CHARGE_ARRAY_SIZE)
                 {
-                    if (soc_update_to99_count++ > 5)
-                    {
-                        soc_update_to99_count = 0;
-                    }
-                    else
+                    if(soc_to_99_timer_1s > 0)
                     {
                         break;
                     }
+                    // if (soc_update_to99_count++ > 5)
+                    // {
+                    //     soc_update_to99_count = 0;
+                    // }
+                    // else
+                    // {
+                    //     break;
+                    // }
                 }
                 // soc_des = 99;
             case BAT_CHARGING_STEP1:
                 if (soc_cur < soc_des)
                 {
+                    soc_to_99_timer_1s = 3*60;
                     soc_cur++;
                     DEBUG_LOG("[bat (update) soc_cur:%d soc_des:%d]\n", soc_cur,soc_des);
                     save_soc(soc_cur); // 记录在flash
@@ -383,6 +401,7 @@ void update_case_soc(void)
     uint16_t bat_vol ;
 
     bat_vol = bat_vol_org;
+    set_case_org_vol(bat_vol_org);
     #define BAT_VOL_MAX 5500
     if(bat_vol > BAT_VOL_MAX)//出错时候是7739-（7739/1.89=4095）
     {

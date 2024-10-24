@@ -57,49 +57,10 @@ uint8_t bud_uart_tx_retry(uint8_t bud_id, bud_cmd_t cmd, uint8_t try)
 
     if(is_lid_event())//
         return 2;
-    
-    // if(BUD_ID_LFET == bud_id)
-    // _set_gpio(BUD_EN_LEFT_RIGHT_PORT, BUD_EN_LEFT_RIGHT_PIN, 1);
-    // else
-    // _set_gpio(BUD_EN_LEFT_RIGHT_PORT, BUD_EN_LEFT_RIGHT_PIN, 0);
+
 
     set_bud_en_left_right(BUD_ID_LFET == bud_id);//左右耳选择，1左
 
-// #if TEST_OLD_BOARD
-//     GPIO_InitType GPIO_InitStructure; //左右
-//     GPIO_InitStruct(&GPIO_InitStructure);
-//     GPIO_InitStructure.Pin        = GPIO_PIN_2;
-//     GPIO_InitStructure.GPIO_Mode  = GPIO_Mode_Out_PP;
-//     GPIO_InitPeripheral(GPIOA, &GPIO_InitStructure);  
-//     _set_gpio(GPIOA, GPIO_PIN_2, BUD_ID_LFET == bud_id?0:1);
-
-
-// //这个左右在板子上没用？--直接5V连接的？
-// // uint8_t is_l= bud_id == BUD_ID_LFET;
-// //     GPIO_InitStruct(&GPIO_InitStructure);//左en
-// //     GPIO_InitStructure.Pin        = GPIO_PIN_2;
-// //     GPIO_InitStructure.GPIO_Mode  = GPIO_Mode_Out_PP;
-// //     GPIO_InitPeripheral(GPIOB, &GPIO_InitStructure);  
-// //     _set_gpio(GPIOB, GPIO_PIN_2, is_l);
-
-// //     GPIO_InitStruct(&GPIO_InitStructure);//右en
-// //     GPIO_InitStructure.Pin        = GPIO_PIN_13;
-// //     GPIO_InitStructure.GPIO_Mode  = GPIO_Mode_Out_PP;
-// //     GPIO_InitPeripheral(GPIOC, &GPIO_InitStructure);  
-// //     _set_gpio(GPIOC, GPIO_PIN_13, is_l?0:1);
-
-//     GPIO_InitStruct(&GPIO_InitStructure);//IO_Criket
-//     GPIO_InitStructure.Pin        = GPIO_PIN_14;
-//     GPIO_InitStructure.GPIO_Mode  = GPIO_Mode_Out_PP;
-//     GPIO_InitPeripheral(GPIOB, &GPIO_InitStructure);  
-//     _set_gpio(GPIOB, GPIO_PIN_14, 1);
-
-//     GPIO_InitStruct(&GPIO_InitStructure);//ldo
-//     GPIO_InitStructure.Pin        = GPIO_PIN_14;
-//     GPIO_InitStructure.GPIO_Mode  = GPIO_Mode_Out_PP;
-//     GPIO_InitPeripheral(GPIOD, &GPIO_InitStructure);  
-//     _set_gpio(GPIOD, GPIO_PIN_14, 0);
-// #endif
     bud_uart[bud_id].err_count = 0;
 
 #if MCO_MODE_1
@@ -147,7 +108,9 @@ uint8_t bud_uart_tx_retry(uint8_t bud_id, bud_cmd_t cmd, uint8_t try)
             break;
         }
     }
+    // USART_ConfigInt(USART_budLR, USART_INT_RXDNE, DISABLE);
 
+    
     // if(bud_uart[bud_id].is_connect != bud_uart[bud_id].is_connect_old)
     // {
     //     if(bud_uart[bud_id].is_connect_count++ > 3)
@@ -177,39 +140,39 @@ uint8_t bud_uart_tx_retry(uint8_t bud_id, bud_cmd_t cmd, uint8_t try)
     // }
     return ret;
 #else
-    uint8_t ret = 1;//0--OK
+    // uint8_t ret = 1;//0--OK
     
-    // delay_ms(2);//
-    set_bud_en(bud_id == BUD_ID_LFET?BUD_ID_RIGHT:BUD_ID_LFET,0);//关闭另一个的bud_en
-    USART_Enable(bud_id == BUD_ID_LFET?USART_budL:USART_budR, ENABLE);//开启串口
-    set_bud_en(bud_id,1);
-    delay_10us(20);     
-    bud_cmd_tx(bud_id, cmd);
-    set_bud_en(bud_id,0);
-    ret = bud_cmd_rx(bud_id);
+    // // delay_ms(2);//
+    // set_bud_en(bud_id == BUD_ID_LFET?BUD_ID_RIGHT:BUD_ID_LFET,0);//关闭另一个的bud_en
+    // USART_Enable(bud_id == BUD_ID_LFET?USART_budL:USART_budR, ENABLE);//开启串口
+    // set_bud_en(bud_id,1);
+    // delay_10us(20);     
+    // bud_cmd_tx(bud_id, cmd);
+    // set_bud_en(bud_id,0);
+    // ret = bud_cmd_rx(bud_id);
 
-    uint8_t cnt = 1;
-    while(cnt < try)
-    {
-        cnt++;
-        if(ret == 1)
-        {
-            bud_uart[bud_id].is_connect = 0;
-            // delay_ms(2);//
-            set_bud_en(bud_id,1);
-            delay_10us(20);
-            bud_cmd_tx_retry(bud_id);
-            set_bud_en(bud_id,0);
-            ret = bud_cmd_rx(bud_id);
-        }
-        else
-        {
-            bud_uart[bud_id].is_connect = 1;
-            break;
-        }
-    }
-    USART_ConfigInt(bud_id == BUD_ID_LFET?USART_budL: USART_budR, USART_INT_RXDNE, DISABLE);
-    return ret;
+    // uint8_t cnt = 1;
+    // while(cnt < try)
+    // {
+    //     cnt++;
+    //     if(ret == 1)
+    //     {
+    //         bud_uart[bud_id].is_connect = 0;
+    //         // delay_ms(2);//
+    //         set_bud_en(bud_id,1);
+    //         delay_10us(20);
+    //         bud_cmd_tx_retry(bud_id);
+    //         set_bud_en(bud_id,0);
+    //         ret = bud_cmd_rx(bud_id);
+    //     }
+    //     else
+    //     {
+    //         bud_uart[bud_id].is_connect = 1;
+    //         break;
+    //     }
+    // }
+    // USART_ConfigInt(bud_id == BUD_ID_LFET?USART_budL: USART_budR, USART_INT_RXDNE, DISABLE);
+    // return ret;
 #endif
 }
 
@@ -228,8 +191,8 @@ const uint8_t lid_open_cmd_list[] = {
     cmd_56_case_lid, 
     cmd_52_wakeupble, 
     cmd_54_bat, 
-    cmd_56_case_lid, 
     cmd_96_sn,
+    cmd_56_case_lid, 
     // cmd_96_sn,
     };
 
@@ -242,8 +205,8 @@ const uint8_t lid_close_cmd_list[] = {
     cmd_54_bat, 
     cmd_56_case_lid, 
     cmd_54_bat, 
-    cmd_56_case_lid, 
     cmd_96_sn,
+    cmd_56_case_lid, 
     // cmd_52_wakeupble, 
     };
 
@@ -378,10 +341,12 @@ uint8_t app_uart_send_one_cmd(uint8_t bud_id, uint8_t cmd)
     // {
     //     return 4;
     // }
+#if LOW_BAT_VOL_NO_BOOST
     if (is_vol_low_in_charge())
     {
         return 3;//退出发送，不会出现报错
     }
+#endif
 
 
 
