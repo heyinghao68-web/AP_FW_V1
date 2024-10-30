@@ -7,8 +7,11 @@
 // 硬件版本选择
 //----------------
 #define D1_GF 1                    //1:修改灯 G->B B->G
+#define D1_GF_V1 1                    //1:修改灯 G->B B->G
+
 #define PRO1_VER 0                 //1:修改灯 R->B B->R
 #define V3_VER 0                   //1:修改灯 R->B B->R
+
 #define NO_COMMU_WHEN_WAKEUP 0     //[默认：0] 1：唤醒后，不发送指令，解决唤醒问题
 #define USE_CHG_ADC 1               //[默认：1] 1：使用CHG adc(也是input，分时复用)
 
@@ -41,14 +44,44 @@
         "XM-D1X3-CP V1.0.20 (" ##__DATE__ ##"-" ##__TIME__ ##")\n"   
     // #define LID_LOW_OPEN 1
 #elif D1_GF
+
+
+#define TEST_FACTORY_NO_LED 1           //[默认：1] 1：产测关闭led，用于测试开启时候的led
+        
+#if D1_GF_V1
     #define USE_USB 1                   //[默认：1] 1：使用USB
     #define LR_REVERSE 1                //[默认：1] 1：左右灯反转
+    #define LOW_USB_VOL_NO_BOOST 1      //[默认：1] 1：USB低电压不启动boost(比如ACC失败时候，供电不够)  
+                                            //插线时候，只有usb供电。用3v供电调试的话，需要设置为0 
+                                          
+    #define LOW_POWER_CONTROLL 1        //[默认：1] 1：低电量控制（5%以下）
+    #define LOW_BAT_VOL_NO_BOOST 1      //[默认：1] 1：电池低电量不启动boost（3.1V以下）
+    #define USE_BOOST_ADC 1             //[默认：1] 测试，使用BOOST-ADC
+    
+//----------------//1-2D  GF
+    #define OCP_6280 1
+    #define USE_400MAH_HI 1
+    #define STR_SN "H0GFGD1N21B"
+    #define VERSION_SHOW()\
+        "XM-G-D1-GF1 V1.0.21 (" ##__DATE__ ##"-" ##__TIME__ ##")\n"    
+#else
+    #define USE_USB 1                   //[默认：1] 1：使用USB
+    #define LR_REVERSE 0                //[默认：0] 1：左右灯反转
+    #define LOW_USB_VOL_NO_BOOST 1      //[默认：1] 1：USB低电压不启动boost(比如ACC失败时候，供电不够)  
+                                            //插线时候，只有usb供电。用3v供电调试的话，需要设置为0 
+                                          
+    #define LOW_POWER_CONTROLL 0        //[默认：0] 1：低电量控制（5%以下）
+    #define LOW_BAT_VOL_NO_BOOST 0      //[默认：0] 1：电池低电量不启动boost（3.1V以下）
+    #define USE_BOOST_ADC 1             //[默认：1] 测试，使用BOOST-ADC
+    
 //----------------//1-2D  GF
     #define OCP_6280 1
     #define USE_400MAH_HI 1
     #define STR_SN "H0GFGD1N21A"
     #define VERSION_SHOW()\
-        "XM-G-D1-GF V1.0.21 (" ##__DATE__ ##"-" ##__TIME__ ##")\n"     
+        "XM-G-D1-GF V1.0.21 (" ##__DATE__ ##"-" ##__TIME__ ##")\n"           
+#endif
+
 #else
 //----------------//1-2D
     #define OCP_6280 0
@@ -65,7 +98,7 @@
 #endif
 //----------------
 
-#define DEBUG_NO_CP_MODE 1           //[默认：0]cp mode，否则debug mode
+#define DEBUG_NO_CP_MODE 0           //[默认：0]cp mode，否则debug mode
 #define IGNORE_EMPTY_WHEN_CHG_IN 0   //[默认：0] 1：仓低电量时候，插电可以给耳机充电
 #define DFU_TO_LOW 0                 //[默认：0] 1：测试降级
 #define CMD_DELAY_SHORT 0            //[默认：1] 1：间隔10us（关注通讯问题）
@@ -87,8 +120,6 @@
 //----------------
 
 #define TEST_BAT_AD_ON 0            //[默认：0] 1：电池的ad常开，用于测试ad值
-#define LOW_USB_VOL_NO_BOOST 0      //[默认：1] 1：USB低电压不启动boost(ACC失败时候，供电不够)  //用3v供电调试的话，需要设置为0
-#define LOW_BAT_VOL_NO_BOOST 0      //[默认：0] 1：电池低电量不启动boost
 #define TEST_LED_BAT_FULL 0         //[默认：0] 测试，1:显示电池满电量
 #define DEBUG_LED_DATA 1            //[默认：1] 1：DEBUG灯数据
 
@@ -101,7 +132,6 @@
 #define DEBUG_FAULT_SUCC 1            // 测试，跳过耳机出错检测
 
 #define TEST_BAT_DETECT 0    //[默认：0] 测试，加快adc检测
-#define NO_USE_BOOST_ADC 1   //[默认：1] 测试，不使用BOOST-ADC
 #define TEST_OLD_BOARD 0     //[默认：0] 测试，旧版板子，开启boost相关的IO
 #define DEBUG_FULL_BAT 0     //[默认：0] 测试，电池满电量
 #define DEBUG_LOW_BAT 0      //[默认：0] 测试，电池low电量

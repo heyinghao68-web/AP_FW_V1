@@ -305,7 +305,7 @@ void cmd_handler(uint8_t *cmd, uint32_t cmd_len)
         }
         sprintf((char *)buffer_uart_debug_tx,
                 "<bsys-L-BA:%02X%02X%02X%02X%02X%02X-CA:%02X%02X%02X%02X%02X%02X-\
-FV:%1x.%1x.%1x-FU:%1d.%1d.%1d-HV:%1d.%1d.%1d-CV:%1d.%1d.%1d\
+FV:%1x.%1x.%1x-FU:%1x.%1x.%1x-HV:%1d.%1d.%1d-CV:%1d.%1d.%1d\
 -P%1d-R%1d-%3s-S0:0x%02X-S1:0x%02X-S2:0x%02X-L:%02d-T:%05d-%1d>\n",
                 bsys->ba[0], bsys->ba[1], bsys->ba[2], bsys->ba[3], bsys->ba[4], bsys->ba[5],
                 bsys->ca[0], bsys->ca[1], bsys->ca[2], bsys->ca[3], bsys->ca[4], bsys->ca[5],
@@ -345,7 +345,7 @@ FV:%1x.%1x.%1x-FU:%1d.%1d.%1d-HV:%1d.%1d.%1d-CV:%1d.%1d.%1d\
         }
         sprintf((char *)buffer_uart_debug_tx, 
                 "<bsys-R-BA:%02X%02X%02X%02X%02X%02X-CA:%02X%02X%02X%02X%02X%02X-\
-FV:%1x.%1x.%1x-FU:%1d.%1d.%1d-HV:%1d.%1d.%1d-CV:%1d.%1d.%1d\
+FV:%1x.%1x.%1x-FU:%1x.%1x.%1x-HV:%1d.%1d.%1d-CV:%1d.%1d.%1d\
 -P%1d-R%1d-%s-S0:0x%02X-S1:0x%02X-S2:0x%02X-L:%02d-T:%05d-%1d>\n",
                 bsys->ba[0], bsys->ba[1], bsys->ba[2], bsys->ba[3], bsys->ba[4], bsys->ba[5],
                 bsys->ca[0], bsys->ca[1], bsys->ca[2], bsys->ca[3], bsys->ca[4], bsys->ca[5],
@@ -480,9 +480,14 @@ FV:%1x.%1x.%1x-FU:%1d.%1d.%1d-HV:%1d.%1d.%1d-CV:%1d.%1d.%1d\
                 bsys->scp_arch[0], bsys->scp_arch[1], bsys->scp_arch[2]);
         break;
     case _SR:
-        delay_us(200);
-        __set_FAULTMASK(1);
-        NVIC_SystemReset();
+        //连续按下，后面都是重启
+        // if(is_cp_timer_timeout())
+        // {
+        //     delay_us(200);
+        //     __set_FAULTMASK(1);
+        //     NVIC_SystemReset();
+        // }
+        // reset_cp_timer();
         break;
     case _SV:
         sprintf((char *)buffer_uart_debug_tx,
@@ -554,7 +559,7 @@ FV:%1x.%1x.%1x-FU:%1d.%1d.%1d-HV:%1d.%1d.%1d-CV:%1d.%1d.%1d\
     case _DFU:
         delay_ms(1);
         sprintf((char *)buffer_uart_debug_tx,
-                "\nB235 HW EVT FW ver 1.7.7 Bootloader\n");
+                "\nB235 HW EVT FW ver 1.9.4 Bootloader\n");
         break;
     case _EAS_1:
         delay_ms(1);

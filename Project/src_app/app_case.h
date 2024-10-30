@@ -12,12 +12,6 @@ typedef enum {
 }charger_t;
 
 
-typedef enum {
-    BOOST_LEVEL_NONE,
-    BOOST_LEVEL_OK,
-    BOOST_LEVEL_LOW,
-    BOOST_LEVEL_HI,
-}boost_level_t;
 
 
 typedef enum
@@ -53,8 +47,8 @@ void set_case_power_supply(uint8_t _is_chg_in);
 // void app_case_charge_handle();
 
 uint8_t is_case_open(void);
-void set_boost_level(boost_level_t level);
-uint8_t is_boost_level_ok(void);
+void set_boost_vol(uint16_t vol);
+// uint8_t is_boost_level_ok(void);
 void set_case_bat_soc(uint8_t _percent);
 bat_level_t get_case_bat_level(void);
 uint8_t get_case_bat_soc(void);

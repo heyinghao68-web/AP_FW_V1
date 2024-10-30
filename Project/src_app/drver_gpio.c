@@ -944,16 +944,42 @@ void boost_dis(void)
 void set_boost(uint8_t on_off)
 {
 #if LOW_BAT_VOL_NO_BOOST
-    if (is_vol_low_in_charge())
+//  关盖，接线，电池低压，不开boost
+    if (is_case_open() == 0)
     {
+        if (is_vol_low_in_charge())
+        {
+            on_off = 0;
+        }
+    }
+#endif
+
+//这个是线供电时候逻辑，需要等待5V TODO！！！！
+
+// #if LOW_USB_VOL_NO_BOOST
+//     if(is_chg_in())//插入--切换成线供电
+//     {
+//         if(is_chg_adc_5v() == 0)//不够5V，关闭
+//         {
+//             DEBUG_LOG("[ 5v level err]\n");
+//             on_off = 0;
+//         }
+//     }
+// #endif
+
+#if USE_BOOST_ADC 
+    if(get_boost_vol() > 6000)
+    {
+        DEBUG_LOG("[ boost level err]\n");
         on_off = 0;
     }
 #endif
 
-#if LOW_USB_VOL_NO_BOOST
-    if(is_chg_in())//插入--切换成线供电
+#if LOW_BAT_VOL_NO_BOOST
+    //电量低，不通讯，不亮灯，避免复位
+    if(is_chg_in() == 0)
     {
-        if(is_chg_adc_5v() == 0)//不够5V，关闭
+        if(is_case_org_vol_low())
         {
             on_off = 0;
         }
@@ -977,10 +1003,30 @@ uint8_t get_chg_disable_en( void )
 
 void set_boost_en(uint8_t bud_id, uint8_t on_off)
 {
+#if LOW_BAT_VOL_NO_BOOST
+    // 接线
+    if (is_vol_low_in_charge())
+    {
+        on_off = 0;
+    }
+#endif
+
+#if LOW_BAT_VOL_NO_BOOST
+    //非接线，电量低，不通讯，避免复位
+    if(is_chg_in() == 0)
+    {
+        if(is_case_org_vol_low())
+        {
+            on_off = 0;
+        }
+    }
+#endif
+
 #if OCP_6280
 #else
     on_off = on_off > 0 ? 0 : 1;
 #endif
+
     // #if USE_NEW_BORAD==0//test
     if (bud_id == BUD_ID_LFET)
         _set_gpio(BOOST_EN_LEFT_PORT, BOOST_EN_LEFT_PIN, on_off);

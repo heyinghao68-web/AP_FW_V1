@@ -1079,6 +1079,7 @@ void TIM2_IRQHandler(void)
                 _count_2 = 0;
                 event.main_timer = 1;
                 event.main_timer_1 ++;
+                // add_cp_timer();
 
                 if (_count++ >= 4)
                 {

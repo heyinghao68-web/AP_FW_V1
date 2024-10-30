@@ -344,20 +344,22 @@ uint8_t app_uart_send_one_cmd(uint8_t bud_id, uint8_t cmd)
 #if LOW_BAT_VOL_NO_BOOST
     if (is_vol_low_in_charge())
     {
+        set_boost_en(BUD_ID_LFET, 0);
+        set_boost_en(BUD_ID_RIGHT, 0);
         return 3;//退出发送，不会出现报错
     }
 #endif
 
 
 
-#if NO_USE_BOOST_ADC == 0
-    uint8_t boost_level_ok = is_boost_level_ok();
-    if(boost_level_ok == 0)
-    {
-        DEBUG_LOG("[%s - boost level err]\n");
-        return 5;
-    }
-#endif
+// #if USE_BOOST_ADC 
+//     uint8_t boost_level_ok = is_boost_level_ok();
+//     if(boost_level_ok == 0)
+//     {
+//         DEBUG_LOG("[%s - boost level err]\n");
+//         return 5;
+//     }
+// #endif
 
 
 #if KEEP_SEND_WITHOUT_BUD_CHECK

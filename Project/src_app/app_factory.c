@@ -377,6 +377,8 @@ void factory_mode_auto(void)
             delay_ms(100);
         uart_debug_send(buffer_uart_debug_tx, rx_len);
 
+#if TEST_FACTORY_NO_LED
+#else
         // if(is_key_press())
         {
             if (color_test == 0 || color_test == 9)
@@ -394,6 +396,7 @@ void factory_mode_auto(void)
             if (color_test < 16)
                 color_test++;
         }
+#endif
     }
 }
 

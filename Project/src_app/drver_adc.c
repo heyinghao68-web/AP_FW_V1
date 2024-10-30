@@ -226,8 +226,8 @@ uint8_t get_bat_percent(void)
 // }
 
 
-#define BOOST_ADC_HI  4000 //TODO  5.5
-#define BOOST_ADC_LOW  1000 // 4.5
+// #define BOOST_ADC_HI  6000 //TODO  5.5
+// #define BOOST_ADC_LOW  1000 // 4.5
 
 uint16_t get_case_boost_voltage(void)
 {
@@ -250,17 +250,17 @@ uint16_t get_case_boost_voltage(void)
 #endif
     // printf("[get_case_boost_voltage, AdcValue:%d, boost_voltage:%d]\n", ADCConvertedValue, bat_voltage);
 
-    boost_level_t boost_level = BOOST_LEVEL_OK;
-    if (bat_voltage > BOOST_ADC_HI)
-    {
-        boost_level = BOOST_LEVEL_HI;
-    }
-    else if (bat_voltage < BOOST_ADC_LOW)
-    {
-        boost_level = BOOST_LEVEL_LOW;
-    }
+    // boost_level_t boost_level = BOOST_LEVEL_OK;
+    // if (bat_voltage > BOOST_ADC_HI)
+    // {
+    //     boost_level = BOOST_LEVEL_HI;
+    // }
+    // else if (bat_voltage < BOOST_ADC_LOW)
+    // {
+    //     boost_level = BOOST_LEVEL_LOW;
+    // }
     
-    set_boost_level(boost_level);
+    set_boost_vol(bat_voltage);
 
     return bat_voltage;
 }

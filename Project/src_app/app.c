@@ -236,6 +236,7 @@ void app_event_handle()
 
     if (event.con || event.chg)
     {
+        delay_ms(200);
         update_chg_adc();
         
         led_state_handle(event);
@@ -306,6 +307,14 @@ void app_event_handle()
             bat_need_wait_adc();
             timer_start_bat_adc_prechg();
         }
+        if(event.charge == CHARGE_EVENT_ERR)
+        {
+             DEBUG_LOG("[chg reset 1]\n"); 
+
+            set_chg_disable_en(0);
+            delay_ms(100);
+            set_chg_disable_en(1);
+        }
         // led_state_handle(event);
         event.charge = 0;
     }
@@ -351,7 +360,7 @@ void app_event_handle()
             set_ad_battery_div_en(0);
             // is_get_first_bat_done = 1;
         }
-#if NO_USE_BOOST_ADC == 0
+#if USE_BOOST_ADC
         get_case_boost_voltage();
 #endif
         Reference_Voltage_Switch(ADC_REFENCE_Volt_VREF);//降低功耗
@@ -474,14 +483,14 @@ void NVIC_Configuration(void)
     uart_debug_init();
     ChipUIDInitial();
     uid_state = ChipUIDAlgo_Check();
-    if(uid_state == false)
-    {
-        printf("\nreset - err\n");
-    }
+    // if(uid_state == false)
+    // {
+    //     printf("\nreset - err\n");
+    // }
 
     if(is_cp_mode())
     {
-        printf("\nB235 HW EVT FW ver 1.7.5 Application\n");
+        printf("\nB235 HW EVT FW ver 1.9.4 Application\n");
         DEBUG_LOG_EN(0);
     }
     else
@@ -507,7 +516,6 @@ void NVIC_Configuration(void)
 
     if(flash_ret == 0)
     {
-
         uint8_t _soc = get_soc();
         uint16_t _full = get_full();
         DEBUG_LOG("[bat (flash) read real-full:%d]\n",_full);
@@ -540,6 +548,31 @@ void NVIC_Configuration(void)
             DEBUG_LOG("[bat (init) soc:%d%%]\n",get_case_bat_soc());
         }
     }
+    // else
+    // {
+    //     adc_init(); // 800ua
+    //     ad_battery_div_en();
+    //     set_ad_battery_div_en(1);
+    //     uint16_t bat_vol_org = get_case_bat_vol();//获取adc
+    //     if(bat_vol_org > 6000)//出错时候是7739-（7739/1.89=4095）
+    //     {
+    //         if(get_case_bat_soc() > 0)
+    //         {
+    //            bat_vol_org = 3300; 
+    //         }
+    //         DEBUG_LOG("[bat (get) err-1:%d]\n",bat_vol_org); 
+    //     }
+    //     else
+    //     {
+    //         DEBUG_LOG("[bat (get) org:%d]\n", bat_vol_org);
+    //         set_case_org_vol(bat_vol_org);
+    //     }
+    
+    //     Reference_Voltage_Switch(ADC_REFENCE_Volt_VREF); // 降低功耗
+    //     set_ad_battery_div_en(0);
+    //     adc_deinit();
+    //     DEBUG_LOG("[bat (init-1) soc:%d%%]\n",get_case_bat_soc());
+    // }
     // flash_test();
     
     // //检测按键和lid
@@ -598,6 +631,7 @@ void NVIC_Configuration(void)
     adc_init(); // 800ua
     app_buds_in_box_handle();
     Reference_Voltage_Switch(ADC_REFENCE_Volt_VREF); // 降低功耗
+    update_chg_adc();
     adc_deinit();
     factory_con_det_power_on();
     
@@ -805,7 +839,7 @@ void test_box()
         //         // }
 
         //         // timer_update_all();
-        // #if NO_USE_BOOST_ADC == 0
+        // #if USE_BOOST_ADC
         //         get_case_boost_voltage();
         // #endif
         Reference_Voltage_Switch(ADC_REFENCE_Volt_VREF); // 降低功耗

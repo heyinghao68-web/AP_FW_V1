@@ -143,6 +143,8 @@ typedef struct
     uint32_t main_timer_1;     
     uint8_t timer_500ms;     // TIMER2 --
     uint8_t timer_1s;       // TIMER2 --
+    // uint8_t cp_run_timer;    
+
 
     //闭盖-超时
     uint8_t lid_close_timeout;

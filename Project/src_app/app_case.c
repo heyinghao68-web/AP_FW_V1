@@ -8,7 +8,7 @@
 //仓的结构体
 typedef struct
 {
-    boost_level_t boost_level;       // boost状态
+    uint16_t boost_vol;       // boost状态
     charger_t charger;           // 充电器
     power_mode_t power_mode;     // 正常-休眠-定时唤醒
     bat_level_t level;             // 电池
@@ -54,15 +54,21 @@ power_mode_t get_power_mode(void)
 //------------------------------------
 
 
-void set_boost_level(boost_level_t level)
+void set_boost_vol(uint16_t vol)
 {
-    case_obj.boost_level = level;
+    case_obj.boost_vol = vol;
 }
 
-uint8_t is_boost_level_ok(void)
+
+uint16_t get_boost_vol(uint16_t vol)
 {
-    return case_obj.boost_level == BOOST_LEVEL_OK;
+    return case_obj.boost_vol;
 }
+
+// uint8_t is_boost_level_ok(void)
+// {
+//     return case_obj.boost_level == BOOST_LEVEL_OK;
+// }
 
 void set_case_bat_soc(uint8_t soc)
 {
@@ -86,7 +92,17 @@ void set_case_org_vol(uint16_t vol)
     case_obj.vol_org = vol;
 }
 
-uint16_t get_case_org_vol(void)
+
+uint8_t is_case_org_vol_low()
+{
+    if(case_obj.soc == 0 &&  case_obj.vol_org < 3100)
+    {
+        return 1;
+    }
+    return 0;
+}
+
+uint16_t get_case_org_vol(void)//可能为0
 {
     return case_obj.vol_org ;
 }
@@ -96,7 +112,16 @@ uint8_t is_vol_low_in_charge(void)
 {
     if(is_case_charging())
     {
-        if(get_case_vol() < 3100 )//充电时候的电压值
+        // static uint16_t vol_old = 0;
+        // uint16_t vol = get_case_org_vol();
+        // if (vol_old != vol)
+        // {
+        //     vol_old = vol;
+        //     DEBUG_LOG("[bat -org vol charging :%d]\n", vol);
+        // }
+        // if(vol < 3100 && vol > 0)
+        // // if(get_case_vol() < 3100 )//充电时候的电压值
+        if(is_case_org_vol_low())
         {
             return 1;
         }
@@ -313,7 +338,7 @@ void charger_gp0_intr(void)//不需要一直检测
     {
         hi_count++;
         low_count = 0;
-        if (hi_count > 22 )
+        if (hi_count > 50 )
         {
             if(check_5v())
             {
@@ -331,7 +356,7 @@ void charger_gp0_intr(void)//不需要一直检测
             // charge = CHARGE_EVENT_CHARGING;
             case_obj.charger = CHARGE_ERR;
             charge = CHARGE_EVENT_ERR;
-
+            
             // event.is_gp0_exist = 1;
             // led_state_handle(event);
         }

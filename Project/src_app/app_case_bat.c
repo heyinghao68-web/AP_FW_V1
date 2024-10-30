@@ -401,7 +401,6 @@ void update_case_soc(void)
     uint16_t bat_vol ;
 
     bat_vol = bat_vol_org;
-    set_case_org_vol(bat_vol_org);
     #define BAT_VOL_MAX 5500
     if(bat_vol > BAT_VOL_MAX)//出错时候是7739-（7739/1.89=4095）
     {
@@ -410,6 +409,7 @@ void update_case_soc(void)
         // if(bat_vol > BAT_VOL_MAX)
             return;
     }
+    set_case_org_vol(bat_vol_org);
     wait_adc_update = 0;
 
     calc_offset();
@@ -450,19 +450,29 @@ void update_case_soc(void)
     }
     else if (is_case_charge_full()) // 只运行一次
     {
-        bat_charge_state = BAT_CHARGING_FULL;
-        if(check_run_timer()>10)//需要运行至少10秒，预防复位导致重置
+        if(bat_vol_org > 4100)//原始值要足够大---预防full异常发送
         {
-            if(bat_charge_state_old != bat_charge_state)
+            bat_charge_state = BAT_CHARGING_FULL;
+            if(check_run_timer()>10)//需要运行至少10秒，预防复位导致重置
             {
-                // bat_charge_state_old = bat_charge_state;
-                bat_vol_charging_full = bat_vol_org;
-                DEBUG_LOG("[bat (get) real-full:%d - save]\n",bat_vol_charging_full); 
-                calc_offset();
-                save_full(bat_vol_charging_full);
+                if(bat_charge_state_old != bat_charge_state)
+                {
+                    // bat_charge_state_old = bat_charge_state;
+                    bat_vol_charging_full = bat_vol_org;
+                    DEBUG_LOG("[bat (get) real-full:%d - save]\n",bat_vol_charging_full); 
+                    calc_offset();
+                    save_full(bat_vol_charging_full);
+                }
             }
+            bat_soc = 100;
         }
-        bat_soc = 100;
+        else
+        {
+            DEBUG_LOG("[chg reset 2]\n"); 
+            set_chg_disable_en(0);
+            delay_ms(100);
+            set_chg_disable_en(1);
+        }
     }
     else
     {

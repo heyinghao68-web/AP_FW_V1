@@ -14,6 +14,25 @@ uint8_t _is_cp_mode = 0;
 uint8_t _is_cp_mode = 1;
 #endif
 
+// #define CP_TIMEOUT 4*10
+// void add_cp_timer()
+// {
+//     event.cp_run_timer ++;
+//     if(event.cp_run_timer >= CP_TIMEOUT)
+//     {
+//         event.cp_run_timer = CP_TIMEOUT;
+//     } 
+// }
+
+// uint8_t is_cp_timer_timeout()
+// {
+//     return event.cp_run_timer == CP_TIMEOUT;
+// }
+
+// void reset_cp_timer()
+// {
+//     event.cp_run_timer = 0;
+// }
 
 uint8_t is_cp_mode(void)
 {
@@ -556,11 +575,11 @@ void update_chg_adc()
 {
     if(is_chg_in())
     {
-        if(is_chg_adc_5v()==0)//没有高电压时候，读一次
+        // if(is_chg_adc_5v()==0)//没有高电压时候，读一次
         {
             adc_init();//800ua
             chg_adc = get_chg_adc_vol();
-            // DEBUG_LOG("[chg=%d]\n",chg_adc);
+            DEBUG_LOG("[chg=%d]\n",chg_adc);
             Reference_Voltage_Switch(ADC_REFENCE_Volt_VREF);//降低功耗
             adc_deinit();    
         }
