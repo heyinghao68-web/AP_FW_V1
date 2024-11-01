@@ -340,6 +340,130 @@ uint16_t get_bud_det_adc_value(uint8_t bud_id)
     return ADCConvertedValue;
 }
 
+
+
+
+/*****************  获取芯片温度   ***********************/
+
+/*Vc0 is the ADC compensation value*/
+#define Vc0        0    //X
+/*Tc1 is the temprature compensation value*/
+#define Tc1        1.5f
+/*V30 is the voltage value at 30 degree Celsius by factory default*/ 
+uint16_t  V30 = 0; 
+uint16_t  ADvalue = 0;
+uint32_t  temp = 0;
+#define AVG_SLOPE  0.004f
+float Temperate;
+
+
+void RCC_Configuration_temp(void)
+{
+    /* Enable peripheral clocks ------------------------------------------------*/
+    /* Enable DMA clocks */
+    // RCC_EnableAHBPeriphClk(RCC_AHB_PERIPH_DMA, ENABLE);
+
+    /* Enable GPIOC clocks */
+    RCC_EnableAPB2PeriphClk(RCC_APB2_PERIPH_GPIOC, ENABLE);
+    /* Enable ADC clocks */
+    RCC_EnableAHBPeriphClk(RCC_AHB_PERIPH_ADC, ENABLE);
+
+    /* RCC_ADCHCLK_DIV16*/
+    ADC_ConfigClk(ADC_CTRL3_CKMOD_AHB, RCC_ADCHCLK_DIV16);
+    RCC_ConfigAdc1mClk(RCC_ADC1MCLK_SRC_HSI, RCC_ADC1MCLK_DIV16);  //selsect HSE as RCC ADC1M CLK Source		
+}
+
+
+void adc_temp(void)
+{
+
+    RCC_Configuration_temp();
+    Reference_Voltage_Switch(ADC_REFENCE_Volt_VREF); // 降低功耗
+    
+    ADC_DeInit(ADC);
+    /* ADC1 configuration ------------------------------------------------------*/
+    ADC_InitStructure.MultiChEn      = DISABLE;
+    ADC_InitStructure.ContinueConvEn = DISABLE;
+    ADC_InitStructure.ExtTrigSelect  = ADC_EXT_TRIGCONV_NONE;
+    ADC_InitStructure.DatAlign       = ADC_DAT_ALIGN_R;
+    ADC_InitStructure.ChsNumber      = 1;
+    ADC_Init(ADC, &ADC_InitStructure);
+    /* ADC1 enable temperature  */
+    ADC_EnableTempSensorVrefint( ENABLE);
+    
+    /* ADC1 regular ADC_CH_TEMP_SENSOR configuration */
+    ADC_ConfigRegularChannel(ADC, ADC_CH_TEMP_SENSOR, 1, ADC_SAMP_TIME_239CYCLES5);
+    /* Enable ADC DMA */
+    // ADC_EnableDMA(ADC, ENABLE);
+
+    /* Enable ADC */
+    ADC_Enable(ADC, ENABLE);
+    /* Check ADC Ready */
+    while(ADC_GetFlagStatusNew(ADC,ADC_FLAG_RDY) == RESET)
+        ;
+    /* Start ADC1 calibration */
+    ADC_StartCalibration(ADC);
+    /* Check the end of ADC1 calibration */
+    while (ADC_GetCalibrationStatus(ADC))
+        ;
+
+    /* Start ADC1 Software Conversion */
+    ADC_EnableSoftwareStartConv(ADC, ENABLE);
+    
+	V30 = *(__IO uint32_t*)((uint32_t)0x1FFFF7D0);
+
+        __IO uint16_t  dat;
+    // ADC_ConfigRegularChannel(ADC, ADC_Channel, 1, ADC_SAMP_TIME_55CYCLES5);
+    /* Start ADC Software Conversion */
+    // ADC_EnableSoftwareStartConv(ADC,ENABLE);
+    while(ADC_GetFlagStatus(ADC,ADC_FLAG_ENDC)==0){
+    }
+    ADC_ClearFlag(ADC,ADC_FLAG_ENDC);
+    ADC_ClearFlag(ADC,ADC_FLAG_STR);
+    dat=ADC_GetDat(ADC);
+    if(dat > 135)
+    {
+        dat -= 135;
+    }
+    
+    Temperate=((V30+Vc0-dat)*3.3/4095)/AVG_SLOPE+30.0f-Tc1;
+    Temperate*=10;
+
+    ADC_DeInit(ADC);
+}
+
+uint16_t get_adc_temp()
+{
+    return Temperate;
+}
+
+
+// /*****************  获取芯片温度   ***********************/
+
+// /*Vc0 is the ADC compensation value*/
+// #define Vc0        0    //X
+// /*Tc1 is the temprature compensation value*/
+// #define Tc1        1.5f
+// /*V30 is the voltage value at 30 degree Celsius by factory default*/ 
+// uint16_t  V30 = 0; 
+// uint16_t  ADvalue = 0;
+// uint32_t  temp = 0;
+// #define AVG_SLOPE  0.004f
+// float Temperate;
+// void adc_temp(void)
+// {
+// 	V30 = *(__IO uint32_t*)((uint32_t)0x1FFFF7D0);
+// 	float TempAdVal;
+// 	ADC_EnableSoftwareStartConv(ADC,ENABLE);
+// 	TempAdVal = ADC_GetDat(ADC);
+//     Temperate=((V30+Vc0-TempAdVal)*3.3/4095)/AVG_SLOPE+30.0f-Tc1;
+// }
+
+// /**************************************************/
+
+
+/**************************************************/
+
 // /*Vc0 is the ADC compensation value*/
 // #define Vc0        0    //X
 // /*Tc1 is the temprature compensation value*/

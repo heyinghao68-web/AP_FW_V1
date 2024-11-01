@@ -7,7 +7,7 @@
 // 硬件版本选择
 //----------------
 #define D1_GF 1                    //1:修改灯 G->B B->G
-#define D1_GF_V1 1                    //1:修改灯 G->B B->G
+#define D1_GF_V1 0                    //1:修改灯 G->B B->G
 
 #define PRO1_VER 0                 //1:修改灯 R->B B->R
 #define V3_VER 0                   //1:修改灯 R->B B->R
@@ -15,7 +15,7 @@
 #define NO_COMMU_WHEN_WAKEUP 0     //[默认：0] 1：唤醒后，不发送指令，解决唤醒问题
 #define USE_CHG_ADC 1               //[默认：1] 1：使用CHG adc(也是input，分时复用)
 
-#define UID_ENCRYPT 1               //[默认：1] 1：启用UID加密
+#define UID_ENCRYPT 0               //[默认：1] 1：启用UID加密
 
 
 //----------------//pro1
@@ -45,8 +45,8 @@
     // #define LID_LOW_OPEN 1
 #elif D1_GF
 
-
-#define TEST_FACTORY_NO_LED 1           //[默认：1] 1：产测关闭led，用于测试开启时候的led
+#define BUD_SLEEP_WHEN_TIMEOUT 0        //[默认：1] 1：关盖超时时候，耳机休眠
+#define TEST_FACTORY_NO_LED 0           //[默认：0] 1：产测关闭led，用于测试开启时候的led
         
 #if D1_GF_V1
     #define USE_USB 1                   //[默认：1] 1：使用USB
@@ -98,11 +98,12 @@
 #endif
 //----------------
 
-#define DEBUG_NO_CP_MODE 0           //[默认：0]cp mode，否则debug mode
-#define IGNORE_EMPTY_WHEN_CHG_IN 0   //[默认：0] 1：仓低电量时候，插电可以给耳机充电
+#define DEBUG_NO_CP_MODE 1           //[默认：0]cp mode，否则debug mode
+#define IGNORE_EMPTY_WHEN_CHG_IN 1   //[默认：1] 1：仓低电量时候，插电可以给耳机充电
 #define DFU_TO_LOW 0                 //[默认：0] 1：测试降级
 #define CMD_DELAY_SHORT 0            //[默认：1] 1：间隔10us（关注通讯问题）
 //----------------
+#define DEBUG_LED_RGB_JUDGE 0        //[默认：0] 1:开启led的颜色判断
 #define DEBUG_DFU 1                  //[默认：0] 1：D8/D9
 #define DEBUG_DFU_D9 0               //[默认：0] 1：D9数据
 

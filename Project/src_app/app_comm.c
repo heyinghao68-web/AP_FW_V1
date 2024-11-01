@@ -166,9 +166,14 @@ void key_int_handle(void)
     case KEY_INT_EVENT_RELEASE:
         DEBUG_LOG("\n\n--------------------\n[intr- key release]\n--------------------\n");
         delay_10us(10);
-        if(is_key_press() == 0)
+
+        //休眠唤醒后会有一个中断，不处理
+        if(event.sleep_wakeup_timer > 4)
         {
-            key.state = KEY_STATE_RELAESE;
+            if(is_key_press() == 0)
+            {
+                key.state = KEY_STATE_RELAESE;
+            }
         }
         break;
     default:
@@ -440,6 +445,28 @@ uint8_t is_chg_in(void)
 }
 
 
+
+//---------------------------
+void update_temp()
+{
+    static uint8_t count = 0;
+    if (is_cmd_state())
+    {
+        // if (count == 0)
+        // {
+            adc_temp();
+        // }
+        // else if (count > 3)
+        // {
+        //     count = 0;
+        // }
+    }
+    // else
+    // {
+    //     count = 0;
+    // }
+}
+
 //---------------------------
 // 扫描 input --上电/重启
 
@@ -588,6 +615,34 @@ void update_chg_adc()
         chg_adc = 0;
 }
 
+uint8_t _is_wait_chg_adv ;
+uint8_t is_wait_chg_adc()
+{
+   return _is_wait_chg_adv == 1;
+}
+
+void wait_chg_adc_5V()
+{
+    if(is_chg_in())
+    {
+        uint8_t count = 10;
+        adc_init(); // 800ua
+        while (count--)
+        {
+            lightning_cmd();
+            delay_ms(10);
+            chg_adc = get_chg_adc_vol();
+            DEBUG_LOG("[chg-1=%d]\n", chg_adc);
+            if(chg_adc > 4500)
+                break;
+        }
+        _is_wait_chg_adv = 1;
+        Reference_Voltage_Switch(ADC_REFENCE_Volt_VREF); // 降低功耗
+        adc_deinit();
+    }
+    else
+        chg_adc = 0; 
+}
 
 //---------------------------
 //充满：高电平

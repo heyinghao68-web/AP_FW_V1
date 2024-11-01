@@ -30,6 +30,9 @@ extern "C" {
 #define BUD_FLAG_B2_POS             22
 
 #define BUD_FLAG_B2_BLE_AD          0x01//蓝牙广播1，关闭广播0
+
+#define BUD_FLAG_58_FEEDBACK_MASK_1      0x06//0000 0xx0
+
 #define BUD_FLAG_B2_80              0x80//未知
 
 #define BUD_FLAG_B3_LID             0x02//开盖1，关盖0，已确认

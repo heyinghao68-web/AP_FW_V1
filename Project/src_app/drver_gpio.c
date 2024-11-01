@@ -944,7 +944,7 @@ void boost_dis(void)
 void set_boost(uint8_t on_off)
 {
 #if LOW_BAT_VOL_NO_BOOST
-//  关盖，接线，电池低压，不开boost
+    // 关盖，接线，电池低压，不开boost
     if (is_case_open() == 0)
     {
         if (is_vol_low_in_charge())
@@ -956,16 +956,16 @@ void set_boost(uint8_t on_off)
 
 //这个是线供电时候逻辑，需要等待5V TODO！！！！
 
-// #if LOW_USB_VOL_NO_BOOST
-//     if(is_chg_in())//插入--切换成线供电
-//     {
-//         if(is_chg_adc_5v() == 0)//不够5V，关闭
-//         {
-//             DEBUG_LOG("[ 5v level err]\n");
-//             on_off = 0;
-//         }
-//     }
-// #endif
+#if LOW_USB_VOL_NO_BOOST
+    if(is_chg_in() && is_wait_chg_adc())//插入--切换成线供电
+    {
+        if(is_chg_adc_5v() == 0)//不够5V，关闭
+        {
+            DEBUG_LOG("[ 5v level err]\n");
+            on_off = 0;
+        }
+    }
+#endif
 
 #if USE_BOOST_ADC 
     if(get_boost_vol() > 6000)
@@ -975,7 +975,7 @@ void set_boost(uint8_t on_off)
     }
 #endif
 
-#if LOW_BAT_VOL_NO_BOOST
+// #if LOW_BAT_VOL_NO_BOOST
     //电量低，不通讯，不亮灯，避免复位
     if(is_chg_in() == 0)
     {
@@ -984,7 +984,7 @@ void set_boost(uint8_t on_off)
             on_off = 0;
         }
     }
-#endif
+// #endif
 
     _set_gpio(BOOST_EN_PORT, BOOST_EN_PIN, on_off);
 }

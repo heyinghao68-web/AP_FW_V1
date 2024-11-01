@@ -17,7 +17,7 @@ extern "C" {
 //#define AD_BUDS_DET_VALUE   3300    /// defined USED_VOLT_VREFBUFF---3300
 #if OCP_6280 
 // 700/3500
-#define AD_BUDS_DET_VALUE 1500
+#define AD_BUDS_DET_VALUE 2000//1500 ---高仿有时候出现1780的，out时候是满值4095
 #else
 // 使用133K下拉后，平时1.5V，插入耳机后0.15V
 #define AD_BUDS_DET_VALUE 1000 

@@ -521,6 +521,15 @@ void budLR_cmd_tx(uint8_t bud,bud_cmd_t cmd)
             bud_str[bud].load[5] = case_hw_versino[2];
             bud_str[bud].load_len= bud_str_load_len_base + 6;
             break;
+
+            // FF BC 00 0C 66 66 00 06 01 00 00 61
+            // FF BC 00 09 66 67 00 03 8D
+        case cmd_66:
+            bud_str[bud].load[0] = 1;
+            bud_str[bud].load[1] = 0;
+            bud_str[bud].load[2] = 0;
+            bud_str[bud].load_len= bud_str_load_len_base+3;
+            break;
         case cmd_5A_set_role:
             if(BUD_ID_LFET==bud)
             {

@@ -794,39 +794,97 @@ void app_uart_reset(void)
     send_long2_key_event_to_buds();
 }
 
+void app_uart_couple_1(void)
+{ 
+    DEBUG_LOG("[couple 1]\n");
+    uint8_t i;
+    set_cmd_58_send_len(0x26);//20
+    app_uart_send_one_cmd_LR(cmd_58);
+    app_uart_send_one_cmd_LR(cmd_56_case_lid);
+    app_uart_send_one_cmd_LR(cmd_58);
+
+    for (i = 0; i < 30; i++)
+    {
+        DEBUG_LOG("[couple 1--]\n");
+        // app_uart_send_one_cmd_LR(cmd_54_bat);
+        app_uart_send_one_cmd_LR(cmd_56_case_lid);
+        delay_ms(200);
+        if(get_bud_info_58_9_feedback(BUD_ID_LFET) && get_bud_info_58_9_feedback(BUD_ID_RIGHT))
+        {
+            DEBUG_LOG("[couple 1 done]\n");
+            break;
+        }
+    }
+
+    set_cmd_58_send_len(0x0F);//09
+    app_uart_send_one_cmd_LR(cmd_58);
+    app_uart_send_one_cmd_LR(cmd_56_case_lid);
+    app_uart_send_one_cmd_LR(cmd_58);
+    delay_ms(100);
+
+    app_uart_send_one_cmd_LR(cmd_56_case_lid);
+    delay_ms(100);
+    app_uart_send_one_cmd_LR(cmd_56_case_lid);
+    delay_ms(100);
+
+    set_cmd_58_send_len(0x13);//0D
+    app_uart_send_one_cmd_LR(cmd_58);
+    app_uart_send_one_cmd_LR(cmd_56_case_lid);
+    app_uart_send_one_cmd_LR(cmd_58);
+    delay_ms(100);
+
+    app_uart_send_one_cmd_LR(cmd_56_case_lid);
+    delay_ms(100);
+    app_uart_send_one_cmd_LR(cmd_56_case_lid);
+    delay_ms(100);
+    
+    set_cmd_58_send_len(0x0F);//09
+    app_uart_send_one_cmd_LR(cmd_58);
+    app_uart_send_one_cmd_LR(cmd_56_case_lid);
+    app_uart_send_one_cmd_LR(cmd_58);
+    delay_ms(100);
+}
 
 void app_uart_couple(void)
 { 
-    uint8_t i;
-    set_cmd_58_send_len(0x26);
-    app_uart_send_one_cmd_LR(cmd_58);
-    app_uart_send_one_cmd_LR(cmd_56_case_lid);
-    app_uart_send_one_cmd_LR(cmd_58);
+    // uint8_t i;
+    // set_cmd_58_send_len(0x26);//20
+    // app_uart_send_one_cmd_LR(cmd_58);
+    // app_uart_send_one_cmd_LR(cmd_56_case_lid);
+    // app_uart_send_one_cmd_LR(cmd_58);
 
-    for (i = 0; i < 8; i++)
-    {
-        app_uart_send_one_cmd_LR(cmd_54_bat);
-        app_uart_send_one_cmd_LR(cmd_56_case_lid);
-        delay_ms(100);
-    }
+    // for (i = 0; i < 8; i++)
+    // {
+    //     app_uart_send_one_cmd_LR(cmd_54_bat);
+    //     app_uart_send_one_cmd_LR(cmd_56_case_lid);
+    //     delay_ms(100);
+    // }
 
-    set_cmd_58_send_len(0x0F);
-    app_uart_send_one_cmd_LR(cmd_58);
-    app_uart_send_one_cmd_LR(cmd_56_case_lid);
-    app_uart_send_one_cmd_LR(cmd_58);
-    delay_ms(100);
+    // set_cmd_58_send_len(0x0F);//09
+    // app_uart_send_one_cmd_LR(cmd_58);
+    // app_uart_send_one_cmd_LR(cmd_56_case_lid);
+    // app_uart_send_one_cmd_LR(cmd_58);
+    // delay_ms(100);
 
-    set_cmd_58_send_len(0x13);
-    app_uart_send_one_cmd_LR(cmd_58);
-    app_uart_send_one_cmd_LR(cmd_56_case_lid);
-    app_uart_send_one_cmd_LR(cmd_58);
-    delay_ms(100);
+    // set_cmd_58_send_len(0x13);//0D
+    // app_uart_send_one_cmd_LR(cmd_58);
+    // app_uart_send_one_cmd_LR(cmd_56_case_lid);
+    // app_uart_send_one_cmd_LR(cmd_58);
+    // delay_ms(100);
 
-    set_cmd_58_send_len(0x26);
-    app_uart_send_one_cmd_LR(cmd_58);
-    app_uart_send_one_cmd_LR(cmd_56_case_lid);
-    app_uart_send_one_cmd_LR(cmd_58);
+    // set_cmd_58_send_len(0x26);//20
+    // app_uart_send_one_cmd_LR(cmd_58);
+    // app_uart_send_one_cmd_LR(cmd_56_case_lid);
+    // app_uart_send_one_cmd_LR(cmd_58);
+    // delay_ms(100);
+
+
+    app_uart_couple_1();
 }
+
+
+
+  
 
 void app_uart_couple_x(uint8_t bud)
 { 

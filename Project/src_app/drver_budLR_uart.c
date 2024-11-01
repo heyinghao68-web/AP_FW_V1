@@ -175,6 +175,9 @@ void USART_budLR_APBxClkCmd_IRQHandler(void)
     }
     else
     {
+			 (void)USART_budLR->STS;
+			 (void)USART_budLR->DAT;
+			
         if (recv == 0)
             count++;
     }

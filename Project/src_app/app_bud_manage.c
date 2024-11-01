@@ -351,6 +351,16 @@ void clear_bud_info_flag(uint8_t bud)
     bud_flag[bud] &= ~BUD_FLAG_GET_BUD_INFO;
 }
 
+
+uint8_t get_bud_info_58_9_feedback(uint8_t bud)
+{
+    if ((bud_info[bud][BUD_FLAG_B2_POS] & BUD_FLAG_58_FEEDBACK_MASK_1) == 0x04)
+    {
+        return 1;
+    }
+    return 0;
+}
+
 uint32_t  d9_count= 0;
 uint32_t  d9_long_count= 0;
 void bud_rx_cmd_handler(uint8_t bud,bud_cmd_t cmd)
@@ -368,7 +378,8 @@ void bud_rx_cmd_handler(uint8_t bud,bud_cmd_t cmd)
 
             DEBUG_LOG("[bud %s level:%d charge:%d]\n", bud == BUD_ID_LFET ? "LFET" : "RIGHT", bud_str[bud].rx_buffer[9],bud_str[bud].rx_buffer[8]);
             
-            app_bud_set_bat_state(bud, bud_info[bud][BUD_INFO_LEN-2] == 100);
+            // app_bud_set_bat_state(bud, bud_info[bud][BUD_INFO_LEN-2] == 100 );
+            app_bud_set_bat_state(bud, bud_info[bud][BUD_INFO_LEN-1] == 3 || bud_info[bud][BUD_INFO_LEN-2] == 100|| bud_info[bud][BUD_INFO_LEN-2] == 255);
 
             extern torch_t torch;
             if (bud == BUD_ID_LFET)
@@ -426,6 +437,8 @@ void bud_rx_cmd_handler(uint8_t bud,bud_cmd_t cmd)
             );
 #endif
 
+
+
             if ((bud_info[BUD_ID_LFET][BUD_FLAG_B1_POS] & BUD_FLAG_B1_MASTER) == (bud_info[BUD_ID_RIGHT][BUD_FLAG_B1_POS] & BUD_FLAG_B1_MASTER))
             {
                 if(bud_update_is_updating() == 0)
@@ -467,6 +480,10 @@ void bud_rx_cmd_handler(uint8_t bud,bud_cmd_t cmd)
 
             bud_state[bud]++;
             break;  
+        case cmd_67:
+            bud_state[bud]++;
+            break;  
+
         case cmd_53:
             bud_state[bud]=bud_state_64_version;;
             break;

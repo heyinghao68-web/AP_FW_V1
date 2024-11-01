@@ -415,7 +415,7 @@ FV:%1x.%1x.%1x-FU:%1x.%1x.%1x-HV:%1d.%1d.%1d-CV:%1d.%1d.%1d\
         + (is_case_open()?2:0) 
         + (app_bud_is_inbox(BUD_ID_LFET)?3:0)
         + (app_bud_is_inbox(BUD_ID_RIGHT)?3:0);
-        gg.temp = 252;
+        gg.temp = get_adc_temp();
         gg.soc = get_case_bat_soc();
         gg.h = 2;
         gg.hv = 2;

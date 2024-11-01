@@ -65,8 +65,34 @@ void update_level()
         level_r = get_bud_bat_level(BUD_ID_RIGHT);
 }
 
+
+
+
 uint8_t is_levels_full()
 {
+    #if DEBUG_LED_RGB_JUDGE
+    {
+        const char *_s[] = {
+        "BAT_NONE",
+        "BAT_EMPTY",
+        "BAT_LOW",
+        "BAT_NORMAL",
+        "BAT_FULL",
+        };
+
+        static bat_level_t bat_level_old = BAT_NONE;
+        static bat_level_t level_l_old = BAT_NONE;
+        static bat_level_t level_r_old = BAT_NONE;
+        if (bat_level_old != bat_level || level_l_old != level_l || level_r_old != level_r)
+        {
+            bat_level_old = bat_level;
+            level_l_old = level_l;
+            level_r_old = level_r;
+            DEBUG_LOG("[led C:%s L:%s R:%s]\n",_s[bat_level],_s[level_l],_s[level_r]);
+        }
+    }
+    #endif
+
     if (level_l == BAT_NONE && level_r == BAT_NONE)
     {
         if (BAT_FULL == bat_level)

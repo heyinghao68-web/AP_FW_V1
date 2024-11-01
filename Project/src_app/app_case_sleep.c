@@ -396,6 +396,7 @@ REAPEAT_SLEPP:
         case_sleep(0);//长时间休眠
 
         lightning_cmd();
+        event.sleep_wakeup_timer = 0;
 
 
 
@@ -452,7 +453,8 @@ REAPEAT_SLEPP:
         }
         event.rtc_timer_event = 0;
 
-
+        app_case_clear_send_count();
+        wait_chg_adc_5V();
 
         //timer_start_bat_adc_prechg();
         read_bat_adc_step1();

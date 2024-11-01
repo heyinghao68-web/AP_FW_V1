@@ -236,15 +236,16 @@ void app_event_handle()
 
     if (event.con || event.chg)
     {
-        delay_ms(200);
-        update_chg_adc();
+        // update_chg_adc();
+        lightning_cmd();
+        delay_ms(1);
+        lightning_cmd();
+        if(event.chg == CHG_EVENT_IN)
+            wait_chg_adc_5V();
         
         led_state_handle(event);
         update_power_supply();
         DEBUG_LOG("[is_chg_in:%d  is_con_in:%d --]\n",is_chg_in(),is_con_in());
-        lightning_cmd();
-        delay_ms(1);
-        lightning_cmd();
 
         timer_delay_check_bat_adc();//切换时候，延时检测，等待电压平稳
         event.chg = 0;
@@ -429,6 +430,7 @@ void app_event_handle()
         if(uid_state == false)
             return;
 #endif
+        update_temp();
         app_bud_mac_handle();
         update_soc_to_99_timer();
 
@@ -454,6 +456,8 @@ void app_event_handle()
     }
    event.intr.gp0 = 0;
 }
+
+
 
 
 void NVIC_Configuration(void)
@@ -549,30 +553,33 @@ void NVIC_Configuration(void)
         }
     }
     // else
-    // {
-    //     adc_init(); // 800ua
-    //     ad_battery_div_en();
-    //     set_ad_battery_div_en(1);
-    //     uint16_t bat_vol_org = get_case_bat_vol();//获取adc
-    //     if(bat_vol_org > 6000)//出错时候是7739-（7739/1.89=4095）
-    //     {
-    //         if(get_case_bat_soc() > 0)
-    //         {
-    //            bat_vol_org = 3300; 
-    //         }
-    //         DEBUG_LOG("[bat (get) err-1:%d]\n",bat_vol_org); 
-    //     }
-    //     else
-    //     {
-    //         DEBUG_LOG("[bat (get) org:%d]\n", bat_vol_org);
-    //         set_case_org_vol(bat_vol_org);
-    //     }
+
+    if(get_case_vol() == 0)
+    {
+        adc_init(); // 800ua
+        ad_battery_div_en();
+        set_ad_battery_div_en(1);
+        delay_ms(50);
+        uint16_t bat_vol_org = get_case_bat_vol();//获取adc
+        if(bat_vol_org > 6000)//出错时候是7739-（7739/1.89=4095）
+        {
+            if(get_case_bat_soc() > 0)
+            {
+               bat_vol_org = 3300; 
+            }
+            DEBUG_LOG("[bat (get) err-1:%d]\n",bat_vol_org); 
+        }
+        else
+        {
+            DEBUG_LOG("[bat (get) org:%d]\n", bat_vol_org);
+            set_case_org_vol(bat_vol_org);
+        }
     
-    //     Reference_Voltage_Switch(ADC_REFENCE_Volt_VREF); // 降低功耗
-    //     set_ad_battery_div_en(0);
-    //     adc_deinit();
-    //     DEBUG_LOG("[bat (init-1) soc:%d%%]\n",get_case_bat_soc());
-    // }
+        Reference_Voltage_Switch(ADC_REFENCE_Volt_VREF); // 降低功耗
+        set_ad_battery_div_en(0);
+        adc_deinit();
+        DEBUG_LOG("[bat (init-1) soc:%d%%]\n",get_case_bat_soc());
+    }
     // flash_test();
     
     // //检测按键和lid
@@ -630,8 +637,10 @@ void NVIC_Configuration(void)
     //检测一次耳机在盒，更新事件
     adc_init(); // 800ua
     app_buds_in_box_handle();
+
+    
     Reference_Voltage_Switch(ADC_REFENCE_Volt_VREF); // 降低功耗
-    update_chg_adc();
+    //update_chg_adc();
     adc_deinit();
     factory_con_det_power_on();
     
@@ -648,6 +657,7 @@ void NVIC_Configuration(void)
         return;
 #endif
 
+    // adc_temp();
 
 
 
