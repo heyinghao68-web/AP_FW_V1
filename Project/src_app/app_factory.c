@@ -419,6 +419,19 @@ uint8_t is_mac_data_avilable (uint8_t *data)
 {
     return data[0] || data[1] || data[2]|| data[3]|| data[4]|| data[5];
 }
+
+uint8_t is_ver_gen1(uint8_t* fv)
+{
+    if((fv[0] == 6 && fv[1] == 8 && fv[2] == 8) || (fv[0] == 3 && fv[1] == 7))
+    {
+        return 1;
+    }
+    else
+    {
+        return 0;
+    }
+}
+
 uint8_t is_bud_mac_dismatch()
 {
     if (bud_uart_is_connect(BUD_ID_LFET) && bud_uart_is_connect(BUD_ID_RIGHT))
@@ -431,9 +444,33 @@ uint8_t is_bud_mac_dismatch()
             {
                 return is_bud_lr_mac_same()==0;
             }
+            
+            //版本不一样
+            if (is_ver_gen1(&bsys_l.fv[0]) != is_ver_gen1(&bsys_r.fv[0]))
+            {
+                return 1;
+            }
         }
     }
     return 0;
+}
+
+
+
+
+uint8_t is_bud_gen1()
+{
+    if (bud_uart_is_connect(BUD_ID_LFET) && bud_uart_is_connect(BUD_ID_RIGHT))
+    {
+        if(bud_update_get_ver_flag(BUD_ID_LFET) && bud_update_get_ver_flag(BUD_ID_RIGHT))
+        {
+           if (is_ver_gen1(&bsys_l.fv[0]) && is_ver_gen1(&bsys_r.fv[0]))
+           {
+              return 1;
+           }
+        }
+    }
+    return 0;   
 }
 
 void factory_mode_ver_auto(void)

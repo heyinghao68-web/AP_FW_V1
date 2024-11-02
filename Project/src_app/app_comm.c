@@ -317,7 +317,7 @@ void con_int_handle(void)
         if(is_con_in() == 0)
         {
             DEBUG_LOG("\n\n--------------------\n[intr- con out]\n--------------------\n");
-            event.con = CON_EVENT_IN;
+            event.con = CON_EVENT_OUT;
         }
         break;
     default:

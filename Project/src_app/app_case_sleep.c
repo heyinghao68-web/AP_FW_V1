@@ -8,7 +8,8 @@ uint8_t cmd_rx_buffer[1024];
 void rtc_init_500ms(void)
 {
     DEBUG_LOG("\n[rtc_init_500ms]\n");
-    RTC_init_1(500);//重新计时 --中断后关闭  //300ms
+    RTC_init_1(300);//重新计时 --中断后关闭  //300ms
+    // RTC_init_1(500);//重新计时 --中断后关闭  //300ms
     // RTC_init_1(1250);//重新计时 --中断后关闭
     // RTC_init_1(5000);//重新计时 --中断后关闭
 }
@@ -141,8 +142,13 @@ void gpio_sleep(void)
 }
 
 
+uint8_t is_gen1_before_sleep = 0;
 void case_sleep(uint8_t is_short)
 {
+#if TWO_IWDG_TIMER
+#else
+    IWDG_Init();
+#endif
 // #if USE_NEW_BORAD
     COMP_DeInit();
       
@@ -164,6 +170,8 @@ void case_sleep(uint8_t is_short)
 #if DEBUG_IN_SLEEP
     DBG_ConfigPeriph(DBG_STOP, ENABLE);
 #endif
+
+
 
     if (is_short)
         rtc_init_500ms();
@@ -283,9 +291,9 @@ void read_bat_adc_step2(void)
 
 //---------------------------------------
 // 深度睡眠计时
-uint8_t enter_deep_sleep_timer = 0;
-uint8_t enter_deep_sleep_count = 0;
-uint8_t enter_deep_sleep_count_max = 20;
+// uint8_t enter_deep_sleep_timer = 0;
+uint16_t enter_deep_sleep_count = 0;
+uint16_t enter_deep_sleep_count_max = 20;
 //------------------------------------------
 //定时-唤醒 --检测耳机在盒
 //按键-唤醒 --回到关机模式（延时进入sleep）
@@ -332,7 +340,7 @@ void app_sleep_mode_handle(void)
             //     // set_power_mode(POWER_MODE_LOW_POWER);
             // }
         }
-        enter_deep_sleep_timer = 0;
+        // enter_deep_sleep_timer = 0;
 
         if(is_cmd_state())
         {
@@ -389,11 +397,27 @@ void app_sleep_mode_handle(void)
 
         app_uart_buds_sleep();
 
+        uint8_t is_short = 0;
+
+#if GEN1_SLEEP_SUPPORT
+        if(is_bud_gen1())
+        {
+            DEBUG_LOG("[gen1]\n");
+            is_gen1_before_sleep = 1;
+            is_short = 1;
+        }
+        else
+        {
+            is_short = 0;
+            is_gen1_before_sleep = 0;
+        }
+#endif
+
         //--------------------------
         //  休眠
         //--------------------------
 REAPEAT_SLEPP:
-        case_sleep(0);//长时间休眠
+        case_sleep(is_short);//长时间休眠
 
         lightning_cmd();
         event.sleep_wakeup_timer = 0;
@@ -406,7 +430,7 @@ REAPEAT_SLEPP:
             
         // }
         // if(is_key_press() || is_lid_open() || is_case_power_supply() || is_case_charging() || get_gp0_inir())
-        if(is_key_press() || is_lid_open()  || is_chg_in()  || event.intr.con || is_case_charging() || get_gp0_inir())
+        if(is_key_press() || is_lid_open()  || is_chg_in()  || event.intr.con == CON_INT_EVENT_IN || is_case_charging() || get_gp0_inir())
         {
             DEBUG_LOG ("[key:%d,lid:%d,con:%d,chg:%d gp0:%d-]\n",is_key_press(), is_lid_open(), is_con_in(), is_chg_in(), get_gp0_inir());
             DEBUG_LOG("\n[wakeup]\n");
@@ -418,6 +442,7 @@ REAPEAT_SLEPP:
 #if TEST_NO_SLEEP_DELAY
 
 #else
+
             if(get_case_bat_level() == BAT_EMPTY)
             {
                 enter_deep_sleep_count_max = 200;
@@ -430,6 +455,21 @@ REAPEAT_SLEPP:
             {
                 enter_deep_sleep_count_max = 30;
             }
+
+#if GEN1_SLEEP_SUPPORT
+            if(is_gen1_before_sleep)
+            {
+                // enter_deep_sleep_count_max = 2000;
+                set_boost(1);
+                set_boost_en(BUD_ID_LFET, 1);
+                set_boost_en(BUD_ID_RIGHT, 1);
+                delay_us(500);
+                set_boost(0); 
+                // delay_ms(10);
+                // enter_deep_sleep_count_max = 200;
+                goto REAPEAT_SLEPP;
+            }
+#endif
             // 重复进入休眠
             if (enter_deep_sleep_count == 0 || enter_deep_sleep_count > enter_deep_sleep_count_max)
             {

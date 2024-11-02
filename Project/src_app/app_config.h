@@ -47,6 +47,8 @@
 
 #define BUD_SLEEP_WHEN_TIMEOUT 0        //[默认：1] 1：关盖超时时候，耳机休眠
 #define TEST_FACTORY_NO_LED 0           //[默认：0] 1：产测关闭led，用于测试开启时候的led
+#define GEN1_SLEEP_SUPPORT 1            //[默认：0] 1：支持1代休眠
+#define TWO_IWDG_TIMER 1                //[默认：0] 1：两种开门时间，平时8秒，休眠26秒
         
 #if D1_GF_V1
     #define USE_USB 1                   //[默认：1] 1：使用USB

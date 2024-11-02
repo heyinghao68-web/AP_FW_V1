@@ -44,7 +44,7 @@ const interrupt_setting_t interrupt_setting_map[] = {
     {LID_DETECT_PORT, LID_DETECT_PIN,       GPIO_No_Pull,   LID_DETECT_PORT_SOURCE, LID_DETECT_PIN_SOURCE,  LID_DETECT_EXTI_LINE,   EXTI_Trigger_Rising_Falling, LID_DETECT_IRQn},
 
 // {CON_DET_MCU_PORT, CON_DET_MCU_PIN,      GPIO_No_Pull,   CON_DET_MCU_PORT_SOURCE,CON_DET_MCU_PIN_SOURCE, CON_DET_MCU_EXTI_LINE,  EXTI_Trigger_Rising_Falling, CON_DET_MCU_IRQn},
-    {CON_DET_MCU_PORT, CON_DET_MCU_PIN,     GPIO_Pull_Up,   CON_DET_MCU_PORT_SOURCE,CON_DET_MCU_PIN_SOURCE, CON_DET_MCU_EXTI_LINE,  EXTI_Trigger_Rising_Falling, CON_DET_MCU_IRQn},
+    {CON_DET_MCU_PORT, CON_DET_MCU_PIN,     GPIO_Pull_Up,   CON_DET_MCU_PORT_SOURCE,CON_DET_MCU_PIN_SOURCE, CON_DET_MCU_EXTI_LINE,  EXTI_Trigger_Falling, CON_DET_MCU_IRQn},
     // {GP0_PORT,          GP0_PIN,            GPIO_No_Pull,   GP0_PORT_SOURCE,        GP0_PIN_SOURCE,         GP0_EXTI_LINE,          EXTI_Trigger_Rising, GP0_IRQn},
     // {CHG_CHARGING_L_PORT,  CHG_CHARGING_L_PIN,            GPIO_Pull_Up,   GP0_PORT_SOURCE,        GP0_PIN_SOURCE,         GP0_EXTI_LINE,          EXTI_Trigger_Falling, GP0_IRQn},
 };
@@ -661,7 +661,7 @@ void EXTI3_IRQHandler()
         }
         else
         {
-            event.intr.con = CON_INT_EVENT_OUT;
+            // event.intr.con = CON_INT_EVENT_OUT;
         }
     }
 }
@@ -875,6 +875,28 @@ void IWDG_Init(void)
                             = T / (40Khz /DIV)
                             DIV4 = 0.1ms  DIV256=6.4ms   */
     IWDG_CntReload(0x0FFF);// 10s/6.4ms    max 0xFFF 26214.4ms  26s
+    // IWDG_CntReload(LsiFreq / 128);
+    /* Reload IWDG counter */
+    IWDG_ReloadKey();
+    /* Enable IWDG (the LSI oscillator will be enabled by hardware) */
+    IWDG_Enable();
+}
+
+
+void IWDG_Init_1(void)
+{
+    DBG_ConfigPeriph(DBG_IWDG_STOP,ENABLE);
+
+    /* Enable write access to IWDG_PR and IWDG_RLR registers */
+    IWDG_WriteConfig(IWDG_WRITE_ENABLE);
+    /* IWDG counter clock: LSI/256 */
+    IWDG_SetPrescalerDiv(IWDG_PRESCALER_DIV256);
+    /* Set counter reload value to obtain 250ms IWDG TimeOut.
+    
+       Counter Reload Value = T /IWDG counter clock period
+                            = T / (40Khz /DIV)
+                            DIV4 = 0.1ms  DIV256=6.4ms   */
+    IWDG_CntReload(1200);// 10s/6.4ms    max 0xFFF 26214.4ms  26s //8S
     // IWDG_CntReload(LsiFreq / 128);
     /* Reload IWDG counter */
     IWDG_ReloadKey();
@@ -1170,7 +1192,12 @@ void TIM2_IRQHandler(void)
 
 void IntInit(void)
 {
+#if TWO_IWDG_TIMER
+    IWDG_Init_1();
+#else
     IWDG_Init();
+#endif
+    
     KeyInputExtiInit(BUTTON_PORT,BUTTON_PIN);
     Lid_detect_ExtiInit(LID_DETECT_PORT, LID_DETECT_PIN);
     ChargePlugExtiInit(CHG_PG_L_PORT, CHG_PG_L_PIN);//test
