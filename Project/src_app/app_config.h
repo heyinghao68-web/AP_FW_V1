@@ -45,7 +45,7 @@
     // #define LID_LOW_OPEN 1
 #elif D1_GF
 
-#define BUD_SLEEP_WHEN_TIMEOUT 0        //[默认：1] 1：关盖超时时候，耳机休眠
+#define BUD_SLEEP_WHEN_TIMEOUT 0        //[默认：0] 1：关盖超时时候，耳机休眠 0:正常通讯，等耳机满后才休眠
 #define TEST_FACTORY_NO_LED 0           //[默认：0] 1：产测关闭led，用于测试开启时候的led
 #define GEN1_SLEEP_SUPPORT 1            //[默认：0] 1：支持1代休眠
 #define TWO_IWDG_TIMER 1                //[默认：0] 1：两种开门时间，平时8秒，休眠26秒
@@ -103,7 +103,7 @@
 #define DEBUG_NO_CP_MODE 1           //[默认：0]cp mode，否则debug mode
 #define IGNORE_EMPTY_WHEN_CHG_IN 1   //[默认：1] 1：仓低电量时候，插电可以给耳机充电
 #define DFU_TO_LOW 0                 //[默认：0] 1：测试降级
-#define CMD_DELAY_SHORT 0            //[默认：1] 1：间隔10us（关注通讯问题）
+#define CMD_DELAY_SHORT 0            //[默认：0] 1：通讯间隔10us（关注通讯问题）
 //----------------
 #define DEBUG_LED_RGB_JUDGE 0        //[默认：0] 1:开启led的颜色判断
 #define DEBUG_DFU 1                  //[默认：0] 1：D8/D9

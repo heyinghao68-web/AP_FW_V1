@@ -146,8 +146,8 @@ uint8_t is_gen1_before_sleep = 0;
 void case_sleep(uint8_t is_short)
 {
 #if TWO_IWDG_TIMER
-#else
     IWDG_Init();
+#else
 #endif
 // #if USE_NEW_BORAD
     COMP_DeInit();
