@@ -100,7 +100,7 @@
 #endif
 //----------------
 
-#define DEBUG_NO_CP_MODE 1           //[默认：0]cp mode，否则debug mode
+#define DEBUG_NO_CP_MODE 0           //[默认：0]cp mode，否则debug mode
 #define IGNORE_EMPTY_WHEN_CHG_IN 1   //[默认：1] 1：仓低电量时候，插电可以给耳机充电
 #define DFU_TO_LOW 0                 //[默认：0] 1：测试降级
 #define CMD_DELAY_SHORT 0            //[默认：0] 1：通讯间隔10us（关注通讯问题）

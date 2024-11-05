@@ -450,7 +450,7 @@ void update_case_soc(void)
     }
     else if (is_case_charge_full()) // 只运行一次
     {
-        if(bat_vol_org > 4100)//原始值要足够大---预防full异常发送
+        if(bat_vol_org > 4200 )//原始值要足够大---预防full异常发送
         {
             bat_charge_state = BAT_CHARGING_FULL;
             if(check_run_timer()>10)//需要运行至少10秒，预防复位导致重置

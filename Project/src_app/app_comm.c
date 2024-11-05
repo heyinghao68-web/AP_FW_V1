@@ -598,6 +598,13 @@ uint16_t is_chg_adc_5v()
 #endif
 }
 
+uint16_t get_chg_adc()
+{
+    return chg_adc;
+}
+
+
+
 void update_chg_adc()
 {
     if(is_chg_in())

@@ -318,7 +318,8 @@ uint16_t get_chg_adc_vol(void)
 //         // bat_vol = adc_vol*2.048/0xfff*250/150 = 1.89*adv_vol;
 //         bat_vol = adc_vol * 0.83; // mV
 // #else
-        bat_vol = adc_vol * 1.34;
+        // bat_vol = adc_vol * 1.34;
+        bat_vol = adc_vol * 1.24;
 // #endif
         // case_status.bat.vol = bat_vol;
     }

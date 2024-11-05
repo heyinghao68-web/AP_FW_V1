@@ -104,7 +104,7 @@ uint8_t is_levels_full()
     {
         if(level_l != BAT_NONE && level_r != BAT_NONE)
         {
-            if (is_level_full(level_l) || is_level_full(level_r))
+            if (is_level_full(level_l) && is_level_full(level_r))
                 return 1;
             else
                 return 0;
