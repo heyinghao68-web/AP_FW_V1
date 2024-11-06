@@ -1,5 +1,6 @@
 
 #include "app_includes.h"
+
 // #include "app_case.h"
 
 
@@ -19,6 +20,7 @@ typedef struct
     case_state_t state;
 }case_t;
 case_t case_obj;
+
 
 
 const char* _debug_get_bat_level(uint8_t _value)

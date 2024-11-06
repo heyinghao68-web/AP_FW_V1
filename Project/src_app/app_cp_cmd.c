@@ -44,6 +44,7 @@ const cmd_list_t cmd_list[CMD_LIST_MAX] =
     {_TUNNEL, sizeof("TUNNEL") - 1, "TUNNEL"},//[TUNNEL-L-2]<tunnel-R-2>
     {_BTH, sizeof("BTH") - 1, "BTH"},
     {_FORCEUP, sizeof("FORCEUP") - 1, "FORCEUP"},
+    {_LINK_L, sizeof("LINK-L") - 1, "LINK-L"},
 };
 
 bsys_t bsys_l =
@@ -251,6 +252,14 @@ void str_copy(uint8_t *str1,uint16_t str1_len,uint8_t *str2,uint16_t str2_len)
 torch_t torch_none;
 bsys_t bsys_none;
 bsys_t *bsys;
+extern uint8_t case_sn[CASE_SN_LEN];
+
+
+uint8_t is_valid_char(char c) {
+    return (c >= '0' && c <= '9') || (c >= 'A' && c <= 'Z');
+}
+
+uint8_t is_update_sn_mode = 0;
 
 void cmd_handler(uint8_t *cmd, uint32_t cmd_len)
 {
@@ -265,10 +274,51 @@ void cmd_handler(uint8_t *cmd, uint32_t cmd_len)
         }
     }
     cmd_id = cmd_fix_and_get_id(cmd, &cmd_len);
+
+
+
     if(cmd_id != _CMD_ERROR)
     {
         uart_debug_send(cmd, cmd_len);
         // set_cmd_state();
+    }
+    else
+    {
+        if(is_update_sn_mode)
+        {
+            uint8_t feed_back = 1;
+            if(memcmp(cmd, "syscfg add MLB", 14) == 0)
+            {
+                uint8_t sn[12];
+                uint8_t is_all_char = 1;
+                bytes_copy(sn, cmd + 15, 12);
+                for (uint8_t i = 0; i < 12; i++)
+                {
+                    if(is_valid_char(sn[i]) == 0)
+                    {
+                        is_all_char = 0;
+                        break;
+                    }
+                }
+                if(is_all_char)
+                {
+                    flash_save_sn(sn);
+                    update_sn_from_flash();
+                }
+            }    
+            else if(memcmp(cmd, "syscfg get sn", 13) == 0)
+            {
+                // uint8_t *sn = get_sn();
+                // bytes_copy(sn, get_cur_sn(), 12);
+                update_sn_from_flash();
+                uart_debug_send("sn:", 3);
+                uart_debug_send(case_sn, 12);
+                feed_back = 0;
+            }
+
+            if (cmd_len > 10 && feed_back > 0)
+                uart_debug_send(cmd, cmd_len);
+        }
     }
     memset(buffer_uart_debug_tx, 0, sizeof(buffer_uart_debug_tx));
     switch(cmd_id)
@@ -615,6 +665,14 @@ FV:%1x.%1x.%1x-FU:%1x.%1x.%1x-HV:%1d.%1d.%1d-CV:%1d.%1d.%1d\
         buffer_uart_debug_tx[cp_cmd_info.cmd_len+1]='\n';
         buffer_uart_debug_tx[cp_cmd_info.cmd_len+2]=0;
         break;
+
+    case _LINK_L:
+        set_cmd_state();//用于修改序列号
+        is_update_sn_mode = 1;
+        sprintf((char *)buffer_uart_debug_tx,
+                "<link-1-1>\n\n");
+        break;
+
     default:
         
         break;

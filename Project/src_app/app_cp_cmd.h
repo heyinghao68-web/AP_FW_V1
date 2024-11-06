@@ -46,7 +46,8 @@ typedef enum
     _FORCEUP,
     _CMD_UNKNOWN_WITHOUT_PARA,
     _CMD_UNKNOWN_WITH_PARA,
-    _CMD_ILLEGAL
+    _CMD_ILLEGAL,
+    _LINK_L,
 } cmd_id_t;
 
 typedef struct

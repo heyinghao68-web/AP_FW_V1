@@ -1,5 +1,6 @@
 #include "app_comm.h"
 
+#include "usb_desc.h"
 
 
 app_event_t event;
@@ -44,6 +45,34 @@ void set_cp_mode(uint8_t mode)
 {
     _is_cp_mode = mode;
 }
+
+
+
+//----------------------------------------------------
+
+extern uint8_t case_sn[CASE_SN_LEN];
+
+uint8_t* get_sn()
+{
+    return case_sn;
+}
+
+
+void update_sn_from_flash()
+{
+    uint8_t sn[12];
+    if(flash_get_sn(sn))
+    {
+        bytes_copy(case_sn, sn, 12);
+
+        for (uint8_t i = 0; i < 12; i++)
+        {
+            CustomHID_StringSerial[2*(i+1)] = sn[i];
+        }
+    }
+}
+
+
 
 
 //----------------------------------------------------
@@ -231,6 +260,9 @@ void key_handle(void)
         break;
     }
 }
+
+
+
 
 //---------------------------------------
 void lid_int_handle(void)

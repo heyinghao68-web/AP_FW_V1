@@ -482,6 +482,7 @@ void NVIC_Configuration(void)
     if(flash_ret == 0)
     {
         set_cp_mode(flash_get_cp_mode());
+        update_sn_from_flash();
     }
 
     uart_debug_init();
@@ -878,6 +879,16 @@ void test_cmd()
             uart_debug_rx_flush();
         }
     }
+}
+
+
+void test_sn()
+{
+    uint8_t sn_temp[12] = {1,2,3,4,5,6,7,8,9,10,11,12};
+    flash_save_sn(sn_temp);
+    flash_read();
+    uint8_t sn_temp1[12];
+    flash_get_sn(sn_temp1);
 }
 
 #endif

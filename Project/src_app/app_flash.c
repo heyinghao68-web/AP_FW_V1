@@ -19,6 +19,9 @@ void flash_data_init()
     flash_data.mode = is_cp_mode();//默认
     flash_data.soc = 0;
     flash_data.full = DEFAULT_FULL_VALUE;
+    flash_data.sn_1 = 0;
+    flash_data.sn_2 = 0;
+    flash_data.sn_3 = 0;
 }
 
 uint32_t get_check(uint32_t *_data, uint8_t len)
@@ -39,6 +42,9 @@ void _debug_flash()
     DEBUG_LOG("[mode:%d]\n", flash_data.mode);
     DEBUG_LOG("[soc:%d]\n", flash_data.soc);
     DEBUG_LOG("[full:%d]\n", flash_data.full);
+    DEBUG_LOG("[sn_1:%08x]\n", flash_data.sn_1);
+    DEBUG_LOG("[sn_2:%08x]\n", flash_data.sn_2);
+    DEBUG_LOG("[sn_3:%08x]\n", flash_data.sn_3);
 }
 
 void flash_erase()
@@ -118,6 +124,9 @@ uint8_t flash_read(void)
         flash_data.mode = _data[1];
         flash_data.soc = _data[2];
         flash_data.full = _data[3];
+        flash_data.sn_1 = _data[4];
+        flash_data.sn_2 = _data[5];
+        flash_data.sn_3 = _data[6];
         // _debug_flash();
         // DEBUG_LOG("[flash read ok]\n");
         return 0;
@@ -184,4 +193,40 @@ void flash_save_cp_mode(uint8_t mode)
 uint8_t flash_get_cp_mode(void)
 {
     return flash_data.mode;
+}
+
+
+
+void flash_save_sn(uint8_t *sn)
+{
+    flash_data.sn_1 = (sn[0] << 24) + (sn[1] << 16) + (sn[2] << 8) + (sn[3]);
+    flash_data.sn_2 = (sn[4] << 24) + (sn[5] << 16) + (sn[6] << 8) + (sn[7]);
+    flash_data.sn_3 = (sn[8] << 24) + (sn[9] << 16) + (sn[10] << 8) + (sn[11]);
+    flash_save();
+}
+
+uint8_t flash_get_sn(uint8_t *sn_temp)
+{
+    if(flash_data.sn_1 != 0 && flash_data.sn_2 != 0 && flash_data.sn_3 != 0)
+    {
+        sn_temp[0] = flash_data.sn_1>>24;
+        sn_temp[1] = flash_data.sn_1>>16;
+        sn_temp[2] = flash_data.sn_1>>8;
+        sn_temp[3] = flash_data.sn_1;
+
+        sn_temp[4] = flash_data.sn_2 >> 24;
+        sn_temp[5] = flash_data.sn_2 >> 16;
+        sn_temp[6] = flash_data.sn_2 >> 8;
+        sn_temp[7] = flash_data.sn_2;
+
+        sn_temp[8] = flash_data.sn_3 >> 24;
+        sn_temp[9] = flash_data.sn_3 >> 16;
+        sn_temp[10] = flash_data.sn_3 >> 8;
+        sn_temp[11] = flash_data.sn_3;
+        return 1;
+    }
+    else
+    {
+        return 0;
+    }
 }

@@ -15,6 +15,9 @@ typedef struct {
     uint32_t mode;
     uint32_t soc;
     uint32_t full;
+    uint32_t sn_1;
+    uint32_t sn_2;
+    uint32_t sn_3;
     uint32_t check;
 } flash_data_t;
 
