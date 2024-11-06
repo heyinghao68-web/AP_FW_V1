@@ -34,6 +34,7 @@
  */
 #include "usb_lib.h"
 #include "usb_desc.h"
+#include "app_config.h"
 
 /* USB Standard Device Descriptor */
 const uint8_t CustomHID_DeviceDescriptor[CUSTOMHID_SIZ_DEVICE_DESC] = {
@@ -246,33 +247,37 @@ const uint8_t CustomHID_StringProduct[CUSTOMHID_SIZ_STRING_PRODUCT] = {CUSTOMHID
                                                                        0,
                                                                        'e',
                                                                        0       };
+// uint8_t CustomHID_StringSerial[CUSTOMHID_SIZ_STRING_SERIAL]         = {CUSTOMHID_SIZ_STRING_SERIAL, /* bLength *///
+//                                                                USB_STRING_DESCRIPTOR_TYPE, /* bDescriptorType */
+//                                                                'G',
+//                                                                0,
+//                                                                'W',
+//                                                                0,
+//                                                                'V',
+//                                                                0,
+//                                                                'X',
+//                                                                0,
+//                                                                'L',
+//                                                                0,
+//                                                                '2',
+//                                                                0,
+//                                                                'P',
+//                                                                0,
+//                                                                '8',
+//                                                                0,
+//                                                                'H',
+//                                                                0,
+//                                                                '8',
+//                                                                0,
+//                                                                'T',
+//                                                                0,
+//                                                                'T',
+//                                                                0};
 uint8_t CustomHID_StringSerial[CUSTOMHID_SIZ_STRING_SERIAL]         = {CUSTOMHID_SIZ_STRING_SERIAL, /* bLength *///
                                                                USB_STRING_DESCRIPTOR_TYPE, /* bDescriptorType */
-                                                               'G',
-                                                               0,
-                                                               'W',
-                                                               0,
-                                                               'V',
-                                                               0,
-                                                               'X',
-                                                               0,
-                                                               'L',
-                                                               0,
-                                                               '2',
-                                                               0,
-                                                               'P',
-                                                               0,
-                                                               '8',
-                                                               0,
-                                                               'H',
-                                                               0,
-                                                               '8',
-                                                               0,
-                                                               'T',
-                                                               0,
-                                                               'T',
-                                                               0};
+                                                               STR_USB_SN};
 
+//usb 序列号
 /**
  * @}
  */

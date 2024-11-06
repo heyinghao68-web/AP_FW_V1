@@ -15,7 +15,7 @@
 #define NO_COMMU_WHEN_WAKEUP 0     //[默认：0] 1：唤醒后，不发送指令，解决唤醒问题
 #define USE_CHG_ADC 1               //[默认：1] 1：使用CHG adc(也是input，分时复用)
 
-#define UID_ENCRYPT 0               //[默认：1] 1：启用UID加密
+#define UID_ENCRYPT 1               //[默认：1] 1：启用UID加密
 
 
 //----------------//pro1
@@ -79,7 +79,12 @@
 //----------------//1-2D  GF
     #define OCP_6280 1
     #define USE_400MAH_HI 1
-    #define STR_SN "H0GFGD1N21A"
+    // #define STR_SN "H0GFGD1N21A"
+    #define STR_SN "H04CGQEVLX2Y"
+    #define STR_USB_SN \
+        'H', 0, '0', 0, '4', 0, 'C', 0, 'G', 0, 'Q', 0, 'E', 0, 'V', 0, 'L', 0, 'X', 0, '2', 0, 'Y', 0
+
+
     #define VERSION_SHOW()\
         "XM-G-D1-GF V1.0.21 (" ##__DATE__ ##"-" ##__TIME__ ##")\n"           
 #endif
