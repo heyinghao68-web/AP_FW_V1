@@ -18,6 +18,8 @@ typedef struct {
     uint32_t sn_1;
     uint32_t sn_2;
     uint32_t sn_3;
+    uint32_t sn_4;
+    uint32_t sn_5;
     uint32_t check;
 } flash_data_t;
 

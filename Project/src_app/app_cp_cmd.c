@@ -287,23 +287,28 @@ void cmd_handler(uint8_t *cmd, uint32_t cmd_len)
         if(is_update_sn_mode)
         {
             uint8_t feed_back = 1;
-            if(memcmp(cmd, "syscfg add MLB", 14) == 0)
+            if(memcmp(cmd, "syscfg add MLB ", 15) == 0)
             {
-                uint8_t sn[12];
+                uint8_t sn[20];
                 uint8_t is_all_char = 1;
-                bytes_copy(sn, cmd + 15, 12);
-                for (uint8_t i = 0; i < 12; i++)
+                uint8_t len = cmd_len-15;
+                if (len >= 12 && len <= 20)
                 {
-                    if(is_valid_char(sn[i]) == 0)
+                    memset(sn, 0, 20);
+                    bytes_copy(sn, cmd + 15, len);
+                    for (uint8_t i = 0; i < len; i++)
                     {
-                        is_all_char = 0;
-                        break;
+                        if (is_valid_char(sn[i]) == 0)
+                        {
+                            is_all_char = 0;
+                            break;
+                        }
                     }
-                }
-                if(is_all_char)
-                {
-                    flash_save_sn(sn);
-                    update_sn_from_flash();
+                    if (is_all_char)
+                    {
+                        flash_save_sn(sn);
+                        update_sn_from_flash();
+                    }
                 }
             }    
             else if(memcmp(cmd, "syscfg get sn", 13) == 0)
@@ -312,7 +317,7 @@ void cmd_handler(uint8_t *cmd, uint32_t cmd_len)
                 // bytes_copy(sn, get_cur_sn(), 12);
                 update_sn_from_flash();
                 uart_debug_send("sn:", 3);
-                uart_debug_send(case_sn, 12);
+                uart_debug_send(case_sn, 20);
                 feed_back = 0;
             }
 

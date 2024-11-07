@@ -53,7 +53,7 @@
 #define CUSTOMHID_SIZ_STRING_LANGID  4
 #define CUSTOMHID_SIZ_STRING_VENDOR  38
 #define CUSTOMHID_SIZ_STRING_PRODUCT 34
-#define CUSTOMHID_SIZ_STRING_SERIAL  26
+#define CUSTOMHID_SIZ_STRING_SERIAL  26 + 16
 
 #define STANDARD_ENDPOINT_DESC_SIZE 0x09
 
@@ -63,7 +63,7 @@ extern const uint8_t CustomHID_ReportDescriptor[CUSTOMHID_SIZ_REPORT_DESC];
 extern const uint8_t CustomHID_StringLangID[CUSTOMHID_SIZ_STRING_LANGID];
 extern const uint8_t CustomHID_StringVendor[CUSTOMHID_SIZ_STRING_VENDOR];
 extern const uint8_t CustomHID_StringProduct[CUSTOMHID_SIZ_STRING_PRODUCT];
-extern uint8_t CustomHID_StringSerial[CUSTOMHID_SIZ_STRING_SERIAL];
+extern uint8_t CustomHID_StringSerial[];
 
 #endif /* __USB_DESC_H__ */
 

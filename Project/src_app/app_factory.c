@@ -583,7 +583,7 @@ void factory_mode_bud_auto(void)
 void factory_mode_handle(void)
 {
     uint16_t rx_len;
-    uint8_t buffer_uart_debug_rx[32];
+    uint8_t buffer_uart_debug_rx[40];
     uint8_t buffer_uart_debug_tx[40];
 
     if (is_case_power_supply() == 0)

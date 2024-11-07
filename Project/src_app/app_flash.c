@@ -45,6 +45,8 @@ void _debug_flash()
     DEBUG_LOG("[sn_1:%08x]\n", flash_data.sn_1);
     DEBUG_LOG("[sn_2:%08x]\n", flash_data.sn_2);
     DEBUG_LOG("[sn_3:%08x]\n", flash_data.sn_3);
+    DEBUG_LOG("[sn_4:%08x]\n", flash_data.sn_4);
+    DEBUG_LOG("[sn_5:%08x]\n", flash_data.sn_5);
 }
 
 void flash_erase()
@@ -127,6 +129,8 @@ uint8_t flash_read(void)
         flash_data.sn_1 = _data[4];
         flash_data.sn_2 = _data[5];
         flash_data.sn_3 = _data[6];
+        flash_data.sn_4 = _data[7];
+        flash_data.sn_5 = _data[8];
         // _debug_flash();
         // DEBUG_LOG("[flash read ok]\n");
         return 0;
@@ -196,12 +200,24 @@ uint8_t flash_get_cp_mode(void)
 }
 
 
+uint32_t bytes_to_int(uint8_t *p)
+{
+    return (p[0] << 24) + (p[1] << 16) + (p[2] << 8) + (p[3]);
+}
 
 void flash_save_sn(uint8_t *sn)
 {
+    // flash_data.sn_1 = bytes_to_int(sn);
+    // flash_data.sn_2 = bytes_to_int(sn+4);
+    // flash_data.sn_3 = bytes_to_int(sn+8);
+    // flash_data.sn_4 = bytes_to_int(sn+12);
+    // flash_data.sn_5 = bytes_to_int(sn+16);
+
     flash_data.sn_1 = (sn[0] << 24) + (sn[1] << 16) + (sn[2] << 8) + (sn[3]);
     flash_data.sn_2 = (sn[4] << 24) + (sn[5] << 16) + (sn[6] << 8) + (sn[7]);
     flash_data.sn_3 = (sn[8] << 24) + (sn[9] << 16) + (sn[10] << 8) + (sn[11]);
+    flash_data.sn_4 = (sn[12] << 24) + (sn[13] << 16) + (sn[14] << 8) + (sn[15]);
+    flash_data.sn_5 = (sn[16] << 24) + (sn[17] << 16) + (sn[18] << 8) + (sn[19]);
     flash_save();
 }
 
@@ -223,6 +239,16 @@ uint8_t flash_get_sn(uint8_t *sn_temp)
         sn_temp[9] = flash_data.sn_3 >> 16;
         sn_temp[10] = flash_data.sn_3 >> 8;
         sn_temp[11] = flash_data.sn_3;
+
+        sn_temp[12] = flash_data.sn_4 >> 24;
+        sn_temp[13] = flash_data.sn_4 >> 16;
+        sn_temp[14] = flash_data.sn_4 >> 8;
+        sn_temp[15] = flash_data.sn_4;
+
+        sn_temp[16] = flash_data.sn_5 >> 24;
+        sn_temp[17] = flash_data.sn_5 >> 16;
+        sn_temp[18] = flash_data.sn_5 >> 8;
+        sn_temp[19] = flash_data.sn_5;
         return 1;
     }
     else

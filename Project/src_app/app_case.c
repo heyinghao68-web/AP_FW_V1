@@ -97,7 +97,7 @@ void set_case_org_vol(uint16_t vol)
 
 uint8_t is_case_org_vol_low()
 {
-    if(case_obj.soc == 0 &&  case_obj.vol_org < 3100)
+    if(case_obj.soc == 0 &&  case_obj.vol_org < 3400)
     {
         return 1;
     }

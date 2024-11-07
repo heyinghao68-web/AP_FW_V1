@@ -82,7 +82,8 @@
     // #define STR_SN "H0GFGD1N21A"
     #define STR_SN "H04CGQEVLX2Y"
     #define STR_USB_SN \
-        'H', 0, '0', 0, '4', 0, 'C', 0, 'G', 0, 'Q', 0, 'E', 0, 'V', 0, 'L', 0, 'X', 0, '2', 0, 'Y', 0
+        'H', 0, '0', 0, '4', 0, 'C', 0, 'G', 0, 'Q', 0, 'E', 0, 'V', 0, 'L', 0, 'X', 0, '2', 0, 'Y', 0    \
+        , 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
 
 
     #define VERSION_SHOW()\

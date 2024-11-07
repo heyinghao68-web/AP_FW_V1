@@ -52,20 +52,21 @@ void set_cp_mode(uint8_t mode)
 
 extern uint8_t case_sn[CASE_SN_LEN];
 
-uint8_t* get_sn()
-{
-    return case_sn;
-}
+// uint8_t* get_sn()
+// {
+//     return case_sn;
+// }
 
 
 void update_sn_from_flash()
 {
-    uint8_t sn[12];
+    uint8_t sn[20];
+    memset(sn, 0, 20);
     if(flash_get_sn(sn))
     {
-        bytes_copy(case_sn, sn, 12);
+        bytes_copy(case_sn, sn, 20);
 
-        for (uint8_t i = 0; i < 12; i++)
+        for (uint8_t i = 0; i < 20; i++)
         {
             CustomHID_StringSerial[2*(i+1)] = sn[i];
         }
