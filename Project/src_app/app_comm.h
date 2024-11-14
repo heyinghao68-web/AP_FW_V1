@@ -2,6 +2,7 @@
 #define __APP_COMM_H__
 
 #include "n32l40x.h"
+#include "app_config.h"
 
 //-----------------------------------
 // 中断事件
@@ -156,6 +157,10 @@ typedef struct
     uint8_t dfu_ver_diff;
     uint8_t bum_mac_dismatch;
     uint8_t power_on;
+
+#if TEST_DFU
+    uint8_t test;
+#endif
     //
     // uint8_t wait_det;
 } app_event_t;

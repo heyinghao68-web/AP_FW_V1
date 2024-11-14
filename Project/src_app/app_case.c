@@ -186,30 +186,30 @@ void app_case_bud_err_check(void)
 
     // if (is_reset)
     // {
-    //     if(bud_uart_is_connect(BUD_ID_RIGHT)==0 && bud_uart_is_connect(BUD_ID_LFET)==0 )
-    //     {
-    //         set_boost(0);
+    // //     if(bud_uart_is_connect(BUD_ID_RIGHT)==0 && bud_uart_is_connect(BUD_ID_LFET)==0 )
+    // //     {
+    // //         set_boost(0);
     //         app_uart_buds_reset();
-    //         DEBUG_LOG("==========================\n");
-    //         DEBUG_LOG(" boost reset \n");
-    //         DEBUG_LOG("==========================\n");
-    //     }
-    //     MCO_set(0);//MCO
-    //     set_ldo(0);
-    //     COMP_DeInit();
-    //     delay_ms(500);
+    // //         DEBUG_LOG("==========================\n");
+    // //         DEBUG_LOG(" boost reset \n");
+    // //         DEBUG_LOG("==========================\n");
+    // //     }
+    // //     MCO_set(0);//MCO
+    // //     set_ldo(0);
+    // //     COMP_DeInit();
+    // //     delay_ms(500);
 
 
-    // //     set_boost(0);
-    // //     set_boost_en(BUD_ID_LFET, 1);
-    // //     set_boost_en(BUD_ID_RIGHT, 1);
-    // //     delay_ms(400);
-    // //     set_boost_en(BUD_ID_LFET, 0);
-    // //     set_boost_en(BUD_ID_RIGHT, 0);
+    // // //     set_boost(0);
+    // // //     set_boost_en(BUD_ID_LFET, 1);
+    // // //     set_boost_en(BUD_ID_RIGHT, 1);
+    // // //     delay_ms(400);
+    // // //     set_boost_en(BUD_ID_LFET, 0);
+    // // //     set_boost_en(BUD_ID_RIGHT, 0);
                
-    // //     delay_ms(200);
+    // // //     delay_ms(200);
 
-    // //     // NVIC_SystemReset();
+    // // //     // NVIC_SystemReset();
     // }
 }
 
@@ -817,7 +817,8 @@ void app_case_handle(app_event_t _event)
 #if BUD_SLEEP_WHEN_TIMEOUT
                 if (_send_count == 3)
                 {
-                    app_uart_buds_sleep();
+                    if(is_bud_ver_diff() == 0)
+                        app_uart_buds_sleep();
                 }
                 _send_count ++;//重复
                 if (_send_count >= 240)//48~20s 68~34s 240~120s
@@ -849,9 +850,15 @@ void app_case_handle(app_event_t _event)
                     {
                         is_bud_sleep = 1;
                     }
+
+                    if(is_bud_ver_diff() )
+                        is_bud_sleep = 0;
+                    
+                    
                     if (is_bud_sleep)
                     {
-                        app_uart_buds_sleep();
+                        if(is_bud_ver_diff() == 0)
+                            app_uart_buds_sleep();
                     }
                     else
                     {

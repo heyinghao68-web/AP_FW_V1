@@ -7,50 +7,57 @@
 // 硬件版本选择
 //----------------
 #define D1_GF 1                    //1:修改灯 G->B B->G
-#define D1_GF_V1 0                    //1:修改灯 G->B B->G
+#define D1_GF_V1 0                    //1：高仿 1/2代 首版（200个，左右反/boost由bat提供）
+// #define D1_GF_V3 0                    //1: 高仿 小3
 
-#define PRO1_VER 0                 //1:修改灯 R->B B->R
-#define V3_VER 0                   //1:修改灯 R->B B->R
+// #define PRO1_VER 0                 //1:修改灯 R->B B->R
+// #define V3_VER 0                   //1:修改灯 R->B B->R
 
 #define NO_COMMU_WHEN_WAKEUP 0     //[默认：0] 1：唤醒后，不发送指令，解决唤醒问题
 #define USE_CHG_ADC 1               //[默认：1] 1：使用CHG adc(也是input，分时复用)
 
-#define UID_ENCRYPT 1               //[默认：1] 1：启用UID加密
+#define UID_ENCRYPT 0               //[默认：1] 1：启用UID加密
 
 
 //----------------//pro1
-#if PRO1_VER
-    #define NO_COMMU_WHEN_WAKEUP 1       //[默认：1] 1：唤醒后，不发送指令
-    #define OCP_6280 1          //1:新的ocp 6280，高电平使能  //0：旧的8024
-    #define USE_400MAH_HI 0     //1:高压 0：低压
-    //--------- //pro1-高压
-    #if USE_400MAH_HI
-        #define STR_SN "H04CGQP1G20A"
-        #define VERSION_SHOW()\
-            "XM-D1P1-G-CP V1.0.20 (" ##__DATE__ ##"-" ##__TIME__ ##")\n"
-    #else
-    //---------//pro1-低压
-        #define STR_SN "H04CGQP1N20A"
-        #define VERSION_SHOW()\
-            "XM-D1P1-CP V1.0.20 (" ##__DATE__ ##"-" ##__TIME__ ##")\n"
-    #endif
+// #if PRO1_VER
+//     #define NO_COMMU_WHEN_WAKEUP 1       //[默认：1] 1：唤醒后，不发送指令
+//     #define OCP_6280 1          //1:新的ocp 6280，高电平使能  //0：旧的8024
+//     #define USE_400MAH_HI 0     //1:高压 0：低压
+//     //--------- //pro1-高压
+//     #if USE_400MAH_HI
+//         #define STR_SN "H04CGQP1G20A"
+//         #define VERSION_SHOW()\
+//             "XM-D1P1-G-CP V1.0.20 (" ##__DATE__ ##"-" ##__TIME__ ##")\n"
+//     #else
+//     //---------//pro1-低压
+//         #define STR_SN "H04CGQP1N20A"
+//         #define VERSION_SHOW()\
+//             "XM-D1P1-CP V1.0.20 (" ##__DATE__ ##"-" ##__TIME__ ##")\n"
+//     #endif
     
-//----------------//X3
-#elif V3_VER
-    #define OCP_6280 1          //1:新的ovp 6280，高电平使能  //0：旧的8024
-    #define USE_400MAH_HI 0     //1:高压
-    #define STR_SN "H04CGQX3N20A"
-    #define VERSION_SHOW()\
-        "XM-D1X3-CP V1.0.20 (" ##__DATE__ ##"-" ##__TIME__ ##")\n"   
-    // #define LID_LOW_OPEN 1
-#elif D1_GF
+// //----------------//X3
+// #elif V3_VER
+//     #define OCP_6280 1          //1:新的ovp 6280，高电平使能  //0：旧的8024
+//     #define USE_400MAH_HI 0     //1:高压
+//     #define STR_SN "H04CGQX3N20A"
+//     #define VERSION_SHOW()\
+//         "XM-D1X3-CP V1.0.20 (" ##__DATE__ ##"-" ##__TIME__ ##")\n"   
+//     // #define LID_LOW_OPEN 1
+// #elif D1_GF
 
+#if D1_GF
+
+#define TEST_DFU 0                      //[默认：0] 1：测试DFU,使用错误数据
 #define BUD_SLEEP_WHEN_TIMEOUT 0        //[默认：0] 1：关盖超时时候，耳机休眠 0:正常通讯，等耳机满后才休眠
 #define TEST_FACTORY_NO_LED 0           //[默认：0] 1：产测关闭led，用于测试开启时候的led
 #define GEN1_SLEEP_SUPPORT 1            //[默认：1] 1：支持1代休眠
 #define TWO_IWDG_TIMER 1                //[默认：1] 1：两种开门时间，平时8秒，休眠26秒
         
 #if D1_GF_V1
+    //----------------
+    //   高仿 1代 （首版）    
+    //----------------
     #define USE_USB 1                   //[默认：1] 1：使用USB
     #define LR_REVERSE 1                //[默认：1] 1：左右灯反转
     #define LOW_USB_VOL_NO_BOOST 1      //[默认：1] 1：USB低电压不启动boost(比如ACC失败时候，供电不够)  
@@ -60,13 +67,46 @@
     #define LOW_BAT_VOL_NO_BOOST 1      //[默认：1] 1：电池低电量不启动boost（3.1V以下）
     #define USE_BOOST_ADC 1             //[默认：1] 测试，使用BOOST-ADC
     
-//----------------//1-2D  GF
+//----------------
     #define OCP_6280 1
     #define USE_400MAH_HI 1
-    #define STR_SN "H0GFGD1N21B"
+    #define STR_SN "H04CGQEVLX2Y"
+    #define STR_USB_SN \
+        'H', 0, '0', 0, '4', 0, 'C', 0, 'G', 0, 'Q', 0, 'E', 0, 'V', 0, 'L', 0, 'X', 0, '2', 0, 'Y', 0    \
+        , 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
+
     #define VERSION_SHOW()\
-        "XM-G-D1-GF1 V1.0.21 (" ##__DATE__ ##"-" ##__TIME__ ##")\n"    
+        "XM-G-D1-GF1 V1.0.21 (" ##__DATE__ ##"-" ##__TIME__ ##")\n"   
+
+
+// #elif D1_GF_V3
+//     //----------------
+//     //   高仿 小3     
+//     //---------------- 
+//     #define USE_USB 1                   //[默认：1] 1：使用USB
+//     #define LR_REVERSE 0                //[默认：0] 1：左右灯反转
+//     #define LOW_USB_VOL_NO_BOOST 1      //[默认：1] 1：USB低电压不启动boost(比如ACC失败时候，供电不够)  
+//                                             //插线时候，只有usb供电。用3v供电调试的话，需要设置为0 
+                                          
+//     #define LOW_POWER_CONTROLL 0        //[默认：0] 1：低电量控制（5%以下）
+//     #define LOW_BAT_VOL_NO_BOOST 0      //[默认：0] 1：电池低电量不启动boost（3.1V以下）
+//     #define USE_BOOST_ADC 1             //[默认：1] 测试，使用BOOST-ADC
+    
+// //----------------
+//     #define OCP_6280 1
+//     #define USE_400MAH_HI 1
+//     #define STR_SN "H04CGQEVLX2Y"
+//     #define STR_USB_SN \
+//         'H', 0, '0', 0, '4', 0, 'C', 0, 'G', 0, 'Q', 0, 'E', 0, 'V', 0, 'L', 0, 'X', 0, '2', 0, 'Y', 0    \
+//         , 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
+
+
+//     #define VERSION_SHOW()\
+//         "XM-G-X3-GF V1.0.21 (" ##__DATE__ ##"-" ##__TIME__ ##")\n" 
 #else
+    //----------------
+    //   高仿 1代    
+    //----------------
     #define USE_USB 1                   //[默认：1] 1：使用USB
     #define LR_REVERSE 0                //[默认：0] 1：左右灯反转
     #define LOW_USB_VOL_NO_BOOST 1      //[默认：1] 1：USB低电压不启动boost(比如ACC失败时候，供电不够)  
@@ -89,24 +129,25 @@
     #define VERSION_SHOW()\
         "XM-G-D1-GF V1.0.21 (" ##__DATE__ ##"-" ##__TIME__ ##")\n"           
 #endif
-
-#else
-//----------------//1-2D
-    #define OCP_6280 0
-    #define USE_400MAH_HI 0
-    #define STR_SN "H04CGQD1N20A"
-    #define VERSION_SHOW()\
-        "XM-D1-CP V1.0.20 (" ##__DATE__ ##"-" ##__TIME__ ##")\n"    
-
-    #define TEST_AUTO_SEND 1           //[默认：0]1：测试自动发送，用于没有串口接收功能的旧板子
-    #if TEST_AUTO_SEND
-        #define VERSION_SHOW()\
-            "XM-D1-CP*1K V1.0.20(" ##__DATE__ ##"-" ##__TIME__ ##")\n"        
-    #endif
 #endif
+
+// #else
+// //----------------//1-2D
+//     #define OCP_6280 0
+//     #define USE_400MAH_HI 0
+//     #define STR_SN "H04CGQD1N20A"
+//     #define VERSION_SHOW()\
+//         "XM-D1-CP V1.0.20 (" ##__DATE__ ##"-" ##__TIME__ ##")\n"    
+
+//     #define TEST_AUTO_SEND 1           //[默认：0]1：测试自动发送，用于没有串口接收功能的旧板子
+//     #if TEST_AUTO_SEND
+//         #define VERSION_SHOW()\
+//             "XM-D1-CP*1K V1.0.20(" ##__DATE__ ##"-" ##__TIME__ ##")\n"        
+//     #endif
+// #endif
 //----------------
 
-#define DEBUG_NO_CP_MODE 0           //[默认：0]cp mode，否则debug mode
+#define DEBUG_NO_CP_MODE 1           //[默认：0]cp mode，否则debug mode
 #define IGNORE_EMPTY_WHEN_CHG_IN 1   //[默认：1] 1：仓低电量时候，插电可以给耳机充电
 #define DFU_TO_LOW 0                 //[默认：0] 1：测试降级
 #define CMD_DELAY_SHORT 0            //[默认：0] 1：通讯间隔10us（关注通讯问题）

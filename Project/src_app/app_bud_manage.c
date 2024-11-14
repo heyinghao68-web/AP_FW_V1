@@ -7,10 +7,34 @@ uint8_t bud_info[2][BUD_INFO_LEN];//get left ,store to left,send to right
 uint8_t bud_tx_retry_cnt[2];
 
 uint8_t bud_update[200];
+uint8_t bud_addr_last[20];
 
 uint8_t bud_get_ver[2] = {0,0};
 
 
+#if RESEND_DFU_CMD
+uint8_t bud_send_addr_last = 0;
+
+void bud_set_send_addr_last(uint8_t flag)
+{
+    bud_send_addr_last = flag;
+}
+
+uint8_t bud_is_send_addr_last()
+{
+    return bud_send_addr_last;
+}
+
+void bud_set_addr_last(uint8_t flag)
+{
+    bud_addr_last[19] = flag;
+}
+
+uint8_t bud_get_addr_last()
+{
+    return bud_addr_last[19];
+}
+#endif
 
 void bud_update_set_ver_flag(uint8_t bud, uint8_t ver_is_update)
 {
@@ -500,6 +524,22 @@ void bud_rx_cmd_handler(uint8_t bud,bud_cmd_t cmd)
                 // len = b-3-2
                 uint8_t len = bud_str[bud].rx_load_len - 5; // 2字节长度和1字节校验和固定 02 01
                 bud_update_set_len(0, len);
+
+#if TEST_DFU
+                if(event.test == 1)
+                {
+                    if (bud_str[bud].rx_load_len > 100)
+                    {
+                        // // event.test = 0;
+                        // bud_str[bud].rx_buffer[8 + 2] ++;
+                        // bud_str[bud].rx_buffer[8 + 3] ++;
+                        // bud_str[bud].rx_buffer[8 + 4] ++;
+                        DEBUG_LOG("[DFU test]\n");   
+                    }
+                }
+#endif 
+
+
                 bytes_copy(&(bud_update[0]), &(bud_str[bud].rx_buffer[8 + 2]), len);
                 bud_update_set_flag(bud, 1);
                 event.dfu_get_vaild = 1;

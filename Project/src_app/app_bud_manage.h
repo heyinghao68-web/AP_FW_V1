@@ -54,6 +54,7 @@ extern bud_state_t bud_state[2];
 extern uint32_t bud_flag[2];
 extern uint8_t bud_info[2][BUD_INFO_LEN];
 extern uint8_t bud_update[200];
+extern uint8_t bud_addr_last[20];
 
 void bud_update_set_len(uint8_t bud, uint8_t len);
 uint8_t bud_update_get_len(uint8_t bud);

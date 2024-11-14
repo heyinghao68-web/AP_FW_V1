@@ -371,6 +371,16 @@ void app_sleep_mode_handle(void)
             break;
         }
 
+        if(is_bud_ver_diff() )
+        {
+            set_power_mode(POWER_MODE_NORAL);
+#if USE_WAKEUP_DELAY
+            app_case_wakeup_delay();
+#endif
+            DEBUG_LOG ("[DFU lis_bud_ver_diff]\n");
+            break;            
+        }
+
         bat_level_t level = get_case_bat_level();
         if (level != BAT_EMPTY)//低电量
         {

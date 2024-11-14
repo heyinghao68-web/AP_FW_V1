@@ -566,15 +566,37 @@ void budLR_cmd_tx(uint8_t bud,bud_cmd_t cmd)
 // #if DEBUG_DFU
 //                 DEBUG_LOG("[DFU - D8(%s) - tran]\n",bud==BUD_ID_LFET?"L":"R");
 // #endif
+
+#if RESEND_DFU_CMD
+                //FF BC 00 12 08 D8 00 0C 01 7E 00 04 05 00 00 1E D9 F3
+                //----------------------------1~~~~~~~~~~~~~~~~~~~~8
+                if(bud_update_get_len(bud) == 8 && bud_update[3] == 5)
+                {
+                    DEBUG_LOG("[DFU last: %x %x %x]\n",bud_update[4],bud_update[5],bud_update[6]); 
+                    bytes_copy(&(bud_addr_last[0]), &bud_update[0], 8);
+                    bud_set_addr_last(1);
+                }
+#endif
             }
             else
             {
                 // FF BC 00 0A 50 D8 00 04 01 F5 //01
                 bud_str[bud].load_len = bud_str_load_len_base + 1;
             }
+
+#if RESEND_DFU_CMD
+            //发送最后一包的请求
+            if(bud_is_send_addr_last())
+            {
+                bud_set_send_addr_last(0);
+                bytes_copy(&(bud_str[bud].load[1]), &bud_addr_last[0], 8);
+                bud_str[bud].load_len = bud_str_load_len_base + 8 + 1;               
+            }
+#endif
             break;
 
         //FF BC 00 0B 0F DA 00 05 01 01 8C 
+        //FF BC 00 0B 56 DA 00 05 02 00 4D 
         case cmd_DA:
             bud_str[bud].load[0] = is_bud_ver_new(bud)?1:2;
             bud_str[bud].load[1] = 1;
@@ -599,7 +621,17 @@ void budLR_cmd_tx(uint8_t bud,bud_cmd_t cmd)
     uint16ouint8_t(bud_str[bud].total_len,&(bud_str[bud].total_len_h),&(bud_str[bud].total_len_l));
     uint16ouint8_t(bud_str[bud].load_len,&(bud_str[bud].load_len_h),&(bud_str[bud].load_len_l));
     bud_str[bud].crc = bud_crc((uint8_t *)&(bud_str[bud].head1), bud_str[bud].total_len -1);
-
+#if TEST_DFU
+    if(event.test == 1)
+    {
+        if( bud_update_get_len(bud) >100 && bud_str[bud].load_len > 100)
+        {
+            event.test = 0;
+            bud_str[bud].load[1] ++;
+            DEBUG_LOG("[DFU test1]\n");
+        }
+    }
+#endif
 
 #if DEBUG_UART_DATA
     {
@@ -777,6 +809,12 @@ void buffer_remove_head(uint8_t *buffer,uint16_t buffer_len,uint16_t remove_len)
 //     return err_code;
 // }
 
+uint8_t recv_timer = 10;
+void set_bud_recv_time(uint8_t _timer)
+{
+    recv_timer = _timer;
+}
+
 uint8_t budLR_cmd_rx(uint8_t bud)
 {
     uint16_t rx_len;
@@ -793,7 +831,7 @@ uint8_t budLR_cmd_rx(uint8_t bud)
             //每次固定接收6(BUD_RX_HEAD_BUFFER_LEN)字节，FF BC必须在此长度字节以内，如果FF BC被分割开，会接收失败
             //连续同时串口收发，会丢数据，需避免同时收发，未来考虑是否增加DMA，加快收发效率
             //rx_len = uart_bud_receive_timeout(bud,&(p_bud_str->rx_buffer[p_bud_str->rx_buffer_counter]),BUD_RX_HEAD_BUFFER_LEN,200);
-            rx_len = uart_budLR_receive_timeout(&(p_bud_str->rx_buffer[p_bud_str->rx_buffer_counter]), BUD_RX_HEAD_BUFFER_LEN, 10);
+            rx_len = uart_budLR_receive_timeout(&(p_bud_str->rx_buffer[p_bud_str->rx_buffer_counter]), BUD_RX_HEAD_BUFFER_LEN, recv_timer);
             p_bud_str->rx_buffer_counter += rx_len;
             if(p_bud_str->rx_buffer_counter>=2)
             {
@@ -827,7 +865,7 @@ uint8_t budLR_cmd_rx(uint8_t bud)
             if(p_bud_str->rx_total_len > p_bud_str->rx_buffer_counter)
             {
                 //rx_len = uart_bud_receive_timeout(bud,&(p_bud_str->rx_buffer[p_bud_str->rx_buffer_counter]),p_bud_str->rx_total_len-p_bud_str->rx_buffer_counter,100);
-                rx_len = uart_budLR_receive_timeout(&(p_bud_str->rx_buffer[p_bud_str->rx_buffer_counter]), p_bud_str->rx_total_len-p_bud_str->rx_buffer_counter, 10);
+                rx_len = uart_budLR_receive_timeout(&(p_bud_str->rx_buffer[p_bud_str->rx_buffer_counter]), p_bud_str->rx_total_len-p_bud_str->rx_buffer_counter, recv_timer);
                 p_bud_str->rx_buffer_counter += rx_len;
             }
             if(p_bud_str->rx_buffer_counter >= p_bud_str->rx_total_len)
