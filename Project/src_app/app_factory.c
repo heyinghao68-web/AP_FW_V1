@@ -314,7 +314,7 @@ void factory_mode_auto(void)
                 is_in_box[BUD_ID_RIGHT] = 0;
         }
 
-        app_buds_in_box_handle();
+        // app_buds_in_box_handle();
         update_case_soc();
         uint16_t boost_adc = get_case_boost_voltage();
         uint16_t chg_adc = get_chg_adc_vol();
@@ -660,11 +660,17 @@ void factory_mode_handle(void)
         is_factory_running = 0;
         return;
     }
+    
+    //使用空闲模式
+    if (event.intr.recv_debug_uart == 0)
+    {
+        return;
+    }
+    event.intr.recv_debug_uart = 0;
 
-
-    if (is_cmd_running )
-        rx_len = uart_debug_receive_timeout(buffer_uart_debug_rx, sizeof(buffer_uart_debug_rx), 8);//延时影响主程序速度 ，注意接线自发自收的情况
-    else
+    // if (is_cmd_running )
+    //     rx_len = uart_debug_receive_timeout(buffer_uart_debug_rx, sizeof(buffer_uart_debug_rx), 8);//延时影响主程序速度 ，注意接线自发自收的情况
+    // else
         rx_len = uart_debug_receive_timeout(buffer_uart_debug_rx, sizeof(buffer_uart_debug_rx), 0);
         
     if(rx_len)

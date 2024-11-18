@@ -165,7 +165,7 @@ void app_case_bud_err_check(void)
     if(get_case_bat_level() == BAT_EMPTY)
         return;
     uint8_t is_reset = 0;
-    if(bud_uart_is_connect(BUD_ID_LFET)==0 && app_bud_is_inbox(BUD_ID_LFET))
+    if (bud_uart_is_connect(BUD_ID_LFET) == 0 && app_bud_is_inbox(BUD_ID_LFET))
     {
         is_reset = 1;
         set_boost_en(BUD_ID_LFET, 0);
@@ -605,6 +605,17 @@ void app_case_handle(app_event_t _event)
     // {
     //     return;
     // }
+    
+
+    if (is_cmd_state())
+    {
+        //耳机不在盒，只需发送一包
+        if (app_bud_is_inbox(BUD_ID_LFET) == 0 && app_bud_is_inbox(BUD_ID_RIGHT) == 0)
+        {
+            app_uart_ping();
+            return;
+        }
+    }
 
     if(is_cmd_state())//cmd模式可能会误入，限制其发送
     {
@@ -643,6 +654,7 @@ void app_case_handle(app_event_t _event)
         wake_up_count = 0;
         app_case_bud_err_check();
     }
+
 
     power_mode_t mode = get_power_mode();
     switch (case_obj.state)

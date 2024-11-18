@@ -297,6 +297,7 @@ void app_event_handle()
     //-----------------------
     if (event.charge)
     {
+        dfu_charge_event();
         // DEBUG_LOG("[event.charge:%d]\n",event.charge);
         _debug_charger_gp0();
         // if(event.charge == CHARGE_EVENT_FULL )

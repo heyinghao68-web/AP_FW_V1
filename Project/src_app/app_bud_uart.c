@@ -358,6 +358,13 @@ uint8_t app_uart_send_one_cmd(uint8_t bud_id, uint8_t cmd)
 #endif
 
 
+// #if BUD_CHECK_BY_ADC 
+//     if(app_bud_is_inbox(bud_id) == 0)
+//     {
+//         return 2;
+//     }
+// #endif
+
 
 // #if USE_BOOST_ADC 
 //     uint8_t boost_level_ok = is_boost_level_ok();
@@ -394,10 +401,13 @@ uint8_t app_uart_send_one_cmd(uint8_t bud_id, uint8_t cmd)
         bud_uart[bud_id].test_once = 0;
         set_boost(1);
 #if USE_DELAY_SEND_WHEN_5V_OFF
-        if(is_boost_en_x_on(bud_id) == 0)
+        if (is_cmd_state() == 0)//cp模式下，不延时
         {
-            set_boost_en(bud_id, 1);
-            delay_ms(100);
+            if (is_boost_en_x_on(bud_id) == 0)
+            {
+                set_boost_en(bud_id, 1);
+                delay_ms(100);
+            }
         }
 #endif
 

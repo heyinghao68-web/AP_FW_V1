@@ -449,6 +449,8 @@ typedef enum
     DFU_MODE_OPEN_DONE,
     DFU_MODE_CLOSE,
     DFU_MODE_CLOSE_DONE,
+    DFU_MODE_CHG_EVENT,//尾插插入，充电信号
+    DFU_MODE_TIMEOUT,//定时
     // DFU_MODE_KEY,
     // DFU_MODE_KEY_DONE,
     DFU_MODE_CP_CT,
@@ -474,7 +476,30 @@ void dfu_close_done()
     }
 }
 
+void dfu_timeout_done()
+{
+    if(is_in_dfu())
+    {
+        if (dfu_run_mode == DFU_MODE_TIMEOUT)
+            dfu_run_mode = DFU_MODE_NONE;
+    }
+}
 
+void dfu_charge_event()
+{
+    if(is_in_dfu())
+    {
+        if (event.charge == CHARGE_EVENT_CHARGING ||
+            event.charge == CHARGE_EVENT_PRE_CHARGING ||
+            event.charge == CHARGE_EVENT_FULL ||
+            event.charge == CHARGE_EVENT_ERR)
+        {
+            DEBUG_LOG("[DFU charge]\n");
+            event.dfu_cp_timer = 0;
+            dfu_run_mode = DFU_MODE_CHG_EVENT;
+        }
+    }
+}
 
 
 
@@ -580,17 +605,10 @@ REPEAT_DFU:
         {
             dfu_run_mode = DFU_MODE_CLOSE;
         }
-        // if (event.intr.key == KEY_INT_EVENT_PRESS)
-        // {
-        //     dfu_run_mode = DFU_MODE_KEY;
-        // }
-        // if (event.intr.key == KEY_INT_EVENT_RELEASE)
-        // {
-        //     dfu_run_mode = DFU_MODE_NONE;
-        // }
+        
         if (event.intr.recv_debug_uart)
         {
-            event.intr.recv_debug_uart = 0;
+            // event.intr.recv_debug_uart = 0;
             // event.dfu_cp_timer = 0;
             // if(event.dfu_cp_intr_timer >= 2)
             {
@@ -611,6 +629,56 @@ REPEAT_DFU:
         {
             if (is_factory_state()==0)
             {
+                dfu_run_mode = DFU_MODE_NONE;
+            }
+        }
+
+        //尾插中断
+        if (event.intr.chg) 
+        {
+            DEBUG_LOG("[DFU chg in]\n");
+            lightning_cmd();
+            event.dfu_cp_timer = 0;
+            dfu_run_mode = DFU_MODE_CHG_EVENT;
+        }
+
+        // if (event.charge == CHARGE_EVENT_CHARGING ||
+        //     event.charge == CHARGE_EVENT_PRE_CHARGING ||
+        //     event.charge == CHARGE_EVENT_FULL)
+        // {
+        //     DEBUG_LOG("[DFU charge]\n");
+        //     event.dfu_cp_timer = 0;
+        //     dfu_run_mode = DFU_MODE_CHG_EVENT;
+        // }
+        
+        // if (event.intr.gp0)
+        // {
+        //     DEBUG_LOG("[DFU gp0]\n");
+        //     event.dfu_cp_timer = 0;
+        //     dfu_run_mode = DFU_MODE_CHG_EVENT;
+        // }
+
+        if(dfu_run_mode == DFU_MODE_CHG_EVENT)
+        {
+            if(event.dfu_cp_timer >= 6)
+            {
+                dfu_run_mode = DFU_MODE_NONE;
+            }
+        }
+        if (dfu_run_mode == DFU_MODE_NONE)
+        {
+            if(event.dfu_cp_timer >= 4*60)//60分钟退出一次
+            {
+                event.dfu_cp_timer = 0;
+                dfu_run_mode = DFU_MODE_TIMEOUT;
+            }
+        }
+
+        if (dfu_run_mode == DFU_MODE_TIMEOUT)
+        {
+            if(event.dfu_cp_timer >= 4)
+            {
+                DEBUG_LOG("[DFU timeout done]\n");
                 dfu_run_mode = DFU_MODE_NONE;
             }
         }

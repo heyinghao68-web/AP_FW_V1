@@ -48,6 +48,7 @@
 
 #if D1_GF
 
+// #define BUD_CHECK_BY_ADC 1              //[默认：1] 1：使用bud adc判断耳机在盒
 #define USE_UART_IDLE 1                 //[默认：0] 1：使用uart的ide接收
 #define DEBUG_CP_DFU 1                  //[默认：0] 1：cp下看dfu debug日志
 #define DFU_NO_LIMIT 1                  //[默认：0] 1：升级不限制条件--开盖/接cp等
@@ -151,7 +152,7 @@
 // #endif
 //----------------
 
-#define DEBUG_NO_CP_MODE 0           //[默认：0]cp mode，否则debug mode
+#define DEBUG_NO_CP_MODE 1           //[默认：0]cp mode，否则debug mode
 #define IGNORE_EMPTY_WHEN_CHG_IN 1   //[默认：1] 1：仓低电量时候，插电可以给耳机充电
 #define DFU_TO_LOW 0                 //[默认：0] 1：测试降级
 #define CMD_DELAY_SHORT 1            //[默认：0] 1：通讯间隔10us（关注通讯问题）

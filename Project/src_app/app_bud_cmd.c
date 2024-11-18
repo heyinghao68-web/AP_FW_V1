@@ -10,6 +10,8 @@
 const uint8_t case_fw_versino[3]={1,4,0};//手机上显示
 #elif V3_VER
 const uint8_t case_fw_versino[3]={60,85,0};//手机上显示
+#elif  D1_GF
+const uint8_t case_fw_versino[3]={1,9,4};
 #else
 const uint8_t case_fw_versino[3]={1,7,7};
 #endif

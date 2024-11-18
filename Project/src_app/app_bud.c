@@ -313,34 +313,32 @@ void app_buds_in_box_handle(void)
 
     bud_check(BUD_ID_LFET);
     bud_check(BUD_ID_RIGHT);
-
-    // //连接不正常,只发送一次
-    // if(bud_uart_is_connect(BUD_ID_LFET)==0 || bud_uart_is_connect(BUD_ID_RIGHT)==0)
-    // {
-    //     if(buds_in_box_check_count ++>= 30)
-    //     {
-    //         buds_in_box_check_count = 1;
-    //         app_buds_in_box_check_start();
-    //     }
-    // }
-    // else
-    // {
-    //     buds_in_box_check_count = 29;
-    // }
-
+    
     if(buds_in_box_check_once == 0)
         return;
 
-
-
-    // io_store_before_send();
 #if OCP_6280
     io_store_before_send();
     if (bud_uart_is_connect(BUD_ID_LFET) == 0)
         set_boost_en(BUD_ID_LFET, 0);
     if (bud_uart_is_connect(BUD_ID_RIGHT) == 0)
         set_boost_en(BUD_ID_RIGHT, 0);
-    delay_ms(200); //
+
+    if (is_boost_en_x_on(BUD_ID_LFET) == 0 || is_boost_en_x_on(BUD_ID_RIGHT) == 0)
+    {
+        if(is_cmd_state())
+        {
+            //延时对导致cp通讯断开，影响效果
+            for (uint8_t i = 0; i < 4; i++)
+            {
+                factory_mode_handle();
+                delay_ms(50); //
+            }
+        }
+        else
+            delay_ms(200); //
+    }
+
     if (bud_uart_is_connect(BUD_ID_LFET) == 0)
         app_bud_is_in_box_handle(BUD_ID_LFET);
     if (bud_uart_is_connect(BUD_ID_RIGHT) == 0)
@@ -562,10 +560,13 @@ void app_buds_charge_handle(app_event_t _event)
         if(c1 || c2 || c3)
         {
             set_boost(1);
-            return;
+            // return;
+        }
+        else
+        {
+            set_boost(0);
         }
     
-        set_boost(0);
         set_boost_en(BUD_ID_LFET, 0);
         set_boost_en(BUD_ID_RIGHT, 0);
     }
