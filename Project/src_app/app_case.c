@@ -700,7 +700,10 @@ void app_case_handle(app_event_t _event)
             //         }
             //     }
             // }
-
+#if DFU_NO_LIMIT
+            if (_send_count > 5)
+                dfu_open_done();
+#endif
             if (_send_count < 1)
             {
                 app_uart_lid_open();
@@ -715,6 +718,7 @@ void app_case_handle(app_event_t _event)
                 // if (_send_count_1++ > 9)
                 // {
                 //     _send_count_1 = 0;
+
                     app_uart_update();
                 // }
                 // else
@@ -748,6 +752,9 @@ void app_case_handle(app_event_t _event)
             // if (mode == POWER_MODE_TIMER_WAKEUP || mode == POWER_MODE_LONG_TIMER_WAKEUP)
             if (mode == POWER_MODE_TIMER_WAKEUP )
             {
+#if DFU_NO_LIMIT
+                dfu_close_done();
+#endif
                 // if(_event.rtc_timer_event)//250ms
                 // {
                     //发送ping数次，发送update
@@ -794,6 +801,11 @@ void app_case_handle(app_event_t _event)
 
         if (_event.timer_500ms) // 500ms
         {
+#if DFU_NO_LIMIT
+            if (_send_count > 3)
+                dfu_close_done();
+#endif
+            
             if(is_factory_state())//产测时候，不休眠，正常发送
             {
                 

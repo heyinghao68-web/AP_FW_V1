@@ -55,8 +55,8 @@ uint8_t bud_uart_tx_retry(uint8_t bud_id, bud_cmd_t cmd, uint8_t try)
 #if USE_NEW_BORAD
     uint8_t ret = 1;//0--OK
 
-    if(is_lid_event())//
-        return 2;
+    // if(is_lid_event())//
+    //     return 2;
 
 
     set_bud_en_left_right(BUD_ID_LFET == bud_id);//左右耳选择，1左
@@ -249,12 +249,17 @@ const uint8_t wakeup_cmd_list[] = {
 const uint8_t important_cmd[] = {
     cmd_52_wakeupble, 
     cmd_50_key, 
-    cmd_D8, 
+    // cmd_D8, 
+    // cmd_D9, 
     cmd_7C,
 };
 
 uint8_t is_important_cmd(uint8_t cmd)
 {
+    if (cmd == cmd_D8 || cmd == cmd_D9)
+    {
+        return 2;  
+    }
     for(uint8_t i = 0; i < sizeof(important_cmd); i++)
     {
         if(important_cmd[i] == cmd)
@@ -288,6 +293,8 @@ void _app_uart_send_cmds_LR(uint8_t bud_type, const uint8_t *p_cmd, uint8_t len)
     uint8_t ret_r = 0;
     for (uint8_t i = 0; i < len; i++)
     {
+        if(is_lid_event())//
+            break;;
         // if (p_cmd[i] == 0)
         //     continue;
 #if KEEP_SEND_WHEN_ERR == 0
@@ -424,15 +431,31 @@ uint8_t app_uart_send_one_cmd(uint8_t bud_id, uint8_t cmd)
 
         // 耳机在盒，或者通讯正常，发送指令
         uint8_t retry = 4;
-        if(is_important_cmd(cmd))
+        uint8_t cmd_level = is_important_cmd(cmd);
+        if(cmd_level == 2)
+        {
+            retry = 25;
+        }
+        else if(cmd_level == 1)
         {
             retry = 10;
         }
 
-        if(is_cmd_state() || is_factory_state())
+#if DFU_NO_LIMIT
+        if (is_in_dfu() == 0)
+        {
+            if (is_cmd_state() || is_factory_state())
+            {
+                retry = 2;
+            }
+        }
+#else
+        if (is_cmd_state() || is_factory_state())
         {
             retry = 2;
         }
+#endif
+
         ret = bud_uart_tx_retry(bud_id, cmd, retry);
         // factory_mode_auto_1();
 

@@ -8,9 +8,19 @@ uint8_t bud_tx_retry_cnt[2];
 
 uint8_t bud_update[200];
 uint8_t bud_addr_last[20];
+uint32_t dfu_trans_num = 0;
 
 uint8_t bud_get_ver[2] = {0,0};
 
+uint32_t get_dfu_trans_num()
+{
+    return dfu_trans_num;
+}
+
+void set_dfu_trans_num(uint32_t num)
+{
+    dfu_trans_num = num;
+}
 
 #if RESEND_DFU_CMD
 uint8_t bud_send_addr_last = 0;
@@ -386,7 +396,7 @@ uint8_t get_bud_info_58_9_feedback(uint8_t bud)
 }
 
 uint32_t  d9_count= 0;
-uint32_t  d9_long_count= 0;
+// uint32_t  d9_long_count= 0;
 void bud_rx_cmd_handler(uint8_t bud,bud_cmd_t cmd)
 {
     if(cmd!=(bud_str[bud].cmd+1))
@@ -544,11 +554,20 @@ void bud_rx_cmd_handler(uint8_t bud,bud_cmd_t cmd)
                 bud_update_set_flag(bud, 1);
                 event.dfu_get_vaild = 1;
 #if DEBUG_DFU
-                if (bud_str[bud].rx_load_len > 100)
+                //FF BC 00 13 47 D9 00 0D 02 01 7E 00 04 05 00 02 31 C4 B8
+                //-------------------------------1~~~~~~~~~~~~~~~~~~~~8
+                if(bud_update_get_len(bud) == 8 && bud_update[3] == 5)
                 {
-                    ++d9_long_count;
+                    set_dfu_trans_num((bud_update[4] << 16) + (bud_update[5] << 8) + bud_update[6]);
                 }
-                DEBUG_LOG("[DFU (%s) - recv(len:%d, count:%d(long:%d)]\n",bud==BUD_ID_LFET?"L":"R",len, ++d9_count, d9_long_count);
+
+
+                // if (bud_str[bud].rx_load_len > 100)
+                // {
+                //     ++d9_long_count;
+                // }
+                DEBUG_LOG("[DFU (%s) - recv(len:%3d, count:%6d(addr:%6d)]\n",bud==BUD_ID_LFET?"L":"R",len, ++d9_count, get_dfu_trans_num());
+                // DEBUG_LOG("[DFU (%s) - recv(len:%3d, count:%6d(long:%6d addr:%6d)]\n",bud==BUD_ID_LFET?"L":"R",len, ++d9_count, d9_long_count, get_dfu_trans_num());
 
 #if DEBUG_DFU_D9
                 uint8_t *_s = &(bud_update[0]);
@@ -570,7 +589,7 @@ void bud_rx_cmd_handler(uint8_t bud,bud_cmd_t cmd)
                 {
                     event.dfu_done = 1;
                     d9_count = 0;
-                    d9_long_count = 0;
+                    // d9_long_count = 0;
                     DEBUG_LOG("[DFU - update done]\n");
                 }
             }
@@ -580,7 +599,7 @@ void bud_rx_cmd_handler(uint8_t bud,bud_cmd_t cmd)
         case cmd_DB:
             bud_state[bud]++;
             d9_count = 0;
-            d9_long_count = 0;
+            // d9_long_count = 0;
             break;  
             
         default:

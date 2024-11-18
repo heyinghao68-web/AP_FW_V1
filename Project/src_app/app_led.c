@@ -279,38 +279,43 @@ void led_state_handle(app_event_t _event)
                 }
             }
 
-            if (bud_uart_is_connect(BUD_ID_LFET) || (bud_uart_is_connect(BUD_ID_RIGHT)))
+            //非升级中
+            if(is_in_dfu() == 0)
             {
-                //----------------------------
-                // 预-配对
-                //----------------------------
-                if (_event.key == KEY_EVENT_PAIRE_PREPARE)
-                {
-                    DEBUG_LOG("[led - pre-pres]s\n");
-                    led_set_next_smooth(RGB_CH_B, LED_DISPLAY_TIME_ENDLESS);
-                }
-                //----------------------------
-                // 松开
-                //----------------------------
-                else if (_event.key == KEY_EVENT_RELEASE)
-                {
-                    DEBUG_LOG("[led - release]\n");
-                    led_set_next_smooth(rgb, LED_DISPLAY_TIME_ENDLESS);
-                    // led_close_cur_smooth();
-                }
-                if (bud_uart_is_connect(BUD_ID_LFET) && (bud_uart_is_connect(BUD_ID_RIGHT)))
+                if (bud_uart_is_connect(BUD_ID_LFET) || (bud_uart_is_connect(BUD_ID_RIGHT)))
                 {
                     //----------------------------
-                    // 重置
+                    // 预-配对
                     //----------------------------
-                    if (_event.key == KEY_EVENT_RESET)
+                    if (_event.key == KEY_EVENT_PAIRE_PREPARE)
                     {
-                        DEBUG_LOG("[led - reset-0]\n");
-                        led_set_next_breath(RGB_CH_R, LED_DISPLAY_TIME_ENDLESS, 1);
-                        led.state = LED_STATE_RESET;
+                        DEBUG_LOG("[led - pre-pres]s\n");
+                        led_set_next_smooth(RGB_CH_B, LED_DISPLAY_TIME_ENDLESS);
+                    }
+                    //----------------------------
+                    // 松开
+                    //----------------------------
+                    else if (_event.key == KEY_EVENT_RELEASE)
+                    {
+                        DEBUG_LOG("[led - release]\n");
+                        led_set_next_smooth(rgb, LED_DISPLAY_TIME_ENDLESS);
+                        // led_close_cur_smooth();
+                    }
+                    if (bud_uart_is_connect(BUD_ID_LFET) && (bud_uart_is_connect(BUD_ID_RIGHT)))
+                    {
+                        //----------------------------
+                        // 重置
+                        //----------------------------
+                        if (_event.key == KEY_EVENT_RESET)
+                        {
+                            DEBUG_LOG("[led - reset-0]\n");
+                            led_set_next_breath(RGB_CH_R, LED_DISPLAY_TIME_ENDLESS, 1);
+                            led.state = LED_STATE_RESET;
+                        }
                     }
                 }
             }
+
 
 
             break;

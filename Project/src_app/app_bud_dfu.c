@@ -103,9 +103,9 @@ uint8_t update_try_timer = 0;//
 uint8_t is_cmd_delay_short()
 {
 #if CMD_DELAY_SHORT
-    if (update_try_cnt & 1 == 0)
+    if ((update_try_cnt & 1) == 0)
 #else    
-    if (update_try_cnt & 1 == 1)
+    if ((update_try_cnt & 1) == 1)
 #endif
     {
         return 1;
@@ -117,36 +117,8 @@ uint8_t is_cmd_delay_short()
 uint16_t is_ver_diff = 0;
 
 
-uint8_t is_bud_ver_diff()
-{
-    // if (bud_uart_is_connect(BUD_ID_LFET) && bud_uart_is_connect(BUD_ID_RIGHT))
-    // {
-    //     if (bud_update_get_ver_flag(BUD_ID_LFET) && bud_update_get_ver_flag(BUD_ID_RIGHT))
-    //     {
-    //         // 版本非0
-    //         if (is_ver_data_avilable(&bsys_l.fv[0]) &&
-    //             is_ver_data_avilable(&bsys_r.fv[0]))
-    //         {
-    //             uint8_t is_ver_data_avilable_left = is_ver_data_avilable(&bsys_l.fu[0]);
-    //             uint8_t is_ver_data_avilable_right = is_ver_data_avilable(&bsys_r.fu[0]);
 
-    //             // 有pending，不升级，升级完成后会出现pend
-    //             if (is_ver_data_avilable_left == 0 && is_ver_data_avilable_right == 0) 
-    //             {                 
-    //                 ver_compare = bud_lr_ver_compare();
-    //                 // 版本不同
-    //                 if (ver_compare == VER_LEFT_NEW ||
-    //                     ver_compare == VER_RIGHT_NEW)
-    //                 {
-    //                     return 1;
-    //                 }
-    //             }
-    //         }
-    //     }
-    // }
-   return is_ver_diff;
-}
-
+#if DFU_NO_LIMIT == 0
 void bud_update_handle(void)
 {
     //两个耳机同时连接
@@ -268,7 +240,7 @@ void bud_update_handle(void)
             DEBUG_LOG("[DFU step 2]\n");
 
             if(update_try_cnt % 10 < 5)
-                set_bud_recv_time(5);//修改接收时间
+                set_bud_recv_time(3);//修改接收时间
             else
                 set_bud_recv_time(10);//修改接收时间
             
@@ -331,10 +303,17 @@ void bud_update_handle(void)
 
 
 #if RESEND_DFU_CMD
-                if(cmd_timeout_count == 200)
+                if(cmd_timeout_count == 100)
                 {
                     if (bud_get_addr_last())
                     {
+                        // set_boost(0);
+                        // delay_ms(500);
+                        // set_boost(1);
+                        // set_boost_en(BUD_ID_LFET, 1);
+                        // set_boost_en(BUD_ID_RIGHT, 1);
+                        // delay_ms(500);
+
                         bud_set_send_addr_last(1);
                     }
                 }
@@ -370,7 +349,7 @@ void bud_update_handle(void)
                 cmd_count ++;
                 //delay_ms(50);
                 IWDG_ReloadKey();
-                DEBUG_LOG("[DFU count :% 6d(try: % 6d)%d]\n", cmd_count, cmd_timeout_count,update_try_cnt);
+                DEBUG_LOG("[DFU count :% 6d(try:%2d)(try-1:%d)]\n", cmd_count, cmd_timeout_count,update_try_cnt);
             }
             if(bud_update_step != 3)
             {
@@ -382,7 +361,12 @@ void bud_update_handle(void)
                 {
                     set_boost(0);
                     delay_ms(500);                    
+                    set_boost(1);
+                    set_boost_en(BUD_ID_LFET, 1);
+                    set_boost_en(BUD_ID_RIGHT, 1);
+                    delay_ms(500);                    
                 }
+                app_uart_ping();
                 DEBUG_LOG("[DFU timeout !]\n");
             }
         }
@@ -402,6 +386,264 @@ void bud_update_handle(void)
         // DEBUG_LOG("[DFU step:%d]\n",bud_update_step);
     }
 }
+#endif
+
+
+//--------------------------------------------------------------------------------------------------------
+#if DFU_NO_LIMIT
+uint8_t is_en_dfu = 0;
+uint8_t dfu_step = 0;
+uint32_t dfu_cmd_timeout_count = 0;
+uint16_t dfu_cmd_try_count = 0;
+uint16_t dfu_cmd_count = 0;
+uint8_t app_bud_update_ver()
+{
+    if (bud_uart_is_connect(BUD_ID_LFET) && bud_uart_is_connect(BUD_ID_RIGHT))
+    {
+        if (bud_update_get_ver_flag(BUD_ID_LFET) && bud_update_get_ver_flag(BUD_ID_RIGHT))
+        {
+            // 版本非0
+            if (is_ver_data_avilable(&bsys_l.fv[0]) &&
+                is_ver_data_avilable(&bsys_r.fv[0]))
+            {
+                uint8_t is_ver_data_avilable_left = is_ver_data_avilable(&bsys_l.fu[0]);
+                uint8_t is_ver_data_avilable_right = is_ver_data_avilable(&bsys_r.fu[0]);
+
+                // 有pending，不升级，升级完成后会出现pend
+                if (is_ver_data_avilable_left == 0 && is_ver_data_avilable_right == 0) 
+                {                 
+                    ver_compare = bud_lr_ver_compare();
+                    // 版本不同
+                    if (ver_compare == VER_LEFT_NEW ||
+                        ver_compare == VER_RIGHT_NEW)
+                    {
+                        if(is_en_dfu == 0)
+                        {
+                            dfu_step = 1;
+                        }
+                        is_en_dfu = 1;
+                        return 1;
+                    }
+                }
+            }
+        }
+    }
+    if(app_bud_is_inbox(BUD_ID_LFET)==0 || app_bud_is_inbox(BUD_ID_RIGHT)==0)
+    {
+        is_en_dfu = 0;
+    }
+    return 0;
+}
+
+uint8_t is_in_dfu()
+{
+    return is_en_dfu;
+}
+
+// uint8_t dfu_timeout_out_count;
+
+typedef enum
+{
+    DFU_MODE_NONE,
+    DFU_MODE_OPEN,
+    DFU_MODE_OPEN_DONE,
+    DFU_MODE_CLOSE,
+    DFU_MODE_CLOSE_DONE,
+    // DFU_MODE_KEY,
+    // DFU_MODE_KEY_DONE,
+    DFU_MODE_CP_CT,
+}DFU_MODE_T;
+DFU_MODE_T dfu_run_mode = DFU_MODE_NONE;
+
+
+void dfu_open_done()
+{
+    if(is_in_dfu())
+    {
+        if(dfu_run_mode == DFU_MODE_OPEN)
+            dfu_run_mode = DFU_MODE_OPEN_DONE;
+    }
+}
+
+void dfu_close_done()
+{
+    if(is_in_dfu())
+    {
+        if (dfu_run_mode == DFU_MODE_CLOSE)
+            dfu_run_mode = DFU_MODE_CLOSE_DONE;
+    }
+}
+
+
+
+
+
+
+void app_dfu_run(void)
+{
+    //耳机在盒--通讯正常--更新版本--版本不一样
+    //进入升级模式--开始--升级中--升级完成
+    //耳机离开--退出升级
+    app_bud_update_ver();
+
+    
+    set_bud_recv_time(10); // 修改接收时间
+        
+    if(is_in_dfu() == 0)
+        return;
+    set_bud_recv_time(3);//修改接收时间
+        
+REPEAT_DFU:
+    switch (dfu_step)
+    {
+    case 1:
+        set_bud_recv_time(3);//修改接收时间
+        set_dfu_trans_num(0);
+        dfu_run_mode = DFU_MODE_NONE;
+        event.dfu_done = 0;
+        app_uart_send_one_cmd_LR(cmd_DA);
+        dfu_step = 2;
+        dfu_cmd_try_count++;
+        dfu_cmd_count = 0;
+        if(dfu_cmd_try_count > 5000)
+        {
+            
+        }
+        break;
+
+    case 2:
+        app_uart_send_one_cmd_LR(cmd_D8);
+        if (event.dfu_get_vaild)
+        {
+            event.dfu_get_vaild = 0;
+            dfu_cmd_timeout_count = 0;
+        }
+        if (event.dfu_done == 1)
+        {
+            event.dfu_done = 0;
+            dfu_step = 3;
+            DEBUG_LOG("[DFU step 3(done)]\n");
+        }
+        dfu_cmd_count++;
+        dfu_cmd_timeout_count++;
+        if (dfu_cmd_timeout_count > 100)
+        {
+            dfu_step = 1;
+            app_uart_send_one_cmd_LR(cmd_5C_reset);
+                app_case_bud_err_check();//检测和复位耳机
+                if(update_try_cnt % 10 == 1)
+                {
+                    set_boost(0);
+                    delay_ms(500);                    
+                    set_boost(1);
+                    set_boost_en(BUD_ID_LFET, 1);
+                    set_boost_en(BUD_ID_RIGHT, 1);
+                    delay_ms(500);                    
+                }
+                app_uart_ping();
+                DEBUG_LOG("[DFU timeout !]\n");
+                break;
+        }
+
+#if DEBUG_CP_DFU
+        static uint16_t dfu_cmd_count_old = 0;
+        if (dfu_cmd_count_old != (dfu_cmd_count / 100))
+        {
+            dfu_cmd_count_old = dfu_cmd_count / 100;
+            DEBUG_LOG_CP("[DFU count:% 6d (try:%2d-%d)]\n", dfu_cmd_count, dfu_cmd_timeout_count, dfu_cmd_try_count);
+        }
+#else
+        DEBUG_LOG("[DFU count:% 6d (try:%2d-%d)]\n", dfu_cmd_count, dfu_cmd_timeout_count, dfu_cmd_try_count);
+#endif
+        break;
+        
+     case 3:
+        app_uart_send_one_cmd_LR(cmd_DA);
+        app_uart_send_one_cmd_LR(cmd_64_case_ver);
+        app_uart_send_one_cmd_LR(cmd_56_case_lid);
+        app_uart_send_one_cmd_LR(cmd_D0);
+        DEBUG_LOG("[DFU ok]\n");
+        break;
+           
+    default:
+        break;
+    }
+    IWDG_ReloadKey();
+
+    if (dfu_step == 2)
+    {
+        if (event.intr.lid == LID_INT_EVENT_OPEND)
+        {
+            dfu_run_mode = DFU_MODE_OPEN;
+        }
+        if (event.intr.lid == LID_INT_EVENT_CLOSE)
+        {
+            dfu_run_mode = DFU_MODE_CLOSE;
+        }
+        // if (event.intr.key == KEY_INT_EVENT_PRESS)
+        // {
+        //     dfu_run_mode = DFU_MODE_KEY;
+        // }
+        // if (event.intr.key == KEY_INT_EVENT_RELEASE)
+        // {
+        //     dfu_run_mode = DFU_MODE_NONE;
+        // }
+        if (event.intr.recv_debug_uart)
+        {
+            event.intr.recv_debug_uart = 0;
+            // event.dfu_cp_timer = 0;
+            // if(event.dfu_cp_intr_timer >= 2)
+            {
+                // if(dfu_run_mode != DFU_MODE_CP_CT)
+                // {
+                //     dfu_run_mode = DFU_MODE_CP_CT;
+                // }
+                factory_mode_handle();
+                reset_cmd_state();
+            }
+
+            if (is_factory_state())
+            {
+                dfu_run_mode = DFU_MODE_CP_CT;
+            }
+        }
+        if (dfu_run_mode == DFU_MODE_CP_CT)
+        {
+            if (is_factory_state()==0)
+            {
+                dfu_run_mode = DFU_MODE_NONE;
+            }
+        }
+
+        if(dfu_run_mode == DFU_MODE_OPEN_DONE)
+        {
+            dfu_run_mode = DFU_MODE_NONE;
+        }
+        if(dfu_run_mode == DFU_MODE_CLOSE_DONE)
+        {
+            dfu_run_mode = DFU_MODE_NONE;
+        }
+        if (dfu_run_mode == DFU_MODE_NONE)
+        {
+            goto REPEAT_DFU;
+        }
+    }
+    set_bud_recv_time(10); // 修改接收时间
+}
+
+#endif
+
+
+uint8_t is_bud_ver_diff()
+{
+#if DFU_NO_LIMIT
+    return is_in_dfu();
+#endif
+
+    return is_ver_diff;
+}
+
+
 //---------------------------
 
 

@@ -418,6 +418,10 @@ void app_event_handle()
                 app_uart_reset();
             }
         }
+
+// #if DFU_NO_LIMIT
+//         dfu_key_done();
+// #endif
         event.key = 0;
     }
 
@@ -435,7 +439,11 @@ void app_event_handle()
         update_soc_to_99_timer();
 
         // led_power_on_done();
+#if DFU_NO_LIMIT
+        app_dfu_run();
+#else
         bud_update_handle();
+#endif
         update_chg_adc();
 
         IWDG_ReloadKey();
@@ -671,6 +679,9 @@ void NVIC_Configuration(void)
     }
 }
 
+
+
+
 #if 0
 void test_buds()
 {
@@ -698,12 +709,19 @@ void test_buds()
     adc_deinit();
 }
 
+
 void test_commu()
 {
     app_uart_ping();
+
+    app_uart_send_one_cmd_1(BUD_ID_LFET, cmd_5E_ping);
+
+    uint8_t _l = bud_uart_get_err_cout_in_cmd(BUD_ID_LFET);
+    
     delay_ms(250);
     // app_uart_send_one_cmd_1(BUD_ID_LFET, cmd_5E_ping);
 }
+
 
 void test_boost()
 {

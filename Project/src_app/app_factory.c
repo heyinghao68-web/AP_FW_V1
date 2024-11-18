@@ -70,6 +70,11 @@ void set_cmd_state(void)
     is_cmd_running = 1;
 }
 
+void reset_cmd_state(void)
+{
+    is_cmd_running = 0;
+}
+
 uint8_t is_cmd_state(void)
 {
     return is_cmd_running;
@@ -284,7 +289,31 @@ void factory_mode_auto(void)
         //app_uart_send_one_cmd_LR(cmd_5E_ping);
         adc_init();//800ua
         // if(bud_uart_is_connect(BUD_ID_LFET) == 0 || bud_uart_is_connect(BUD_ID_RIGHT) == 0)
-        //     app_buds_in_box_check_start();
+        {
+            static uint8_t is_in_box[2];
+            static uint8_t is_in_box_count = 0;
+            if ((is_in_box[BUD_ID_LFET] == 0 && app_bud_is_inbox(BUD_ID_LFET)) ||
+                (is_in_box[BUD_ID_RIGHT] == 0 && app_bud_is_inbox(BUD_ID_RIGHT)))
+            {
+                if(is_in_box_count ++ > 2)
+                {
+                    is_in_box_count = 0;
+                    set_boost_en(BUD_ID_LFET, 0);
+                    set_boost_en(BUD_ID_RIGHT, 0);
+                    delay_ms(200); //
+
+                    app_bud_is_in_box_handle(BUD_ID_LFET);
+                    app_bud_is_in_box_handle(BUD_ID_RIGHT);
+                    is_in_box[BUD_ID_LFET] = app_bud_is_inbox(BUD_ID_LFET);
+                    is_in_box[BUD_ID_RIGHT] = app_bud_is_inbox(BUD_ID_RIGHT);
+                }
+            }
+            if (app_bud_is_inbox(BUD_ID_LFET) == 0)
+                is_in_box[BUD_ID_LFET] = 0;
+            if (app_bud_is_inbox(BUD_ID_RIGHT) == 0)
+                is_in_box[BUD_ID_RIGHT] = 0;
+        }
+
         app_buds_in_box_handle();
         update_case_soc();
         uint16_t boost_adc = get_case_boost_voltage();
@@ -432,6 +461,18 @@ uint8_t is_ver_gen1(uint8_t* fv)
     }
 }
 
+uint8_t get_bud_mac(uint8_t bud_id)
+{
+    if(bud_uart_is_connect(bud_id))
+    {
+        if(bud_update_get_ver_flag(BUD_ID_LFET) )
+        {
+            return 1;
+        } 
+    }
+    return 0;
+}
+
 uint8_t is_bud_mac_dismatch()
 {
     if (bud_uart_is_connect(BUD_ID_LFET) && bud_uart_is_connect(BUD_ID_RIGHT))
@@ -506,23 +547,41 @@ void factory_mode_ver_auto(void)
 
 
 uint8_t mac_send_count = -1;
-uint8_t dismatch_old = 0;
+// uint8_t dismatch_old = 0;
+uint8_t bud_is_in[2] = {0,0};
 void factory_mode_bud_auto(void)
 {
     if(is_factory_running)
     {
         uint8_t _en = 0;
-        if(event.bud)
-        {
-            mac_send_count = 10;
-        }
-        uint8_t dismatch = is_bud_mac_dismatch();
-        if (dismatch_old != dismatch)
-        {
-            dismatch_old = dismatch;
-            mac_send_count = 10;
 
+
+        if(get_bud_mac(BUD_ID_LFET) && bud_is_in[BUD_ID_LFET]==0)
+        {
+            bud_is_in[BUD_ID_LFET] = 1;
+            mac_send_count = 10;
         }
+        if(app_bud_is_inbox(BUD_ID_LFET)==0)
+        {
+            bud_is_in[BUD_ID_LFET] = 0;
+        }
+        if(get_bud_mac(BUD_ID_RIGHT) && bud_is_in[BUD_ID_RIGHT]==0)
+        {
+            bud_is_in[BUD_ID_RIGHT] = 1;
+            mac_send_count = 10;
+        }
+        if(app_bud_is_inbox(BUD_ID_RIGHT)==0)
+        {
+            bud_is_in[BUD_ID_RIGHT] = 0;
+        }
+        
+        // uint8_t dismatch = is_bud_mac_dismatch();
+        // if (dismatch_old != dismatch)
+        // {
+        //     dismatch_old = dismatch;
+        //     mac_send_count = 10;
+
+        // }
         if (mac_send_count > 0)
         {
             mac_send_count--;
@@ -558,9 +617,17 @@ void factory_mode_bud_auto(void)
 
         uint8_t *ver = VERSION_SHOW();
         uint8_t _len = 18;
-        bytes_copy(&(buffer_uart_debug_tx[DEBUG_POS_DATA0]), bsys_l.ba, _len);
-        bytes_copy(&(buffer_uart_debug_tx[DEBUG_POS_DATA0+18]), bsys_r.ba, _len);
 
+        bytes_copy(&(buffer_uart_debug_tx[DEBUG_POS_DATA0]), bsys_l.ba, _len);
+        if(bud_is_in[BUD_ID_LFET]==0)
+        {
+            memset(&(buffer_uart_debug_tx[DEBUG_POS_DATA0]),0,18);
+        }
+        bytes_copy(&(buffer_uart_debug_tx[DEBUG_POS_DATA0+18]), bsys_r.ba, _len);
+        if(bud_is_in[BUD_ID_RIGHT]==0)
+        {
+            memset(&(buffer_uart_debug_tx[DEBUG_POS_DATA0+18]),0,18);
+        }
         rx_len = 7+2*_len+1;
         buffer_uart_debug_tx[DEBUG_POS_LEN_H] = rx_len>>8;
         buffer_uart_debug_tx[DEBUG_POS_LEN_L] = rx_len;
@@ -780,4 +847,5 @@ void factory_mode_handle(void)
             }
         }
     }
+    uart_debug_rx_flush();
 }

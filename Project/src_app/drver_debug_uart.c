@@ -254,6 +254,11 @@ else
 
     USART_Init(USART_debug, &USART_InitStructure);
     USART_ConfigInt(USART_debug, USART_INT_RXDNE, ENABLE);
+
+#if USE_UART_IDLE 
+    USART_ConfigInt(USART_debug, USART_INT_IDLEF, ENABLE);//开启空闲中断
+#endif
+
     USART_Enable(USART_debug, ENABLE);
 }
 
@@ -346,6 +351,32 @@ void USART_debug_APBxClkCmd_IRQHandler(void)
         /* Read one byte from the receive data register */
         rx_data = USART_ReceiveData(USART_debug);
         app_fifo_put(&fifo_uart_debug_rx,rx_data);
+#if USE_UART_IDLE == 0
+        event.intr.recv_debug_uart = 1;
+#endif
+        event.dfu_cp_intr_timer = 0;
+    }
+
+#if USE_UART_IDLE 
+    if (USART_GetIntStatus(USART_debug, USART_INT_IDLEF) != RESET)
+    {
+        // /* Read one byte from the receive data register */
+        // rx_data = USART_ReceiveData(USART_debug);
+        // app_fifo_put(&fifo_uart_debug_rx,rx_data);
+        // USART_ClrIntPendingBit(USART_debug, USART_INT_IDLEF); //清除接收中断标志位
+        (void)USART_debug->STS;
+        (void)USART_debug->DAT;
+        event.intr.recv_debug_uart = 1;
+        event.dfu_cp_intr_timer = 0;
+    }   
+#endif
+
+    if(USART_GetIntStatus(USART_debug, USART_INT_OREF) != RESET)
+    {
+        /*Read the STS register first,and the read the DAT 
+        register to clear the overflow interrupt*/
+        (void)USART_debug->STS;
+        (void)USART_debug->DAT;
     }
 }
 

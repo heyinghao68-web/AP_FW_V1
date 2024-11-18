@@ -567,11 +567,13 @@ void budLR_cmd_tx(uint8_t bud,bud_cmd_t cmd)
 //                 DEBUG_LOG("[DFU - D8(%s) - tran]\n",bud==BUD_ID_LFET?"L":"R");
 // #endif
 
+
 #if RESEND_DFU_CMD
                 //FF BC 00 12 08 D8 00 0C 01 7E 00 04 05 00 00 1E D9 F3
                 //----------------------------1~~~~~~~~~~~~~~~~~~~~8
                 if(bud_update_get_len(bud) == 8 && bud_update[3] == 5)
                 {
+                    // dfu_trans_num = (bud_update[4] << 16) + (bud_update[5] << 8) + bud_update[6];
                     DEBUG_LOG("[DFU last: %x %x %x]\n",bud_update[4],bud_update[5],bud_update[6]); 
                     bytes_copy(&(bud_addr_last[0]), &bud_update[0], 8);
                     bud_set_addr_last(1);
@@ -919,12 +921,16 @@ uint8_t budLR_cmd_rx(uint8_t bud)
                     bud_rx_cmd_handler(bud,(bud_cmd_t)p_bud_str->rx_buffer[5]);
                     err_code = 0;
                 }
-                // uart_budL_rx_flush();
-                uart_budLR_rx_flush();
-                p_bud_str->rx_buffer_counter = 0;
-                p_bud_str->rx_total_len = 0;
+                // // uart_budL_rx_flush();
+                // uart_budLR_rx_flush();
+                // p_bud_str->rx_buffer_counter = 0;
+                // p_bud_str->rx_total_len = 0;
             }
         }
+        // uart_budL_rx_flush();
+        uart_budLR_rx_flush();
+        p_bud_str->rx_buffer_counter = 0;
+        p_bud_str->rx_total_len = 0;
     }
     return err_code;
 }

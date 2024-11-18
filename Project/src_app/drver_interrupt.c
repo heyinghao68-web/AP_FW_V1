@@ -1095,8 +1095,9 @@ void TIM2_IRQHandler(void)
             charger_gp0_intr();
             // event.timer_50ms = 1;
             check_in_timer();
+            event.dfu_cp_intr_timer++;
 
-            if (_count_2++ >= 4) // 50ms
+            if (_count_2++ >= 4) // 50ms - 250ma
             {
                 _count_2 = 0;
                 event.main_timer = 1;
@@ -1105,6 +1106,11 @@ void TIM2_IRQHandler(void)
                 if(event.sleep_wakeup_timer > 100)
                 {
                     event.sleep_wakeup_timer = 100;
+                }
+                event.dfu_cp_timer ++;
+                if(event.dfu_cp_timer > 250)
+                {
+                    event.dfu_cp_timer = 250;
                 }
                 // add_cp_timer();
 
