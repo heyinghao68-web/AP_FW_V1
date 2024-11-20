@@ -1099,6 +1099,9 @@ void TIM2_IRQHandler(void)
 
             if (_count_2++ >= 4) // 50ms - 250ma
             {
+#if BUD_CHECK_BY_ADC
+                boost_en_LR_out_box_update();
+#endif
                 _count_2 = 0;
                 event.main_timer = 1;
                 event.main_timer_1 ++;

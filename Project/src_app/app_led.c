@@ -326,7 +326,17 @@ void led_state_handle(app_event_t _event)
                 led_clear();
                 led.state = LED_STATE_NORMAL;
                 led_set_next_smooth(rgb, timer);
-                delay_ms(1000);//TODO
+                if(is_cmd_state())
+                {
+                    // 延时对导致cp通讯断开，影响效果
+                    for (uint8_t i = 0; i < 20; i++)
+                    {
+                        factory_mode_handle();
+                        delay_ms(50); //
+                    }
+                }
+                else
+                    delay_ms(1000);//TODO
             }
 
             if (_event.key == KEY_EVENT_RESET)

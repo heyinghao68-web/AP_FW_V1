@@ -395,7 +395,7 @@ uint8_t is_en_dfu = 0;
 uint8_t dfu_step = 0;
 uint32_t dfu_cmd_timeout_count = 0;
 uint16_t dfu_cmd_try_count = 0;
-uint16_t dfu_cmd_count = 0;
+uint32_t dfu_cmd_count = 0;
 uint8_t app_bud_update_ver()
 {
     if (bud_uart_is_connect(BUD_ID_LFET) && bud_uart_is_connect(BUD_ID_RIGHT))
@@ -551,23 +551,32 @@ REPEAT_DFU:
         }
         dfu_cmd_count++;
         dfu_cmd_timeout_count++;
-        if (dfu_cmd_timeout_count > 100)
+        uint8_t count = 100;
+
+// #if BUD_CHECK_BY_ADC
+//         boost_en_LR_handle();
+// #else
+//         app_buds_in_box_handle(); // 耳机在盒检测
+// #endif
+        if(is_cmd_state())
+            count = 10;//cp模式下减少重试，避免卡顿  D8指令重试
+        if (dfu_cmd_timeout_count > count)
         {
             dfu_step = 1;
             app_uart_send_one_cmd_LR(cmd_5C_reset);
-                app_case_bud_err_check();//检测和复位耳机
-                if(update_try_cnt % 10 == 1)
-                {
-                    set_boost(0);
-                    delay_ms(500);                    
-                    set_boost(1);
-                    set_boost_en(BUD_ID_LFET, 1);
-                    set_boost_en(BUD_ID_RIGHT, 1);
-                    delay_ms(500);                    
-                }
-                app_uart_ping();
-                DEBUG_LOG("[DFU timeout !]\n");
-                break;
+            app_case_bud_err_check(); // 检测和复位耳机
+            if (update_try_cnt % 10 == 1)
+            {
+                set_boost(0);
+                delay_ms(500);
+                set_boost(1);
+                set_boost_en(BUD_ID_LFET, 1);
+                set_boost_en(BUD_ID_RIGHT, 1);
+                delay_ms(500);
+            }
+            app_uart_ping();
+            DEBUG_LOG("[DFU timeout !]\n");
+            break;
         }
 
 #if DEBUG_CP_DFU
@@ -575,7 +584,7 @@ REPEAT_DFU:
         if (dfu_cmd_count_old != (dfu_cmd_count / 100))
         {
             dfu_cmd_count_old = dfu_cmd_count / 100;
-            DEBUG_LOG_CP("[DFU count:% 6d (try:%2d-%d)]\n", dfu_cmd_count, dfu_cmd_timeout_count, dfu_cmd_try_count);
+            DEBUG_LOG_CP("[DFU count----:% 6d (try:%2d-%d)]\n", dfu_cmd_count, dfu_cmd_timeout_count, dfu_cmd_try_count);
         }
 #else
         DEBUG_LOG("[DFU count:% 6d (try:%2d-%d)]\n", dfu_cmd_count, dfu_cmd_timeout_count, dfu_cmd_try_count);
@@ -611,14 +620,14 @@ REPEAT_DFU:
             // event.intr.recv_debug_uart = 0;
             // event.dfu_cp_timer = 0;
             // if(event.dfu_cp_intr_timer >= 2)
-            {
+            // {
                 // if(dfu_run_mode != DFU_MODE_CP_CT)
                 // {
                 //     dfu_run_mode = DFU_MODE_CP_CT;
                 // }
                 factory_mode_handle();
-                reset_cmd_state();
-            }
+                // reset_cmd_state();
+            // }
 
             if (is_factory_state())
             {

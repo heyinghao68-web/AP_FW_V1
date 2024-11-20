@@ -208,8 +208,8 @@ void app_bud_is_in_box_handle(uint8_t bud_id)
     // bud_t *p_bud = &bud[bud_id];
 
 #if DEBUG_BUD_SUCC
-bud[bud_id].is_in_box = 1;
-return;
+    bud[bud_id].is_in_box = 1;
+    return;
 #endif
 
     __IO uint16_t ADCConvertedValue;
@@ -303,6 +303,116 @@ void bud_check(uint8_t bud_id)
         buds_check_count[bud_id] = 0;
     }
 }
+
+
+//------------------------------------------
+#if BUD_CHECK_BY_ADC
+
+typedef enum{
+    BUD_CONNECT_NONE,
+    BUD_CONNECT_OK,
+    BUD_CONNECT_FAIL,
+    // BUD_CONNECT_TIMEOUT,
+    BUD_OUT_CHECK,
+    BUD_OUT_CHECK_WAIT,
+    BUD_OUT_CHECK_DONE,
+}BOOST_EN_LR_MODE_T;
+BOOST_EN_LR_MODE_T boost_en_LR_mode[2];
+uint8_t boost_en_LR_conn_check_timer[2];
+// uint8_t boost_en_LR_check_timer[2];
+#define BOOST_EN_LR_CHECK_TIMER_MAX 5
+
+void _boost_en_LR_out_box_update(uint8_t bud_id)
+{
+    // switch (boost_en_LR_mode[bud_id])
+    // {
+    // case BUD_CONNECT_NONE:
+    // case BUD_CONNECT_OK:
+    //     if (bud_uart_is_connect(bud_id) == 0)
+    //     {
+    //         if (boost_en_LR_conn_check_timer[bud_id]++ >= 1)
+    //         {
+    //             boost_en_LR_conn_check_timer[bud_id] = 0;
+    //             boost_en_LR_mode[bud_id] = BUD_CONNECT_FAIL;
+    //         }
+    //     }
+    //     break;
+        
+    // case BUD_OUT_CHECK_WAIT:
+    //         if (boost_en_LR_conn_check_timer[bud_id]++ >= 4)
+    //         {
+    //             boost_en_LR_conn_check_timer[bud_id] = 0;
+    //             boost_en_LR_mode[bud_id] = BUD_OUT_CHECK;
+    //         }   
+    //     break;
+
+    // case BUD_OUT_CHECK:
+    //     break;
+    // }
+}
+
+void boost_en_LR_manager(uint8_t bud_id)
+{
+    if (bud_uart_is_connect(bud_id))
+    {
+        boost_en_LR_conn_check_timer[bud_id] = 0;
+        boost_en_LR_mode[bud_id] = BUD_CONNECT_OK;
+        app_bud_set_in_box(bud_id, 1);
+    }
+
+    switch (boost_en_LR_mode[bud_id])
+    {
+    case BUD_CONNECT_NONE:
+    case BUD_CONNECT_OK:
+        if (bud_uart_is_connect(bud_id) == 0)
+        {
+            set_boost_en(bud_id, 0);
+            boost_en_LR_mode[bud_id] = BUD_OUT_CHECK;
+        }
+        break;
+
+    case BUD_OUT_CHECK:
+        app_bud_is_in_box_handle(bud_id);
+        if (app_bud_is_inbox(bud_id))
+        {
+            boost_en_LR_mode[bud_id] = BUD_CONNECT_NONE;
+        }
+        // boost_en_LR_mode[bud_id] = BUD_OUT_CHECK_DONE;
+        break;
+    }
+
+    // switch (boost_en_LR_mode[bud_id])
+    // {
+    // case BUD_CONNECT_FAIL:
+    //     DEBUG_LOG("[boost-en-LR off: %s]\n", bud_id == BUD_ID_LFET? "LFET" : "RIGHT");
+    //     set_boost_en(bud_id, 0);
+    //     boost_en_LR_mode[bud_id] = BUD_OUT_CHECK_WAIT;
+    //     break;
+    // case BUD_OUT_CHECK:
+    //     DEBUG_LOG("[boost-en-LR check: %s]\n", bud_id == BUD_ID_LFET? "LFET" : "RIGHT");
+    //     app_bud_is_in_box_handle(bud_id);
+    //     // boost_en_LR_mode[bud_id] = BUD_OUT_CHECK_DONE;
+    //     break;
+    // }
+}
+
+void boost_en_LR_out_box_update()
+{
+    // _boost_en_LR_out_box_update(BUD_ID_LFET);
+    // _boost_en_LR_out_box_update(BUD_ID_RIGHT);
+}
+
+void boost_en_LR_handle()
+{
+    boost_en_LR_manager(BUD_ID_LFET);
+    boost_en_LR_manager(BUD_ID_RIGHT);
+}
+
+#endif
+//------------------------------------------
+
+
+
 void app_buds_in_box_handle(void)
 {
 #if DEBUG_BUD_SUCC
@@ -505,6 +615,10 @@ void app_bud_mac_handle()
 
 void app_buds_charge_handle(app_event_t _event)
 {
+#if BUD_CHECK_BY_ADC
+    bud[BUD_ID_LFET].en_charge = app_bud_is_inbox(BUD_ID_LFET);
+    bud[BUD_ID_RIGHT].en_charge = app_bud_is_inbox(BUD_ID_RIGHT);
+#else
     app_bud_charge_handle(BUD_ID_LFET, _event);
     app_bud_charge_handle(BUD_ID_RIGHT, _event);
 
@@ -515,6 +629,7 @@ void app_buds_charge_handle(app_event_t _event)
         bud[BUD_ID_LFET].en_charge = 0;
         bud[BUD_ID_RIGHT].en_charge = 0;  
     }
+#endif
 
     // //在盒，正常通讯，充满，关闭boost
     // if (app_bud_is_inbox(BUD_ID_LFET) && app_bud_is_inbox(BUD_ID_RIGHT) &&
@@ -549,8 +664,13 @@ void app_buds_charge_handle(app_event_t _event)
     if(bud[BUD_ID_LFET].en_charge == 1 || bud[BUD_ID_RIGHT].en_charge == 1)
     {
         set_boost(1);
+#if BUD_CHECK_BY_ADC
+        //需要关闭，延时检测adc
+#else
+        // 一个开，一起开
         set_boost_en(BUD_ID_LFET, 1);
         set_boost_en(BUD_ID_RIGHT, 1);
+#endif
     }
     else
     {

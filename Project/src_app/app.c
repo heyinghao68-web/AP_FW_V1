@@ -195,7 +195,6 @@ void app_event_handle()
     //-----------------------
     input_scan();
 
-
     //-----------------------
     // 开关盖
     //-----------------------
@@ -352,7 +351,11 @@ void app_event_handle()
          //使用adc -用完关闭
         adc_init();//800ua
 
-        app_buds_in_box_handle();//耳机在盒检测
+#if BUD_CHECK_BY_ADC
+        boost_en_LR_handle();
+#else
+        app_buds_in_box_handle(); // 耳机在盒检测
+#endif
 
         timer_update_all();
         if(timer_check_bat_adc_prechg())
