@@ -8,16 +8,16 @@ extern "C" {
 #include "n32l40x.h"
 
 
-#define LED_DISPLAY_BRIGHTNESS_MAX      1100
+#define LED_DISPLAY_BRIGHTNESS_MAX      1800
 #define LED_DISPLAY_BRIGHTNESS_MAX_r    3000
 #define LED_DISPLAY_BRIGHTNESS_MAX_b    3000
 
-#define PWM_VALUE_DIF                   150  //(50*20=1000) 每次变化的pwm值
+#define PWM_VALUE_DIF                   60  //(50*20=1000) 每次变化的pwm值
 
-#define LED_DOWN_COUNT                  25  //下降
-#define LED_DOWN_WAIT_COUNT             40  //下降+延时
-#define LED_UP_COUNT                    25  //上升
-#define LED_UP_WAIT_COUNT               40  //上升+延时
+#define LED_DOWN_COUNT                  100  //下降
+#define LED_DOWN_WAIT_COUNT             110  //下降+延时
+#define LED_UP_COUNT                    100  //上升
+#define LED_UP_WAIT_COUNT               110  //上升+延时
 
 #define PWM_BREATH_DIF_1                150  //每次变化的pwm值
 #define PWM_BREATH_UP_COUNT_1           30  //上升 
@@ -37,12 +37,12 @@ extern "C" {
 // const uint8_t PWM_BREATH_DOWN_COUNT[2]      ;
 // const uint8_t PWM_BREATH_DOWN_WAIT_COUNT[2] ;
 
-#define LED_DISPLAY_TIME_1S             50      //20ms*N
-#define LED_DISPLAY_TIME_2S             50*2      //20ms*N
-#define LED_DISPLAY_TIME_3S             50*3
-#define LED_DISPLAY_TIME_10S            50*10
-#define LED_DISPLAY_TIME_60S            50*60
-#define LED_DISPLAY_TIME_300S           50*300
+#define LED_DISPLAY_TIME_1S             50*4.13        //20ms*N
+#define LED_DISPLAY_TIME_2S             50*2*4.13      //20ms*N
+#define LED_DISPLAY_TIME_3S             50*3*4.13
+#define LED_DISPLAY_TIME_10S            50*10*4.13
+#define LED_DISPLAY_TIME_60S            50*60*4.13
+#define LED_DISPLAY_TIME_300S           50*300*4.13
 #define LED_DISPLAY_TIME_ENDLESS        (-1)
 
 
@@ -108,11 +108,6 @@ typedef struct{
     led_data_t next;
     // func_t func;
 }led_status_t;
-
-
-
-
-
 
 extern led_status_t led_status;
 

@@ -99,6 +99,8 @@ uint8_t bud_uart_tx_retry(uint8_t bud_id, bud_cmd_t cmd, uint8_t try)
             MCO_set(0); // MCO
 #endif
             ret = budLR_cmd_rx(bud_id);
+            if(ret == 0)
+                bud_uart[bud_id].is_connect = 1;
         }
         else
         {
@@ -460,13 +462,13 @@ uint8_t app_uart_send_one_cmd(uint8_t bud_id, uint8_t cmd)
         {
             if (is_cmd_state() || is_factory_state())
             {
-                retry = 2;
+                retry = 3;
             }
         }
 #else
         if (is_cmd_state() || is_factory_state())
         {
-            retry = 2;
+            retry = 3;
         }
 #endif
 

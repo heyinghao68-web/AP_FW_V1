@@ -8,6 +8,9 @@
 
 #define CMD_THL
 
+//指令比较不区分大小写
+#define CP_CMD_UPPER 1
+
 const cmd_list_t cmd_list[CMD_LIST_MAX] =
 {
     {_TSETELPPA, sizeof("TSETELPPA") - 1, "TSETELPPA"},
@@ -45,6 +48,9 @@ const cmd_list_t cmd_list[CMD_LIST_MAX] =
     {_BTH, sizeof("BTH") - 1, "BTH"},
     {_FORCEUP, sizeof("FORCEUP") - 1, "FORCEUP"},
     {_LINK_L, sizeof("LINK-L") - 1, "LINK-L"},
+    {_FSM, sizeof("FSN") - 1, "FSN"},
+    {_DUT_L_BFSN, sizeof("DUT-L-BFSN") - 1, "DUT-L-BFSN"},
+    {_DUT_R_BFSN, sizeof("DUT-R-BFSN") - 1, "DUT-R-BFSN"},
 };
 
 bsys_t bsys_l =
@@ -136,6 +142,7 @@ cp_case_status_t cp_case_status=
 };
 cp_cmd_info_t cp_cmd_info;
 
+uint8_t toupper(uint8_t c);
 
 uint32_t bytes_equal_num(uint8_t *souce, const uint8_t *targe, uint32_t len) //return the num of equal bytes
 {
@@ -143,7 +150,11 @@ uint32_t bytes_equal_num(uint8_t *souce, const uint8_t *targe, uint32_t len) //r
 
     for(i = 0; i < len; i++)
     {
-        if(*(souce + i) != *(targe + i))
+#if CP_CMD_UPPER
+        if (toupper(*(souce + i)) != toupper(*(targe + i)))
+#else
+        if (*(souce + i) != *(targe + i))
+#endif
         {
             break;
         }
@@ -261,6 +272,36 @@ uint8_t is_valid_char(char c) {
 
 uint8_t is_update_sn_mode = 0;
 
+
+void last_remove(uint8_t *sn, uint8_t *len)
+{
+    for (uint8_t i = 0; i < 3; i++)    
+    {                                  
+        if (*len > 0)                   
+        {                              
+            if (sn[*len - 1] == '\r' || 
+                sn[*len - 1] == '\n' || 
+                sn[*len - 1] == ']')    
+            {                          
+                sn[*len - 1] = 0;       
+                *len -= 1;              
+            }                          
+        }                              
+    }  
+}
+
+
+uint8_t is_sn_valid(uint8_t *_sn, uint8_t len)
+{
+    uint8_t count = 0;
+    for (uint8_t i = 0; i < len; i++)
+    {
+        if (_sn[i])
+            count++;
+    }
+    return count > 0;
+}
+
 void cmd_handler(uint8_t *cmd, uint32_t cmd_len)
 {
     cmd_id_t cmd_id = _CMD_ERROR;
@@ -279,23 +320,31 @@ void cmd_handler(uint8_t *cmd, uint32_t cmd_len)
 
     if(cmd_id != _CMD_ERROR)
     {
-        uart_debug_send(cmd, cmd_len);
+        if(cmd_id == _CMD_UNKNOWN_WITH_PARA || cmd_id == _CMD_UNKNOWN_WITHOUT_PARA)//符合格式,没有指令
+        {
+
+        }
+        else
+        {
+            uart_debug_send(cmd, cmd_len);
+        }
         // set_cmd_state();
     }
     else
     {
+        uint8_t feed_back = 1;
         if(is_update_sn_mode)
         {
-            uint8_t feed_back = 1;
             if(memcmp(cmd, "syscfg add MLB ", 15) == 0)
             {
                 uint8_t sn[20];
                 uint8_t is_all_char = 1;
                 uint8_t len = cmd_len-15;
+                memset(sn, 0, 20);
+                bytes_copy(sn, cmd + 15, len);
+                last_remove(sn, &len);
                 if (len >= 12 && len <= 20)
                 {
-                    memset(sn, 0, 20);
-                    bytes_copy(sn, cmd + 15, len);
                     for (uint8_t i = 0; i < len; i++)
                     {
                         if (is_valid_char(sn[i]) == 0)
@@ -321,9 +370,11 @@ void cmd_handler(uint8_t *cmd, uint32_t cmd_len)
                 feed_back = 0;
             }
 
-            if (cmd_len > 10 && feed_back > 0)
-                uart_debug_send(cmd, cmd_len);
+            // if (cmd_len > 10 && feed_back > 0)
+            //     uart_debug_send(cmd, cmd_len);
         }
+        if (feed_back > 0)
+            uart_debug_send(cmd, cmd_len);
     }
     memset(buffer_uart_debug_tx, 0, sizeof(buffer_uart_debug_tx));
     switch(cmd_id)
@@ -331,7 +382,7 @@ void cmd_handler(uint8_t *cmd, uint32_t cmd_len)
     case _TSETELPPA:
         break;
     case _BSYS_L:
-        if (bud_uart_is_connect(BUD_ID_LFET) == 0)
+        if (bud_uart_is_connect(BUD_ID_LFET) == 0 || is_bud_sleep_when_close())
         {
             // memset(&bsys, 0, sizeof(bsys));
             bsys = &bsys_none;
@@ -373,7 +424,7 @@ FV:%1x.%1x.%1x-FU:%1x.%1x.%1x-HV:%1d.%1d.%1d-CV:%1d.%1d.%1d\
         break;
     case _BSYS_R:
         // bsys_t bsys;
-        if (bud_uart_is_connect(BUD_ID_RIGHT) == 0)
+        if (bud_uart_is_connect(BUD_ID_RIGHT) == 0 || is_bud_sleep_when_close())
         {
             // memset(&bsys, 0, sizeof(bsys));
             bsys = &bsys_none;
@@ -437,7 +488,7 @@ FV:%1x.%1x.%1x-FU:%1x.%1x.%1x-HV:%1d.%1d.%1d-CV:%1d.%1d.%1d\
         uint16_t rcurrent = 0;
         uint8_t rlink = 0;
 
-        if (bud_uart_is_connect(BUD_ID_LFET) )
+        if (bud_uart_is_connect(BUD_ID_LFET) && is_bud_sleep_when_close() == 0)
         {
             lsoc = batman.lsoc;
             lcs = batman.lcs;
@@ -445,7 +496,7 @@ FV:%1x.%1x.%1x-FU:%1x.%1x.%1x-HV:%1d.%1d.%1d-CV:%1d.%1d.%1d\
             lcurrent = batman.lcurrent;
             llink = batman.llink;
         }
-        if (bud_uart_is_connect(BUD_ID_RIGHT) )
+        if (bud_uart_is_connect(BUD_ID_RIGHT) && is_bud_sleep_when_close() == 0)
         {
             rsoc = batman.rsoc;
             rcs = batman.rcs;
@@ -483,12 +534,12 @@ FV:%1x.%1x.%1x-FU:%1x.%1x.%1x-HV:%1d.%1d.%1d-CV:%1d.%1d.%1d\
         torch_t torch;
         torch.ltemp = 0;
         torch.rtemp = 0;
-        if(bud_uart_is_connect(BUD_ID_LFET) == 0)
+        if(bud_uart_is_connect(BUD_ID_LFET) == 0 || is_bud_sleep_when_close())
         {
             torch.ltemp = torch.ltemp;
 
         }
-        if(bud_uart_is_connect(BUD_ID_RIGHT) == 0)
+        if(bud_uart_is_connect(BUD_ID_RIGHT) == 0 || is_bud_sleep_when_close())
         {
             torch.rtemp = torch.rtemp;
         }
@@ -497,7 +548,7 @@ FV:%1x.%1x.%1x-FU:%1x.%1x.%1x-HV:%1d.%1d.%1d-CV:%1d.%1d.%1d\
                 torch.ltemp, torch.rtemp);
         break;
     case _SCPSV_R:
-        if(bud_uart_is_connect(BUD_ID_RIGHT) )
+        if(bud_uart_is_connect(BUD_ID_RIGHT) || is_bud_sleep_when_close())
         {
             // memset(&bsys_r, 0, sizeof(bsys_r));
             bsys = &bsys_r; 
@@ -516,7 +567,7 @@ FV:%1x.%1x.%1x-FU:%1x.%1x.%1x-HV:%1d.%1d.%1d-CV:%1d.%1d.%1d\
                 bsys->scp_arch[0], bsys->scp_arch[1], bsys->scp_arch[2]);
         break;
     case _SCPSV_L:
-        if (bud_uart_is_connect(BUD_ID_LFET) )
+        if (bud_uart_is_connect(BUD_ID_LFET) || is_bud_sleep_when_close())
         {
             bsys = &bsys_l; 
             // memset(&bsys_l, 0, sizeof(bsys_l));
@@ -653,22 +704,25 @@ FV:%1x.%1x.%1x-FU:%1x.%1x.%1x-HV:%1d.%1d.%1d-CV:%1d.%1d.%1d\
             "FWUP Apply R - 1\nTest: BAFWUP: Sending command\n<forceup>\n\n");
         break;
     case _CMD_UNKNOWN_WITHOUT_PARA:
-        str_copy(buffer_uart_debug_tx,UART_DEBUG_RX_BUFFER_ZIZE,cmd,cp_cmd_info.cmd_len);
-        str_lower(buffer_uart_debug_tx,cp_cmd_info.cmd_len);
-        buffer_uart_debug_tx[0]='<';
-        buffer_uart_debug_tx[cp_cmd_info.cmd_len-1]='>';
-        buffer_uart_debug_tx[cp_cmd_info.cmd_len]='\n';
-        buffer_uart_debug_tx[cp_cmd_info.cmd_len+1]='\n';
-        buffer_uart_debug_tx[cp_cmd_info.cmd_len+2]=0;
-        break;
+        // str_copy(buffer_uart_debug_tx,UART_DEBUG_RX_BUFFER_ZIZE,cmd,cp_cmd_info.cmd_len);
+        // str_lower(buffer_uart_debug_tx,cp_cmd_info.cmd_len);
+        // buffer_uart_debug_tx[0]='<';
+        // buffer_uart_debug_tx[cp_cmd_info.cmd_len-1]='>';
+        // buffer_uart_debug_tx[cp_cmd_info.cmd_len]='\n';
+        // buffer_uart_debug_tx[cp_cmd_info.cmd_len+1]='\n';
+        // buffer_uart_debug_tx[cp_cmd_info.cmd_len+2]=0;
+        // break;
     case _CMD_UNKNOWN_WITH_PARA:
-        str_copy(buffer_uart_debug_tx,UART_DEBUG_RX_BUFFER_ZIZE,cmd,cp_cmd_info.cmd_len);
-        str_lower(buffer_uart_debug_tx,cp_cmd_info.pare_char_position);
-        buffer_uart_debug_tx[0]='<';
-        buffer_uart_debug_tx[cp_cmd_info.cmd_len-1]='>';
-        buffer_uart_debug_tx[cp_cmd_info.cmd_len]='\n';
-        buffer_uart_debug_tx[cp_cmd_info.cmd_len+1]='\n';
-        buffer_uart_debug_tx[cp_cmd_info.cmd_len+2]=0;
+
+        sprintf((char *)buffer_uart_debug_tx,
+                "<error>\n\n");
+        // str_copy(buffer_uart_debug_tx,UART_DEBUG_RX_BUFFER_ZIZE,cmd,cp_cmd_info.cmd_len);
+        // str_lower(buffer_uart_debug_tx,cp_cmd_info.pare_char_position);
+        // buffer_uart_debug_tx[0]='<';
+        // buffer_uart_debug_tx[cp_cmd_info.cmd_len-1]='>';
+        // buffer_uart_debug_tx[cp_cmd_info.cmd_len]='\n';
+        // buffer_uart_debug_tx[cp_cmd_info.cmd_len+1]='\n';
+        // buffer_uart_debug_tx[cp_cmd_info.cmd_len+2]=0;
         break;
 
     case _LINK_L:
@@ -676,6 +730,71 @@ FV:%1x.%1x.%1x-FU:%1x.%1x.%1x-HV:%1d.%1d.%1d-CV:%1d.%1d.%1d\
         is_update_sn_mode = 1;
         sprintf((char *)buffer_uart_debug_tx,
                 "<link-1-1>\n\n");
+        break;
+    
+    case _FSM:
+        // str_lower(cmd+1, 3);//转小写
+        if (bytes_equal_num(cmd, "[fsn-", 5) == 5)
+        // if (memcmp(cmd, "[fsn-", 5) == 0)
+        {
+            uint8_t sn[20];
+            uint8_t is_all_char = 1;
+            uint8_t len = cmd_len - 5;
+            memset(sn, 0, 20);
+            bytes_copy(sn, cmd + 5, len);
+            last_remove(sn, &len);
+            if (len >= 12 && len <= 20)
+            {
+                for (uint8_t i = 0; i < len; i++)
+                {
+                    if (is_valid_char(sn[i]) == 0)
+                    {
+                        is_all_char = 0;
+                        break;
+                    }
+                }
+                if (is_all_char)
+                {
+                    flash_save_sn(sn);
+                    update_sn_from_flash();
+                }
+            }
+        }
+
+        case_sn[19] = 0;
+        sprintf((char *)buffer_uart_debug_tx,
+                "<fsn-%s-ok>\n\n",case_sn);
+        break;
+
+        //[DUT-R-BFSN]<dut-R-BFSN-013-GKXYQXZ3JJNW>
+    case _DUT_L_BFSN:
+        sprintf((char *)buffer_uart_debug_tx,
+            "<dut-L-BFSN-noresponse-er>\n\n");
+        if (bud_uart_is_connect(BUD_ID_LFET))
+        {
+            memset(&(bsys_l.sn[0]), 0, 20);
+            app_uart_send_one_cmd_1(BUD_ID_LFET, cmd_70_bud_sn);
+            if(is_sn_valid(&(bsys_l.sn[0]), 20))
+            {
+                sprintf((char *)buffer_uart_debug_tx,
+                        "<dut-L-BFSN-013-%s>\n\n", bsys_l.sn);
+            }
+        }
+        break;
+
+    case _DUT_R_BFSN:
+        sprintf((char *)buffer_uart_debug_tx,
+                "<dut-R-BFSN-noresponse-er>\n\n");
+        if (bud_uart_is_connect(BUD_ID_LFET))
+        {
+            memset(&(bsys_r.sn[0]), 0, 20);
+            app_uart_send_one_cmd_1(BUD_ID_RIGHT, cmd_70_bud_sn);
+            if(is_sn_valid(&(bsys_r.sn[0]), 20))
+            {
+                sprintf((char *)buffer_uart_debug_tx,
+                        "<dut-R-BFSN-013-%s>\n\n", bsys_r.sn);
+            }
+        }
         break;
 
     default:

@@ -267,6 +267,12 @@ else
 /* retarget the C library printf function to the USART */
 int fputc(int ch, FILE* f)
 {
+#if ACC_RECV
+
+    if (acc_forbit_debug_uart())
+        return 0;
+#endif
+
     USART_SendData(USART_debug, (uint8_t)ch);
     while (USART_GetFlagStatus(USART_debug, USART_FLAG_TXDE) == RESET)
         ;
@@ -277,6 +283,10 @@ int fputc(int ch, FILE* f)
 void uart_debug_send(uint8_t *p_buff, uint16_t length)
 {
     uint16_t i = 0;
+#if ACC_RECV
+    if(acc_forbit_debug_uart() == 0)
+        return;
+#endif
     
     for(i = 0; i < length; i++)
     {

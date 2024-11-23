@@ -193,8 +193,7 @@ void led_state_handle(app_event_t _event)
     if(is_case_open())
     {
         if(led.state == LED_STATE_NORMAL 
-        || led.state == LED_STATE_PAIR
-        )
+        || led.state == LED_STATE_PAIR)
         {
             if(is_key_press()==0)
             {

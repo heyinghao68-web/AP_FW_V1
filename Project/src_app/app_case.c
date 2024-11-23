@@ -574,6 +574,13 @@ void app_case_deep_wakeup_delay()
 //--------------------------------------------
 // uint8_t sleep_count_when_open = 0;
 static uint8_t _send_count = 0;
+static uint8_t is_bud_sleep;
+
+
+uint8_t is_bud_sleep_when_close()
+{
+    return is_bud_sleep;
+}
 
 void app_case_clear_send_count()
 {
@@ -612,17 +619,23 @@ void app_case_handle(app_event_t _event)
         //耳机不在盒，只需发送一包
         if (app_bud_is_inbox(BUD_ID_LFET) == 0 && app_bud_is_inbox(BUD_ID_RIGHT) == 0)
         {
-            app_uart_ping();
+            if(is_bud_sleep == 0)
+            {
+                app_uart_ping();
+            }
             return;
         }
     }
 
     if(is_cmd_state())//cmd模式可能会误入，限制其发送
     {
-        if(cmd_count ++ < 10)
-            app_uart_send_one_cmd_LR(cmd_64_case_ver);
-        else
-          cmd_count = 10;
+        if(is_bud_sleep == 0)
+        {
+            if(cmd_count ++ < 10)
+                app_uart_send_one_cmd_LR(cmd_64_case_ver);
+            else
+            cmd_count = 10;
+        }
     }
     else
     {
@@ -680,6 +693,13 @@ void app_case_handle(app_event_t _event)
         //------------------------------
         if (_event.timer_500ms) // 500ms
         {
+            if(is_bud_sleep == 1)
+            {
+                is_bud_sleep = 0;
+// #if USE_WAKEUP_DELAY
+//                 app_case_deep_wakeup_delay();
+// #endif
+            }
 #if 0
             app_uart_lid_open();
 #else
@@ -822,10 +842,10 @@ void app_case_handle(app_event_t _event)
             {
                 
             }
-            else if(is_cmd_state() && get_case_bat_level() != BAT_EMPTY)
-            {
+            // else if(is_cmd_state() && get_case_bat_level() != BAT_EMPTY)
+            // {
                 
-            }
+            // }
             // else if (get_case_bat_level() == BAT_EMPTY || is_case_charging() || is_case_charge_full()) // 低电量时候，及时关闭boost, 充电时候-也要及时关闭 --低电量时候会休眠
             else if (is_case_charging() || is_case_charge_full()) // 充电时候-也要及时关闭 --低电量时候会休眠
             {
@@ -852,8 +872,57 @@ void app_case_handle(app_event_t _event)
                 }
                 break;
 #else
-                static uint8_t is_bud_sleep;
-                static uint8_t is_bud_sleep_when_case_low;
+
+                if(is_cmd_state())
+                {
+                    #define BUD_SLEEP_COUNT 120 //2~200 120-60s
+                    if (_send_count > 2 && _send_count < BUD_SLEEP_COUNT)
+                    {
+                        app_uart_update();
+                    }
+                    if (_send_count == BUD_SLEEP_COUNT)
+                    {
+                        is_bud_sleep = 0;
+
+                        // 休眠耳机-关闭蓝牙，不弹窗
+                        if (app_bud_is_inbox(BUD_ID_LFET) && app_bud_is_inbox(BUD_ID_RIGHT))
+                        {
+                            if (is_bud_bat_full(BUD_ID_LFET) && is_bud_bat_full(BUD_ID_RIGHT))
+                            {
+                                is_bud_sleep = 1;
+                            }
+                        }
+                        else if (app_bud_is_inbox(BUD_ID_LFET) && is_bud_bat_full(BUD_ID_LFET))
+                        {
+                            is_bud_sleep = 1;
+                        }
+                        else if (app_bud_is_inbox(BUD_ID_RIGHT) && is_bud_bat_full(BUD_ID_RIGHT))
+                        {
+                            is_bud_sleep = 1;
+                        }
+
+                        if (is_bud_ver_diff())
+                            is_bud_sleep = 0;
+
+                        if (is_bud_sleep)
+                        {
+                            if (is_bud_ver_diff() == 0)
+                                app_uart_buds_sleep();
+                        }
+                    }
+                    _send_count++;
+                    if (is_bud_sleep == 1)
+                    {
+                        if (_send_count >= 200) // 48~20s 68~34s 240~120s
+                        {
+                            _send_count = 200; // 重复发送sleep
+                        }
+                    }
+                    break;
+                }//
+
+
+                // static uint8_t is_bud_sleep_when_case_low;
                 if (_send_count == 3)
                 {
                     is_bud_sleep = 0;
@@ -927,7 +996,8 @@ void app_case_handle(app_event_t _event)
                 }
                 break;
 #endif
-            }
+            }//充电时候的
+            
             if (_send_count < 1)
             {
                 app_uart_lid_close();

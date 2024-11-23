@@ -158,6 +158,7 @@ void io_restore_after_send(void)
 // #define KEY_5S_LONG_TIME 20//250*4*5 5秒
 // #define KEY_15S_LONG_TIME 60//250*4*15 5秒
 
+#define KEY_0p5S_LONG_TIME 1*1
 #define KEY_1S_LONG_TIME 1*BASE_TIME_1S
 #define KEY_5S_LONG_TIME 5*BASE_TIME_1S
 #define KEY_15S_LONG_TIME 15*BASE_TIME_1S
@@ -221,7 +222,7 @@ void key_handle(void)
         break;
     case KEY_STATE_PRESS:
         key._timer++;
-        if (key._timer == KEY_1S_LONG_TIME)
+        if (key._timer == KEY_0p5S_LONG_TIME)
         {
             DEBUG_LOG("\n--------------------\n[key press 1s]\n--------------------\n");
             event.key = KEY_EVENT_PAIRE_PREPARE;
@@ -362,13 +363,40 @@ void con_int_handle(void)
 
 void lightning_cmd(void)
 {
+#if ACC_RECV
+    USART_DeInit(USART_debug);
+    debug_uart_dis();
+    set_en_debug_uart(0);//暂时关闭uart
+
+    acc1_acc2_en();
+    acc_check_resp_pre(0);
+    lightning_en_cmd(ACC1_ID0_PORT, ACC1_ID0_PIN);
+    acc1_dis();
+    acc_check_resp_pre(1);
+    lightning_en_cmd(ACC2_ID1_PORT, ACC2_ID1_PIN);
+    acc2_dis();
+    // acc1_acc2_dis();
+    DEBUG_LOG("[ACC --]\n");
+
+    set_en_debug_uart(1);
+    if(acc_forbit_debug_uart() == 0)
+    {
+        uart_debug_init();
+        DEBUG_LOG("[acc --NONE DATA-USB]\n");
+    }
+    else
+    {
+        USART_DeInit(USART_debug);
+        debug_uart_dis();
+    }
+#else
     acc1_acc2_en();
     lightning_en_cmd(ACC1_ID0_PORT, ACC1_ID0_PIN);
     acc1_dis();
     lightning_en_cmd(ACC2_ID1_PORT, ACC2_ID1_PIN);
     acc2_dis();
-    // acc1_acc2_dis();
     DEBUG_LOG("[ACC --]\n");
+#endif
 }
 
 void lightning_handle_update(void)
@@ -638,6 +666,21 @@ uint16_t get_chg_adc()
 
 
 
+
+void set_debug_io()
+{
+    GPIO_InitType GPIO_InitStructure;
+    GPIO_InitStruct(&GPIO_InitStructure);
+    GPIO_InitStructure.Pin = TRI_UART1_TX_PIN; // 串口TRI
+    GPIO_InitStructure.GPIO_Mode = GPIO_Mode_Analog;
+    GPIO_InitPeripheral(TRI_UART1_TX_PORT, &GPIO_InitStructure);
+
+    GPIO_InitStruct(&GPIO_InitStructure);
+    GPIO_InitStructure.Pin = TRI_UART1_RX_PIN; // 串口TRI
+    GPIO_InitStructure.GPIO_Mode = GPIO_Mode_Analog;
+    GPIO_InitPeripheral(TRI_UART1_RX_PORT, &GPIO_InitStructure);
+}
+
 void update_chg_adc()
 {
     if(is_chg_in())
@@ -667,7 +710,7 @@ void wait_chg_adc_5V()
     {
         uint8_t count = 10;
         adc_init(); // 800ua
-        while (count--)
+        while (--count)
         {
             lightning_cmd();
             delay_ms(10);
@@ -676,6 +719,29 @@ void wait_chg_adc_5V()
             if(chg_adc > 4500)
                 break;
         }
+
+// #if SUPPORT_C
+//         if(count == 0)
+//         {
+//             set_debug_io();
+//         }
+
+//         count = 10;
+//         while (--count)
+//         {
+//             lightning_cmd();
+//             delay_ms(10);
+//             chg_adc = get_chg_adc_vol();
+//             // DEBUG_LOG("[chg-2=%d]\n", chg_adc);
+//             if(chg_adc > 4500)
+//                 break;
+//         }
+
+//         if(count == 0)
+//         {
+//             uart_debug_init();
+//         }
+// #endif
         _is_wait_chg_adv = 1;
         Reference_Voltage_Switch(ADC_REFENCE_Volt_VREF); // 降低功耗
         adc_deinit();

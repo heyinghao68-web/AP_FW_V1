@@ -1186,8 +1186,131 @@ void acc_set_input(uint8_t acc_n)
     GPIO_InitPeripheral(acc_data[acc_n].port , &GPIO_InitStructure);
 }
 
+
+
+uint8_t acc_opp = 0;
+uint8_t count_timeout ;
+uint8_t acc_recv[100] ;
+uint8_t acc_8bit_recv[20] ;
+uint8_t data_index = 0;
+// uint8_t count_hi = 0;
+uint8_t count_low = 0;
+uint8_t is_data_usb = 0;
+uint8_t is_en_debug_uart = 0;
+
+void set_en_debug_uart(uint8_t en)
+{
+    is_en_debug_uart = en;
+}
+
+uint8_t acc_forbit_debug_uart()
+{
+    if (is_en_debug_uart==0)
+        return 1;
+    if (is_chg_in() == 0)
+        return 0;
+    return is_data_usb;
+}
+
+void acc_check_resp_pre(uint8_t acc_n)
+{
+    acc_opp = acc_n ? 0 : 1;
+    count_timeout = 100;
+    data_index = 0;
+    // count_hi = 0;
+    count_low = 0;
+}
+
+#define READ_PIN(GPIOx, Pin) ((GPIOx->PID & Pin) > 0)
+
 void acc_check_resp(uint8_t acc_n)
 {
+    //ACC1_ID0_PORT, ACC1_ID0_PIN
+#if ACC_RECV
+    do
+    {
+        // acc_data[acc_opp].port->PBSC = acc_data[acc_opp].pin; // write 1
+        // acc_data[acc_opp].port->PBC = acc_data[acc_opp].pin;  // write 0
+
+        // uint8_t  io = gpio_read(acc_data[acc_n].port, acc_data[acc_n].pin);
+        uint8_t io = READ_PIN(acc_data[acc_n].port, acc_data[acc_n].pin);
+        if (io)
+        {
+            // count_hi++;
+            if (count_low == 1 || count_low == 2)
+            {
+                acc_recv[data_index++] = 1;
+                count_timeout = 50;
+                if (data_index >= sizeof(acc_recv))
+                    break;
+            }
+            else if (count_low == 3 || count_low == 4)
+            {
+                acc_recv[data_index++] = 0;
+                count_timeout = 50;
+                if (data_index >= sizeof(acc_recv))
+                    break;
+            }
+            else
+            {
+
+            }
+            count_low = 0;
+        }
+        else
+        {
+            count_low++;
+            acc_data[acc_opp].port->PBSC = acc_data[acc_opp].pin; // write 1
+            acc_data[acc_opp].port->PBC = acc_data[acc_opp].pin;  // write 0
+        }
+    } while (count_timeout--);
+
+    if (data_index)
+        data_index--;
+
+    uint8_t byte_index = 0;
+    uint8_t byte_index_old = 0;
+    uint8_t bit_index;
+
+    memset(acc_8bit_recv,0,sizeof(acc_8bit_recv));
+    for (uint8_t i = 0; i < data_index; i++)
+    {
+        byte_index = i / 8;
+        bit_index = i % 8;
+        acc_8bit_recv[byte_index] = (acc_8bit_recv[byte_index] >> 1) | (acc_recv[i]?0x80:0);
+        if (byte_index != byte_index_old)
+        {
+            byte_index_old = byte_index;
+            DEBUG_LOG(" [%d]\n",byte_index);
+        }
+        DEBUG_LOG("%d ", acc_recv[i]);
+    }
+    if(data_index)
+        DEBUG_LOG("\n");
+
+    for (uint8_t i = 0; i < byte_index+1; i++)
+    {
+        DEBUG_LOG("[acc-8[%d]:%02x]\n", i, acc_8bit_recv[i]);
+    }
+    if(acc_8bit_recv[0] == 0x75)
+    {
+        if(acc_8bit_recv[1] == 0x10)
+        {
+            DEBUG_LOG("[acc -- DATA-USB !]\n");
+            is_data_usb = 1;
+        }
+        // else
+        // {
+        //     is_data_usb = 0;
+        // }
+    }
+
+    // if (is_chg_in() == 0)
+    // {
+    //     is_data_usb = 0;
+    // }
+#endif
+    
     acc_resp[acc_n] = 0;
     acc_set_input(acc_n);
     uint8_t count = 0;

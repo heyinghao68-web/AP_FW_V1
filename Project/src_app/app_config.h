@@ -48,6 +48,8 @@
 
 #if D1_GF
 
+#define ACC_RECV 0                      //[默认：1] 1：acc协议分析
+#define DEBUG_BUD_SN 1                  //[默认：0] 1：调试bud的sn
 #define CHARGE_AUTO_TO_100 1            //[默认：1] 1: 充电自动到100%
 #define BUD_CHECK_BY_ADC 0              //[默认：1] 1：使用bud adc判断耳机在盒（时间间隔，不是死等）效果稍差 
 #define USE_UART_IDLE 1                 //[默认：0] 1：使用uart的ide接收

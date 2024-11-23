@@ -141,8 +141,8 @@ void usb_detect()
             DEBUG_LOG_EN(0)
             uart_debug_close();
         }
-        usb_timeout = 20;
-        delay_ms(100);
+        usb_timeout = 200;
+        // delay_ms(100);
         // forbit_jtag();//禁止jtag，避免产生usb中断
         is_usb_mode = 1;
         if(get_acc_resp()==0)
@@ -488,6 +488,14 @@ void NVIC_Configuration(void)
  void app_main(void)
 {
     led_init();
+
+#if ACC_RECV
+    if(is_chg_in())
+    {
+        lightning_cmd();
+    }
+#endif
+
     uart_debug_init();
 
     uint8_t flash_ret = flash_read();

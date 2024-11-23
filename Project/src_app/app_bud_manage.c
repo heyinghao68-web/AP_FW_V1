@@ -526,6 +526,39 @@ void bud_rx_cmd_handler(uint8_t bud,bud_cmd_t cmd)
         case cmd_D1:
             bud_state[bud]++;
             break;
+
+        case cmd_71:
+            // G---> 47,
+            // N---> 4e,
+            // 2---> 32,
+            // M---> 4d,
+            // F---> 46,
+            // T---> 54,
+            // 7---> 37,
+            // F---> 46,
+            // J---> 4a,
+            // J---> 4a,
+            // N---> 4e,
+            // V---> 56
+            // FF B2 00 16 7E 71 00 10 47 4E 32 4D 46 54 37 46 4A 4A 4E 56 00 75
+            memset(&(bsys_l.sn[0]),0,20);
+            memset(&(bsys_r.sn[0]),0,20);
+            if (bud == BUD_ID_LFET)
+                bytes_copy(&(bsys_l.sn[0]), &(bud_str[bud].rx_buffer[8]), 12); 
+            else
+                bytes_copy(&(bsys_r.sn[0]), &(bud_str[bud].rx_buffer[8]), 12);
+
+#if DEBUG_BUD_SN
+            {
+                uint8_t sn[20];
+                memset(sn, 0, 20);
+                uint8_t *_sn = (bud == BUD_ID_LFET) ? &(bsys_l.sn[0]) : &(bsys_r.sn[0]);
+                bytes_copy(&(sn[0]), _sn, 12);
+                DEBUG_LOG("[bud %s sn:%s]\n", bud == BUD_ID_LFET ? "L" : "R", _sn);
+            }
+#endif
+            break;
+
         case cmd_D9:
             if(bud_str[bud].rx_load_len > 5)
             {

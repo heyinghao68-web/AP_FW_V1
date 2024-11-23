@@ -606,6 +606,16 @@ void budLR_cmd_tx(uint8_t bud,bud_cmd_t cmd)
             bud_str[bud].load[1] = 1;
             bud_str[bud].load_len= bud_str_load_len_base + 2;
             break;
+
+        case cmd_70_bud_sn:
+            // FF B2 00 0C 7E 70 00 06 00 00 02 22
+            // FF B2 00 16 7E 71 00 10 47 4E 32 4D 46 54 37 46 4A 4A 4E 56 00 75
+            bud_str[bud].load[0] = 0;
+            bud_str[bud].load[1] = 0;
+            bud_str[bud].load[2] = 2;
+            bud_str[bud].load_len= bud_str_load_len_base + 3;
+            break;
+
         case cmd_7E:
             // FF BC 00 0A 7B 7E 00 04 08 1E （！！！！）SEC
             // FF BC 00 09 64 7E 00 03 31 （！！！）PRI

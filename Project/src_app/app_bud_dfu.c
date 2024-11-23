@@ -424,6 +424,10 @@ uint8_t app_bud_update_ver()
                         is_en_dfu = 1;
                         return 1;
                     }
+                    else
+                    {
+                        is_en_dfu = 0;
+                    }
                 }
             }
         }
@@ -530,7 +534,7 @@ REPEAT_DFU:
         dfu_step = 2;
         dfu_cmd_try_count++;
         dfu_cmd_count = 0;
-        if(dfu_cmd_try_count > 5000)
+        if(dfu_cmd_try_count > 500)
         {
             
         }
@@ -551,7 +555,7 @@ REPEAT_DFU:
         }
         dfu_cmd_count++;
         dfu_cmd_timeout_count++;
-        uint8_t count = 100;
+        uint8_t count = 30;
 
 // #if BUD_CHECK_BY_ADC
 //         boost_en_LR_handle();
@@ -563,6 +567,8 @@ REPEAT_DFU:
         if (dfu_cmd_timeout_count > count)
         {
             dfu_step = 1;
+            app_uart_send_one_cmd_LR(cmd_54_bat);
+            app_uart_send_one_cmd_LR(cmd_56_case_lid);
             app_uart_send_one_cmd_LR(cmd_5C_reset);
             app_case_bud_err_check(); // 检测和复位耳机
             if (update_try_cnt % 10 == 1)
@@ -679,6 +685,8 @@ REPEAT_DFU:
             if(event.dfu_cp_timer >= 4*60)//60分钟退出一次
             {
                 event.dfu_cp_timer = 0;
+                app_uart_send_one_cmd_LR(cmd_54_bat);
+                app_uart_send_one_cmd_LR(cmd_56_case_lid);
                 dfu_run_mode = DFU_MODE_TIMEOUT;
             }
         }

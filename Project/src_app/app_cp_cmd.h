@@ -48,6 +48,9 @@ typedef enum
     _CMD_UNKNOWN_WITH_PARA,
     _CMD_ILLEGAL,
     _LINK_L,
+    _FSM,
+    _DUT_L_BFSN,
+    _DUT_R_BFSN,
 } cmd_id_t;
 
 typedef struct
@@ -77,6 +80,7 @@ typedef struct
     uint8_t             link;// Link status [0: Disconnected, 1: Connected, 2: Error - Retrying, 3: Cap detected trying to connect]
     uint8_t             scp_fw[3];//scp_fw
     uint8_t             scp_arch[3];//scp_arch
+    uint8_t             sn[20];//sn
 } bsys_t;//bud system
 
 typedef struct
