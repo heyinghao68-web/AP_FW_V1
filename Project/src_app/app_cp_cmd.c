@@ -302,6 +302,9 @@ uint8_t is_sn_valid(uint8_t *_sn, uint8_t len)
     return count > 0;
 }
 
+
+uint8_t is_bud_reset_flag = 0;
+
 void cmd_handler(uint8_t *cmd, uint32_t cmd_len)
 {
     cmd_id_t cmd_id = _CMD_ERROR;
@@ -588,11 +591,12 @@ FV:%1x.%1x.%1x-FU:%1x.%1x.%1x-HV:%1d.%1d.%1d-CV:%1d.%1d.%1d\
     case _SR:
         //连续按下，后面都是重启
         // if(is_cp_timer_timeout())
-        // {
-        //     delay_us(200);
-        //     __set_FAULTMASK(1);
-        //     NVIC_SystemReset();
-        // }
+        if(event.main_timer_1 > 10*4)
+        {
+            delay_us(200);
+            __set_FAULTMASK(1);
+            NVIC_SystemReset();
+        }
         // reset_cp_timer();
         break;
     case _SV:
@@ -617,12 +621,14 @@ FV:%1x.%1x.%1x-FU:%1x.%1x.%1x-HV:%1d.%1d.%1d-CV:%1d.%1d.%1d\
     case _BHR_L:
         sprintf((char *)buffer_uart_debug_tx,
                 "<bhr-l>\n\n");
-        app_reset_bud(BUD_ID_LFET);
+        // app_reset_bud(BUD_ID_LFET);
+        is_bud_reset_flag = 1;
         break;
     case _BHR_R:
         sprintf((char *)buffer_uart_debug_tx,
                 "<bhr-r>\n\n");
-        app_reset_bud(BUD_ID_RIGHT);
+        // app_reset_bud(BUD_ID_RIGHT);
+        is_bud_reset_flag = 2;
         break;
     case _TM_12:
         sprintf((char *)buffer_uart_debug_tx,

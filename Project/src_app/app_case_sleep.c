@@ -183,12 +183,14 @@ void case_sleep(uint8_t is_short)
 
     adc_deinit();
 
-    USART_DeInit(USART_budLR);
+    // USART_DeInit(USART_budLR);
+    uart_debug_close();
 
 #if USE_LPUART
     LPUART_DeInit();
 #else
-    USART_DeInit(USART_debug);
+    // USART_DeInit(USART_debug);
+    uart_debug_close();
 #endif
 
 

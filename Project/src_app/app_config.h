@@ -48,10 +48,10 @@
 
 #if D1_GF
 
-#define ACC_RECV 0                      //[默认：1] 1：acc协议分析
-#define DEBUG_BUD_SN 1                  //[默认：0] 1：调试bud的sn
+#define ACC_RECV 1                      //[默认：1] 1：acc协议分析
+#define DEBUG_BUD_SN 0                  //[默认：0] 1：调试bud的sn
 #define CHARGE_AUTO_TO_100 1            //[默认：1] 1: 充电自动到100%
-#define BUD_CHECK_BY_ADC 0              //[默认：1] 1：使用bud adc判断耳机在盒（时间间隔，不是死等）效果稍差 
+#define BUD_CHECK_BY_ADC 0              //[默认：0] 1：使用bud adc判断耳机在盒（时间间隔，不是死等）效果稍差 
 #define USE_UART_IDLE 1                 //[默认：0] 1：使用uart的ide接收
 #define DEBUG_CP_DFU 1                  //[默认：0] 1：cp下看dfu debug日志
 #define DFU_NO_LIMIT 1                  //[默认：0] 1：升级不限制条件--开盖/接cp等
@@ -61,6 +61,7 @@
 #define TEST_FACTORY_NO_LED 0           //[默认：0] 1：产测关闭led，用于测试开启时候的led
 #define GEN1_SLEEP_SUPPORT 1            //[默认：1] 1：支持1代休眠
 #define TWO_IWDG_TIMER 1                //[默认：1] 1：两种开门时间，平时8秒，休眠26秒
+#define SEND_WITHOUT_BOOST 0            //[默认：0] 1：发送时候不打开boost
         
 #if D1_GF_V1
     //----------------
@@ -154,8 +155,16 @@
 //     #endif
 // #endif
 //----------------
+// #define DEBUG_NO_ACC_CHECK 1         //[默认：0] 1：不检查ACC,使能串口
+#define DEBUG_NO_CP_MODE 1           //[默认：0]cp mode，否则debug mode
 
-#define DEBUG_NO_CP_MODE 0           //[默认：0]cp mode，否则debug mode
+#if DEBUG_NO_CP_MODE
+    #define DEBUG_NO_ACC_CHECK 1         //[默认：0] 1：不检查ACC,使能串口
+#else
+    #define DEBUG_NO_ACC_CHECK 0         //[默认：0] 1：不检查ACC,使能串口
+#endif
+
+
 #define IGNORE_EMPTY_WHEN_CHG_IN 1   //[默认：1] 1：仓低电量时候，插电可以给耳机充电
 #define DFU_TO_LOW 0                 //[默认：0] 1：测试降级
 #define CMD_DELAY_SHORT 1            //[默认：0] 1：通讯间隔10us（关注通讯问题）

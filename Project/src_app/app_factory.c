@@ -855,3 +855,79 @@ void factory_mode_handle(void)
     }
     uart_debug_rx_flush();
 }
+
+extern uint8_t is_bud_reset_flag;
+
+
+
+void factory_mode_bud_reset(void)
+{
+    if(is_cmd_state())
+    {
+        uint8_t i;
+        if (is_bud_reset_flag == 1)
+        {
+            // set_bud_bat_err_56(BUD_ID_LFET);
+            // clear_bud_info_flag(BUD_ID_LFET);
+            // clear_bud_info_flag(BUD_ID_RIGHT);
+            // app_uart_send_one_cmd_1(BUD_ID_LFET, cmd_54_bat);
+            // app_uart_send_one_cmd_1(BUD_ID_LFET, cmd_56_case_lid);
+            // app_uart_send_one_cmd_1(BUD_ID_LFET, cmd_56_case_lid);
+            // app_uart_send_one_cmd_1(BUD_ID_LFET, cmd_56_case_lid);
+            // app_uart_send_one_cmd_1(BUD_ID_LFET, cmd_7C);
+            app_uart_send_one_cmd_1(BUD_ID_LFET, cmd_5C_reset);
+            set_bud_disconn(BUD_ID_LFET);
+
+            // app_reset_bud(BUD_ID_LFET);
+            for (i = 0; i < 2 * 9; i++)
+            {
+                set_boost_en(BUD_ID_LFET, 0);
+                // send_uart_no_boost();
+                // app_uart_send_one_cmd_1(BUD_ID_LFET, cmd_64_case_ver);
+                factory_mode_handle();
+                delay_ms(50); //
+            }
+            // delay_ms(150); //
+            // for (i = 0; i < 100; i++)
+            // {
+            //     app_uart_send_one_cmd_1(BUD_ID_LFET, cmd_64_case_ver);
+            // }
+
+            app_uart_send_one_cmd_1(BUD_ID_LFET, cmd_54_bat);
+            app_uart_send_one_cmd_1(BUD_ID_LFET, cmd_56_case_lid);
+        }
+        else if (is_bud_reset_flag == 2)
+        {
+
+            // set_bud_bat_err_56(BUD_ID_RIGHT);
+            // clear_bud_info_flag(BUD_ID_RIGHT);
+            // clear_bud_info_flag(BUD_ID_LFET);
+            // app_uart_send_one_cmd_1(BUD_ID_RIGHT, cmd_54_bat);
+            // app_uart_send_one_cmd_1(BUD_ID_RIGHT, cmd_56_case_lid);
+            // app_uart_send_one_cmd_1(BUD_ID_RIGHT, cmd_56_case_lid);
+            // app_uart_send_one_cmd_1(BUD_ID_RIGHT, cmd_56_case_lid);
+            // app_uart_send_one_cmd_1(BUD_ID_RIGHT, cmd_56_case_lid);
+            app_uart_send_one_cmd_1(BUD_ID_RIGHT, cmd_5C_reset);
+            // app_uart_send_one_cmd_1(BUD_ID_RIGHT, cmd_7C);
+            set_bud_disconn(BUD_ID_RIGHT);
+            // app_reset_bud(BUD_ID_RIGHT);
+            for (i = 0; i < 2 * 9; i++)
+            {
+                set_boost_en(BUD_ID_RIGHT, 0);
+                // send_uart_no_boost();
+                // app_uart_send_one_cmd_1(BUD_ID_LFET, cmd_64_case_ver);
+                factory_mode_handle();
+                delay_ms(50); //
+            }
+            // delay_ms(150); //
+            // for (i = 0; i < 100; i++)
+            // {
+            //     app_uart_send_one_cmd_1(BUD_ID_RIGHT, cmd_64_case_ver);
+            // }
+            app_uart_send_one_cmd_1(BUD_ID_RIGHT, cmd_54_bat);
+            app_uart_send_one_cmd_1(BUD_ID_RIGHT, cmd_56_case_lid);
+        }
+        is_bud_reset_flag = 0;
+    }
+}
+

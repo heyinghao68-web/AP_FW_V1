@@ -49,6 +49,12 @@ uint8_t bud_uart_LR_disconnect()
     return ret;
 }
 
+
+void set_bud_disconn(uint8_t bud_id)
+{
+    bud_uart[bud_id].is_connect = 0;
+}
+
 // budR_cmd_tx_retry 
 uint8_t bud_uart_tx_retry(uint8_t bud_id, bud_cmd_t cmd, uint8_t try)
 {
@@ -330,6 +336,13 @@ void _app_uart_send_cmds_LR(uint8_t bud_type, const uint8_t *p_cmd, uint8_t len)
     }
 }
 
+#if SEND_WITHOUT_BOOST
+uint8_t no_boost = 0;
+void send_uart_no_boost()
+{
+    no_boost = 1;
+}
+#endif
 //1.发送一条指令到一个耳机(cmd->bud)  //ret：0正常 1出错 2不在盒  3仓电池没电 4foult 5boost-level-err
 uint8_t app_uart_send_one_cmd(uint8_t bud_id, uint8_t cmd)
 {
@@ -435,7 +448,15 @@ uint8_t app_uart_send_one_cmd(uint8_t bud_id, uint8_t cmd)
         // set_boost_en(BUD_ID_LFET, 1); //
         // set_boost_en(BUD_ID_RIGHT, 1); //
 
+#if SEND_WITHOUT_BOOST
+        if (is_cmd_state()==0 || no_boost == 0)
+        {
+            set_boost_en(bud_id, 1); // 开启
+        }
+        no_boost = 0;
+#else
         set_boost_en(bud_id, 1); // 开启
+#endif
         // set_boost_en(bud_id==BUD_ID_LFET?BUD_ID_RIGHT:BUD_ID_LFET, 0); // 开启
         // set_bud_en(bud_id, 1);
         //delay_us(10);

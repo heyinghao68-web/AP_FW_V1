@@ -217,9 +217,14 @@ void uart_debug_gpio_init()
 
 #else
 
+static uint8_t init_aurt_fifo = 0;
 
 void uart_debug_init(void)
 {
+#if ACC_RECV
+    if (is_acc_forbit_debug_uart())
+        return ;
+#endif
     USART_InitType USART_InitStructure;
     NVIC_InitType NVIC_InitStructure;
     
@@ -236,7 +241,11 @@ void uart_debug_init(void)
     NVIC_Init(&NVIC_InitStructure);
 
     // Initialize FIFO structure
-    uint32_t err_code = app_fifo_init(&fifo_uart_debug_rx, buffer_uart_debug_rx, (uint16_t)sizeof(buffer_uart_debug_rx));
+    if(init_aurt_fifo == 0)
+    {
+        init_aurt_fifo = 1;
+        uint32_t err_code = app_fifo_init(&fifo_uart_debug_rx, buffer_uart_debug_rx, (uint16_t)sizeof(buffer_uart_debug_rx));
+    }
 
     uart_debug_gpio_init();
 
@@ -260,6 +269,7 @@ else
 #endif
 
     USART_Enable(USART_debug, ENABLE);
+    // set_en_debug_uart(1);
 }
 
 
@@ -269,10 +279,11 @@ int fputc(int ch, FILE* f)
 {
 #if ACC_RECV
 
-    if (acc_forbit_debug_uart())
+    if (is_acc_forbit_debug_uart())
         return 0;
+    // if ((USART_debug->CTRL1 | ((uint16_t)0x2000)) == 0)
+    //     return 0;
 #endif
-
     USART_SendData(USART_debug, (uint8_t)ch);
     while (USART_GetFlagStatus(USART_debug, USART_FLAG_TXDE) == RESET)
         ;
@@ -284,7 +295,7 @@ void uart_debug_send(uint8_t *p_buff, uint16_t length)
 {
     uint16_t i = 0;
 #if ACC_RECV
-    if(acc_forbit_debug_uart() == 0)
+    if(is_acc_forbit_debug_uart())
         return;
 #endif
     
@@ -302,6 +313,7 @@ void uart_debug_send(uint8_t *p_buff, uint16_t length)
 
 void uart_debug_close(void)
 {
+    set_en_debug_uart(0);
     USART_DeInit(USART_debug);
 }
 
@@ -336,7 +348,7 @@ uint16_t uart_debug_receive_timeout(uint8_t *p_buff, uint16_t rx_length, uint16_
         else
         {
             i++;
-            // if (timeout_ms != 0)//不能增加，会有接收bug？？
+            if (timeout_ms != 0)//不能增加，会有接收bug？？
                 delay_ms(1);
         }
     }

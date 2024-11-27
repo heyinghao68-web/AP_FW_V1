@@ -364,9 +364,21 @@ void con_int_handle(void)
 void lightning_cmd(void)
 {
 #if ACC_RECV
-    USART_DeInit(USART_debug);
+
+    if (is_chg_in() == 0 && is_con_in() == 0)
+    {
+        reset_acc_check_done();
+        return;
+    }
+    if(is_acc_check_done())
+    {
+       return; 
+    }
+
+    uart_debug_close();
+    // USART_DeInit(USART_debug);
     debug_uart_dis();
-    set_en_debug_uart(0);//暂时关闭uart
+    // set_en_debug_uart(0);//暂时关闭uart
 
     acc1_acc2_en();
     acc_check_resp_pre(0);
@@ -376,18 +388,20 @@ void lightning_cmd(void)
     lightning_en_cmd(ACC2_ID1_PORT, ACC2_ID1_PIN);
     acc2_dis();
     // acc1_acc2_dis();
-    DEBUG_LOG("[ACC --]\n");
+    // DEBUG_LOG("[ACC --]\n");
 
-    set_en_debug_uart(1);
-    if(acc_forbit_debug_uart() == 0)
+    acc_check_update();
+    // set_en_debug_uart(1);
+    if(is_acc_forbit_debug_uart())
     {
-        uart_debug_init();
-        DEBUG_LOG("[acc --NONE DATA-USB]\n");
+        uart_debug_close();
+        // USART_DeInit(USART_debug);
+        debug_uart_dis();
     }
     else
     {
-        USART_DeInit(USART_debug);
-        debug_uart_dis();
+        uart_debug_init();
+        // DEBUG_LOG("[acc --NONE DATA-USB]\n");
     }
 #else
     acc1_acc2_en();
@@ -478,11 +492,11 @@ bat_level_t convert_case_bat_level(uint8_t soc)
 // uint8_t is_get_first_bat_done = 0;//
 
 
-void app_reset_bud(uint8_t bud)
-{
-    set_boost_en(bud, 0);
-    delay_ms(1000);
-}
+// void app_reset_bud(uint8_t bud)
+// {
+//     set_boost_en(bud, 0);
+//     delay_ms(1000);
+// }
 //---------------------------
 
 uint8_t is_key_press(void)

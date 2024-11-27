@@ -1189,128 +1189,235 @@ void acc_set_input(uint8_t acc_n)
 
 
 uint8_t acc_opp = 0;
-uint8_t count_timeout ;
+uint16_t count_timeout ;
 uint8_t acc_recv[100] ;
 uint8_t acc_8bit_recv[20] ;
 uint8_t data_index = 0;
 // uint8_t count_hi = 0;
 uint8_t count_low = 0;
-uint8_t is_data_usb = 0;
+uint8_t is_data_usb[2] = {0,0};
 uint8_t is_en_debug_uart = 0;
+uint8_t _is_acc_check_done = 0;
+
+
+
+uint8_t is_acc_check_done()
+{
+    return _is_acc_check_done;
+}
+
+uint8_t reset_acc_check_done()
+{
+    _is_acc_check_done = 0;
+}
+
+
 
 void set_en_debug_uart(uint8_t en)
 {
     is_en_debug_uart = en;
 }
 
-uint8_t acc_forbit_debug_uart()
+uint8_t is_acc_forbit_debug_uart()
 {
-    if (is_en_debug_uart==0)
+    if (is_en_debug_uart == 0)//串口使能关闭，不能使用发送
         return 1;
-    if (is_chg_in() == 0)
-        return 0;
-    return is_data_usb;
+    if (is_chg_in() == 0 && is_con_in() == 0) // 没接线，关闭uart
+        return 1;
+    uint8_t data = (is_data_usb[0] + is_data_usb[1]);
+    if (data == 1)
+        return 1;
+    if (data == 2)
+        return 0;//通过
+    return 2;
+}
+
+
+void  acc_check_update()
+{
+#if DEBUG_NO_ACC_CHECK
+    is_data_usb[0] = 0;
+    is_data_usb[1] = 2;
+#endif
+    if (is_data_usb[0] + is_data_usb[1] == 2)
+    {
+        is_en_debug_uart = 1;
+    }
 }
 
 void acc_check_resp_pre(uint8_t acc_n)
 {
     acc_opp = acc_n ? 0 : 1;
-    count_timeout = 100;
+    count_timeout = 200;
     data_index = 0;
     // count_hi = 0;
     count_low = 0;
+    is_data_usb[acc_n] = 0;
 }
 
 #define READ_PIN(GPIOx, Pin) ((GPIOx->PID & Pin) > 0)
+
+
+typedef struct
+{
+    uint8_t id0;
+    uint8_t id1;
+}uart_line_pass_id_item_t;
+const uart_line_pass_id_item_t uart_line_pass_id[] = {
+    {0x13,0xF1},
+    {0x08,0xF9},
+    {0x20,0xFF},//0xff表示通配
+};
+
+uint8_t check_uart_line_pass_id(uint8_t *data)
+{
+    uint8_t len = sizeof(uart_line_pass_id)/sizeof(uart_line_pass_id[0]);
+    for (uint8_t i = 0; i <len ; i++)
+    {
+        if( uart_line_pass_id[i].id0 == data[0])
+        {
+             if (uart_line_pass_id[i].id1 == data[1] || uart_line_pass_id[i].id1 == 0xFF )
+            {
+                return 1;
+            }
+        }
+    }
+    return 0;
+}
+
+
+uint8_t get_crc8(const uint8_t *data,uint8_t length) 
+{
+	uint8_t crc = 0xff;
+	uint8_t extract;
+	uint8_t sum;
+	for(uint8_t i=0;i<length;i++)
+	{
+		extract = *data;
+		for (char tempI = 8; tempI; tempI--) 
+		{
+			sum = (crc ^ extract) & 0x01;
+			crc >>= 1;
+			if (sum)
+			crc ^= 0x8C;
+		extract >>= 1;
+	}
+	data++;
+	}
+	return crc;
+}
 
 void acc_check_resp(uint8_t acc_n)
 {
     //ACC1_ID0_PORT, ACC1_ID0_PIN
 #if ACC_RECV
+    GPIO_Module *port = acc_data[acc_n].port;
+    uint16_t pin = acc_data[acc_n].pin;
     do
     {
         // acc_data[acc_opp].port->PBSC = acc_data[acc_opp].pin; // write 1
         // acc_data[acc_opp].port->PBC = acc_data[acc_opp].pin;  // write 0
 
         // uint8_t  io = gpio_read(acc_data[acc_n].port, acc_data[acc_n].pin);
-        uint8_t io = READ_PIN(acc_data[acc_n].port, acc_data[acc_n].pin);
+        uint8_t io = READ_PIN(port, pin);
         if (io)
         {
             // count_hi++;
-            if (count_low == 1 || count_low == 2)
+            // if (count_low > 0 && count_low < 3)
+            // {
+            if (count_low > 0)
             {
-                acc_recv[data_index++] = 1;
+                acc_recv[data_index++] = count_low;
                 count_timeout = 50;
                 if (data_index >= sizeof(acc_recv))
                     break;
             }
-            else if (count_low == 3 || count_low == 4)
-            {
-                acc_recv[data_index++] = 0;
-                count_timeout = 50;
-                if (data_index >= sizeof(acc_recv))
-                    break;
-            }
-            else
-            {
+            //     if (data_index >= sizeof(acc_recv))
+            //         break;
+            // }
+            // else if (count_low < 6)
+            // {
+            //     acc_recv[data_index++] = count_low;
+            //     count_timeout = 50;
+            //     if (data_index >= sizeof(acc_recv))
+            //         break;
+            // }
+            // else
+            // {
 
-            }
+            // }
             count_low = 0;
         }
         else
         {
             count_low++;
-            acc_data[acc_opp].port->PBSC = acc_data[acc_opp].pin; // write 1
-            acc_data[acc_opp].port->PBC = acc_data[acc_opp].pin;  // write 0
+            // acc_data[acc_opp].port->PBSC = acc_data[acc_opp].pin; // write 1
+            // acc_data[acc_opp].port->PBC = acc_data[acc_opp].pin;  // write 0
         }
     } while (count_timeout--);
 
     if (data_index)
+    {
         data_index--;
 
-    uint8_t byte_index = 0;
-    uint8_t byte_index_old = 0;
-    uint8_t bit_index;
+        uint8_t byte_index = 0;
+        uint8_t byte_index_old = 0;
+        uint8_t bit_index;
 
-    memset(acc_8bit_recv,0,sizeof(acc_8bit_recv));
-    for (uint8_t i = 0; i < data_index; i++)
-    {
-        byte_index = i / 8;
-        bit_index = i % 8;
-        acc_8bit_recv[byte_index] = (acc_8bit_recv[byte_index] >> 1) | (acc_recv[i]?0x80:0);
-        if (byte_index != byte_index_old)
+        memset(acc_8bit_recv, 0, sizeof(acc_8bit_recv));
+        for (uint8_t i = 0; i < data_index+1; i++)
         {
-            byte_index_old = byte_index;
-            DEBUG_LOG(" [%d]\n",byte_index);
+            byte_index = i / 8;
+            bit_index = i % 8;
+            acc_8bit_recv[byte_index] = (acc_8bit_recv[byte_index] >> 1) | (acc_recv[i] < 4 ? 0x80 : 0);
+            // if (byte_index != byte_index_old)
+            // {
+            //     byte_index_old = byte_index;
+            //     DEBUG_LOG(" [%d]\n", byte_index);
+            // }
+            // DEBUG_LOG("%d ", acc_recv[i]);
         }
-        DEBUG_LOG("%d ", acc_recv[i]);
-    }
-    if(data_index)
-        DEBUG_LOG("\n");
+        // if (data_index)
+        //     DEBUG_LOG("\n");
 
-    for (uint8_t i = 0; i < byte_index+1; i++)
-    {
-        DEBUG_LOG("[acc-8[%d]:%02x]\n", i, acc_8bit_recv[i]);
-    }
-    if(acc_8bit_recv[0] == 0x75)
-    {
-        if(acc_8bit_recv[1] == 0x10)
-        {
-            DEBUG_LOG("[acc -- DATA-USB !]\n");
-            is_data_usb = 1;
-        }
-        // else
+        // for (uint8_t i = 0; i < byte_index + 1; i++)
         // {
-        //     is_data_usb = 0;
+        //     DEBUG_LOG("[acc-8[%d]:%02x]\n", i, acc_8bit_recv[i]);
         // }
+        if (acc_8bit_recv[0] == 0x75)
+        {
+            uint8_t crc = get_crc8(acc_8bit_recv, 7);
+            if (crc == acc_8bit_recv[7])
+            {                
+                if(check_uart_line_pass_id(&acc_8bit_recv[1]))
+                {
+                    is_data_usb[acc_n] = 2;
+                }            
+                else
+                {
+                    is_data_usb[acc_n] = 1;
+                }
+            }
+
+
+            if (is_data_usb[acc_n])
+            {
+                _is_acc_check_done = 1;
+            }
+
+        }
+
+        if (byte_index)
+        {
+            acc_resp[acc_n] = 1;
+        }
     }
 
     // if (is_chg_in() == 0)
     // {
     //     is_data_usb = 0;
     // }
-#endif
-    
+#else
     acc_resp[acc_n] = 0;
     acc_set_input(acc_n);
     uint8_t count = 0;
@@ -1329,6 +1436,7 @@ void acc_check_resp(uint8_t acc_n)
     DEBUG_LOG("[acc-%d:%d]\n",acc_n==0?1:2,count_change);
     if(count_change >= 2)
         acc_resp[acc_n] = 1;
+#endif
 }
 
 void acc_dis(uint8_t acc_n)

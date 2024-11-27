@@ -184,6 +184,7 @@ void app_event_handle()
     //  量产调试
     //-----------------------
     factory_mode_handle();
+    factory_mode_bud_reset();
 
     //-----------------------
     // 低功耗处理
@@ -490,7 +491,7 @@ void NVIC_Configuration(void)
     led_init();
 
 #if ACC_RECV
-    if(is_chg_in())
+    if(is_chg_in() || is_con_in())
     {
         lightning_cmd();
     }
@@ -616,11 +617,11 @@ void NVIC_Configuration(void)
     if(is_case_power_supply())
     {
         DEBUG_LOG("[ACC]\n");
-    }
-    for (uint8_t i = 0; i < 2; i++)
-    {
-        lightning_cmd();
-        delay_ms(2);
+        for (uint8_t i = 0; i < 2; i++)
+        {
+            lightning_cmd();
+            // delay_ms(2);
+        }
     }
 
 

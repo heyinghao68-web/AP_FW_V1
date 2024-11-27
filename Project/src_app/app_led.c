@@ -320,23 +320,28 @@ void led_state_handle(app_event_t _event)
             break;
 
         case LED_STATE_PAIR:
-            if (_event.bud == BUD_EVENT_OUT_BOX_LEFT || _event.bud == BUD_EVENT_OUT_BOX_RIGHT)
+            if (bud_uart_is_connect(BUD_ID_LFET) == 0 && (bud_uart_is_connect(BUD_ID_RIGHT) == 0))
             {
-                led_clear();
-                led.state = LED_STATE_NORMAL;
                 led_set_next_smooth(rgb, timer);
-                if(is_cmd_state())
-                {
-                    // 延时对导致cp通讯断开，影响效果
-                    for (uint8_t i = 0; i < 20; i++)
-                    {
-                        factory_mode_handle();
-                        delay_ms(50); //
-                    }
-                }
-                else
-                    delay_ms(1000);//TODO
             }
+
+            // if (_event.bud == BUD_EVENT_OUT_BOX_LEFT || _event.bud == BUD_EVENT_OUT_BOX_RIGHT)
+            // {
+            //     led_clear();
+            //     led.state = LED_STATE_NORMAL;
+            //     led_set_next_smooth(rgb, timer);
+            //     if(is_cmd_state())
+            //     {
+            //         // 延时对导致cp通讯断开，影响效果
+            //         for (uint8_t i = 0; i < 20; i++)
+            //         {
+            //             factory_mode_handle();
+            //             delay_ms(50); //
+            //         }
+            //     }
+            //     else
+            //         delay_ms(1000);//TODO
+            // }
 
             if (_event.key == KEY_EVENT_RESET)
             {

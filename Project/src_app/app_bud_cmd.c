@@ -444,7 +444,12 @@ uint8_t is_bud_ver_new(uint8_t bud)
     return new;
 }
 
+// uint8_t step_1[2] = 0;
 
+// void set_bud_bat_err_56(uint8_t bud_id)
+// {
+//     step_1[bud_id] = 1;
+// }
 
 void budLR_cmd_tx(uint8_t bud,bud_cmd_t cmd)
 {
@@ -482,6 +487,27 @@ void budLR_cmd_tx(uint8_t bud,bud_cmd_t cmd)
             bud_str[bud].load[0] = get_lid(); ///1---开，0---关
             if(bud_flag[get_op_bud_ID(bud)]&BUD_FLAG_GET_BUD_INFO)
             {
+                // if(is_cmd_state())
+                // {
+                //     if(step_1[bud] == 1)
+                //     {
+                //         bud_info[get_op_bud_ID(bud)][BUD_INFO_LEN - 2] = 0xFF; // bat level
+                //         bud_info[get_op_bud_ID(bud)][BUD_INFO_LEN - 1] = 0;
+                //         step_1[bud] = 2;
+                //     }
+                //     else if(step_1[bud] == 2)
+                //     {
+                //         bud_info[get_op_bud_ID(bud)][BUD_INFO_LEN - 2] = 0xFF; // bat level
+                //         bud_info[get_op_bud_ID(bud)][BUD_INFO_LEN - 1] = 2;
+                //         step_1[bud] ++;
+                //     }
+                //     else if(step_1[bud] < 20)
+                //     {
+                //         bud_info[get_op_bud_ID(bud)][BUD_INFO_LEN - 1] = 2;
+                //         step_1[bud] ++;
+                //     }
+                // }
+
                 bud_str[bud].load_len= bud_str_load_len_base + 1 + BUD_INFO_LEN;
                 // if(clear_mac_count)
                 // {
