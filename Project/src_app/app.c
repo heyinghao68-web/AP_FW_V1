@@ -348,6 +348,8 @@ void app_event_handle()
         key_handle();
         led_state_handle(event);
 
+        fw_upgrate_update(event);
+
         //------------------------------------------
          //使用adc -用完关闭
         adc_init();//800ua
@@ -406,16 +408,13 @@ void app_event_handle()
             if (event.key == KEY_EVENT_PAIRE)
             {
                 // app_uart_reset();//test
-                if(is_bud_mac_dismatch())
+                if(get_bud_mac_match() == BUDS_MAC_DISMATCH)
                 {
                     // app_uart_reset();
                     app_uart_couple();
-                    app_uart_pair();
                 }
-                else
-                {
-                    app_uart_pair();
-                }
+                app_uart_pair();
+                app_bud_mac_handle();
             }
 
             if (event.key == KEY_EVENT_RESET)
@@ -440,15 +439,16 @@ void app_event_handle()
             return;
 #endif
         update_temp();
-        app_bud_mac_handle();
         update_soc_to_99_timer();
 
         // led_power_on_done();
 #if DFU_NO_LIMIT
         app_dfu_run();
 #else
-        bud_update_handle();
+        // bud_update_handle();
 #endif
+        app_bud_mac_handle();
+        
         update_chg_adc();
 
         IWDG_ReloadKey();

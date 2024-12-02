@@ -5,14 +5,14 @@
 
 //---------------------------
 //升级处理
-uint8_t is_bud_updating = 0;
-uint8_t is_bud_updating_old = 0;
-uint16_t bud_update_step = 0;
+// uint8_t is_bud_updating = 0;
+// uint8_t is_bud_updating_old = 0;
+// uint16_t bud_update_step = 0;
 
-uint8_t bud_update_is_updating()
-{
-    return is_bud_updating;
-}
+// uint8_t bud_update_is_updating()
+// {
+//     return is_bud_updating;
+// }
 
 
 uint8_t is_ver_data_avilable (uint8_t *data)
@@ -20,22 +20,20 @@ uint8_t is_ver_data_avilable (uint8_t *data)
     return data[0] || data[1] || data[2];
 }
 
-typedef enum {
-    VER_NONE,
-    VER_LEFT_NEW,
-    VER_RIGHT_NEW,
-    FW_VER_SAME,
-} ver_compare_t;
+
 
 ver_compare_t ver_compare = VER_NONE;
 
-uint8_t is_ver_left_new()
+// uint8_t is_ver_left_new()
+// {
+//     return ver_compare == VER_LEFT_NEW;
+// }
+
+
+ver_compare_t get_ver_compare()
 {
-    return ver_compare == VER_LEFT_NEW;
+    return ver_compare;
 }
-
-
-
 
 ver_compare_t bud_lr_ver_compare()
 {
@@ -119,273 +117,273 @@ uint16_t is_ver_diff = 0;
 
 
 #if DFU_NO_LIMIT == 0
-void bud_update_handle(void)
-{
-    //两个耳机同时连接
-    if (bud_uart_is_connect(BUD_ID_LFET) && bud_uart_is_connect(BUD_ID_RIGHT))
-    {
-        if(bud_update_get_ver_flag(BUD_ID_LFET) && bud_update_get_ver_flag(BUD_ID_RIGHT))
-        {
-                //版本非0
-                if (is_ver_data_avilable(&bsys_l.fv[0]) &&
-                    is_ver_data_avilable(&bsys_r.fv[0]))
-                {
-                    uint8_t is_ver_data_avilable_left = is_ver_data_avilable(&bsys_l.fu[0]);
-                    uint8_t is_ver_data_avilable_right = is_ver_data_avilable(&bsys_r.fu[0]);
+// void bud_update_handle(void)
+// {
+//     //两个耳机同时连接
+//     if (bud_uart_is_connect(BUD_ID_LFET) && bud_uart_is_connect(BUD_ID_RIGHT))
+//     {
+//         if(bud_update_get_ver_flag(BUD_ID_LFET) && bud_update_get_ver_flag(BUD_ID_RIGHT))
+//         {
+//                 //版本非0
+//                 if (is_ver_data_avilable(&bsys_l.fv[0]) &&
+//                     is_ver_data_avilable(&bsys_r.fv[0]))
+//                 {
+//                     uint8_t is_ver_data_avilable_left = is_ver_data_avilable(&bsys_l.fu[0]);
+//                     uint8_t is_ver_data_avilable_right = is_ver_data_avilable(&bsys_r.fu[0]);
 
-                    ver_compare = bud_lr_ver_compare();
-                    //版本不同
-                    if (ver_compare == VER_LEFT_NEW ||
-                        ver_compare == VER_RIGHT_NEW)
-                    {
-                        event.dfu_ver_diff = 1;
-                        led_state_handle(event);
-                        event.dfu_ver_diff = 0;
-                        DEBUG_LOG("[DFU new: %s(%x-%x)(%x-%x)]\n", 
-                        ver_compare == VER_LEFT_NEW ? "left" : "right", 
-                        bsys_l.fv[0],
-                        bsys_r.fv[0],
-                        bsys_l.fu[0],
-                        bsys_r.fu[0]
-                        );
-                        // 有pending，不升级，升级完成后会出现pend
-                        if (is_ver_data_avilable_left == 0 && is_ver_data_avilable_right == 0) 
-                        {
-                            is_ver_diff = 1;
-                            if (event.timer_1s) // 没有运行dfu时候，计时重试
-                            {
-                                if (update_try_timer++ > 10)//没有运行dfu（开盖/低电）超过10s，重置，运行DFU时候不计时
-                                {
-                                    update_try_timer = 0;
-                                    is_bud_updating = 0;
-                                    // update_try_cnt = 0;
-                                }
-                            }
-                            if (is_bud_updating == 0)
-                            {
-                                if (update_try_cnt < 1000)
-                                {
-                                    is_bud_updating = 1;
-                                    bud_update_step = 1;
-                                    DEBUG_LOG("[DFU step 1(%d)]\n", update_try_cnt);
-                                }
-                            }
-                        } //
-                    }
-                    else
-                    {
-                        is_bud_updating = 0;
-                    }
-                }
-        }
-    }
-    // else
-    // {
-    //     update_try_cnt = 0;
-    // }
+//                     ver_compare = bud_lr_ver_compare();
+//                     //版本不同
+//                     if (ver_compare == VER_LEFT_NEW ||
+//                         ver_compare == VER_RIGHT_NEW)
+//                     {
+//                         event.dfu_ver_diff = 1;
+//                         led_state_handle(event);
+//                         event.dfu_ver_diff = 0;
+//                         DEBUG_LOG("[DFU new: %s(%x-%x)(%x-%x)]\n", 
+//                         ver_compare == VER_LEFT_NEW ? "left" : "right", 
+//                         bsys_l.fv[0],
+//                         bsys_r.fv[0],
+//                         bsys_l.fu[0],
+//                         bsys_r.fu[0]
+//                         );
+//                         // 有pending，不升级，升级完成后会出现pend
+//                         if (is_ver_data_avilable_left == 0 && is_ver_data_avilable_right == 0) 
+//                         {
+//                             is_ver_diff = 1;
+//                             if (event.timer_1s) // 没有运行dfu时候，计时重试
+//                             {
+//                                 if (update_try_timer++ > 10)//没有运行dfu（开盖/低电）超过10s，重置，运行DFU时候不计时
+//                                 {
+//                                     update_try_timer = 0;
+//                                     is_bud_updating = 0;
+//                                     // update_try_cnt = 0;
+//                                 }
+//                             }
+//                             if (is_bud_updating == 0)
+//                             {
+//                                 if (update_try_cnt < 1000)
+//                                 {
+//                                     is_bud_updating = 1;
+//                                     bud_update_step = 1;
+//                                     DEBUG_LOG("[DFU step 1(%d)]\n", update_try_cnt);
+//                                 }
+//                             }
+//                         } //
+//                     }
+//                     else
+//                     {
+//                         is_bud_updating = 0;
+//                     }
+//                 }
+//         }
+//     }
+//     // else
+//     // {
+//     //     update_try_cnt = 0;
+//     // }
 
-    //开盖
-    if (is_lid_open() )
-    {
-        set_bud_recv_time(10);
-        update_try_cnt = 0;
-        is_ver_diff = 0;
-        return;
-    }
+//     //开盖
+//     if (is_lid_open() )
+//     {
+//         set_bud_recv_time(10);
+//         update_try_cnt = 0;
+//         is_ver_diff = 0;
+//         return;
+//     }
 
 
-    //仓电量不够/没充电
-    if (get_case_bat_level() < BAT_NORMAL && is_case_discharge())
-    {
-        return;
-    }
-    update_try_timer = 0;
+//     //仓电量不够/没充电
+//     if (get_case_bat_level() < BAT_NORMAL && is_case_discharge())
+//     {
+//         return;
+//     }
+//     update_try_timer = 0;
     
-    bud_connect_handle(BUD_ID_LFET);
-    bud_connect_handle(BUD_ID_RIGHT);
+//     bud_connect_handle(BUD_ID_LFET);
+//     bud_connect_handle(BUD_ID_RIGHT);
 
 
-    //不在盒，清除版本更新标志
-    if(app_bud_is_inbox(BUD_ID_LFET) == 0)
-    {
-        bud_update_set_ver_flag(BUD_ID_LFET, 0);
-        is_bud_updating = 0;
-    }
-    if(app_bud_is_inbox(BUD_ID_RIGHT) == 0)
-    {
-        bud_update_set_ver_flag(BUD_ID_RIGHT, 0);
-        is_bud_updating = 0;
-    }
+//     //不在盒，清除版本更新标志
+//     if(app_bud_is_inbox(BUD_ID_LFET) == 0)
+//     {
+//         bud_update_set_ver_flag(BUD_ID_LFET, 0);
+//         is_bud_updating = 0;
+//     }
+//     if(app_bud_is_inbox(BUD_ID_RIGHT) == 0)
+//     {
+//         bud_update_set_ver_flag(BUD_ID_RIGHT, 0);
+//         is_bud_updating = 0;
+//     }
 
-    if(is_bud_updating_old != is_bud_updating)
-    {
-        DEBUG_LOG("[DFU %s]\n",is_bud_updating?"update!":"normal");
-        is_bud_updating_old = is_bud_updating;
-    }
+//     if(is_bud_updating_old != is_bud_updating)
+//     {
+//         DEBUG_LOG("[DFU %s]\n",is_bud_updating?"update!":"normal");
+//         is_bud_updating_old = is_bud_updating;
+//     }
 
-    if (is_bud_updating == 0)
-    {
-        bud_update_step = 0;
-    }
-    else
-    {
-        //---------------------------
-        // 升级中
-        //---------------------------
-        if(bud_update_step == 1)
-        {
-            event.dfu_done = 0;
-            app_uart_send_one_cmd_LR(cmd_DA);
-            bud_update_step = 2;
-            DEBUG_LOG("[DFU step 2]\n");
+//     if (is_bud_updating == 0)
+//     {
+//         bud_update_step = 0;
+//     }
+//     else
+//     {
+//         //---------------------------
+//         // 升级中
+//         //---------------------------
+//         if(bud_update_step == 1)
+//         {
+//             event.dfu_done = 0;
+//             app_uart_send_one_cmd_LR(cmd_DA);
+//             bud_update_step = 2;
+//             DEBUG_LOG("[DFU step 2]\n");
 
-            if(update_try_cnt % 10 < 5)
-                set_bud_recv_time(3);//修改接收时间
-            else
-                set_bud_recv_time(10);//修改接收时间
+//             if(update_try_cnt % 10 < 5)
+//                 set_bud_recv_time(3);//修改接收时间
+//             else
+//                 set_bud_recv_time(10);//修改接收时间
             
-#if RESEND_DFU_CMD
-            bud_set_addr_last(0);
-            bud_set_send_addr_last(0);
-#endif
-        }
-        if(bud_update_step == 2)
-        {
-            uint16_t check_count = 0;
-            uint16_t check_count_max = 800;
-            uint32_t cmd_timeout_count = 0;
-            uint32_t cmd_count = 0;
-            while (cmd_timeout_count < check_count_max)
-            {
-                //开盖退出 --
-                if (is_lid_open())
-                {
-                    is_bud_updating = 0;
-                    break;
-                }
+// #if RESEND_DFU_CMD
+//             bud_set_addr_last(0);
+//             bud_set_send_addr_last(0);
+// #endif
+//         }
+//         if(bud_update_step == 2)
+//         {
+//             uint16_t check_count = 0;
+//             uint16_t check_count_max = 800;
+//             uint32_t cmd_timeout_count = 0;
+//             uint32_t cmd_count = 0;
+//             while (cmd_timeout_count < check_count_max)
+//             {
+//                 //开盖退出 --
+//                 if (is_lid_open())
+//                 {
+//                     is_bud_updating = 0;
+//                     break;
+//                 }
 
-                //尾插中断
-                if (event.intr.chg || event.chg == CHG_EVENT_IN) 
-                {
-                    is_bud_updating = 0;
-                    DEBUG_LOG("[DFU chg in]\n");
-                    lightning_cmd();
-                    return;
-                }
+//                 //尾插中断
+//                 if (event.intr.chg || event.chg == CHG_EVENT_IN) 
+//                 {
+//                     is_bud_updating = 0;
+//                     DEBUG_LOG("[DFU chg in]\n");
+//                     lightning_cmd();
+//                     return;
+//                 }
 
-                if(bud_uart_is_connect(BUD_ID_LFET)==0 || bud_uart_is_connect(BUD_ID_RIGHT)==0)
-                {
-                    check_count_max = 100;
-                    if(bud_uart_is_connect(BUD_ID_LFET)==0 && bud_uart_is_connect(BUD_ID_RIGHT)==0)
-                    {
-                        check_count_max = 20;
-                    }
-                }
-                else
-                {
-                    check_count_max = 800;
-                }
+//                 if(bud_uart_is_connect(BUD_ID_LFET)==0 || bud_uart_is_connect(BUD_ID_RIGHT)==0)
+//                 {
+//                     check_count_max = 100;
+//                     if(bud_uart_is_connect(BUD_ID_LFET)==0 && bud_uart_is_connect(BUD_ID_RIGHT)==0)
+//                     {
+//                         check_count_max = 20;
+//                     }
+//                 }
+//                 else
+//                 {
+//                     check_count_max = 800;
+//                 }
 
-                if(check_count++ > 100 ||
-                cmd_timeout_count == 20)//间隔查询
-                {
-                    check_count = 0;
-                    app_uart_send_one_cmd_LR(cmd_54_bat);
-                    app_uart_send_one_cmd_LR(cmd_56_case_lid);
-                }
+//                 if(check_count++ > 100 ||
+//                 cmd_timeout_count == 20)//间隔查询
+//                 {
+//                     check_count = 0;
+//                     app_uart_send_one_cmd_LR(cmd_54_bat);
+//                     app_uart_send_one_cmd_LR(cmd_56_case_lid);
+//                 }
 
-                app_uart_send_one_cmd_LR(cmd_D8);
-                if(event.dfu_get_vaild)
-                {
-                    event.dfu_get_vaild = 0;
-                    cmd_timeout_count = 0;
-                }
+//                 app_uart_send_one_cmd_LR(cmd_D8);
+//                 if(event.dfu_get_vaild)
+//                 {
+//                     event.dfu_get_vaild = 0;
+//                     cmd_timeout_count = 0;
+//                 }
 
 
-#if RESEND_DFU_CMD
-                if(cmd_timeout_count == 100)
-                {
-                    if (bud_get_addr_last())
-                    {
-                        // set_boost(0);
-                        // delay_ms(500);
-                        // set_boost(1);
-                        // set_boost_en(BUD_ID_LFET, 1);
-                        // set_boost_en(BUD_ID_RIGHT, 1);
-                        // delay_ms(500);
+// #if RESEND_DFU_CMD
+//                 if(cmd_timeout_count == 100)
+//                 {
+//                     if (bud_get_addr_last())
+//                     {
+//                         // set_boost(0);
+//                         // delay_ms(500);
+//                         // set_boost(1);
+//                         // set_boost_en(BUD_ID_LFET, 1);
+//                         // set_boost_en(BUD_ID_RIGHT, 1);
+//                         // delay_ms(500);
 
-                        bud_set_send_addr_last(1);
-                    }
-                }
-#endif
+//                         bud_set_send_addr_last(1);
+//                     }
+//                 }
+// #endif
 
-                // // app_case_bud_err_check();
-                // if(bud_uart_is_connect(BUD_ID_LFET)==0 && app_bud_is_inbox(BUD_ID_LFET))
-                // {
-                //     app_uart_send_one_cmd_1(BUD_ID_LFET, cmd_5E_ping);
-                // }
+//                 // // app_case_bud_err_check();
+//                 // if(bud_uart_is_connect(BUD_ID_LFET)==0 && app_bud_is_inbox(BUD_ID_LFET))
+//                 // {
+//                 //     app_uart_send_one_cmd_1(BUD_ID_LFET, cmd_5E_ping);
+//                 // }
 
-                // if(bud_uart_is_connect(BUD_ID_RIGHT)==0 && app_bud_is_inbox(BUD_ID_RIGHT))
-                // {
-                //     app_uart_send_one_cmd_1(BUD_ID_RIGHT, cmd_5E_ping);
-                // }
+//                 // if(bud_uart_is_connect(BUD_ID_RIGHT)==0 && app_bud_is_inbox(BUD_ID_RIGHT))
+//                 // {
+//                 //     app_uart_send_one_cmd_1(BUD_ID_RIGHT, cmd_5E_ping);
+//                 // }
 
-#if TEST_DFU
-                if(cmd_count == 100)
-                {
-                    event.test = 1;
-                }
-#endif
-                // app_uart_send_one_cmd(BUD_ID_LFET,cmd_D8);
-                // app_uart_send_one_cmd(BUD_ID_RIGHT,cmd_D8);
-                if(event.dfu_done == 1)
-                {
-                    event.dfu_done = 0;
-                    bud_update_step = 3;
-                    DEBUG_LOG("[DFU step 3(done)]\n");
-                    break;
-                }
-                cmd_timeout_count ++;
-                cmd_count ++;
-                //delay_ms(50);
-                IWDG_ReloadKey();
-                DEBUG_LOG("[DFU count :% 6d(try:%2d)(try-1:%d)]\n", cmd_count, cmd_timeout_count,update_try_cnt);
-            }
-            if(bud_update_step != 3)
-            {
-                is_bud_updating = 0;
-                update_try_cnt ++;
-                app_uart_send_one_cmd_LR(cmd_5C_reset);
-                app_case_bud_err_check();//检测和复位耳机
-                if(update_try_cnt % 10 == 1)
-                {
-                    set_boost(0);
-                    delay_ms(500);                    
-                    set_boost(1);
-                    set_boost_en(BUD_ID_LFET, 1);
-                    set_boost_en(BUD_ID_RIGHT, 1);
-                    delay_ms(500);                    
-                }
-                app_uart_ping();
-                DEBUG_LOG("[DFU timeout !]\n");
-            }
-        }
-        if(bud_update_step == 3)
-        {
-            app_uart_send_one_cmd_LR(cmd_DA);
-            app_uart_send_one_cmd_LR(cmd_64_case_ver);
-            app_uart_send_one_cmd_LR(cmd_56_case_lid);
-            app_uart_send_one_cmd_LR(cmd_D0);
-            bud_update_step = 4; 
-            DEBUG_LOG("[DFU step 4]\n");
-        }
-        else
-        {
-            is_bud_updating = 0;
-        }
-        // DEBUG_LOG("[DFU step:%d]\n",bud_update_step);
-    }
-}
+// #if TEST_DFU
+//                 if(cmd_count == 100)
+//                 {
+//                     event.test = 1;
+//                 }
+// #endif
+//                 // app_uart_send_one_cmd(BUD_ID_LFET,cmd_D8);
+//                 // app_uart_send_one_cmd(BUD_ID_RIGHT,cmd_D8);
+//                 if(event.dfu_done == 1)
+//                 {
+//                     event.dfu_done = 0;
+//                     bud_update_step = 3;
+//                     DEBUG_LOG("[DFU step 3(done)]\n");
+//                     break;
+//                 }
+//                 cmd_timeout_count ++;
+//                 cmd_count ++;
+//                 //delay_ms(50);
+//                 IWDG_ReloadKey();
+//                 DEBUG_LOG("[DFU count :% 6d(try:%2d)(try-1:%d)]\n", cmd_count, cmd_timeout_count,update_try_cnt);
+//             }
+//             if(bud_update_step != 3)
+//             {
+//                 is_bud_updating = 0;
+//                 update_try_cnt ++;
+//                 app_uart_send_one_cmd_LR(cmd_5C_reset);
+//                 app_case_bud_err_check();//检测和复位耳机
+//                 if(update_try_cnt % 10 == 1)
+//                 {
+//                     set_boost(0);
+//                     delay_ms(500);                    
+//                     set_boost(1);
+//                     set_boost_en(BUD_ID_LFET, 1);
+//                     set_boost_en(BUD_ID_RIGHT, 1);
+//                     delay_ms(500);                    
+//                 }
+//                 app_uart_ping();
+//                 DEBUG_LOG("[DFU timeout !]\n");
+//             }
+//         }
+//         if(bud_update_step == 3)
+//         {
+//             app_uart_send_one_cmd_LR(cmd_DA);
+//             app_uart_send_one_cmd_LR(cmd_64_case_ver);
+//             app_uart_send_one_cmd_LR(cmd_56_case_lid);
+//             app_uart_send_one_cmd_LR(cmd_D0);
+//             bud_update_step = 4; 
+//             DEBUG_LOG("[DFU step 4]\n");
+//         }
+//         else
+//         {
+//             is_bud_updating = 0;
+//         }
+//         // DEBUG_LOG("[DFU step:%d]\n",bud_update_step);
+//     }
+// }
 #endif
 
 
@@ -396,6 +394,14 @@ uint8_t dfu_step = 0;
 uint32_t dfu_cmd_timeout_count = 0;
 uint16_t dfu_cmd_try_count = 0;
 uint32_t dfu_cmd_count = 0;
+
+uint8_t is_pending[2]={0,0};
+
+uint8_t get_pending(uint8_t bud_id)
+{
+    return is_pending[bud_id];
+}
+
 uint8_t app_bud_update_ver()
 {
     if (bud_uart_is_connect(BUD_ID_LFET) && bud_uart_is_connect(BUD_ID_RIGHT))
@@ -406,13 +412,14 @@ uint8_t app_bud_update_ver()
             if (is_ver_data_avilable(&bsys_l.fv[0]) &&
                 is_ver_data_avilable(&bsys_r.fv[0]))
             {
-                uint8_t is_ver_data_avilable_left = is_ver_data_avilable(&bsys_l.fu[0]);
-                uint8_t is_ver_data_avilable_right = is_ver_data_avilable(&bsys_r.fu[0]);
+                is_pending[BUD_ID_LFET] = is_ver_data_avilable(&bsys_l.fu[0]);
+                is_pending[BUD_ID_RIGHT] = is_ver_data_avilable(&bsys_r.fu[0]);
 
+                ver_compare = bud_lr_ver_compare();
                 // 有pending，不升级，升级完成后会出现pend
-                if (is_ver_data_avilable_left == 0 && is_ver_data_avilable_right == 0) 
+                if (is_pending[BUD_ID_LFET] == 0 && is_pending[BUD_ID_RIGHT] == 0) 
                 {                 
-                    ver_compare = bud_lr_ver_compare();
+                    // ver_compare = bud_lr_ver_compare();
                     // 版本不同
                     if (ver_compare == VER_LEFT_NEW ||
                         ver_compare == VER_RIGHT_NEW)
@@ -420,22 +427,29 @@ uint8_t app_bud_update_ver()
                         if(is_en_dfu == 0)
                         {
                             dfu_step = 1;
+                            DEBUG_LOG("[DFU -%s is new]\n",ver_compare == VER_LEFT_NEW?"left":"right");
                         }
                         is_en_dfu = 1;
                         return 1;
                     }
                     else
                     {
+                        if(is_en_dfu == 1)
+                        {
+                            event.dfu_ver_diff = 2;
+                            led_state_handle(event);
+                            event.dfu_ver_diff = 0;
+                        }
                         is_en_dfu = 0;
                     }
                 }
             }
         }
     }
-    if(app_bud_is_inbox(BUD_ID_LFET)==0 || app_bud_is_inbox(BUD_ID_RIGHT)==0)
-    {
-        is_en_dfu = 0;
-    }
+    // if(app_bud_is_inbox(BUD_ID_LFET)==0 || app_bud_is_inbox(BUD_ID_RIGHT)==0)
+    // {
+    //     is_en_dfu = 0;
+    // }
     return 0;
 }
 
@@ -466,7 +480,7 @@ void dfu_open_done()
 {
     if(is_in_dfu())
     {
-        if(dfu_run_mode == DFU_MODE_OPEN)
+        if(dfu_run_mode == DFU_MODE_OPEN || dfu_run_mode == DFU_MODE_CLOSE)
             dfu_run_mode = DFU_MODE_OPEN_DONE;
     }
 }
@@ -475,7 +489,7 @@ void dfu_close_done()
 {
     if(is_in_dfu())
     {
-        if (dfu_run_mode == DFU_MODE_CLOSE)
+        if(dfu_run_mode == DFU_MODE_OPEN || dfu_run_mode == DFU_MODE_CLOSE)
             dfu_run_mode = DFU_MODE_CLOSE_DONE;
     }
 }
@@ -505,8 +519,24 @@ void dfu_charge_event()
     }
 }
 
+void dfu_count_timer_update()
+{
+    if (is_in_dfu())
+    {
+        event.dfu_cp_timeout++;
+        if (event.dfu_cp_timeout > 200)
+        {
+            event.dfu_cp_timeout = 200;
+        }
+    }
+}
 
+uint8_t is_test_dfu = 0;
 
+void set_test_dfu()
+{
+    is_test_dfu = 1;
+}
 
 void app_dfu_run(void)
 {
@@ -520,12 +550,35 @@ void app_dfu_run(void)
         
     if(is_in_dfu() == 0)
         return;
+
+    if(event.dfu_cp_timeout > 12)
+    {
+        dfu_step = 1;
+        is_en_dfu = 0;
+        event.dfu_cp_timeout = 0;
+        event.dfu_ver_diff = 2;
+        led_state_handle(event);
+        event.dfu_ver_diff = 0;
+        set_bud_recv_time(10); // 修改接收时间
+        return;
+    }    
+    if (bud_uart_is_connect(BUD_ID_LFET) == 0 || bud_uart_is_connect(BUD_ID_RIGHT) == 0)
+    {
+        app_uart_send_one_cmd_LR(cmd_56_case_lid);
+        return;
+    }
     set_bud_recv_time(3);//修改接收时间
-        
+
 REPEAT_DFU:
     switch (dfu_step)
     {
     case 1:
+        event.dfu_ver_diff = 1;
+        led_state_handle(event);
+        event.dfu_ver_diff = 0;
+        
+        dfu_cmd_timeout_count = 0;
+
         set_bud_recv_time(3);//修改接收时间
         set_dfu_trans_num(0);
         dfu_run_mode = DFU_MODE_NONE;
@@ -538,6 +591,7 @@ REPEAT_DFU:
         {
             
         }
+
         break;
 
     case 2:
@@ -546,6 +600,7 @@ REPEAT_DFU:
         {
             event.dfu_get_vaild = 0;
             dfu_cmd_timeout_count = 0;
+            event.dfu_cp_timeout = 0;
         }
         if (event.dfu_done == 1)
         {
@@ -555,7 +610,7 @@ REPEAT_DFU:
         }
         dfu_cmd_count++;
         dfu_cmd_timeout_count++;
-        uint8_t count = 30;
+        uint8_t count = 100;
 
 // #if BUD_CHECK_BY_ADC
 //         boost_en_LR_handle();
@@ -563,10 +618,36 @@ REPEAT_DFU:
 //         app_buds_in_box_handle(); // 耳机在盒检测
 // #endif
         if(is_cmd_state())
-            count = 10;//cp模式下减少重试，避免卡顿  D8指令重试
+            count = 30;//cp模式下减少重试，避免卡顿  D8指令重试
+        // if (bud_uart_is_connect(BUD_ID_LFET) == 0 || bud_uart_is_connect(BUD_ID_RIGHT) == 0)
+        // {
+        //     count = 10;
+        // }
+        if (dfu_cmd_timeout_count >= 10)
+        {
+            if (bud_uart_is_connect(BUD_ID_LFET) == 0 || bud_uart_is_connect(BUD_ID_RIGHT) == 0)//拿出耳机
+            {
+                // count = 10;
+                // app_uart_send_one_cmd_LR(cmd_54_bat);
+                set_bud_recv_time(10); // 修改接收时间
+                app_uart_send_one_cmd_LR(cmd_54_bat);
+                app_uart_send_one_cmd_LR(cmd_56_case_lid);
+                set_bud_recv_time(3); // 修改接收时间
+                app_bud_update_ver();
+                if (is_in_dfu() == 0)//放入新同版耳机，退出
+                {
+                    dfu_step = 1;
+                    return;
+                }
+
+                event.dfu_cp_timer = 0;
+                dfu_run_mode = DFU_MODE_TIMEOUT;
+            }
+        }
         if (dfu_cmd_timeout_count > count)
         {
             dfu_step = 1;
+            set_bud_recv_time(10); // 修改接收时间
             app_uart_send_one_cmd_LR(cmd_54_bat);
             app_uart_send_one_cmd_LR(cmd_56_case_lid);
             app_uart_send_one_cmd_LR(cmd_5C_reset);
@@ -586,11 +667,14 @@ REPEAT_DFU:
         }
 
 #if DEBUG_CP_DFU
-        static uint16_t dfu_cmd_count_old = 0;
-        if (dfu_cmd_count_old != (dfu_cmd_count / 100))
+        if (is_test_dfu)
         {
-            dfu_cmd_count_old = dfu_cmd_count / 100;
-            DEBUG_LOG_CP("[DFU count----:% 6d (try:%2d-%d)]\n", dfu_cmd_count, dfu_cmd_timeout_count, dfu_cmd_try_count);
+            static uint16_t dfu_cmd_count_old = 0;
+            if (dfu_cmd_count_old != (dfu_cmd_count / 100))
+            {
+                dfu_cmd_count_old = dfu_cmd_count / 100;
+                DEBUG_LOG_CP("[DFU count----:% 6d (try:%2d-%d)]\n", dfu_cmd_count, dfu_cmd_timeout_count, dfu_cmd_try_count);
+            }
         }
 #else
         DEBUG_LOG("[DFU count:% 6d (try:%2d-%d)]\n", dfu_cmd_count, dfu_cmd_timeout_count, dfu_cmd_try_count);
@@ -603,6 +687,12 @@ REPEAT_DFU:
         app_uart_send_one_cmd_LR(cmd_56_case_lid);
         app_uart_send_one_cmd_LR(cmd_D0);
         DEBUG_LOG("[DFU ok]\n");
+        dfu_step = 4;
+
+        app_uart_send_one_cmd_LR(cmd_54_bat);
+        app_uart_send_one_cmd_LR(cmd_56_case_lid);
+        event.dfu_cp_timer = 0;
+        dfu_run_mode = DFU_MODE_TIMEOUT;
         break;
            
     default:
@@ -682,7 +772,7 @@ REPEAT_DFU:
         }
         if (dfu_run_mode == DFU_MODE_NONE)
         {
-            if(event.dfu_cp_timer >= 4*60)//60分钟退出一次
+            if(event.dfu_cp_timer >= 4*60)//60s退出一次
             {
                 event.dfu_cp_timer = 0;
                 app_uart_send_one_cmd_LR(cmd_54_bat);

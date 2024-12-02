@@ -396,6 +396,17 @@ uint8_t get_bud_info_58_9_feedback(uint8_t bud)
 }
 
 uint32_t  d9_count= 0;
+uint8_t is_recv_65_len4B[2] = {0,0};
+uint8_t check_recv_65_len4B(uint8_t bud_id)
+{
+    return is_recv_65_len4B[bud_id] ;
+}
+
+void reset_recv_65_len4B(uint8_t bud_id)
+{
+    is_recv_65_len4B[bud_id] = 0;
+}
+
 // uint32_t  d9_long_count= 0;
 void bud_rx_cmd_handler(uint8_t bud,bud_cmd_t cmd)
 {
@@ -471,11 +482,14 @@ void bud_rx_cmd_handler(uint8_t bud,bud_cmd_t cmd)
             );
 #endif
 
-
-
+// FF BC 00 24 5D 57 00 1E 90 62 3F 29 8B A4 90 62 3F 36 18 DA 65 01 50 00 00 00 02 0F 20 9A 21 68 02 00 06 26
+// FF BC 00 24 5E 57 00 1E 90 62 3F 36 18 DA 90 62 3F 29 8B A4 65 01 50 00 00 00 02 0F 20 88 21 48 02 00 06 0B 
+//-----------------------|-----------------------------------------------------------------|
+//-----------------------------------------------------------------------------------------A:bit1:1 master 8:bit1:0 slave
             if ((bud_info[BUD_ID_LFET][BUD_FLAG_B1_POS] & BUD_FLAG_B1_MASTER) == (bud_info[BUD_ID_RIGHT][BUD_FLAG_B1_POS] & BUD_FLAG_B1_MASTER))
             {
-                if(bud_update_is_updating() == 0)
+                // if(bud_update_is_updating() == 0)
+                if(is_in_dfu() == 0)
                 {
                     bud_uart_tx_retry(BUD_ID_LFET, cmd_5A_set_role, 3);
                     bud_uart_tx_retry(BUD_ID_RIGHT, cmd_5A_set_role, 3);
@@ -488,6 +502,7 @@ void bud_rx_cmd_handler(uint8_t bud,bud_cmd_t cmd)
             }
             break;
         case cmd_59:
+            //FF BC 00 0D 09 59 00 07 7C 94 09 00 43
             if(0x0D == bud_str[bud].rx_buffer[3])
             {
                 bytes_copy(&(cmd58_str[bud][0]), &(bud_str[bud].rx_buffer[8]), 4);
@@ -496,20 +511,36 @@ void bud_rx_cmd_handler(uint8_t bud,bud_cmd_t cmd)
         case cmd_5F:
             bud_state[bud]++;
             break;
+        case cmd_61:
+            bud_state[bud]++;
+            break;
         case cmd_65:
-//            extern  bsys_t bsys_l;
-//            extern  bsys_t bsys_r;
-            if (bud == BUD_ID_LFET)
+            if(bud_str[bud].rx_load_len == 3)
             {
-                // FF BC 00 24 03 65 00 1E 03 07 02 00 00 00 02 06 04 01 00 00 01 07 07 01 07 07 00 00 01 03 04 01 01 06 00 C1
-                //-----------------------------------------------------------------------------------------|--------------|
-                bytes_copy(&(bsys_l.scp_fw[0]), &(bud_str[bud].rx_buffer[8 + 21]), 3); // 03 07 02
-                bytes_copy(&(bsys_l.scp_arch[0]), &(bud_str[bud].rx_buffer[8 + 24]), 3);
+                // FF BC 00 0F 57 64 00 09 02 00 06 02 00 00 B6
+                // FF BC 00 09 57 65 00 03 7C
             }
-            else
+            else if(bud_str[bud].rx_load_len == 0x4B)
             {
-                bytes_copy(&(bsys_r.scp_fw[0]), &(bud_str[bud].rx_buffer[8 + 21]), 3); 
-                bytes_copy(&(bsys_r.scp_arch[0]), &(bud_str[bud].rx_buffer[8 + 24]), 3);
+                is_recv_65_len4B[bud] = 1;
+                // DEBUG_LOG("[bud %s recv-65-len4B]\n", bud == BUD_ID_LFET ? "L" : "R");
+                // FF BC 00 0F 59 64 00 09 02 00 06 02 00 00 39
+                // FF BC 00 51 59 65 00 4B 10 29 50 65 01 50 00 00 00 02 0F 20 02 00 06 01 08 07 02 00 00 00 00 00 0A 00 00 00 00 00 00 00 00 F4 3B 74 D9 12 01 00 60 00 00 00 00 00 00 00 41 00 00 00 00 00 00 00 40 57 8D 5A FA A2 06 00 34 00 00 00 00 00 00 00 95
+            }
+            else if(bud_str[bud].rx_load_len == 0x1E)
+            {
+                if (bud == BUD_ID_LFET)
+                {
+                    // FF BC 00 24 03 65 00 1E 03 07 02 00 00 00 02 06 04 01 00 00 01 07 07 01 07 07 00 00 01 03 04 01 01 06 00 C1
+                    //-----------------------------------------------------------------------------------------|--------------|
+                    bytes_copy(&(bsys_l.scp_fw[0]), &(bud_str[bud].rx_buffer[8 + 21]), 3); // 03 07 02
+                    bytes_copy(&(bsys_l.scp_arch[0]), &(bud_str[bud].rx_buffer[8 + 24]), 3);
+                }
+                else
+                {
+                    bytes_copy(&(bsys_r.scp_fw[0]), &(bud_str[bud].rx_buffer[8 + 21]), 3); 
+                    bytes_copy(&(bsys_r.scp_arch[0]), &(bud_str[bud].rx_buffer[8 + 24]), 3);
+                }
             }
 
             bud_state[bud]++;

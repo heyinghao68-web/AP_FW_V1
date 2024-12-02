@@ -51,6 +51,7 @@ const cmd_list_t cmd_list[CMD_LIST_MAX] =
     {_FSM, sizeof("FSN") - 1, "FSN"},
     {_DUT_L_BFSN, sizeof("DUT-L-BFSN") - 1, "DUT-L-BFSN"},
     {_DUT_R_BFSN, sizeof("DUT-R-BFSN") - 1, "DUT-R-BFSN"},
+    {_TEST_DFU, sizeof("TEST-DFU") - 1, "TEST-DFU"},
 };
 
 bsys_t bsys_l =
@@ -801,6 +802,12 @@ FV:%1x.%1x.%1x-FU:%1x.%1x.%1x-HV:%1d.%1d.%1d-CV:%1d.%1d.%1d\
                         "<dut-R-BFSN-013-%s>\n\n", bsys_r.sn);
             }
         }
+        break;
+    
+    case _TEST_DFU:
+        set_test_dfu();
+        sprintf((char *)buffer_uart_debug_tx,
+                        "<test-dfu>\n\n");
         break;
 
     default:

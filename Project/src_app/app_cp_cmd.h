@@ -51,6 +51,7 @@ typedef enum
     _FSM,
     _DUT_L_BFSN,
     _DUT_R_BFSN,
+    _TEST_DFU,
 } cmd_id_t;
 
 typedef struct

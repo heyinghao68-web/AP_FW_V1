@@ -348,7 +348,7 @@ uint16_t uart_debug_receive_timeout(uint8_t *p_buff, uint16_t rx_length, uint16_
         else
         {
             i++;
-            if (timeout_ms != 0)//不能增加，会有接收bug？？
+            // if (timeout_ms != 0)//不能增加，会有接收bug？？
                 delay_ms(1);
         }
     }

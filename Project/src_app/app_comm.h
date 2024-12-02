@@ -121,6 +121,21 @@ typedef enum
     CHARGE_EVENT_FULL,
 } charge_event_t;
 
+
+typedef enum{
+    BUDS_MAC_UNKNOWN,
+    BUDS_MAC_DISMATCH,
+    BUDS_MAC_MATCH,
+}buds_match_t;
+
+
+typedef enum {
+    VER_NONE,
+    VER_LEFT_NEW,
+    VER_RIGHT_NEW,
+    FW_VER_SAME,
+} ver_compare_t;
+
 //-----------------------------------
 // 事件集
 //-----------------------------------
@@ -148,6 +163,7 @@ typedef struct
     uint8_t sleep_wakeup_timer;       // 
     uint8_t dfu_cp_timer;       // 
     uint8_t dfu_cp_intr_timer;       // 
+    uint8_t dfu_cp_timeout;       //升级中间断开，超时时间 
     // uint8_t cp_run_timer;    
 
 
@@ -157,7 +173,7 @@ typedef struct
     uint8_t is_gp0_exist;
     uint8_t dfu_get_vaild;
     uint8_t dfu_done;
-    uint8_t dfu_ver_diff;
+    uint8_t dfu_ver_diff;//1版本差异，2版本差异超时
     uint8_t bum_mac_dismatch;
     uint8_t power_on;
 

@@ -1121,6 +1121,7 @@ void TIM2_IRQHandler(void)
                 {
                     _count = 0;
                     event.timer_1s = 1;
+                    dfu_count_timer_update();
                     run_timer_1s++;
                     if(run_timer_1s>100)
                     {

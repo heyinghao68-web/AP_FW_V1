@@ -416,6 +416,11 @@ uint8_t get_op_bud_ID(uint8_t bud)//计算相反的耳机ID
 //     bud_flag[bud] |= BUD_FLAG_WAIT_RX;
 // }
 
+uint8_t is_dfu_tran[2] = {0,0};
+void set_dfu_tran_64_once(uint8_t bud)
+{
+    is_dfu_tran[bud] = 1;
+}
 
 #if USE_NEW_BORAD
 void uart_buds_async_send(uint8_t bud,uint8_t *p_buff, uint16_t length)
@@ -426,16 +431,18 @@ void uart_buds_async_send(uint8_t bud,uint8_t *p_buff, uint16_t length)
 uint8_t is_bud_ver_new(uint8_t bud)
 {
     uint8_t new = 0;
+    ver_compare_t ver = get_ver_compare();
     if (bud == BUD_ID_LFET)
     {
-        if (is_ver_left_new())
+        if (ver == VER_LEFT_NEW)
         {
             new = 1;
         }
+
     }
     else
     {
-        if (is_ver_left_new() == 0)
+        if (ver == VER_RIGHT_NEW)
         {
             new = 1;
         }
@@ -450,6 +457,24 @@ uint8_t is_bud_ver_new(uint8_t bud)
 // {
 //     step_1[bud_id] = 1;
 // }
+
+#define ROLE_PRI 1
+#define ROLE_SEC 2
+uint8_t is_set_as_sec = 0;
+void set_role(uint8_t bud_id, uint8_t role_pri)
+{
+    is_set_as_sec = role_pri ? ROLE_PRI : ROLE_SEC;
+}
+
+#define TEST_SEND_CLOSE 1 
+#if TEST_SEND_CLOSE
+uint8_t is_set_lid = 0;
+
+void set_lid_close_once()
+{
+    is_set_lid = 1;
+}
+#endif
 
 void budLR_cmd_tx(uint8_t bud,bud_cmd_t cmd)
 {
@@ -467,6 +492,13 @@ void budLR_cmd_tx(uint8_t bud,bud_cmd_t cmd)
             break;
         case cmd_52_wakeupble:
             bud_str[bud].load[0] = get_lid();
+#if TEST_SEND_CLOSE
+            if (is_set_lid)
+            {
+                is_set_lid = 0;
+                bud_str[bud].load[0] = 0;
+            }
+#endif
             // bud_str[bud].load[0] = get_lid_state();
             bud_str[bud].load_len= bud_str_load_len_base + 1;
             break;
@@ -485,7 +517,8 @@ void budLR_cmd_tx(uint8_t bud,bud_cmd_t cmd)
             break;
         case cmd_56_case_lid:
             bud_str[bud].load[0] = get_lid(); ///1---开，0---关
-            if(bud_flag[get_op_bud_ID(bud)]&BUD_FLAG_GET_BUD_INFO)
+  
+            if(bud_flag[get_op_bud_ID(bud)]&BUD_FLAG_GET_BUD_INFO && bud_uart_is_connect(get_op_bud_ID(bud)))
             {
                 // if(is_cmd_state())
                 // {
@@ -540,6 +573,11 @@ void budLR_cmd_tx(uint8_t bud,bud_cmd_t cmd)
                 bytes_copy(&(bud_str[bud].load[6]), &cmd58_str[bud][0], 4);
             }
             break;
+
+        case cmd_60:
+            bud_str[bud].load_len= bud_str_load_len_base ;
+            break;
+            
         case cmd_64_case_ver:
             bud_str[bud].load[0] = case_fw_versino[0];
             bud_str[bud].load[1] = case_fw_versino[1];
@@ -548,12 +586,23 @@ void budLR_cmd_tx(uint8_t bud,bud_cmd_t cmd)
             bud_str[bud].load[4] = case_hw_versino[1];
             bud_str[bud].load[5] = case_hw_versino[2];
             bud_str[bud].load_len= bud_str_load_len_base + 6;
+
+            if(is_dfu_tran[bud])
+            {
+                is_dfu_tran[bud] = 0;
+                //FF BC 00 0F 59 64 00 09 02 00 06 02 00 00 39
+                uint8_t cmd_64[6] = {0x02 ,0x00 ,0x06 ,0x02 ,0x00 ,0x00};
+                bytes_copy(&(bud_str[bud].load[0]), cmd_64, 6);
+            }
             break;
 
             // FF BC 00 0C 66 66 00 06 01 00 00 61
             // FF BC 00 09 66 67 00 03 8D
+
+            // FF BC 00 0C 7B 66 00 06 02 00 00 B2 (2代)
+            // FF BC 00 09 7B 67 00 03 E7
         case cmd_66:
-            bud_str[bud].load[0] = 1;
+            bud_str[bud].load[0] = is_bud_gen1(bud)?1:2;
             bud_str[bud].load[1] = 0;
             bud_str[bud].load[2] = 0;
             bud_str[bud].load_len= bud_str_load_len_base+3;
@@ -568,6 +617,13 @@ void budLR_cmd_tx(uint8_t bud,bud_cmd_t cmd)
             {
                 bud_str[bud].load[0] = 0;//1 role pri
                 bud_str[bud].load_len= bud_str_load_len_base + 1;
+            }
+
+            if(is_set_as_sec)
+            {
+                bud_str[bud].load[0] = is_set_as_sec == ROLE_PRI ? 0 : 1; // 1 role send
+                bud_str[bud].load_len= bud_str_load_len_base + 1;
+                is_set_as_sec = 0;
             }
             break;
         case cmd_96_sn:

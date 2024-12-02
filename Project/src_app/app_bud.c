@@ -596,13 +596,16 @@ void app_bud_charge_handle(uint8_t bud_id,app_event_t _event)
 
 void app_bud_mac_handle()
 {
-    uint8_t dismatch = is_bud_mac_dismatch();
-    if (dismatch)
+    if(is_in_dfu() == 0)
     {
-        DEBUG_LOG("[led dismatch:%d]\n",dismatch);
-        event.bum_mac_dismatch = 1;
-        led_state_handle(event);
-        event.bum_mac_dismatch = 0;
+        buds_match_t match = get_bud_mac_match();
+        if (match == BUDS_MAC_DISMATCH)
+        {
+            DEBUG_LOG("[led dismatch:%d]\n", match);
+            event.bum_mac_dismatch = 1;
+            led_state_handle(event);
+            event.bum_mac_dismatch = 0;
+        }
     }
 }
 

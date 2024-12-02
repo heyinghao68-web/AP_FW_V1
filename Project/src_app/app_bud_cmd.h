@@ -33,6 +33,8 @@ typedef enum
     cmd_5F             = 0x5F,
     cmd_5C_reset       = 0x5C,
     cmd_5D             = 0x5D,
+    cmd_60             = 0x60,
+    cmd_61             = 0x61,
     cmd_64_case_ver    = 0x64,
     cmd_65             = 0x65,
     cmd_66             = 0x66,//1代

@@ -160,6 +160,7 @@ void io_restore_after_send(void)
 
 #define KEY_0p5S_LONG_TIME 1*1
 #define KEY_1S_LONG_TIME 1*BASE_TIME_1S
+#define KEY_2S_LONG_TIME 7//2*BASE_TIME_1S
 #define KEY_5S_LONG_TIME 5*BASE_TIME_1S
 #define KEY_15S_LONG_TIME 15*BASE_TIME_1S
 
@@ -227,7 +228,7 @@ void key_handle(void)
             DEBUG_LOG("\n--------------------\n[key press 1s]\n--------------------\n");
             event.key = KEY_EVENT_PAIRE_PREPARE;
         }
-        if (key._timer == KEY_5S_LONG_TIME)
+        if (key._timer == KEY_2S_LONG_TIME)
         {
             DEBUG_LOG("\n--------------------\n[key press 5s]\n--------------------\n");
             event.key = KEY_EVENT_PAIRE;

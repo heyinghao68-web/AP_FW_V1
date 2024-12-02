@@ -351,6 +351,14 @@ void app_sleep_mode_handle(void)
                 set_power_mode(POWER_MODE_NORAL);
             }
         }
+
+        if(is_fw_upgrate())
+        {
+            if (get_case_bat_level() != BAT_EMPTY)
+            {
+                set_power_mode(POWER_MODE_NORAL);
+            }
+        }
         break;
 
     case POWER_MODE_SLEEP:

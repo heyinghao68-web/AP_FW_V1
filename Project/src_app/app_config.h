@@ -155,7 +155,6 @@
 //     #endif
 // #endif
 //----------------
-// #define DEBUG_NO_ACC_CHECK 1         //[默认：0] 1：不检查ACC,使能串口
 #define DEBUG_NO_CP_MODE 1           //[默认：0]cp mode，否则debug mode
 
 #if DEBUG_NO_CP_MODE
@@ -163,6 +162,7 @@
 #else
     #define DEBUG_NO_ACC_CHECK 0         //[默认：0] 1：不检查ACC,使能串口
 #endif
+// #define DEBUG_NO_ACC_CHECK 1         //[默认：0] 1：不检查ACC,使能串口
 
 
 #define IGNORE_EMPTY_WHEN_CHG_IN 1   //[默认：1] 1：仓低电量时候，插电可以给耳机充电

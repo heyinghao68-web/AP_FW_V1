@@ -383,7 +383,9 @@ void factory_mode_auto(void)
         buffer_uart_debug_tx[DEBUG_POS_DATA1 + 22] = batman.lcurrent;
         buffer_uart_debug_tx[DEBUG_POS_DATA1 + 23] = batman.rcurrent;
         factory_info_data_2_t factory_info_data_2;
-        factory_info_data_2.b.fw_same = is_ver_left_new();
+        ver_compare_t ver = get_ver_compare();
+
+        factory_info_data_2.b.fw_same = ver ==  FW_VER_SAME;//is_ver_left_new();
  #if UID_ENCRYPT
         factory_info_data_2.b.encrypt = 1;
 #else
@@ -473,27 +475,42 @@ uint8_t get_bud_mac(uint8_t bud_id)
     return 0;
 }
 
-uint8_t is_bud_mac_dismatch()
+
+
+//mac 检测 1：匹配，2：不匹配，0：其他
+buds_match_t get_bud_mac_match()
 {
     if (bud_uart_is_connect(BUD_ID_LFET) && bud_uart_is_connect(BUD_ID_RIGHT))
     {
         if(bud_update_get_ver_flag(BUD_ID_LFET) && bud_update_get_ver_flag(BUD_ID_RIGHT))
         {
+            //代不一样，mac也不匹配
+            if (is_ver_gen1(&bsys_l.fv[0]) != is_ver_gen1(&bsys_r.fv[0]))
+            {
+                return BUDS_MAC_DISMATCH;
+            }
+            //有pengding，认为不匹配
+            if (get_pending(BUD_ID_LFET) || get_pending(BUD_ID_RIGHT))
+            {
+                return BUDS_MAC_DISMATCH;
+            }
+
             if(is_mac_data_avilable(bsys_l.ba) 
             && is_mac_data_avilable(bsys_r.ba)//对方的mac可以是0，解绑的时候
             )
             {
-                return is_bud_lr_mac_same()==0;
-            }
-            
-            //版本不一样
-            if (is_ver_gen1(&bsys_l.fv[0]) != is_ver_gen1(&bsys_r.fv[0]))
-            {
-                return 1;
+                if (is_bud_lr_mac_same())
+                {
+                    return BUDS_MAC_MATCH;
+                }
+                else
+                {
+                    return BUDS_MAC_DISMATCH;
+                }
             }
         }
     }
-    return 0;
+    return BUDS_MAC_UNKNOWN;
 }
 
 
@@ -575,7 +592,7 @@ void factory_mode_bud_auto(void)
             bud_is_in[BUD_ID_RIGHT] = 0;
         }
         
-        // uint8_t dismatch = is_bud_mac_dismatch();
+        // uint8_t dismatch = get_bud_mac_match();
         // if (dismatch_old != dismatch)
         // {
         //     dismatch_old = dismatch;
