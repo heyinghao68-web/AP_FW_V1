@@ -632,8 +632,9 @@ void budLR_cmd_tx(uint8_t bud,bud_cmd_t cmd)
             break;
 
         case cmd_D0:
-            bytes_copy(&(bud_str[bud].load[0]), &(bud_info[bud][0]), BUD_INFO_LEN); 
-            bytes_copy(&(bud_str[bud].load[12]), &(bud_info[get_op_bud_ID(bud)][12]), 6); 
+            bytes_copy(&(bud_str[bud].load[0]),&(bud_info[get_op_bud_ID(bud)][0]),BUD_INFO_LEN);//发送对方的 57自己的
+            // bytes_copy(&(bud_str[bud].load[0]), &(bud_info[bud][0]), BUD_INFO_LEN); 
+            // bytes_copy(&(bud_str[bud].load[12]), &(bud_info[get_op_bud_ID(bud)][12]), 6); 
             bud_str[bud].load_len = bud_str_load_len_base + BUD_INFO_LEN;
             break;
 

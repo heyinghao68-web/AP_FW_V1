@@ -742,12 +742,24 @@ void fw_upgrate_update(app_event_t _event)
     {
         if(is_lid_open() == 0)
         {
-            ver_compare_t ver = get_ver_compare();
             uint8_t bud_to_upgrate = -1;
-            if (ver == VER_LEFT_NEW)
+            ver_compare_t ver = get_ver_compare();
+            switch (ver)
+            {
+            case VER_LEFT_NEW:
                 bud_to_upgrate = BUD_ID_RIGHT;
-            if (ver == VER_RIGHT_NEW)
+                break;
+
+            case VER_RIGHT_NEW:
                 bud_to_upgrate = BUD_ID_LFET;
+                break;
+                
+            case FW_VER_SAME:
+                is_fw_upgrate_mode = 0;
+                is_fw_upgrate_mode_step = 1;
+                return;
+                break;
+            }
 
             if (is_fw_upgrate_mode_step == 1)
             {
@@ -764,6 +776,9 @@ void fw_upgrate_update(app_event_t _event)
                 DEBUG_LOG("[couple 60]\n");
                 app_uart_send_one_cmd_LR(cmd_60);
 
+            }
+            else if (is_fw_upgrate_mode_step == 7 * 4)
+            {
                 DEBUG_LOG("[couple reset]\n");
                 {
                     set_boost_en(bud_to_upgrate, 0);
@@ -772,9 +787,34 @@ void fw_upgrate_update(app_event_t _event)
                     set_boost_en(bud_to_upgrate, 1);
                     // set_boost_en(BUD_ID_RIGHT, 1);
                     delay_ms(200); //
+
+                    DEBUG_LOG("[couple 64]\n");
+                    reset_recv_65_len4B(BUD_ID_LFET);
+                    reset_recv_65_len4B(BUD_ID_RIGHT);
+                    for (uint8_t i = 0; i < 500; i++)
+                    {
+                        IWDG_ReloadKey();
+                        // send_66();
+                        if (check_recv_65_len4B(BUD_ID_LFET) == 0)
+                        {
+                            set_dfu_tran_64_once(BUD_ID_LFET);
+                            app_uart_send_one_cmd_1(BUD_ID_LFET, cmd_64_case_ver);
+                        }
+
+                        if (check_recv_65_len4B(BUD_ID_RIGHT) == 0)
+                        {
+                            set_dfu_tran_64_once(BUD_ID_RIGHT);
+                            app_uart_send_one_cmd_1(BUD_ID_RIGHT, cmd_64_case_ver);
+                        }
+                        if (check_recv_65_len4B(BUD_ID_LFET) && check_recv_65_len4B(BUD_ID_RIGHT))
+                        {
+                            DEBUG_LOG("[couple 65  done]\n");
+                            break;
+                        }
+                    }
                 }
             }
-            else if (is_fw_upgrate_mode_step == 25 * 4)
+            else if (is_fw_upgrate_mode_step == 20 * 4)
             {
                 // 从机发送
                 DEBUG_LOG("[couple D0]\n");
@@ -784,7 +824,6 @@ void fw_upgrate_update(app_event_t _event)
                 //     app_uart_send_one_cmd_1(BUD_ID_RIGHT, cmd_D0);
                 // if (ver == VER_RIGHT_NEW)
                 //     app_uart_send_one_cmd_1(BUD_ID_LFET, cmd_D0);
-
                 DEBUG_LOG("[couple reset]\n");
                 {
                     set_boost_en(bud_to_upgrate, 0);
@@ -794,8 +833,33 @@ void fw_upgrate_update(app_event_t _event)
                     // set_boost_en(BUD_ID_RIGHT, 1);
                     delay_ms(200); //
                 }
+
+                DEBUG_LOG("[couple 64]\n");
+                reset_recv_65_len4B(BUD_ID_LFET);
+                reset_recv_65_len4B(BUD_ID_RIGHT);
+                for (uint8_t i = 0; i < 500; i++)
+                {
+                    IWDG_ReloadKey();
+                    // send_66();
+                    if (check_recv_65_len4B(BUD_ID_LFET) == 0)
+                    {
+                        set_dfu_tran_64_once(BUD_ID_LFET);
+                        app_uart_send_one_cmd_1(BUD_ID_LFET, cmd_64_case_ver);
+                    }
+
+                    if (check_recv_65_len4B(BUD_ID_RIGHT) == 0)
+                    {
+                        set_dfu_tran_64_once(BUD_ID_RIGHT);
+                        app_uart_send_one_cmd_1(BUD_ID_RIGHT, cmd_64_case_ver);
+                    }
+                    if (check_recv_65_len4B(BUD_ID_LFET) && check_recv_65_len4B(BUD_ID_RIGHT))
+                    {
+                        DEBUG_LOG("[couple 65  done]\n");
+                        break;
+                    }
+                }
             }
-            else if (is_fw_upgrate_mode_step == 28 * 4)
+            else if (is_fw_upgrate_mode_step == 23 * 4)
             {
                 is_fw_upgrate_mode = 0;
                 is_fw_upgrate_mode_step = 1;
@@ -806,6 +870,8 @@ void fw_upgrate_update(app_event_t _event)
                 send_66();
                 app_uart_send_one_cmd_LR(cmd_54_bat);
                 app_uart_send_one_cmd_LR(cmd_56_case_lid);
+                app_uart_send_one_cmd_LR(cmd_52_wakeupble);
+
             }
 
             if (_event.main_timer)

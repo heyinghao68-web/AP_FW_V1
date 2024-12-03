@@ -141,7 +141,7 @@ void usb_detect()
             DEBUG_LOG_EN(0)
             uart_debug_close();
         }
-        usb_timeout = 200;
+        usb_timeout = 20;//usb会产生中断
         // delay_ms(100);
         // forbit_jtag();//禁止jtag，避免产生usb中断
         is_usb_mode = 1;

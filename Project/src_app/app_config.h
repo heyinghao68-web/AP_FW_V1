@@ -136,7 +136,7 @@
 
 
     #define VERSION_SHOW()\
-        "XM-G-D1-GF V1.0.21 (" ##__DATE__ ##"-" ##__TIME__ ##")\n"           
+        "XM-G-D1-GF V1.0.22 (" ##__DATE__ ##"-" ##__TIME__ ##")\n"           
 #endif
 #endif
 
