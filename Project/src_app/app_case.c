@@ -282,6 +282,10 @@ void charger_gp0_check_power_on(void)
     }
 }
 
+void charger_set_pre_charging()
+{
+    case_obj.charger = CHARGE_PRE_CHARGING;
+}
 
 uint8_t check_5v()
 {

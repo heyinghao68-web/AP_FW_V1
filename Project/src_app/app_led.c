@@ -187,6 +187,7 @@ void led_state_handle(app_event_t _event)
             led_set_next(rgb, LED_DISPLAY_TIME_ENDLESS);
         else
             led_set_next_smooth(rgb, LED_DISPLAY_TIME_ENDLESS);
+        led.state = LED_STATE_NORMAL;
     }
 
 
@@ -221,7 +222,18 @@ void led_state_handle(app_event_t _event)
         switch (led.state)
         {
         case LED_STATE_NORMAL:
-  
+
+            if (bud_uart_is_connect(BUD_ID_LFET) == 0 && bud_uart_is_connect(BUD_ID_RIGHT) == 0)
+            {
+                if (_event.soc_change)
+                {
+                    if (is_chg_in())
+                        led_set_next_smooth(rgb, LED_DISPLAY_TIME_ENDLESS);
+                    else
+                        led_set_next_smooth(rgb, timer);
+                }
+            }
+
             if (is_pairing(BUD_ID_LFET) || is_pairing(BUD_ID_RIGHT))
             {
                 DEBUG_LOG("[led - pair]\n");
@@ -443,7 +455,10 @@ void led_state_handle(app_event_t _event)
             if (_event.dfu_ver_diff == 2)
             {
                 led.state = LED_STATE_NORMAL;
-                led_set_next_smooth(rgb, timer);
+                if (is_chg_in())
+                    led_set_next_smooth(rgb, LED_DISPLAY_TIME_ENDLESS);
+                else
+                    led_set_next_smooth(rgb, timer);
             }
 
             if (_event.lid == LID_EVENT_CLOSE)
@@ -464,13 +479,13 @@ void led_state_handle(app_event_t _event)
             //     led_set_next_smooth(rgb, timer);
             // }
 
-            if (is_pairing(BUD_ID_LFET) || is_pairing(BUD_ID_RIGHT))
-            {
-                DEBUG_LOG("led - pair-1\n");
-                led.state = LED_STATE_PAIR;
-                led_set_next_breath(RGB_CH_B, LED_DISPLAY_TIME_ENDLESS, 0);
-                break;
-            }
+            // if (is_pairing(BUD_ID_LFET) || is_pairing(BUD_ID_RIGHT))
+            // {
+            //     DEBUG_LOG("[led - pair-1]\n");
+            //     led.state = LED_STATE_PAIR;
+            //     led_set_next_breath(RGB_CH_B, LED_DISPLAY_TIME_ENDLESS, 0);
+            //     break;
+            // }
             break;
 
         case LED_STATE_MAC_ERR:

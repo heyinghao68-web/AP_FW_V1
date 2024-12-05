@@ -404,6 +404,7 @@ uint8_t get_pending(uint8_t bud_id)
 
 uint8_t app_bud_update_ver()
 {
+    //同时在盒才更新升级状态
     if (bud_uart_is_connect(BUD_ID_LFET) && bud_uart_is_connect(BUD_ID_RIGHT))
     {
         if (bud_update_get_ver_flag(BUD_ID_LFET) && bud_update_get_ver_flag(BUD_ID_RIGHT))
@@ -446,10 +447,12 @@ uint8_t app_bud_update_ver()
             }
         }
     }
-    // if(app_bud_is_inbox(BUD_ID_LFET)==0 || app_bud_is_inbox(BUD_ID_RIGHT)==0)
-    // {
+
+    if(app_bud_is_inbox(BUD_ID_LFET)==0 || app_bud_is_inbox(BUD_ID_RIGHT)==0)
+    {
     //     is_en_dfu = 0;
-    // }
+        ver_compare = VER_NONE;
+    }
     return 0;
 }
 

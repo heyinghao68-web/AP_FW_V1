@@ -242,6 +242,7 @@ typedef enum
 }bat_charge_state_t;
 
 bat_charge_state_t bat_charge_state = BAT_CHARGE_NONE;
+bat_charge_state_t bat_charge_state_old = BAT_CHARGE_NONE;
 
 void _debug_bat_charge(uint8_t _value)
 {
@@ -311,6 +312,39 @@ void update_soc_to_99_timer()
         }
     }
 }
+
+
+uint8_t soc_cur_old;
+
+void bat_soc_change_led()
+{
+    if (bud_uart_is_connect(BUD_ID_LFET) == 0 && bud_uart_is_connect(BUD_ID_RIGHT) == 0)
+    {
+        if(soc_cur_old != soc_cur)
+        {
+            uint8_t soc_full;
+            if (is_case_charging())
+            {
+                soc_full = LED_FULL_SOC_WHEN_CHARGING;
+            }
+            else
+            {
+                soc_full = LED_FULL_SOC_WHEN_DISCHARGE;
+            }
+            if (soc_cur > soc_full && soc_cur_old <= soc_full)
+            {
+                event.soc_change = 1;
+            }
+            if(event.soc_change)
+            {
+                led_state_handle(event);
+                event.soc_change = 0;
+            }
+            soc_cur_old = soc_cur;
+        }    
+    }
+}
+
 
 //刷新显示时间
 void bat_soc_update(void)
@@ -390,7 +424,6 @@ void bat_soc_update(void)
 
 
 
-bat_charge_state_t bat_charge_state_old = BAT_CHARGE_NONE;
 
 void calc_offset()
 {
@@ -402,6 +435,19 @@ void calc_offset()
     DEBUG_LOG("[bat (calc) offset:%s %d]\n", bat_vol_charging_full > soc_charge[CASE_CHARGE_ARRAY_SIZE - 1]?"-":"+", bat_vol_charging_offset);
 }
 
+
+void update_case_when_0soc()
+{
+    if (get_5V())
+    {
+        TIM2_Configuration(); // 获取充电状态
+        charger_gp0_check_power_on();
+        // case_obj.charger = CHARGE_PRE_CHARGING;
+        // charger_set_pre_charging();
+        get_case_bat_vol();//需要读取一次adc，数值会偏大
+    }
+    update_case_soc();
+}
 
 
 //更新bat电压/百分比
@@ -464,6 +510,7 @@ void update_case_soc(void)
 #else
             bat_soc = 99;
 #endif
+            // event.soc_change = 1;
         }
     }
     else if (is_case_charge_full()) // 只运行一次
@@ -480,6 +527,7 @@ void update_case_soc(void)
                     DEBUG_LOG("[bat (get) real-full:%d - save]\n",bat_vol_charging_full); 
                     calc_offset();
                     save_full(bat_vol_charging_full);
+                    // event.soc_change = 1;
                 }
             }
             bat_soc = 100;

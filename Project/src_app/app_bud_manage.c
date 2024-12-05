@@ -486,19 +486,23 @@ void bud_rx_cmd_handler(uint8_t bud,bud_cmd_t cmd)
 // FF BC 00 24 5E 57 00 1E 90 62 3F 36 18 DA 90 62 3F 29 8B A4 65 01 50 00 00 00 02 0F 20 88 21 48 02 00 06 0B 
 //-----------------------|-----------------------------------------------------------------|
 //-----------------------------------------------------------------------------------------A:bit1:1 master 8:bit1:0 slave
-            if ((bud_info[BUD_ID_LFET][BUD_FLAG_B1_POS] & BUD_FLAG_B1_MASTER) == (bud_info[BUD_ID_RIGHT][BUD_FLAG_B1_POS] & BUD_FLAG_B1_MASTER))
-            {
-                // if(bud_update_is_updating() == 0)
-                if(is_in_dfu() == 0)
-                {
-                    bud_uart_tx_retry(BUD_ID_LFET, cmd_5A_set_role, 3);
-                    bud_uart_tx_retry(BUD_ID_RIGHT, cmd_5A_set_role, 3);
-                }
 
-                // bud_cmd_tx(BUD_ID_LFET,cmd_5A_set_role);
-                // bud_flag_handler(BUD_ID_LFET);
-                // bud_cmd_tx(BUD_ID_RIGHT,cmd_5A_set_role);
-                // bud_flag_handler(BUD_ID_RIGHT); //？？--BUD_ID_RIGHT没返回
+            if (bud_uart_is_connect(BUD_ID_LFET) && bud_uart_is_connect(BUD_ID_RIGHT))
+            {
+                if ((bud_info[BUD_ID_LFET][BUD_FLAG_B1_POS] & BUD_FLAG_B1_MASTER) == (bud_info[BUD_ID_RIGHT][BUD_FLAG_B1_POS] & BUD_FLAG_B1_MASTER))
+                {
+                    // if(bud_update_is_updating() == 0)
+                    if (is_in_dfu() == 0)
+                    {
+                        bud_uart_tx_retry(BUD_ID_LFET, cmd_5A_set_role, 3);
+                        bud_uart_tx_retry(BUD_ID_RIGHT, cmd_5A_set_role, 3);
+                    }
+
+                    // bud_cmd_tx(BUD_ID_LFET,cmd_5A_set_role);
+                    // bud_flag_handler(BUD_ID_LFET);
+                    // bud_cmd_tx(BUD_ID_RIGHT,cmd_5A_set_role);
+                    // bud_flag_handler(BUD_ID_RIGHT); //？？--BUD_ID_RIGHT没返回
+                }
             }
             break;
         case cmd_59:

@@ -608,23 +608,32 @@ void budLR_cmd_tx(uint8_t bud,bud_cmd_t cmd)
             bud_str[bud].load_len= bud_str_load_len_base+3;
             break;
         case cmd_5A_set_role:
-            if(BUD_ID_LFET==bud)
+            if (bud_uart_is_connect(BUD_ID_LFET) && bud_uart_is_connect(BUD_ID_RIGHT))
             {
-                bud_str[bud].load[0] = 1;//1 role send
-                bud_str[bud].load_len= bud_str_load_len_base + 1;
+
+                if(BUD_ID_LFET==bud)
+                {
+                    bud_str[bud].load[0] = 1;//1 role send
+                    // bud_str[bud].load_len= bud_str_load_len_base + 1;
+                }
+                else
+                {
+                    bud_str[bud].load[0] = 0;//0 role pri
+                    // bud_str[bud].load_len= bud_str_load_len_base + 1;
+                }
             }
-            else
+            else if (bud_uart_is_connect(bud))
             {
-                bud_str[bud].load[0] = 0;//1 role pri
-                bud_str[bud].load_len= bud_str_load_len_base + 1;
+                bud_str[bud].load[0] = 0;
             }
 
             if(is_set_as_sec)
             {
                 bud_str[bud].load[0] = is_set_as_sec == ROLE_PRI ? 0 : 1; // 1 role send
-                bud_str[bud].load_len= bud_str_load_len_base + 1;
+                // bud_str[bud].load_len= bud_str_load_len_base + 1;
                 is_set_as_sec = 0;
             }
+                    bud_str[bud].load_len= bud_str_load_len_base + 1;
             break;
         case cmd_96_sn:
             bud_str[bud].load_len= bud_str_load_len_base + 20;

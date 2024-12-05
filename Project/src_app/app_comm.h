@@ -176,6 +176,7 @@ typedef struct
     uint8_t dfu_ver_diff;//1版本差异，2版本差异超时
     uint8_t bum_mac_dismatch;
     uint8_t power_on;
+    uint8_t soc_change;
 
 #if TEST_DFU
     uint8_t test;

@@ -1145,7 +1145,25 @@ void bud_boost_right_dis(void)
 
 
 
-void acc1_acc2_en(void)
+// void acc1_acc2_en(void)
+// {
+//     GPIO_InitType GPIO_InitStructure;
+//     GPIO_InitStruct(&GPIO_InitStructure);
+//     GPIO_InitStructure.Pin          = ACC1_ID0_PIN;
+//     GPIO_InitStructure.GPIO_Current = GPIO_DC_12mA;
+//     GPIO_InitStructure.GPIO_Pull    = GPIO_No_Pull;
+//     GPIO_InitStructure.GPIO_Mode    = GPIO_Mode_Out_OD;
+//     GPIO_InitPeripheral(ACC1_ID0_PORT, &GPIO_InitStructure);
+
+//     GPIO_InitStruct(&GPIO_InitStructure);
+//     GPIO_InitStructure.Pin          = ACC2_ID1_PIN;
+//     GPIO_InitStructure.GPIO_Current = GPIO_DC_12mA;
+//     GPIO_InitStructure.GPIO_Pull    = GPIO_No_Pull;
+//     GPIO_InitStructure.GPIO_Mode    = GPIO_Mode_Out_OD;
+//     GPIO_InitPeripheral(ACC2_ID1_PORT, &GPIO_InitStructure);
+// }
+
+void acc1_en(void)
 {
     GPIO_InitType GPIO_InitStructure;
     GPIO_InitStruct(&GPIO_InitStructure);
@@ -1154,7 +1172,11 @@ void acc1_acc2_en(void)
     GPIO_InitStructure.GPIO_Pull    = GPIO_No_Pull;
     GPIO_InitStructure.GPIO_Mode    = GPIO_Mode_Out_OD;
     GPIO_InitPeripheral(ACC1_ID0_PORT, &GPIO_InitStructure);
+}
 
+void acc2_en(void)
+{
+    GPIO_InitType GPIO_InitStructure;
     GPIO_InitStruct(&GPIO_InitStructure);
     GPIO_InitStructure.Pin          = ACC2_ID1_PIN;
     GPIO_InitStructure.GPIO_Current = GPIO_DC_12mA;
@@ -1162,6 +1184,7 @@ void acc1_acc2_en(void)
     GPIO_InitStructure.GPIO_Mode    = GPIO_Mode_Out_OD;
     GPIO_InitPeripheral(ACC2_ID1_PORT, &GPIO_InitStructure);
 }
+
 
 typedef struct
 {

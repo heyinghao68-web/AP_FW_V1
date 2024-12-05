@@ -452,6 +452,7 @@ void app_event_handle()
         update_chg_adc();
 
         IWDG_ReloadKey();
+        bat_soc_change_led();
         bat_soc_update();//soc处理
         app_buds_charge_handle(event); // 充电处理
         charger_check_once();          // 开启一次充电器状态检测
@@ -537,6 +538,7 @@ void NVIC_Configuration(void)
     else
     {
         flash_save();//初始值保存
+        // flash_ret = flash_read();
         DEBUG_LOG("[flash chk err]\n");
     }
 
@@ -563,11 +565,13 @@ void NVIC_Configuration(void)
         DEBUG_LOG("[bat (flash) read soc:%d%%]\n",_soc);
         if(_soc == 0)//等待soc变化时候，再保存
         {
-            adc_init(); // 800ua
             ad_battery_div_en();
             set_ad_battery_div_en(1);
-            delay_ms(400);
-            update_case_soc();
+            delay_ms(50);
+            adc_init(); // 800ua
+        // get_case_bat_vol();//需要读取一次adc
+            update_case_when_0soc();//
+            // update_case_soc();
             Reference_Voltage_Switch(ADC_REFENCE_Volt_VREF); // 降低功耗
             adc_deinit();
             set_ad_battery_div_en(0);
@@ -578,24 +582,27 @@ void NVIC_Configuration(void)
 
     if(get_case_vol() == 0)
     {
-        adc_init(); // 800ua
         ad_battery_div_en();
         set_ad_battery_div_en(1);
         delay_ms(50);
-        uint16_t bat_vol_org = get_case_bat_vol();//获取adc
-        if(bat_vol_org > 6000)//出错时候是7739-（7739/1.89=4095）
-        {
-            if(get_case_bat_soc() > 0)
-            {
-               bat_vol_org = 3300; 
-            }
-            DEBUG_LOG("[bat (get) err-1:%d]\n",bat_vol_org); 
-        }
-        else
-        {
-            DEBUG_LOG("[bat (get) org:%d]\n", bat_vol_org);
-            set_case_org_vol(bat_vol_org);
-        }
+        adc_init(); // 800ua
+        // get_case_bat_vol();//需要读取一次adc
+        update_case_when_0soc();//
+        // uint16_t bat_vol_org = get_case_bat_vol();//获取adc
+        // if(bat_vol_org > 6000)//出错时候是7739-（7739/1.89=4095）
+        // {
+        //     if(get_case_bat_soc() > 0)
+        //     {
+        //        bat_vol_org = 3300; 
+        //     }
+        //     DEBUG_LOG("[bat (get) err-1:%d]\n",bat_vol_org); 
+        // }
+        // else
+        // {
+        //     DEBUG_LOG("[bat (get) org:%d]\n", bat_vol_org);
+        //     set_case_org_vol(bat_vol_org);
+
+        // }
     
         Reference_Voltage_Switch(ADC_REFENCE_Volt_VREF); // 降低功耗
         set_ad_battery_div_en(0);

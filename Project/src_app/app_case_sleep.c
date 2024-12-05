@@ -279,6 +279,7 @@ uint8_t app_sleep_check(uint8_t bud)
 
 void read_bat_adc_step1(void)
 {
+    ad_battery_div_en();
     set_ad_battery_div_en(1);
 }
 

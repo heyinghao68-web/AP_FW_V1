@@ -303,7 +303,7 @@ void _app_uart_send_cmds_LR(uint8_t bud_type, const uint8_t *p_cmd, uint8_t len)
     for (uint8_t i = 0; i < len; i++)
     {
         if(is_lid_event())//
-            break;;
+            return;
         // if (p_cmd[i] == 0)
         //     continue;
 #if KEEP_SEND_WHEN_ERR == 0
@@ -606,25 +606,35 @@ void app_uart_lid_close(void)
 //要两个耳机都在，只发送一次
 void app_uart_pair(void)
 {
-    uint8_t master_l = bud_info[BUD_ID_LFET][BUD_FLAG_B1_POS]&BUD_FLAG_B1_MASTER;
-    uint8_t master_r = bud_info[BUD_ID_RIGHT][BUD_FLAG_B1_POS]&BUD_FLAG_B1_MASTER;
+    app_uart_send_one_cmd_LR(cmd_5A_set_role);
+    app_uart_send_one_cmd_LR(cmd_56_case_lid);
+
     DEBUG_LOG("[app_uart_pair]\n");
 
-    if((master_l == master_r)||is_case_open()==0)
+    if (bud_uart_is_connect(BUD_ID_LFET) && bud_uart_is_connect(BUD_ID_RIGHT))
     {
-        app_uart_send_one_cmd_LR(cmd_50_key);
+        uint8_t master_l = bud_info[BUD_ID_LFET][BUD_FLAG_B1_POS] & BUD_FLAG_B1_MASTER;
+        uint8_t master_r = bud_info[BUD_ID_RIGHT][BUD_FLAG_B1_POS] & BUD_FLAG_B1_MASTER;
+        if ((master_l == master_r) || is_case_open() == 0)
+        {
+            app_uart_send_one_cmd_LR(cmd_50_key);
+        }
+        else
+        {
+            if (master_l)
+            {
+                app_uart_send_one_cmd(BUD_ID_LFET, cmd_50_key);
+            }
+            if (master_r)
+            {
+                app_uart_send_one_cmd(BUD_ID_RIGHT, cmd_50_key);
+            }
+        }
     }
     else
     {
-        if(master_l)
-        {
-            app_uart_send_one_cmd(BUD_ID_LFET,cmd_50_key);
-        }
-        if(master_r)
-        {
-            app_uart_send_one_cmd(BUD_ID_RIGHT,cmd_50_key);
-        }
-    }   
+        app_uart_send_one_cmd_LR(cmd_50_key);
+    }
 }
 
 //关闭--蓝牙（前提关闭盖子）
@@ -651,12 +661,12 @@ void app_uart_ping(void)
 }
 
 
-//一个指令
-void app_uart_set_role_left(void)
-{
-    DEBUG_LOG("[app_uart_set_role_left]\n");
-    app_uart_send_one_cmd_LR(cmd_5A_set_role);
-}
+// //一个指令
+// void app_uart_set_role_left(void)
+// {
+//     DEBUG_LOG("[app_uart_set_role_left]\n");
+//     app_uart_send_one_cmd_LR(cmd_5A_set_role);
+// }
 
 //长时间唤醒，发送
 void app_uart_wakeup(void)
@@ -771,50 +781,50 @@ void fw_upgrate_update(app_event_t _event)
                     app_uart_send_one_cmd_1(bud_to_upgrate, cmd_5A_set_role);
                 }
             }
-            else if (is_fw_upgrate_mode_step == 5 * 4)
-            {
-                DEBUG_LOG("[couple 60]\n");
-                app_uart_send_one_cmd_LR(cmd_60);
+            // else if (is_fw_upgrate_mode_step == 5 * 4)
+            // {
+            //     DEBUG_LOG("[couple 60]\n");
+            //     app_uart_send_one_cmd_LR(cmd_60);
 
-            }
-            else if (is_fw_upgrate_mode_step == 7 * 4)
-            {
-                DEBUG_LOG("[couple reset]\n");
-                {
-                    set_boost_en(bud_to_upgrate, 0);
-                    // set_boost_en(BUD_ID_RIGHT, 0);
-                    delay_ms(1000); //
-                    set_boost_en(bud_to_upgrate, 1);
-                    // set_boost_en(BUD_ID_RIGHT, 1);
-                    delay_ms(200); //
+            // }
+            // else if (is_fw_upgrate_mode_step == 7 * 4)
+            // {
+            //     DEBUG_LOG("[couple reset]\n");
+            //     {
+            //         set_boost_en(bud_to_upgrate, 0);
+            //         // set_boost_en(BUD_ID_RIGHT, 0);
+            //         delay_ms(1000); //
+            //         set_boost_en(bud_to_upgrate, 1);
+            //         // set_boost_en(BUD_ID_RIGHT, 1);
+            //         delay_ms(200); //
 
-                    DEBUG_LOG("[couple 64]\n");
-                    reset_recv_65_len4B(BUD_ID_LFET);
-                    reset_recv_65_len4B(BUD_ID_RIGHT);
-                    for (uint8_t i = 0; i < 500; i++)
-                    {
-                        IWDG_ReloadKey();
-                        // send_66();
-                        if (check_recv_65_len4B(BUD_ID_LFET) == 0)
-                        {
-                            set_dfu_tran_64_once(BUD_ID_LFET);
-                            app_uart_send_one_cmd_1(BUD_ID_LFET, cmd_64_case_ver);
-                        }
+            //         DEBUG_LOG("[couple 64]\n");
+            //         reset_recv_65_len4B(BUD_ID_LFET);
+            //         reset_recv_65_len4B(BUD_ID_RIGHT);
+            //         for (uint8_t i = 0; i < 500; i++)
+            //         {
+            //             IWDG_ReloadKey();
+            //             // send_66();
+            //             if (check_recv_65_len4B(BUD_ID_LFET) == 0)
+            //             {
+            //                 set_dfu_tran_64_once(BUD_ID_LFET);
+            //                 app_uart_send_one_cmd_1(BUD_ID_LFET, cmd_64_case_ver);
+            //             }
 
-                        if (check_recv_65_len4B(BUD_ID_RIGHT) == 0)
-                        {
-                            set_dfu_tran_64_once(BUD_ID_RIGHT);
-                            app_uart_send_one_cmd_1(BUD_ID_RIGHT, cmd_64_case_ver);
-                        }
-                        if (check_recv_65_len4B(BUD_ID_LFET) && check_recv_65_len4B(BUD_ID_RIGHT))
-                        {
-                            DEBUG_LOG("[couple 65  done]\n");
-                            break;
-                        }
-                    }
-                }
-            }
-            else if (is_fw_upgrate_mode_step == 20 * 4)
+            //             if (check_recv_65_len4B(BUD_ID_RIGHT) == 0)
+            //             {
+            //                 set_dfu_tran_64_once(BUD_ID_RIGHT);
+            //                 app_uart_send_one_cmd_1(BUD_ID_RIGHT, cmd_64_case_ver);
+            //             }
+            //             if (check_recv_65_len4B(BUD_ID_LFET) && check_recv_65_len4B(BUD_ID_RIGHT))
+            //             {
+            //                 DEBUG_LOG("[couple 65  done]\n");
+            //                 break;
+            //             }
+            //         }
+            //     }
+            // }
+            else if (is_fw_upgrate_mode_step == 3 * 4)
             {
                 // 从机发送
                 DEBUG_LOG("[couple D0]\n");
@@ -859,7 +869,7 @@ void fw_upgrate_update(app_event_t _event)
                     }
                 }
             }
-            else if (is_fw_upgrate_mode_step == 23 * 4)
+            else if (is_fw_upgrate_mode_step == 5 * 4)
             {
                 is_fw_upgrate_mode = 0;
                 is_fw_upgrate_mode_step = 1;

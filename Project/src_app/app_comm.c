@@ -381,10 +381,12 @@ void lightning_cmd(void)
     debug_uart_dis();
     // set_en_debug_uart(0);//暂时关闭uart
 
-    acc1_acc2_en();
+    // acc1_acc2_en();
+    acc1_en();//ACC1_ID0_PORT
     acc_check_resp_pre(0);
     lightning_en_cmd(ACC1_ID0_PORT, ACC1_ID0_PIN);
     acc1_dis();
+    acc2_en();//ACC1_ID1_PORT
     acc_check_resp_pre(1);
     lightning_en_cmd(ACC2_ID1_PORT, ACC2_ID1_PIN);
     acc2_dis();
@@ -405,9 +407,11 @@ void lightning_cmd(void)
         // DEBUG_LOG("[acc --NONE DATA-USB]\n");
     }
 #else
-    acc1_acc2_en();
+    // acc1_acc2_en();
+    acc1_en();//ACC1_ID0_PORT
     lightning_en_cmd(ACC1_ID0_PORT, ACC1_ID0_PIN);
     acc1_dis();
+    acc2_en();//ACC1_ID1_PORT
     lightning_en_cmd(ACC2_ID1_PORT, ACC2_ID1_PIN);
     acc2_dis();
     DEBUG_LOG("[ACC --]\n");
@@ -832,5 +836,13 @@ void test_io(void)
 }
 
 
+// void update_soc_change()
+// {
+//     if(event.soc_change)
+//     {
+//         led_state_handle(event);
+//         event.soc_change = 0;
+//     }
+// }
 
 
