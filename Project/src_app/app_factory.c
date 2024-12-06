@@ -489,11 +489,6 @@ buds_match_t get_bud_mac_match()
             {
                 return BUDS_MAC_DISMATCH;
             }
-            //有pengding，认为不匹配
-            if (get_pending(BUD_ID_LFET) || get_pending(BUD_ID_RIGHT))
-            {
-                return BUDS_MAC_DISMATCH;
-            }
 
             if(is_mac_data_avilable(bsys_l.ba) 
             && is_mac_data_avilable(bsys_r.ba)//对方的mac可以是0，解绑的时候
@@ -507,6 +502,11 @@ buds_match_t get_bud_mac_match()
                 {
                     return BUDS_MAC_DISMATCH;
                 }
+            }
+            //有pengding，认为不匹配
+            if (get_pending(BUD_ID_LFET) || get_pending(BUD_ID_RIGHT))
+            {
+                return BUDS_MAC_DISMATCH;
             }
         }
     }

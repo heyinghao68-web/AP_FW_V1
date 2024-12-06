@@ -155,7 +155,7 @@
 //     #endif
 // #endif
 //----------------
-#define DEBUG_NO_CP_MODE 0           //[默认：0]cp mode，否则debug mode
+#define DEBUG_NO_CP_MODE 1           //[默认：0]cp mode，否则debug mode
 
 #if DEBUG_NO_CP_MODE
     #define DEBUG_NO_ACC_CHECK 1         //[默认：0] 1：不检查ACC,使能串口
