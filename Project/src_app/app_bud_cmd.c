@@ -602,7 +602,7 @@ void budLR_cmd_tx(uint8_t bud,bud_cmd_t cmd)
             // FF BC 00 0C 7B 66 00 06 02 00 00 B2 (2代)
             // FF BC 00 09 7B 67 00 03 E7
         case cmd_66:
-            bud_str[bud].load[0] = is_bud_gen1(bud)?1:2;
+            bud_str[bud].load[0] = is_budx_gen1(bud)?1:2;
             bud_str[bud].load[1] = 0;
             bud_str[bud].load[2] = 0;
             bud_str[bud].load_len= bud_str_load_len_base+3;

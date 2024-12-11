@@ -1095,6 +1095,8 @@ void TIM2_IRQHandler(void)
             charger_gp0_intr();
             // event.timer_50ms = 1;
             check_in_timer();
+            update_lid_close_delay_timer();
+            // update_cmd_recv_timer();
             event.dfu_cp_intr_timer++;
 
             if (_count_2++ >= 4) // 50ms - 250ma

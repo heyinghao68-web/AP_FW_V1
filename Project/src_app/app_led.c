@@ -150,6 +150,7 @@ void led_state_handle(app_event_t _event)
     uint16_t timer =  LED_DISPLAY_TIME_10S ;
     buds_match_t match;
     ver_compare_t ver = get_ver_compare();
+    #define IS_LID_CLOSE()  (_event.lid_delay_close)
 
     if (is_led_power_on)
     {
@@ -181,18 +182,21 @@ void led_state_handle(app_event_t _event)
     }
 #endif
 
-    if (_event.chg == CHG_EVENT_IN)
+    if (led.state != LED_STATE_VER_ERR && led.state != LED_STATE_MAC_ERR)
     {
-        if (is_led_off())
-            led_set_next(rgb, LED_DISPLAY_TIME_ENDLESS);
-        else
-            led_set_next_smooth(rgb, LED_DISPLAY_TIME_ENDLESS);
-        led.state = LED_STATE_NORMAL;
+        if (_event.chg == CHG_EVENT_IN)
+        {
+            if (is_led_off())
+                led_set_next(rgb, LED_DISPLAY_TIME_ENDLESS);
+            else
+                led_set_next_smooth(rgb, LED_DISPLAY_TIME_ENDLESS);
+            led.state = LED_STATE_NORMAL;
+        }
     }
 
-
     //开盖事件比开盖状态更快，待优化
-    if(is_case_open())
+    if(is_case_open() 
+    || (is_lid_delay_close_runing() && is_case_open()==0))//关盖但是未灭灯
     {
         if(led.state == LED_STATE_NORMAL 
         || led.state == LED_STATE_PAIR)
@@ -362,7 +366,8 @@ void led_state_handle(app_event_t _event)
                 led_set_next_breath(RGB_CH_R, LED_DISPLAY_TIME_ENDLESS, 1);
                 led.state = LED_STATE_RESET;
             }
-            if (_event.lid == LID_EVENT_CLOSE)
+            if(IS_LID_CLOSE())
+            // if (_event.lid == LID_EVENT_CLOSE)
             {
                 led.state = LED_STATE_NORMAL;
                 led_display_off();
@@ -461,7 +466,8 @@ void led_state_handle(app_event_t _event)
                     led_set_next_smooth(rgb, timer);
             }
 
-            if (_event.lid == LID_EVENT_CLOSE)
+            if(IS_LID_CLOSE())
+            // if (_event.lid == LID_EVENT_CLOSE)
             {
                 led.state = LED_STATE_NORMAL;
                 led_display_off();
@@ -497,7 +503,8 @@ void led_state_handle(app_event_t _event)
                 led.state = LED_STATE_VER_ERR;
                 led_set_next_breath(RGB_CH_R, LED_DISPLAY_TIME_ENDLESS);
             }
-            if (_event.lid == LID_EVENT_CLOSE)
+            if(IS_LID_CLOSE())
+            // if (_event.lid == LID_EVENT_CLOSE)
             {
                 led.state = LED_STATE_NORMAL;
                 led_display_off();
@@ -561,7 +568,9 @@ void led_state_handle(app_event_t _event)
         led.state = LED_STATE_NORMAL;
         if (_event.lid == LID_EVENT_OPEN)
         {
-            if(is_in_dfu())
+            buds_match_t match = get_bud_mac_match();
+
+            if (is_in_dfu())
             {
                 //----------------------------
                 // 版本差异
@@ -572,6 +581,11 @@ void led_state_handle(app_event_t _event)
             else if (ver == VER_LEFT_NEW || ver == VER_RIGHT_NEW)
             {
                 led.state = LED_STATE_VER_ERR;
+                led_set_next_breath(RGB_CH_R, LED_DISPLAY_TIME_ENDLESS);
+            }
+            else if (match == BUDS_MAC_DISMATCH)
+            {
+                led.state = LED_STATE_MAC_ERR;
                 led_set_next_breath(RGB_CH_R, LED_DISPLAY_TIME_ENDLESS);
             }
             else

@@ -265,7 +265,54 @@ void key_handle(void)
 }
 
 
+//---------------------------------------
+uint8_t lid_delay_close_timer = 0;
+uint8_t lid_delay_close_mode = 0;
 
+void start_lid_delay_close_timer()
+{
+    // DEBUG_LOG("[start]+++++++++++\n");
+    lid_delay_close_mode = 1;
+    lid_delay_close_timer = 0;
+}
+
+void stop_lid_delay_close_timer()
+{
+    lid_delay_close_mode = 0;
+    // DEBUG_LOG("[stop]+++++++++++\n");
+}
+
+uint8_t is_lid_delay_close_runing()
+{
+    return lid_delay_close_mode;
+}
+
+void update_lid_close_delay_timer()
+{
+    if (lid_delay_close_mode == 1)
+    {
+        if (lid_delay_close_timer < 5)
+        {
+            lid_delay_close_timer++;
+        }
+        else
+        {
+            lid_delay_close_mode = 0;
+            event.lid_delay_close = 1;
+            // DEBUG_LOG("[+++++ ]+++++++++++\n");
+        }
+    }
+}
+
+void update_lid_close_delay_led()
+{
+    if (event.lid_delay_close)
+    {
+        led_state_handle(event);
+        // DEBUG_LOG("[led]+++++++++++\n");
+        event.lid_delay_close = 0;
+    }
+}
 
 //---------------------------------------
 void lid_int_handle(void)
@@ -291,7 +338,9 @@ void lid_int_handle(void)
         {
             DEBUG_LOG("\n\n--------------------\n[intr- lid close]\n--------------------\n");
             event.lid = LID_EVENT_CLOSE;
+            // event.lid_delay_close = 1;
         }
+        start_lid_delay_close_timer();
         break;
     default:
 
@@ -404,6 +453,8 @@ void lightning_cmd(void)
     else
     {
         uart_debug_init();
+        printf("\nB235 HW EVT FW ver 1.9.4 Application\n");
+
         // DEBUG_LOG("[acc --NONE DATA-USB]\n");
     }
 #else

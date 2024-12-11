@@ -453,7 +453,7 @@ uint8_t is_mac_data_avilable (uint8_t *data)
 
 uint8_t is_ver_gen1(uint8_t* fv)
 {
-    if((fv[0] == 6 && fv[1] == 8 && fv[2] == 8) || (fv[0] == 3 && fv[1] == 7))
+    if((fv[0] == 6 && fv[1] == 8 && fv[2] == 8) || (fv[0] == 3))
     {
         return 1;
     }
@@ -475,6 +475,24 @@ uint8_t get_bud_mac(uint8_t bud_id)
     return 0;
 }
 
+
+uint8_t is_budx_gen1(uint8_t bud_id)
+{
+    if(bud_uart_is_connect(bud_id))
+    {
+        if(bud_update_get_ver_flag(bud_id) )
+        {
+            if (bud_id == BUD_ID_LFET)
+            {
+                return is_ver_gen1(&bsys_l.fv[0]);
+            }
+            else
+            {
+                return is_ver_gen1(&bsys_r.fv[0]);
+            }
+        }
+    }
+}
 
 
 //mac 检测 1：匹配，2：不匹配，0：其他
@@ -518,11 +536,11 @@ buds_match_t get_bud_mac_match()
 
 uint8_t is_bud_gen1()
 {
-    if (bud_uart_is_connect(BUD_ID_LFET) && bud_uart_is_connect(BUD_ID_RIGHT))
+    // if (bud_uart_is_connect(BUD_ID_LFET) && bud_uart_is_connect(BUD_ID_RIGHT))
     {
-        if(bud_update_get_ver_flag(BUD_ID_LFET) && bud_update_get_ver_flag(BUD_ID_RIGHT))
+        // if(bud_update_get_ver_flag(BUD_ID_LFET) && bud_update_get_ver_flag(BUD_ID_RIGHT))
         {
-           if (is_ver_gen1(&bsys_l.fv[0]) && is_ver_gen1(&bsys_r.fv[0]))
+           if (is_ver_gen1(&bsys_l.fv[0]) && is_ver_gen1(&bsys_r.fv[0]))//不用判断在线，因为1代容易断开
            {
               return 1;
            }
@@ -662,7 +680,50 @@ void factory_mode_bud_auto(void)
 }
 
 
+uint8_t slow_cp_mode_step = 0;
+uint8_t buffer_uart_debug_rx_slow[40];
+uint8_t uart_debug_rx_slow_index = 0;
 
+//-------------------
+uint8_t cmd_recv_timer = 0;
+uint8_t cmd_recv_state = 0;
+void start_cmd_recv_timer()
+{
+    cmd_recv_timer = 0;
+    cmd_recv_state = 1;
+}
+
+// uint8_t check_cmd_recv_timer()
+// {
+//     return cmd_recv_state == 2;
+// }
+
+// void update_cmd_recv_timer()
+// {
+//     if (cmd_recv_state == 1)
+//     {
+//         if (cmd_recv_timer < 3)//15
+//         {
+//             cmd_recv_timer++;
+//         }
+//         else
+//         {
+//             cmd_recv_state = 2;
+//         }
+//     }
+// }
+
+// void stop_cmd_recv_timer()
+// {
+//     cmd_recv_state = 0;
+// }
+//-------------------
+uint8_t recv_cmd_mode = 0;
+
+uint8_t check_recv_one_frame()
+{
+    return recv_cmd_mode == 1;
+}
 
 void factory_mode_handle(void)
 {
@@ -677,7 +738,22 @@ void factory_mode_handle(void)
         is_factory_running = 0;
         return;
     }
-    
+
+    // if (check_cmd_recv_timer())
+    // {
+    //     stop_cmd_recv_timer();
+    //     // if (buffer_uart_debug_rx_slow[0] == 0x0A && buffer_uart_debug_rx_slow[1] == 0x0A && buffer_uart_debug_rx_slow[2] == 0x0a)
+    //     // {
+    //     //     cmd_handler(buffer_uart_debug_rx_slow + 3, uart_debug_rx_slow_index - 3);
+    //     // }
+    //     // else
+    //     {
+    //         memset(buffer_uart_debug_rx_slow,sizeof(buffer_uart_debug_rx_slow),0);
+    //         cmd_handler(buffer_uart_debug_rx_slow, uart_debug_rx_slow_index + 1);
+    //     }
+    //     uart_debug_rx_slow_index = 0;
+    // }
+
     //使用空闲模式
     if (event.intr.recv_debug_uart == 0)
     {
@@ -688,17 +764,112 @@ void factory_mode_handle(void)
     // if (is_cmd_running )
     //     rx_len = uart_debug_receive_timeout(buffer_uart_debug_rx, sizeof(buffer_uart_debug_rx), 8);//延时影响主程序速度 ，注意接线自发自收的情况
     // else
-        rx_len = uart_debug_receive_timeout(buffer_uart_debug_rx, sizeof(buffer_uart_debug_rx), 0);
-        
-    if(rx_len)
+    rx_len = uart_debug_receive_timeout(buffer_uart_debug_rx, sizeof(buffer_uart_debug_rx), 0);
+
+    if (rx_len)
     {
         if (buffer_uart_debug_rx[DEBUG_POS_HEAD1] != DEBUG_CMD_HEAD1 && buffer_uart_debug_rx[DEBUG_POS_HEAD2] != DEBUG_CMD_HEAD2)
         {
-            cmd_handler(buffer_uart_debug_rx, rx_len);
+            if (uart_debug_rx_slow_index <= sizeof(buffer_uart_debug_rx_slow)-1 + rx_len)
+            {
+                if(buffer_uart_debug_rx[0] == 0x0d)
+                {
+                    bytes_copy(buffer_uart_debug_rx_slow + uart_debug_rx_slow_index, buffer_uart_debug_rx + 1, rx_len - 1);
+                    uart_debug_rx_slow_index += rx_len - 1;
+                }
+                else
+                {
+                    bytes_copy(buffer_uart_debug_rx_slow + uart_debug_rx_slow_index, buffer_uart_debug_rx, rx_len);
+                    uart_debug_rx_slow_index += rx_len;
+                }
+            }
+            else
+            {
+                uart_debug_rx_slow_index = 0;
+                recv_cmd_mode = 0;
+            }
+            if(buffer_uart_debug_rx[rx_len-1] == 0x0d || buffer_uart_debug_rx[rx_len-1] == 0x0a || buffer_uart_debug_rx[rx_len-1] == ']')
+            {
+                // stop_cmd_recv_timer();
+                if(recv_cmd_mode == 0)
+                {
+                    recv_cmd_mode = 1;
+                }
+                else if (recv_cmd_mode == 2)
+                {
+                    cmd_handler(buffer_uart_debug_rx, rx_len);
+                }
+                cmd_handler(buffer_uart_debug_rx_slow, uart_debug_rx_slow_index + 1);
+                // bytes_copy(buffer_uart_debug_rx, buffer_uart_debug_rx_slow, uart_debug_rx_slow_index+1);
+                // rx_len = uart_debug_rx_slow_index+1;
+                // cmd_handler(buffer_uart_debug_rx, rx_len);
+                uart_debug_rx_slow_index = 0;
+                recv_cmd_mode = 0;
+            }
+            else
+            {
+                // start_cmd_recv_timer();
+                recv_cmd_mode = 2;
+                cmd_handler(buffer_uart_debug_rx, rx_len);
+            }
         }
-        //uart_debug_send(buffer_uart_debug_rx,rx_len);
-        else if (buffer_uart_debug_rx[DEBUG_POS_HEAD1] == DEBUG_CMD_HEAD1 && buffer_uart_debug_rx[DEBUG_POS_HEAD2] == DEBUG_CMD_HEAD2)
+        // uart_debug_send(buffer_uart_debug_rx, rx_len);
+    }
+
+    // if (rx_len == 1)
+    // {
+    //     if(slow_cp_mode_step == 0)
+    //     {
+    //         if (buffer_uart_debug_rx[0] == '[')
+    //         {
+    //             slow_cp_mode_step = 1;
+    //             uart_debug_rx_slow_index = 0;
+    //         }
+    //     }
+    //     else if(slow_cp_mode_step == 1)
+    //     {
+    //         if (buffer_uart_debug_rx[0] == ']')
+    //         {
+    //             slow_cp_mode_step = 2;
+    //         }
+    //     }
+    //     uart_debug_send(buffer_uart_debug_rx, 1);
+
+    //     buffer_uart_debug_rx_slow[uart_debug_rx_slow_index] = buffer_uart_debug_rx[0];
+    //     if(slow_cp_mode_step == 2)
+    //     {
+    //         if(uart_debug_rx_slow_index <= 38)
+    //         {
+    //             bytes_copy(buffer_uart_debug_rx, buffer_uart_debug_rx_slow, uart_debug_rx_slow_index+1);
+            
+    //             if (buffer_uart_debug_rx[DEBUG_POS_HEAD1] != DEBUG_CMD_HEAD1 && buffer_uart_debug_rx[DEBUG_POS_HEAD2] != DEBUG_CMD_HEAD2)
+    //             {
+    //                 cmd_handler(buffer_uart_debug_rx, uart_debug_rx_slow_index+1);
+    //             }
+    //         }
+    //         slow_cp_mode_step = 0;
+    //     }
+    //     uart_debug_rx_slow_index++;
+    // }
+    // else
+    // {
+    //     slow_cp_mode_step = 0;
+    //     uart_debug_rx_slow_index = 0;
+    // }
+
+    // if (rx_len && rx_len != 1)
+    if (rx_len)
+    {
+        // if (buffer_uart_debug_rx[DEBUG_POS_HEAD1] != DEBUG_CMD_HEAD1 && buffer_uart_debug_rx[DEBUG_POS_HEAD2] != DEBUG_CMD_HEAD2)
+        // {
+        //     cmd_handler(buffer_uart_debug_rx, rx_len);
+        // }
+        // //uart_debug_send(buffer_uart_debug_rx,rx_len);
+        // else if (buffer_uart_debug_rx[DEBUG_POS_HEAD1] == DEBUG_CMD_HEAD1 && buffer_uart_debug_rx[DEBUG_POS_HEAD2] == DEBUG_CMD_HEAD2)
+        if (buffer_uart_debug_rx[DEBUG_POS_HEAD1] == DEBUG_CMD_HEAD1 && buffer_uart_debug_rx[DEBUG_POS_HEAD2] == DEBUG_CMD_HEAD2)
         {
+            uart_debug_rx_slow_index = 0;
+
             bytes_copy(&(buffer_uart_debug_tx[0]), &(buffer_uart_debug_rx[0]), rx_len);
             if(buffer_uart_debug_rx[DEBUG_POS_CMD] == DEBUG_TEST_CMD_ONOFF)
             {

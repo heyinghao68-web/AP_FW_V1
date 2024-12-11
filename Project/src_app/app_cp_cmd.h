@@ -48,7 +48,7 @@ typedef enum
     _CMD_UNKNOWN_WITH_PARA,
     _CMD_ILLEGAL,
     _LINK_L,
-    _FSM,
+    _FSN,
     _DUT_L_BFSN,
     _DUT_R_BFSN,
     _TEST_DFU,

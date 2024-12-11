@@ -265,7 +265,7 @@ const uint8_t important_cmd[] = {
 
 uint8_t is_important_cmd(uint8_t cmd)
 {
-    if (cmd == cmd_D8 || cmd == cmd_D9)
+    if (cmd == cmd_D8 || cmd == cmd_D9 || cmd == cmd_DA)
     {
         return 2;  
     }
@@ -304,6 +304,13 @@ void _app_uart_send_cmds_LR(uint8_t bud_type, const uint8_t *p_cmd, uint8_t len)
     {
         if(is_lid_event())//
             return;
+        if(is_bud_gen1())
+        {
+            if(p_cmd[i] == cmd_96_sn)
+            {
+                return;
+            }
+        }
         // if (p_cmd[i] == 0)
         //     continue;
 #if KEEP_SEND_WHEN_ERR == 0
@@ -331,9 +338,15 @@ void _app_uart_send_cmds_LR(uint8_t bud_type, const uint8_t *p_cmd, uint8_t len)
     }
     else
     {
+#if DEBUG_SHOW_LAST_CMD
+        DEBUG_LOG("[left:%s(%d)%d  right:%s(%d)%d][%2X]\n",
+                  _s[ret_l], bud_uart[BUD_ID_LFET].err_count, app_bud_is_inbox(BUD_ID_LFET),
+                  _s[ret_r], bud_uart[BUD_ID_RIGHT].err_count, app_bud_is_inbox(BUD_ID_RIGHT), p_cmd[len - 1]);
+#else
         DEBUG_LOG("[left:%s(%d)%d  right:%s(%d)%d]\n",
                   _s[ret_l], bud_uart[BUD_ID_LFET].err_count, app_bud_is_inbox(BUD_ID_LFET),
                   _s[ret_r], bud_uart[BUD_ID_RIGHT].err_count, app_bud_is_inbox(BUD_ID_RIGHT));
+#endif
     }
 }
 
@@ -533,6 +546,11 @@ uint8_t app_uart_send_one_cmd(uint8_t bud_id, uint8_t cmd)
             // delay_us(100);
             delay_ms(2); //
         }
+        
+        // if(is_bud_gen1())
+        // {
+        //     delay_ms(2); //
+        // }
     }
     // else
     // {
@@ -1182,17 +1200,26 @@ void app_uart_couple_2()
 void app_uart_couple(void)
 {
     ver_compare_t ver = get_ver_compare();
-    if (ver == VER_LEFT_NEW || ver == VER_RIGHT_NEW)
+    if (is_bud_gen1())
     {
-        app_uart_couple_1();
+        app_uart_couple_2();
+        // if (ver == VER_LEFT_NEW || ver == VER_RIGHT_NEW)
+        // {
+        //     fw_upgrate_start();
+        // }
     }
     else
     {
-        app_uart_couple_2();
+        if (ver == VER_LEFT_NEW || ver == VER_RIGHT_NEW)
+        {
+            app_uart_couple_1();
+        }
+        else
+        {
+            app_uart_couple_2();
+        }
     }
 }
-
-
 
 #define budR_cmd_tx_retry(cmd,try) if( app_uart_send_one_cmd(BUD_ID_RIGHT, cmd) != 0 ){goto start;}
 #define budL_cmd_tx_retry(cmd,try) if( app_uart_send_one_cmd(BUD_ID_LFET, cmd) != 0 ){goto start;}

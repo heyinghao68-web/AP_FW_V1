@@ -422,9 +422,9 @@ void adc_temp(void)
     ADC_ClearFlag(ADC,ADC_FLAG_ENDC);
     ADC_ClearFlag(ADC,ADC_FLAG_STR);
     dat=ADC_GetDat(ADC);
-    if(dat > 135)
+    if(dat > 142)
     {
-        dat -= 135;
+        dat -= 142;
     }
     
     Temperate=((V30+Vc0-dat)*3.3/4095)/AVG_SLOPE+30.0f-Tc1;
@@ -433,8 +433,30 @@ void adc_temp(void)
     ADC_DeInit(ADC);
 }
 
+uint16_t Temperate_buff;
+// #define ABS(x) ((x) < 0 ? -(x) : (x))
+
 uint16_t get_adc_temp()
 {
+    uint16_t Temperate_temp = Temperate;
+    // uint16_t up = Temperate_buff - Temperate_temp;
+    // if(up > 2 && up< 200)
+    // {
+
+    // }
+    if(Temperate_buff-Temperate_temp ==2)
+    {
+        Temperate_buff --;
+    }
+    else if(Temperate_temp-Temperate_buff ==2)
+    {
+        Temperate_buff ++;
+    }
+    else
+    {
+        Temperate_buff = Temperate_temp;
+    }
+
     return Temperate;
 }
 

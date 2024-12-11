@@ -186,6 +186,8 @@ void app_event_handle()
     factory_mode_handle();
     factory_mode_bud_reset();
 
+    update_lid_close_delay_led();
+
     //-----------------------
     // 低功耗处理
     //-----------------------
@@ -208,8 +210,15 @@ void app_event_handle()
     if (event.lid)
     {
         // app_set_nor_mode();
-        led_state_handle(event);
-
+        if (event.lid == LID_EVENT_OPEN && is_lid_delay_close_runing())//延时关盖的时候-开盖，不用处理open
+        {
+            stop_lid_delay_close_timer();
+        }
+        else
+        {
+            led_state_handle(event);
+        }
+ 
         app_case_handle(event);
         // app_buds_in_box_check_start();//延时00ms
 
@@ -517,7 +526,7 @@ void NVIC_Configuration(void)
 
     if(is_cp_mode())
     {
-        printf("\nB235 HW EVT FW ver 1.9.4 Application\n");
+        // printf("\nB235 HW EVT FW ver 1.9.4 Application\n");
         DEBUG_LOG_EN(0);
     }
     else

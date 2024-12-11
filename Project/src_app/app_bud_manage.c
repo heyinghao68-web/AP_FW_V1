@@ -426,6 +426,8 @@ void bud_rx_cmd_handler(uint8_t bud,bud_cmd_t cmd)
             // app_bud_set_bat_state(bud, bud_info[bud][BUD_INFO_LEN-2] == 100 );
             app_bud_set_bat_state(bud, bud_info[bud][BUD_INFO_LEN-1] == 3 || bud_info[bud][BUD_INFO_LEN-2] == 100|| bud_info[bud][BUD_INFO_LEN-2] == 255);
 
+            //FF BC 00 21 2E 55 00 1B 02 62 10 C7 00 06 01 2B 01 98 10 CA 11 6F 13 6A 13 7A 01 2B FF FB 76 F1 35 
+            //-------------------------|
             extern torch_t torch;
             if (bud == BUD_ID_LFET)
             {

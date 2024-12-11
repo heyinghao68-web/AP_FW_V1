@@ -62,7 +62,9 @@
 #define GEN1_SLEEP_SUPPORT 1            //[默认：1] 1：支持1代休眠
 #define TWO_IWDG_TIMER 1                //[默认：1] 1：两种开门时间，平时8秒，休眠26秒
 #define SEND_WITHOUT_BOOST 0            //[默认：0] 1：发送时候不打开boost
+#define DEBUG_SHOW_LAST_CMD 0           //[默认：0] 1：显示指令号（多个指令一起，只显示最后一个），方便调试
         
+
 #if D1_GF_V1
     //----------------
     //   高仿 1代 （首版）    

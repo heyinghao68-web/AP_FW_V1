@@ -587,6 +587,7 @@ REPEAT_DFU:
         dfu_run_mode = DFU_MODE_NONE;
         event.dfu_done = 0;
         app_uart_send_one_cmd_LR(cmd_DA);
+        // delay_ms(100);
         dfu_step = 2;
         dfu_cmd_try_count++;
         dfu_cmd_count = 0;
@@ -613,7 +614,7 @@ REPEAT_DFU:
         }
         dfu_cmd_count++;
         dfu_cmd_timeout_count++;
-        uint8_t count = 100;
+        uint32_t count = 100;
 
 // #if BUD_CHECK_BY_ADC
 //         boost_en_LR_handle();
@@ -626,8 +627,22 @@ REPEAT_DFU:
         // {
         //     count = 10;
         // }
-        if (dfu_cmd_timeout_count >= 10)
+
+        uint32_t count1 = 30;
+        if(is_bud_gen1())
         {
+            count1 = 200;
+            if (bud_uart_is_connect(BUD_ID_LFET) == 0 || bud_uart_is_connect(BUD_ID_RIGHT) == 0) // 拿出耳机
+            {
+                count1 = 30;
+            }
+        }
+        if (dfu_cmd_timeout_count >= count1)
+        {
+            if (is_bud_gen1())
+            {
+                app_case_bud_err_check(); // 检测和复位耳机
+            }
             if (bud_uart_is_connect(BUD_ID_LFET) == 0 || bud_uart_is_connect(BUD_ID_RIGHT) == 0)//拿出耳机
             {
                 // count = 10;
@@ -646,6 +661,12 @@ REPEAT_DFU:
                 event.dfu_cp_timer = 0;
                 dfu_run_mode = DFU_MODE_TIMEOUT;
             }
+        }
+
+        if(is_bud_gen1())
+        {
+            count = 800;
+            delay_ms(5);//1代需要延时
         }
         if (dfu_cmd_timeout_count > count)
         {
@@ -688,7 +709,10 @@ REPEAT_DFU:
         app_uart_send_one_cmd_LR(cmd_DA);
         app_uart_send_one_cmd_LR(cmd_64_case_ver);
         app_uart_send_one_cmd_LR(cmd_56_case_lid);
-        app_uart_send_one_cmd_LR(cmd_D0);
+        if(is_bud_gen1() == 0)
+        {
+            app_uart_send_one_cmd_LR(cmd_D0);
+        }
         DEBUG_LOG("[DFU ok]\n");
         dfu_step = 4;
 
@@ -775,7 +799,13 @@ REPEAT_DFU:
         }
         if (dfu_run_mode == DFU_MODE_NONE)
         {
-            if(event.dfu_cp_timer >= 4*60)//60s退出一次
+            uint16_t quit_count = 4*60;
+            
+            if(is_bud_gen1() && is_lid_open())
+            {
+                quit_count = 4*10;
+            }
+            if(event.dfu_cp_timer >= quit_count)//60s退出一次 //dfu_cp_timer不超过255
             {
                 event.dfu_cp_timer = 0;
                 app_uart_send_one_cmd_LR(cmd_54_bat);

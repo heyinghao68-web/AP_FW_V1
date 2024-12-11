@@ -48,7 +48,7 @@ const cmd_list_t cmd_list[CMD_LIST_MAX] =
     {_BTH, sizeof("BTH") - 1, "BTH"},
     {_FORCEUP, sizeof("FORCEUP") - 1, "FORCEUP"},
     {_LINK_L, sizeof("LINK-L") - 1, "LINK-L"},
-    {_FSM, sizeof("FSN") - 1, "FSN"},
+    {_FSN, sizeof("FSN") - 1, "FSN"},
     {_DUT_L_BFSN, sizeof("DUT-L-BFSN") - 1, "DUT-L-BFSN"},
     {_DUT_R_BFSN, sizeof("DUT-R-BFSN") - 1, "DUT-R-BFSN"},
     {_TEST_DFU, sizeof("TEST-DFU") - 1, "TEST-DFU"},
@@ -308,6 +308,8 @@ uint8_t is_bud_reset_flag = 0;
 
 void cmd_handler(uint8_t *cmd, uint32_t cmd_len)
 {
+    // uint8_t is_handle = 0;
+    // uint8_t is_handle_1 = 0;
     cmd_id_t cmd_id = _CMD_ERROR;
 
     if(dfu_case_manage.step != _dfu_step_none)
@@ -330,13 +332,48 @@ void cmd_handler(uint8_t *cmd, uint32_t cmd_len)
         }
         else
         {
-            uart_debug_send(cmd, cmd_len);
+            if(check_recv_one_frame())
+                uart_debug_send(cmd, cmd_len);
         }
         // set_cmd_state();
     }
     else
     {
         uint8_t feed_back = 1;
+        if(memcmp(cmd, "syscfg add SrNm ", 16) == 0)
+        {
+            uint8_t sn[20];
+            uint8_t is_all_char = 1;
+            uint8_t len = cmd_len - 16;
+            memset(sn, 0, 20);
+            bytes_copy(sn, cmd + 16, len);
+            last_remove(sn, &len);
+            if (len >= 12 && len <= 20)
+            {
+                for (uint8_t i = 0; i < len; i++)
+                {
+                    if (is_valid_char(sn[i]) == 0)
+                    {
+                        is_all_char = 0;
+                        break;
+                    }
+                }
+                if (is_all_char)
+                {
+                    flash_save_sn(sn);
+                    update_sn_from_flash();
+                    // is_handle = 1;
+                }
+            }
+        }
+        else if(memcmp(cmd, "ft seset", 8) == 0)
+        {
+                update_sn_from_flash();
+                uart_debug_send("sfft seriald ", 13);
+                uart_debug_send(case_sn, 20);
+                feed_back = 0;
+                // is_handle = 1;
+        }
         if(is_update_sn_mode)
         {
             if(memcmp(cmd, "syscfg add MLB ", 15) == 0)
@@ -361,6 +398,7 @@ void cmd_handler(uint8_t *cmd, uint32_t cmd_len)
                     {
                         flash_save_sn(sn);
                         update_sn_from_flash();
+                        // is_handle = 1;
                     }
                 }
             }    
@@ -372,6 +410,7 @@ void cmd_handler(uint8_t *cmd, uint32_t cmd_len)
                 uart_debug_send("sn:", 3);
                 uart_debug_send(case_sn, 20);
                 feed_back = 0;
+                        // is_handle = 1;
             }
 
             // if (cmd_len > 10 && feed_back > 0)
@@ -380,6 +419,7 @@ void cmd_handler(uint8_t *cmd, uint32_t cmd_len)
         if (feed_back > 0)
             uart_debug_send(cmd, cmd_len);
     }
+    // is_handle_1 = 1;
     memset(buffer_uart_debug_tx, 0, sizeof(buffer_uart_debug_tx));
     switch(cmd_id)
     {
@@ -535,21 +575,21 @@ FV:%1x.%1x.%1x-FU:%1x.%1x.%1x-HV:%1d.%1d.%1d-CV:%1d.%1d.%1d\
                 gg.vol, gg.current, (gg.temp/10.0 ), gg.soc, gg.h, gg.hv);
         break;
     case _TORCH_B:
-        torch_t torch;
-        torch.ltemp = 0;
-        torch.rtemp = 0;
-        if(bud_uart_is_connect(BUD_ID_LFET) == 0 || is_bud_sleep_when_close())
+        torch_t _torch;
+        _torch.ltemp = 0;
+        _torch.rtemp = 0;
+        if(bud_uart_is_connect(BUD_ID_LFET) && is_bud_sleep_when_close()==0)
         {
-            torch.ltemp = torch.ltemp;
+            _torch.ltemp = torch.ltemp;
 
         }
-        if(bud_uart_is_connect(BUD_ID_RIGHT) == 0 || is_bud_sleep_when_close())
+        if(bud_uart_is_connect(BUD_ID_RIGHT) && is_bud_sleep_when_close()==0)
         {
-            torch.rtemp = torch.rtemp;
+            _torch.rtemp = torch.rtemp;
         }
         sprintf((char *)buffer_uart_debug_tx,
                 "<torch-L-%03d-R-%03d>\n",
-                torch.ltemp, torch.rtemp);
+                _torch.ltemp, _torch.rtemp);
         break;
     case _SCPSV_R:
         if(bud_uart_is_connect(BUD_ID_RIGHT) || is_bud_sleep_when_close())
@@ -597,6 +637,13 @@ FV:%1x.%1x.%1x-FU:%1x.%1x.%1x-HV:%1d.%1d.%1d-CV:%1d.%1d.%1d\
             delay_us(200);
             __set_FAULTMASK(1);
             NVIC_SystemReset();
+        }
+        else
+        {
+            sprintf((char *)buffer_uart_debug_tx,
+                    "\nB235 HW EVT FW ver 1.9.4 Application\n");
+
+            // printf("\nB235 HW EVT FW ver 1.9.4 Application\n");
         }
         // reset_cp_timer();
         break;
@@ -739,7 +786,7 @@ FV:%1x.%1x.%1x-FU:%1x.%1x.%1x-HV:%1d.%1d.%1d-CV:%1d.%1d.%1d\
                 "<link-1-1>\n\n");
         break;
     
-    case _FSM:
+    case _FSN:
         // str_lower(cmd+1, 3);//转小写
         if (bytes_equal_num(cmd, "[fsn-", 5) == 5)
         // if (memcmp(cmd, "[fsn-", 5) == 0)
@@ -768,7 +815,7 @@ FV:%1x.%1x.%1x-FU:%1x.%1x.%1x-HV:%1d.%1d.%1d-CV:%1d.%1d.%1d\
             }
         }
 
-        case_sn[19] = 0;
+        // case_sn[19] = 0;
         sprintf((char *)buffer_uart_debug_tx,
                 "<fsn-%s-ok>\n\n",case_sn);
         break;
@@ -811,7 +858,7 @@ FV:%1x.%1x.%1x-FU:%1x.%1x.%1x-HV:%1d.%1d.%1d-CV:%1d.%1d.%1d\
         break;
 
     default:
-        
+        // is_handle_1 = 0;
         break;
     };
     uart_debug_send(buffer_uart_debug_tx, strlen((char *)buffer_uart_debug_tx));
@@ -823,12 +870,19 @@ FV:%1x.%1x.%1x-FU:%1x.%1x.%1x-HV:%1d.%1d.%1d-CV:%1d.%1d.%1d\
         dfu_case_manage.step = _dfu_step_tx_01_00_step0_bootloader_initialized;
         dfu_case_manage.dfu_device = _dfu_device_bud;
         dfu_case_tx(dfu_case_manage.step);
+        // is_handle_1 = 1;
     }
     if(cmd_id == _EAS_1)
     {
         dfu_case_manage.step = _dfu_step_tx_01_00_step0_bootloader_initialized;
         dfu_case_tx(dfu_case_manage.step);
+        // is_handle_1 = 1;
     }
+
+    // if(is_handle_1 || is_handle)
+    // {
+    //     // stop_cmd_recv_timer();
+    // }
 }
 
 
