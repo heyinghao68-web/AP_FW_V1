@@ -765,12 +765,12 @@ void factory_mode_handle(void)
     //     rx_len = uart_debug_receive_timeout(buffer_uart_debug_rx, sizeof(buffer_uart_debug_rx), 8);//延时影响主程序速度 ，注意接线自发自收的情况
     // else
     rx_len = uart_debug_receive_timeout(buffer_uart_debug_rx, sizeof(buffer_uart_debug_rx), 0);
-
     if (rx_len)
     {
+#if SUPPORT_SPLITE_UART
         if (buffer_uart_debug_rx[DEBUG_POS_HEAD1] != DEBUG_CMD_HEAD1 && buffer_uart_debug_rx[DEBUG_POS_HEAD2] != DEBUG_CMD_HEAD2)
         {
-            if (uart_debug_rx_slow_index <= sizeof(buffer_uart_debug_rx_slow)-1 + rx_len)
+            if ((uart_debug_rx_slow_index + rx_len) <= sizeof(buffer_uart_debug_rx_slow)-1 )
             {
                 if(buffer_uart_debug_rx[0] == 0x0d)
                 {
@@ -813,6 +813,12 @@ void factory_mode_handle(void)
                 cmd_handler(buffer_uart_debug_rx, rx_len);
             }
         }
+#else
+        if (buffer_uart_debug_rx[DEBUG_POS_HEAD1] != DEBUG_CMD_HEAD1 && buffer_uart_debug_rx[DEBUG_POS_HEAD2] != DEBUG_CMD_HEAD2)
+        {
+            cmd_handler(buffer_uart_debug_rx, rx_len);
+        }
+#endif
         // uart_debug_send(buffer_uart_debug_rx, rx_len);
     }
 

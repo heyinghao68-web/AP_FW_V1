@@ -63,7 +63,8 @@
 #define TWO_IWDG_TIMER 1                //[默认：1] 1：两种开门时间，平时8秒，休眠26秒
 #define SEND_WITHOUT_BOOST 0            //[默认：0] 1：发送时候不打开boost
 #define DEBUG_SHOW_LAST_CMD 0           //[默认：0] 1：显示指令号（多个指令一起，只显示最后一个），方便调试
-        
+#define SUPPORT_SPLITE_UART 1           //[默认：1] 1：支持发包的uart
+#define DELAY_LID_CLOSE 1               //[默认：1] 1：延时关盖
 
 #if D1_GF_V1
     //----------------
@@ -157,14 +158,17 @@
 //     #endif
 // #endif
 //----------------
-#define DEBUG_NO_CP_MODE 1           //[默认：0]cp mode，否则debug mode
+#define DEBUG_NO_CP_MODE 0           //[默认：0]cp mode，否则debug mode
 
 #if DEBUG_NO_CP_MODE
     #define DEBUG_NO_ACC_CHECK 1         //[默认：0] 1：不检查ACC,使能串口
+    #define DEBUG_FORBIT_JTAG 0        //[默认：1] 1：禁止JTAG
 #else
     #define DEBUG_NO_ACC_CHECK 0         //[默认：0] 1：不检查ACC,使能串口
+    #define DEBUG_FORBIT_JTAG 1        //[默认：1] 
 #endif
 // #define DEBUG_NO_ACC_CHECK 1         //[默认：0] 1：不检查ACC,使能串口
+    // #define DEBUG_FORBIT_JTAG 0        //[默认：1] 
 
 
 #define IGNORE_EMPTY_WHEN_CHG_IN 1   //[默认：1] 1：仓低电量时候，插电可以给耳机充电

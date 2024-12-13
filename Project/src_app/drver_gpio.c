@@ -957,13 +957,26 @@ void set_boost(uint8_t on_off)
 //这个是线供电时候逻辑，需要等待5V TODO！！！！
 
 #if LOW_USB_VOL_NO_BOOST
+    static uint8_t show = -1;
     if(is_chg_in() && is_wait_chg_adc())//插入--切换成线供电
     {
         if(is_chg_adc_5v() == 0)//不够5V，关闭
         {
-            DEBUG_LOG("[ 5v level err]\n");
+            if(show == 0)
+            {
+                DEBUG_LOG("[ 5v level err]\n");
+            }
+            show = 1;
             on_off = 0;
         }
+        else
+        {
+            show = 0;
+        }
+    }
+    else
+    {
+        show = 0;
     }
 #endif
 
@@ -1247,7 +1260,7 @@ uint8_t is_acc_forbit_debug_uart()
         return 1;
     if (is_chg_in() == 0 && is_con_in() == 0) // 没接线，关闭uart
         return 1;
-    uint8_t data = (is_data_usb[0] + is_data_usb[1]);
+    uint8_t data = (is_data_usb[0] + is_data_usb[1]);//2开启
     if (data == 1)
         return 1;
     if (data == 2)
@@ -1330,6 +1343,12 @@ uint8_t get_crc8(const uint8_t *data,uint8_t length)
 	return crc;
 }
 
+void acc_recv_clear()
+{
+    acc_resp[0] = 0;
+    acc_resp[1] = 0;
+}
+//存在，有时候没返回的，不能每次都清除acc_resp[acc_n]
 void acc_check_resp(uint8_t acc_n)
 {
     //ACC1_ID0_PORT, ACC1_ID0_PIN

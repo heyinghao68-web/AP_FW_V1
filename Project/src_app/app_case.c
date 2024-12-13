@@ -627,6 +627,16 @@ void app_case_handle(app_event_t _event)
             {
                 app_uart_ping();
             }
+
+            //开关盖需要更新
+            if (_event.lid == LID_EVENT_OPEN)
+            {
+                case_obj.state = CASE_STATE_OPEN;
+            }
+            else if (_event.lid == LID_EVENT_CLOSE)
+            {
+                case_obj.state = CASE_STATE_CLOSE;
+            }
             return;
         }
     }

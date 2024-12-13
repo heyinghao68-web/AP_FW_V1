@@ -198,6 +198,13 @@ void led_state_handle(app_event_t _event)
     if(is_case_open() 
     || (is_lid_delay_close_runing() && is_case_open()==0))//关盖但是未灭灯
     {
+        if (IS_LID_CLOSE())
+        // if (_event.lid == LID_EVENT_CLOSE)
+        {
+            led.state = LED_STATE_NORMAL;
+            led_display_off();
+        }
+
         if(led.state == LED_STATE_NORMAL 
         || led.state == LED_STATE_PAIR)
         {
@@ -255,6 +262,34 @@ void led_state_handle(app_event_t _event)
                 // return;
             }
 
+            //----------------------------
+            // 快速开盖
+            //----------------------------
+            if (_event.lid_open_when_delay_close)
+            {
+                if (is_chg_in()) // 插线
+                {
+                   
+                }
+                else // 没插线
+                {
+                    // 灯没亮
+                    if (is_led_off())
+                    {
+                        led_set_next_smooth(rgb, timer);
+                    }
+                    else
+                    {
+                        // // 接入耳机
+                        // if (bud_uart_is_connect(BUD_ID_LFET) || (bud_uart_is_connect(BUD_ID_RIGHT)))
+                        // {
+                        //     led_set_next_smooth(rgb, timer);
+                        // }
+                        // else
+                            led_reset_timer();
+                    }
+                }
+            }
             //----------------------------
             // 短按
             //----------------------------

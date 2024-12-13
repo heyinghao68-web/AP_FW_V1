@@ -41,16 +41,16 @@ void forbit_jtag()
 
 void forbit_uart()
 {
-    GPIO_InitType GPIO_InitStructure;
-    GPIO_InitStruct(&GPIO_InitStructure);
-    GPIO_InitStructure.Pin = UART_MCU2BUD_PIN;
-    GPIO_InitStructure.GPIO_Mode = GPIO_Mode_Analog;
-    GPIO_InitPeripheral(UART_MCU2BUD_PORT, &GPIO_InitStructure);
-    //
-    GPIO_InitStruct(&GPIO_InitStructure);
-    GPIO_InitStructure.Pin = UART_BUD2MCU_PIN;
-    GPIO_InitStructure.GPIO_Mode = GPIO_Mode_Analog;
-    GPIO_InitPeripheral(UART_BUD2MCU_PORT, &GPIO_InitStructure);
+    // GPIO_InitType GPIO_InitStructure;
+    // GPIO_InitStruct(&GPIO_InitStructure);
+    // GPIO_InitStructure.Pin = UART_MCU2BUD_PIN;
+    // GPIO_InitStructure.GPIO_Mode = GPIO_Mode_Analog;
+    // GPIO_InitPeripheral(UART_MCU2BUD_PORT, &GPIO_InitStructure);
+    // //
+    // GPIO_InitStruct(&GPIO_InitStructure);
+    // GPIO_InitStructure.Pin = UART_BUD2MCU_PIN;
+    // GPIO_InitStructure.GPIO_Mode = GPIO_Mode_Analog;
+    // GPIO_InitPeripheral(UART_BUD2MCU_PORT, &GPIO_InitStructure);
 }
 
 void forbit_usb()
@@ -94,6 +94,7 @@ uint8_t check_in_timer()
             USB_Interrupts_disable();
             if (get_acc_resp() == 2)
             {
+                set_en_debug_uart(1);//之前已经验证，中间关闭
                 uart_debug_init();
                 DEBUG_LOG_EN(1)
             }
@@ -129,21 +130,26 @@ void usb_detect()
         if(get_acc_resp()==1)
         {
             set_usb_port(1);
-            DEBUG_LOG("[acc hi]\n");//正面-jtag
+#if DEBUG_FORBIT_JTAG
+            forbit_jtag();           // 禁止jtag，避免产生usb中断
+#endif
+            DEBUG_LOG("[acc hi]\n"); // 正面-jtag
         }
-        if(get_acc_resp()==2)
+        if (get_acc_resp() == 2)
         {
             set_usb_port(0);
-            
+#if DEBUG_FORBIT_JTAG
+            forbit_jtag();           // 禁止jtag，避免产生usb中断
+#endif
             DEBUG_LOG("[acc low]\n");
             delay_ms(10);
-            forbit_uart();
+            // forbit_uart();
             DEBUG_LOG_EN(0)
             uart_debug_close();
         }
         usb_timeout = 20;//usb会产生中断
         // delay_ms(100);
-        forbit_jtag();//禁止jtag，避免产生usb中断
+        // forbit_jtag();//禁止jtag，避免产生usb中断
         is_usb_mode = 1;
         if(get_acc_resp()==0)
         {
@@ -212,6 +218,9 @@ void app_event_handle()
         // app_set_nor_mode();
         if (event.lid == LID_EVENT_OPEN && is_lid_delay_close_runing())//延时关盖的时候-开盖，不用处理open
         {
+            event.lid_open_when_delay_close = 1;
+            led_state_handle(event);
+            event.lid_open_when_delay_close = 0;
             stop_lid_delay_close_timer();
         }
         else
@@ -498,12 +507,19 @@ void NVIC_Configuration(void)
 
  void app_main(void)
 {
+
+// #if TWO_IWDG_TIMER
+//     IWDG_Init_1();
+// #else
+//     IWDG_Init();
+// #endif
+
     led_init();
 
 #if ACC_RECV
     if(is_chg_in() || is_con_in())
     {
-        lightning_cmd();
+        lightning_cmd();//这时候boost未开启
     }
 #endif
 
@@ -632,7 +648,7 @@ void NVIC_Configuration(void)
     DEBUG_LOG("[is_chg_in:%d  is_con_in:%d]\n",is_chg_in(),is_con_in());
     if(is_case_power_supply())
     {
-        DEBUG_LOG("[ACC]\n");
+        // DEBUG_LOG("[ACC]\n");
         for (uint8_t i = 0; i < 2; i++)
         {
             lightning_cmd();
@@ -695,12 +711,6 @@ void NVIC_Configuration(void)
         return;
 #endif
 
-    // adc_temp();
-
-
-
-// void test_buds();
-// test_buds();
 
     while (1)
     {

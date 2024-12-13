@@ -272,8 +272,14 @@ uint8_t lid_delay_close_mode = 0;
 void start_lid_delay_close_timer()
 {
     // DEBUG_LOG("[start]+++++++++++\n");
+
+#if DELAY_LID_CLOSE
     lid_delay_close_mode = 1;
     lid_delay_close_timer = 0;
+#else
+    lid_delay_close_mode = 0;
+    event.lid_delay_close = 1;
+#endif
 }
 
 void stop_lid_delay_close_timer()
@@ -291,7 +297,7 @@ void update_lid_close_delay_timer()
 {
     if (lid_delay_close_mode == 1)
     {
-        if (lid_delay_close_timer < 5)
+        if (lid_delay_close_timer < 6)
         {
             lid_delay_close_timer++;
         }
@@ -418,12 +424,14 @@ void lightning_cmd(void)
     if (is_chg_in() == 0 && is_con_in() == 0)
     {
         reset_acc_check_done();
+        acc_recv_clear();//复位也会清空
         return;
     }
     if(is_acc_check_done())
     {
        return; 
     }
+    DEBUG_LOG("[ACC]\n");
 
     uart_debug_close();
     // USART_DeInit(USART_debug);
@@ -453,8 +461,10 @@ void lightning_cmd(void)
     else
     {
         uart_debug_init();
-        printf("\nB235 HW EVT FW ver 1.9.4 Application\n");
+        // DEBUG_LOG("\nB235 HW EVT FW ver 1.9.4 Application\n");
+        printf("\nB235 HW EVT FW ver 1.9.4 Application\n");//1代仓，上电复位？需要主动发送一次，cp模式下是关闭的
 
+        DEBUG_LOG("[acc resp:%d]\n", get_acc_resp());
         // DEBUG_LOG("[acc --NONE DATA-USB]\n");
     }
 #else
@@ -479,7 +489,7 @@ void lightning_handle_update(void)
         if(is_case_power_supply())
         {
             lightning_cmd();
-            DEBUG_LOG("[ACC]\n");
+            // DEBUG_LOG("[ACC]\n");
         }
     }
 }
@@ -729,6 +739,8 @@ uint16_t is_chg_adc_5v()
 #endif
 }
 
+
+
 uint16_t get_chg_adc()
 {
     return chg_adc;
@@ -789,6 +801,8 @@ void wait_chg_adc_5V()
             if(chg_adc > 4500)
                 break;
         }
+        if(count == 0)
+            reset_acc_check_done();
 
 // #if SUPPORT_C
 //         if(count == 0)

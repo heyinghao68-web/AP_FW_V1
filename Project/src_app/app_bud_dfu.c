@@ -541,6 +541,38 @@ void set_test_dfu()
     is_test_dfu = 1;
 }
 
+
+
+void set_roles_in_dfu()
+{
+    uint8_t bud_to_upgrate = -1;
+    uint8_t bud_new = -1;
+    ver_compare_t ver = get_ver_compare();
+    switch (ver)
+    {
+    case VER_LEFT_NEW:
+        bud_to_upgrate = BUD_ID_RIGHT;
+        break;
+
+    case VER_RIGHT_NEW:
+        bud_to_upgrate = BUD_ID_LFET;
+        break;
+    }
+
+    // 设置更新者为从机
+    if (bud_to_upgrate != -1)
+    {
+        bud_new = bud_to_upgrate == BUD_ID_LFET ? BUD_ID_RIGHT : BUD_ID_LFET;
+        DEBUG_LOG("[dfu sec:%s]\n", bud_to_upgrate == BUD_ID_LFET ? "L" : "R");
+        set_role(bud_to_upgrate, 0);
+        app_uart_send_one_cmd_1(bud_to_upgrate, cmd_5A_set_role);
+        set_role(bud_new, 1);
+        app_uart_send_one_cmd_1(bud_new, cmd_5A_set_role);
+    }
+}
+
+uint8_t show_info_count = 0;
+
 void app_dfu_run(void)
 {
     //耳机在盒--通讯正常--更新版本--版本不一样
@@ -576,6 +608,8 @@ REPEAT_DFU:
     switch (dfu_step)
     {
     case 1:
+        set_roles_in_dfu();
+        delay_ms(10);
         event.dfu_ver_diff = 1;
         led_state_handle(event);
         event.dfu_ver_diff = 0;
@@ -587,7 +621,7 @@ REPEAT_DFU:
         dfu_run_mode = DFU_MODE_NONE;
         event.dfu_done = 0;
         app_uart_send_one_cmd_LR(cmd_DA);
-        // delay_ms(100);
+        delay_ms(10);
         dfu_step = 2;
         dfu_cmd_try_count++;
         dfu_cmd_count = 0;
@@ -595,7 +629,14 @@ REPEAT_DFU:
         {
             
         }
-
+#if RESEND_DFU_CMD
+        if (is_bud_gen1())
+        {
+            bud_set_addr_last(0);
+            bud_set_send_addr_last(0);
+        }
+#endif
+        show_info_count = 0;
         break;
 
     case 2:
@@ -643,6 +684,23 @@ REPEAT_DFU:
             {
                 app_case_bud_err_check(); // 检测和复位耳机
             }
+#if RESEND_DFU_CMD
+            if (is_bud_gen1())
+            // if (cmd_timeout_count == 100)
+            {
+                if (bud_get_addr_last())
+                {
+                    // set_boost(0);
+                    // delay_ms(500);
+                    // set_boost(1);
+                    // set_boost_en(BUD_ID_LFET, 1);
+                    // set_boost_en(BUD_ID_RIGHT, 1);
+                    // delay_ms(500);
+
+                    bud_set_send_addr_last(1);
+                }
+            }
+#endif
             if (bud_uart_is_connect(BUD_ID_LFET) == 0 || bud_uart_is_connect(BUD_ID_RIGHT) == 0)//拿出耳机
             {
                 // count = 10;
@@ -766,12 +824,20 @@ REPEAT_DFU:
         }
 
         //尾插中断
-        if (event.intr.chg) 
+        if (event.intr.chg == CHG_INT_EVENT_IN || event.intr.con == CON_INT_EVENT_IN) 
         {
             DEBUG_LOG("[DFU chg in]\n");
+            set_boost(0);
             lightning_cmd();
+            wait_chg_adc_5V();
+            // lightning_cmd();
             event.dfu_cp_timer = 0;
             dfu_run_mode = DFU_MODE_CHG_EVENT;
+        }
+
+        if (is_chg_in())
+        {
+            lightning_cmd();
         }
 
         // if (event.charge == CHARGE_EVENT_CHARGING ||
@@ -803,7 +869,14 @@ REPEAT_DFU:
             
             if(is_bud_gen1() && is_lid_open())
             {
-                quit_count = 4*10;
+                if(show_info_count < 10)
+                {
+                    quit_count = 4 * 10;
+                }
+                else
+                {
+                    show_info_count++;
+                }
             }
             if(event.dfu_cp_timer >= quit_count)//60s退出一次 //dfu_cp_timer不超过255
             {
