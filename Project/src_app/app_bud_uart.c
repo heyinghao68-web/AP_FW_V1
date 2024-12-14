@@ -99,11 +99,16 @@ uint8_t bud_uart_tx_retry(uint8_t bud_id, bud_cmd_t cmd, uint8_t try)
             MCO_set(1); // MCO
 #endif
             delay_10us(20);
+            if (is_bud_gen1())
+            {
+                delay_ms(2);
+            }
             bud_cmd_tx_retry(bud_id);
 #if MCO_MODE_1
             delay_us(2);
             MCO_set(0); // MCO
 #endif
+ 
             ret = budLR_cmd_rx(bud_id);
             if(ret == 0)
                 bud_uart[bud_id].is_connect = 1;
@@ -482,6 +487,10 @@ uint8_t app_uart_send_one_cmd(uint8_t bud_id, uint8_t cmd)
 
         // 耳机在盒，或者通讯正常，发送指令
         uint8_t retry = 4;
+        if (is_bud_gen1())
+        {
+            retry = 7;
+        }
         uint8_t cmd_level = is_important_cmd(cmd);
         if(cmd_level == 2)
         {
@@ -911,6 +920,7 @@ void fw_upgrate_update(app_event_t _event)
 void app_uart_couple_1(void)
 { 
     uint8_t i;
+    uint8_t j;
     DEBUG_LOG("[couple 1]\n");
 
     DEBUG_LOG("[couple 58-20]\n");
@@ -926,7 +936,15 @@ void app_uart_couple_1(void)
         // DEBUG_LOG("[couple 1--]\n");
         // app_uart_send_one_cmd_LR(cmd_54_bat);
         app_uart_send_one_cmd_LR(cmd_56_case_lid);
-        delay_ms(200);
+#if RUN_CMD_WHEN_COUPLE
+    for (j = 0; j < 4; j++)
+    {
+        factory_mode_handle();
+        delay_ms(50); //
+    }
+#else
+    delay_ms(200);
+#endif
         if(get_bud_info_58_9_feedback(BUD_ID_LFET) && get_bud_info_58_9_feedback(BUD_ID_RIGHT))
         {
             // DEBUG_LOG("[couple 1 done]\n");
@@ -956,12 +974,36 @@ void app_uart_couple_1(void)
     app_uart_send_one_cmd_LR(cmd_56_case_lid);
     app_uart_send_one_cmd_LR(cmd_58);
     // send_66();
+#if RUN_CMD_WHEN_COUPLE
+    for (j = 0; j < 2; j++)
+    {
+        factory_mode_handle();
+        delay_ms(50); //
+    }
+#else
     delay_ms(100);
+#endif
 
     app_uart_send_one_cmd_LR(cmd_56_case_lid);
+#if RUN_CMD_WHEN_COUPLE
+    for (j = 0; j < 2; j++)
+    {
+        factory_mode_handle();
+        delay_ms(50); //
+    }
+#else
     delay_ms(100);
+#endif
     app_uart_send_one_cmd_LR(cmd_56_case_lid);
+#if RUN_CMD_WHEN_COUPLE
+    for (j = 0; j < 2; j++)
+    {
+        factory_mode_handle();
+        delay_ms(50); //
+    }
+#else
     delay_ms(100);
+#endif
     send_66();
 
     // IWDG_ReloadKey();
@@ -971,12 +1013,36 @@ void app_uart_couple_1(void)
     app_uart_send_one_cmd_LR(cmd_56_case_lid);
     app_uart_send_one_cmd_LR(cmd_58);
     // send_66();
+#if RUN_CMD_WHEN_COUPLE
+    for (j = 0; j < 2; j++)
+    {
+        factory_mode_handle();
+        delay_ms(50); //
+    }
+#else
     delay_ms(100);
+#endif
 
     app_uart_send_one_cmd_LR(cmd_56_case_lid);
+#if RUN_CMD_WHEN_COUPLE
+    for (j = 0; j < 2; j++)
+    {
+        factory_mode_handle();
+        delay_ms(50); //
+    }
+#else
     delay_ms(100);
+#endif
     app_uart_send_one_cmd_LR(cmd_56_case_lid);
+#if RUN_CMD_WHEN_COUPLE
+    for (j = 0; j < 2; j++)
+    {
+        factory_mode_handle();
+        delay_ms(50); //
+    }
+#else
     delay_ms(100);
+#endif
     // send_66();
 
     // DEBUG_LOG("[couple 58-09]\n");
@@ -991,7 +1057,15 @@ void app_uart_couple_1(void)
     app_uart_send_one_cmd_LR(cmd_58);
     app_uart_send_one_cmd_LR(cmd_56_case_lid);
     app_uart_send_one_cmd_LR(cmd_58);
+#if RUN_CMD_WHEN_COUPLE
+    for (j = 0; j < 2; j++)
+    {
+        factory_mode_handle();
+        delay_ms(50); //
+    }
+#else
     delay_ms(100);
+#endif
     // send_66();
 
     fw_upgrate_start();
@@ -1147,6 +1221,7 @@ void app_uart_couple_2()
 {
     DEBUG_LOG("[couple 1]\n");
     uint8_t i;
+    uint8_t j;
     DEBUG_LOG("[couple -20]\n");
     set_cmd_58_send_len(0x26);//20
     app_uart_send_one_cmd_LR(cmd_58);
@@ -1159,7 +1234,15 @@ void app_uart_couple_2()
         // app_uart_send_one_cmd_LR(cmd_54_bat);
         app_uart_send_one_cmd_LR(cmd_56_case_lid);
         IWDG_ReloadKey();
+#if RUN_CMD_WHEN_COUPLE
+        for (j = 0; j < 4; j++)
+        {
+            factory_mode_handle();
+            delay_ms(50); //
+        }
+#else
         delay_ms(200);
+#endif
         if(get_bud_info_58_9_feedback(BUD_ID_LFET) && get_bud_info_58_9_feedback(BUD_ID_RIGHT))
         {
             // DEBUG_LOG("[couple 1 done]\n");
@@ -1173,16 +1256,30 @@ void app_uart_couple_2()
     app_uart_send_one_cmd_LR(cmd_58);
     app_uart_send_one_cmd_LR(cmd_56_case_lid);
     app_uart_send_one_cmd_LR(cmd_58);
+#if RUN_CMD_WHEN_COUPLE
+    for (j = 0; j < 2; j++)
+    {
+        factory_mode_handle();
+        delay_ms(50); //
+    }
+#else
     delay_ms(100);
-
+#endif
 
     DEBUG_LOG("[couple -0D]\n");
     set_cmd_58_send_len(0x13);//0D
     app_uart_send_one_cmd_LR(cmd_58);
     app_uart_send_one_cmd_LR(cmd_56_case_lid);
     app_uart_send_one_cmd_LR(cmd_58);
+#if RUN_CMD_WHEN_COUPLE
+    for ( j = 0; j < 2; j++)
+    {
+        factory_mode_handle();
+        delay_ms(50); //
+    }
+#else
     delay_ms(100);
-
+#endif
 
     DEBUG_LOG("[couple -09]\n");
     set_cmd_58_send_len(0x0F);//09
@@ -1197,8 +1294,14 @@ void app_uart_couple_2()
     // app_uart_send_one_cmd_LR(cmd_58);
     // delay_ms(100);
 }
+uint8_t is_run_couple = 0;
 void app_uart_couple(void)
 {
+    if(is_run_couple)
+    {
+        return;
+    }
+    is_run_couple = 1;
     ver_compare_t ver = get_ver_compare();
     if (is_bud_gen1())
     {
@@ -1219,6 +1322,7 @@ void app_uart_couple(void)
             app_uart_couple_2();
         }
     }
+    is_run_couple = 0;
 }
 
 #define budR_cmd_tx_retry(cmd,try) if( app_uart_send_one_cmd(BUD_ID_RIGHT, cmd) != 0 ){goto start;}
@@ -1230,13 +1334,22 @@ void send_long2_key_event_to_buds(void)
     // if((OUTBOX == buds_status[BUD_ID_LEFT].locate) || (OUTBOX == buds_status[BUD_ID_RIGHT].locate))
     //     return;
     uint8_t i;
+    uint8_t j;
     uint8_t cout = 0;;
 
 start:  //出错3次则退出
     if(cout++ > 3)
     {
         DEBUG_LOG("[Factory Err]\n");
+#if RUN_CMD_WHEN_COUPLE
+        for (j = 0; j < 2; j++)
+        {
+            factory_mode_handle();
+            delay_ms(50); //
+        }
+#else
         delay_ms(100);
+#endif
         app_uart_couple();
         return;
     }
@@ -1253,7 +1366,15 @@ start:  //出错3次则退出
     budR_cmd_tx_retry(cmd_54_bat, 2);
     delay_ms(2);
     budL_cmd_tx_retry(cmd_54_bat, 2);
-    delay_ms(100);
+#if RUN_CMD_WHEN_COUPLE
+        for (j = 0; j < 2; j++)
+        {
+            factory_mode_handle();
+            delay_ms(50); //
+        }
+#else
+        delay_ms(100);
+#endif
     for(i=0; i<3; i++)
     {
         budR_cmd_tx_retry(cmd_56_case_lid, 2);
@@ -1278,7 +1399,15 @@ start:  //出错3次则退出
     delay_ms(2);
     budL_cmd_tx_retry(cmd_58, 2);
     delay_ms(2);
+#if RUN_CMD_WHEN_COUPLE
+    for (j = 0; j < 4; j++)
+    {
+        factory_mode_handle();
+        delay_ms(50); //
+    }
+#else
     delay_ms(200);
+#endif
 
     budR_cmd_tx_retry(cmd_64_case_ver, 2);
     delay_ms(2);
@@ -1311,7 +1440,15 @@ start:  //出错3次则退出
         budR_cmd_tx_retry(cmd_56_case_lid, 2);
         delay_ms(2);
         budL_cmd_tx_retry(cmd_56_case_lid, 2);
+#if RUN_CMD_WHEN_COUPLE
+        for (j = 0; j < 4; j++)
+        {
+            factory_mode_handle();
+            delay_ms(50); //
+        }
+#else
         delay_ms(200);
+#endif
     }
 
     set_cmd_58_send_len(0x0F);
@@ -1328,7 +1465,15 @@ start:  //出错3次则退出
     budL_cmd_tx_retry(cmd_56_case_lid, 2);
     delay_ms(2);
 
+#if RUN_CMD_WHEN_COUPLE
+    for (j = 0; j < 4; j++)
+    {
+        factory_mode_handle();
+        delay_ms(50); //
+    }
+#else
     delay_ms(200);
+#endif
     budR_cmd_tx_retry(cmd_54_bat, 2);
     delay_ms(2);
     budL_cmd_tx_retry(cmd_54_bat, 2);
@@ -1354,7 +1499,15 @@ start:  //出错3次则退出
     budR_cmd_tx_retry(cmd_56_case_lid, 2);
     delay_ms(2);
     budL_cmd_tx_retry(cmd_56_case_lid, 2);
+#if RUN_CMD_WHEN_COUPLE
+    for (j = 0; j < 2; j++)
+    {
+        factory_mode_handle();
+        delay_ms(50); //
+    }
+#else
     delay_ms(100);
+#endif
     budR_cmd_tx_retry(cmd_56_case_lid, 2);
     delay_ms(2);
     budL_cmd_tx_retry(cmd_56_case_lid, 2);
@@ -1362,7 +1515,15 @@ start:  //出错3次则退出
     budR_cmd_tx_retry(cmd_56_case_lid, 2);
     delay_ms(2);
     budL_cmd_tx_retry(cmd_56_case_lid, 2);
+#if RUN_CMD_WHEN_COUPLE
+    for (j = 0; j < 4; j++)
+    {
+        factory_mode_handle();
+        delay_ms(50); //
+    }
+#else
     delay_ms(200);
+#endif
 
     set_cmd_58_send_len(0x0F);
     budR_cmd_tx_retry(cmd_58, 2);

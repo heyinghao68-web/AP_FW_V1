@@ -16,7 +16,7 @@
 #define NO_COMMU_WHEN_WAKEUP 0     //[默认：0] 1：唤醒后，不发送指令，解决唤醒问题
 #define USE_CHG_ADC 1               //[默认：1] 1：使用CHG adc(也是input，分时复用)
 
-#define UID_ENCRYPT 0               //[默认：1] 1：启用UID加密
+#define UID_ENCRYPT 1               //[默认：1] 1：启用UID加密
 
 
 //----------------//pro1
@@ -54,7 +54,7 @@
 #define BUD_CHECK_BY_ADC 0              //[默认：0] 1：使用bud adc判断耳机在盒（时间间隔，不是死等）效果稍差 
 #define USE_UART_IDLE 1                 //[默认：0] 1：使用uart的ide接收
 #define DEBUG_CP_DFU 1                  //[默认：0] 1：cp下看dfu debug日志
-#define DFU_NO_LIMIT 1                  //[默认：0] 1：升级不限制条件--开盖/接cp等
+#define DFU_NO_LIMIT 1                  //[默认：1] 1：升级不限制条件--开盖/接cp等
 #define RESEND_DFU_CMD 0                //[默认：0] 1：补发请求固件指令
 #define TEST_DFU 0                      //[默认：0] 1：测试DFU,使用错误数据
 #define BUD_SLEEP_WHEN_TIMEOUT 0        //[默认：0] 1：关盖超时时候，耳机休眠 0:正常通讯，等耳机满后才休眠
@@ -65,30 +65,32 @@
 #define DEBUG_SHOW_LAST_CMD 0           //[默认：0] 1：显示指令号（多个指令一起，只显示最后一个），方便调试
 #define SUPPORT_SPLITE_UART 1           //[默认：1] 1：支持发包的uart
 #define DELAY_LID_CLOSE 1               //[默认：1] 1：延时关盖
+#define TEST_VER 0                      //[默认：0] 1：测试版本差异
+#define RUN_CMD_WHEN_COUPLE 1           //[默认：1] 1：在配对时，运行cmd
 
 #if D1_GF_V1
-    //----------------
-    //   高仿 1代 （首版）    
-    //----------------
-    #define USE_USB 1                   //[默认：1] 1：使用USB
-    #define LR_REVERSE 1                //[默认：1] 1：左右灯反转
-    #define LOW_USB_VOL_NO_BOOST 1      //[默认：1] 1：USB低电压不启动boost(比如ACC失败时候，供电不够)  
-                                            //插线时候，只有usb供电。用3v供电调试的话，需要设置为0 
+//     //----------------
+//     //   高仿 1代 （首版）    
+//     //----------------
+//     #define USE_USB 1                   //[默认：1] 1：使用USB
+//     #define LR_REVERSE 1                //[默认：1] 1：左右灯反转
+//     #define LOW_USB_VOL_NO_BOOST 1      //[默认：1] 1：USB低电压不启动boost(比如ACC失败时候，供电不够)  
+//                                             //插线时候，只有usb供电。用3v供电调试的话，需要设置为0 
                                           
-    #define LOW_POWER_CONTROLL 1        //[默认：1] 1：低电量控制（5%以下）
-    #define LOW_BAT_VOL_NO_BOOST 1      //[默认：1] 1：电池低电量不启动boost（3.1V以下）
-    #define USE_BOOST_ADC 1             //[默认：1] 测试，使用BOOST-ADC
+//     #define LOW_POWER_CONTROLL 1        //[默认：1] 1：低电量控制（5%以下）
+//     #define LOW_BAT_VOL_NO_BOOST 1      //[默认：1] 1：电池低电量不启动boost（3.1V以下）
+//     #define USE_BOOST_ADC 1             //[默认：1] 测试，使用BOOST-ADC
     
-//----------------
-    #define OCP_6280 1
-    #define USE_400MAH_HI 1
-    #define STR_SN "H04CGQEVLX2Y"
-    #define STR_USB_SN \
-        'H', 0, '0', 0, '4', 0, 'C', 0, 'G', 0, 'Q', 0, 'E', 0, 'V', 0, 'L', 0, 'X', 0, '2', 0, 'Y', 0    \
-        , 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
+// //----------------
+//     #define OCP_6280 1
+//     #define USE_400MAH_HI 1
+//     #define STR_SN "H04CGQEVLX2Y"
+//     #define STR_USB_SN \
+//         'H', 0, '0', 0, '4', 0, 'C', 0, 'G', 0, 'Q', 0, 'E', 0, 'V', 0, 'L', 0, 'X', 0, '2', 0, 'Y', 0    \
+//         , 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
 
-    #define VERSION_SHOW()\
-        "XM-G-D1-GF1 V1.0.21 (" ##__DATE__ ##"-" ##__TIME__ ##")\n"   
+//     #define VERSION_SHOW()\
+//         "XM-G-D1-GF1 V1.0.21 (" ##__DATE__ ##"-" ##__TIME__ ##")\n"   
 
 
 // #elif D1_GF_V3
@@ -139,7 +141,7 @@
 
 
     #define VERSION_SHOW()\
-        "XM-G-D1-GF V1.0.22 (" ##__DATE__ ##"-" ##__TIME__ ##")\n"           
+        "XM-G-D1-GF V1.1.1 (" ##__DATE__ ##"-" ##__TIME__ ##")\n"           
 #endif
 #endif
 

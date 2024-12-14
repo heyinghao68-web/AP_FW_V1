@@ -179,6 +179,7 @@ typedef struct
     uint8_t soc_change;
     uint8_t lid_delay_close;
     uint8_t lid_open_when_delay_close;
+    // uint8_t power_on_bud_led;
 
 #if TEST_DFU
     uint8_t test;

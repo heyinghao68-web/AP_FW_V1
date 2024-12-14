@@ -255,9 +255,12 @@ void app_event_handle()
     if (event.con || event.chg)
     {
         // update_chg_adc();
-        lightning_cmd();
-        delay_ms(1);
-        lightning_cmd();
+        if(event.con == CON_EVENT_IN || event.chg == CHG_EVENT_IN)
+        {
+            lightning_cmd();
+            delay_ms(1);
+            lightning_cmd();
+        }
         if(event.chg == CHG_EVENT_IN)
             wait_chg_adc_5V();
         
@@ -438,6 +441,7 @@ void app_event_handle()
             if (event.key == KEY_EVENT_RESET)
             {
                 app_uart_reset();
+                app_uart_pair();
             }
         }
 
@@ -685,6 +689,7 @@ void NVIC_Configuration(void)
     event.power_on = 1;
     boost_en();
     set_boost(1);
+    check_bud_connect_when_power_on();
     led_state_handle(event);
     event.power_on = 0;
     

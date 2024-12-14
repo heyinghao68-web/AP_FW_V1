@@ -35,8 +35,20 @@ ver_compare_t get_ver_compare()
     return ver_compare;
 }
 
+#if TEST_VER
+    ver_compare_t comp = VER_LEFT_NEW;
+    void set_test_same()
+    {
+        comp = FW_VER_SAME;
+    }
+#endif
+
 ver_compare_t bud_lr_ver_compare()
 {
+#if TEST_VER
+    return comp;
+#endif
+
     for (uint8_t i = 0; i < 3; i++)
     {
 #if DFU_TO_LOW
@@ -413,7 +425,7 @@ uint8_t app_bud_update_ver()
             if (is_ver_data_avilable(&bsys_l.fv[0]) &&
                 is_ver_data_avilable(&bsys_r.fv[0]))
             {
-                is_pending[BUD_ID_LFET] = is_ver_data_avilable(&bsys_l.fu[0]);
+                is_pending[BUD_ID_LFET] = is_ver_data_avilable(&bsys_l.fu[0]);//pending版本
                 is_pending[BUD_ID_RIGHT] = is_ver_data_avilable(&bsys_r.fu[0]);
 
                 ver_compare = bud_lr_ver_compare();
@@ -608,7 +620,7 @@ REPEAT_DFU:
     switch (dfu_step)
     {
     case 1:
-        set_roles_in_dfu();
+        // set_roles_in_dfu();
         delay_ms(10);
         event.dfu_ver_diff = 1;
         led_state_handle(event);
@@ -878,6 +890,14 @@ REPEAT_DFU:
                     show_info_count++;
                 }
             }
+#if TEST_VER
+            // quit_count = 4 * 8;//加速退出
+            if(event.dfu_cp_timer >= 4*8)
+            {
+                event.dfu_done = 1;
+                set_test_same();
+            }
+#endif
             if(event.dfu_cp_timer >= quit_count)//60s退出一次 //dfu_cp_timer不超过255
             {
                 event.dfu_cp_timer = 0;

@@ -772,6 +772,12 @@ void update_chg_adc()
             adc_init();//800ua
             chg_adc = get_chg_adc_vol();
             DEBUG_LOG("[chg=%d]\n",chg_adc);
+
+            if(chg_adc <= 4500)
+            {
+                reset_acc_check_done();
+            }
+            
             Reference_Voltage_Switch(ADC_REFENCE_Volt_VREF);//降低功耗
             adc_deinit();    
         }

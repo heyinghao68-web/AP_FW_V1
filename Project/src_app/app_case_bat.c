@@ -331,7 +331,7 @@ void bat_soc_change_led()
             {
                 soc_full = LED_FULL_SOC_WHEN_DISCHARGE;
             }
-            if (soc_cur > soc_full && soc_cur_old <= soc_full)
+            if (soc_cur > soc_full && soc_cur_old <= soc_full && (soc_cur_old > soc_full - 5))
             {
                 event.soc_change = 1;
             }
