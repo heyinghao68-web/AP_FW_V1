@@ -414,6 +414,14 @@ uint8_t get_pending(uint8_t bud_id)
     return is_pending[bud_id];
 }
 
+#if TEST_VER
+uint8_t is_pending_1 = 0;
+void set_pending_test(uint8_t on)
+{
+    is_pending_1 = on;
+}
+#endif
+
 uint8_t app_bud_update_ver()
 {
     //同时在盒才更新升级状态
@@ -429,9 +437,14 @@ uint8_t app_bud_update_ver()
                 is_pending[BUD_ID_RIGHT] = is_ver_data_avilable(&bsys_r.fu[0]);
 
                 ver_compare = bud_lr_ver_compare();
+#if TEST_VER
+                is_pending[BUD_ID_LFET] = is_pending_1;
+                is_pending[BUD_ID_RIGHT] = is_pending_1;
+#endif
                 // 有pending，不升级，升级完成后会出现pend
                 if (is_pending[BUD_ID_LFET] == 0 && is_pending[BUD_ID_RIGHT] == 0) 
-                {                 
+                {    
+
                     // ver_compare = bud_lr_ver_compare();
                     // 版本不同
                     if (ver_compare == VER_LEFT_NEW ||
@@ -891,11 +904,12 @@ REPEAT_DFU:
                 }
             }
 #if TEST_VER
-            // quit_count = 4 * 8;//加速退出
+            quit_count = 4 * 8;//加速退出
             if(event.dfu_cp_timer >= 4*8)
             {
                 event.dfu_done = 1;
-                set_test_same();
+                set_pending_test(1);
+                // set_test_same();
             }
 #endif
             if(event.dfu_cp_timer >= quit_count)//60s退出一次 //dfu_cp_timer不超过255

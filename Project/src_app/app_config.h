@@ -16,7 +16,7 @@
 #define NO_COMMU_WHEN_WAKEUP 0     //[默认：0] 1：唤醒后，不发送指令，解决唤醒问题
 #define USE_CHG_ADC 1               //[默认：1] 1：使用CHG adc(也是input，分时复用)
 
-#define UID_ENCRYPT 1               //[默认：1] 1：启用UID加密
+#define UID_ENCRYPT 0               //[默认：1] 1：启用UID加密
 
 
 //----------------//pro1
@@ -141,7 +141,7 @@
 
 
     #define VERSION_SHOW()\
-        "XM-G-D1-GF V1.1.1 (" ##__DATE__ ##"-" ##__TIME__ ##")\n"           
+        "XM-G-D1-GF V1.1.2 (" ##__DATE__ ##"-" ##__TIME__ ##")\n"           
 #endif
 #endif
 
@@ -160,7 +160,7 @@
 //     #endif
 // #endif
 //----------------
-#define DEBUG_NO_CP_MODE 0           //[默认：0]cp mode，否则debug mode
+#define DEBUG_NO_CP_MODE 1           //[默认：0]cp mode，否则debug mode
 
 #if DEBUG_NO_CP_MODE
     #define DEBUG_NO_ACC_CHECK 1         //[默认：0] 1：不检查ACC,使能串口

@@ -435,6 +435,11 @@ void app_event_handle()
                     app_uart_couple();
                 }
                 app_uart_pair();
+
+#if TEST_VER
+                set_test_same();
+                set_pending_test(0);
+#endif
                 app_bud_mac_handle();
             }
 

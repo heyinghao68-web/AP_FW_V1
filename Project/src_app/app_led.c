@@ -526,8 +526,16 @@ void led_state_handle(app_event_t _event)
                 // buds_match_t match = get_bud_mac_match();//升级完成-直接闪
                 if (match == BUDS_MAC_DISMATCH)
                 {
-                    led.state = LED_STATE_MAC_ERR;
-                    led_set_next_breath(RGB_CH_R, LED_DISPLAY_TIME_ENDLESS);
+                    if (is_key_press() == 0)//没按下
+                    {
+                        led.state = LED_STATE_MAC_ERR;
+                        led_set_next_breath(RGB_CH_R, LED_DISPLAY_TIME_ENDLESS);
+                    }
+                    else
+                    {
+                        led.state = LED_STATE_MAC_ERR_PAIR;
+                        led_set_next_breath(RGB_CH_R, LED_DISPLAY_TIME_ENDLESS);
+                    }
                 }        
                 else
                 {
