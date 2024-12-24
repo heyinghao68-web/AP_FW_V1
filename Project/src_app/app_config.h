@@ -16,7 +16,7 @@
 #define NO_COMMU_WHEN_WAKEUP 0     //[默认：0] 1：唤醒后，不发送指令，解决唤醒问题
 #define USE_CHG_ADC 1               //[默认：1] 1：使用CHG adc(也是input，分时复用)
 
-#define UID_ENCRYPT 0               //[默认：1] 1：启用UID加密
+#define UID_ENCRYPT 1               //[默认：1] 1：启用UID加密
 
 
 //----------------//pro1
@@ -67,6 +67,13 @@
 #define DELAY_LID_CLOSE 1               //[默认：1] 1：延时关盖
 #define TEST_VER 0                      //[默认：0] 1：测试版本差异
 #define RUN_CMD_WHEN_COUPLE 1           //[默认：1] 1：在配对时，运行cmd
+#define SAVE_LED_STATE 0                //[默认：0] 1：保存灯的状态
+#define TEST_VER_NEW 0                  //[默认：0] 1：测试版本-设置一边为new
+#define TEST_UNCOUPLE 0                 //[默认：0] 1：解绑
+#define DELAY_CLOSE_BT_WHEN_PAIRING 1   //[默认：1] 1：配对时延时关闭蓝牙
+#define KEEP_RADIO_ON_WHEN_BUD_IN 0     //[默认：0] 1：耳机进入后，保持蓝牙打开
+
+
 
 #if D1_GF_V1
 //     //----------------
@@ -141,7 +148,7 @@
 
 
     #define VERSION_SHOW()\
-        "XM-G-D1-GF V1.1.2 (" ##__DATE__ ##"-" ##__TIME__ ##")\n"           
+        "XM-G-D1-GF V1.1.4 (" ##__DATE__ ##"-" ##__TIME__ ##")\n"           
 #endif
 #endif
 
@@ -160,7 +167,7 @@
 //     #endif
 // #endif
 //----------------
-#define DEBUG_NO_CP_MODE 1           //[默认：0]cp mode，否则debug mode
+#define DEBUG_NO_CP_MODE 0           //[默认：0]cp mode，否则debug mode
 
 #if DEBUG_NO_CP_MODE
     #define DEBUG_NO_ACC_CHECK 1         //[默认：0] 1：不检查ACC,使能串口
@@ -215,6 +222,7 @@
 #define USE_LPUART 0         //[默认：0] 使用lpuasrt
 #define DEBUG_MASTER 0       //[默认：0] 显示耳机主从
 #define DEBUG_54_CMD 1       //[默认：0] 显示54命令
+#define DEBUG_MAC 0          //[默认：0] 显示mac
 
 // #define DEBUG_NO_USE_BUD_DET 1 //[默认：0] 禁止bud det部分，（硬件不稳定，影响调试）
 #define DEBUG_STATE 1          //[默认：0] 调试-显示灯状态

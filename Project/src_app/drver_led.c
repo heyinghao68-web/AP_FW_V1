@@ -550,6 +550,12 @@ void led_set_next_smooth(led_rgb_ch_t ch, uint16_t sec)
     led_set_common();
 }
 
+void led_set_up_down_max()
+{
+    DEBUG_LOG("[led set up-down-count max]\n");
+    led_status.cnt_up_dowm = LED_DOWN_WAIT_COUNT;
+}
+
 
 void led_set_last(led_rgb_ch_t ch, uint16_t sec)
 {

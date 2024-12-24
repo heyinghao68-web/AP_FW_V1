@@ -48,7 +48,7 @@ void update_level()
     level_l = BAT_NONE;
     level_r = BAT_NONE;
 
-    if (is_case_charging())
+    if (is_case_charging() || is_chg_in())
     {
         bat_level = get_case_bat_soc() > LED_FULL_SOC_WHEN_CHARGING ? BAT_FULL : BAT_LOW; // 只有两种
     }
@@ -162,6 +162,60 @@ void check_bud_connect_when_power_on()
     }
 }
 
+const char *_led_state_state_debug[] = {
+    "LED_STATE_NORMAL",
+    "LED_STATE_PAIR",
+    "LED_STATE_RESET",
+    "LED_STATE_VER_ERR",
+    "LED_STATE_MAC_ERR",
+    "LED_STATE_MAC_ERR_PAIR",
+};
+const char *_led_rgb_ch_debug[] = {
+    "RGB_CH_NONE",
+    "RGB_CH_R",
+    "RGB_CH_G",
+    "RGB_CH_B",
+};
+const char *_ver_debug[] = {
+    "VER_NONE",
+    "VER_LEFT_NEW",
+    "VER_RIGHT_NEW",
+    "FW_VER_SAME",
+};
+
+#if SAVE_LED_STATE
+led_state_t led_state_last = LED_STATE_NORMAL;
+led_rgb_ch_t rgb_last = RGB_CH_NONE;
+uint16_t timer_last = 0;
+buds_match_t match_last = BUDS_MAC_UNKNOWN;
+ver_compare_t ver_last = VER_NONE;
+void led_save_last(led_state_t _state, led_rgb_ch_t _rgb, uint16_t _timer)
+{
+    led_state_last = _state;
+    rgb_last = _rgb;
+    timer_last = _timer;
+    if (led.state == LED_STATE_PAIR || led.state == LED_STATE_MAC_ERR_PAIR)
+    {
+        rgb_last = RGB_CH_B;
+        timer_last = LED_DISPLAY_TIME_ENDLESS;
+    }
+    else if (led.state == LED_STATE_VER_ERR || led.state == LED_STATE_MAC_ERR)
+    {
+        rgb_last = RGB_CH_R;
+        timer_last = LED_DISPLAY_TIME_ENDLESS;
+    }
+    DEBUG_LOG("[led save state:%s rgb:%s timer:%d]\n", _led_state_state_debug[led_state_last], _led_rgb_ch_debug[rgb_last], timer_last);
+}
+
+void led_restore_last()
+{
+    led.state = led_state_last;
+    led_set_next_smooth(rgb_last, timer_last);
+    DEBUG_LOG("[led restore state:%s rgb:%s timer:%d]\n", _led_state_state_debug[led_state_last], _led_rgb_ch_debug[rgb_last], timer_last);
+    // DEBUG_LOG("[led restore state:%d rgb:%d timer:%d]\n", led_state_last, rgb_last, timer_last);
+}
+#endif
+
 //led 状态机
 void led_state_handle(app_event_t _event)
 {    
@@ -205,9 +259,23 @@ void led_state_handle(app_event_t _event)
 
 
 #if DEBUG_LED_DATA
-    if(_event.chg || _event.bud || _event.key || _event.dfu_ver_diff || _event.bum_mac_dismatch || _event.lid)
+    uint8_t _event_debug = 0;
+    if(_event.chg || _event.bud || _event.key || _event.dfu_ver_diff || _event.bum_mac_dismatch || _event.lid || _event.lid_open_when_delay_close || IS_LID_CLOSE())
     {
-        DEBUG_LOG("[led -chg:%d bud:%d key:%d dfu:%d bum:%d lid:%d]\n", _event.chg, _event.bud, _event.key, _event.dfu_ver_diff, _event.bum_mac_dismatch, _event.lid);
+        _event_debug = 1;
+        DEBUG_LOG("[led -chg:%d bud:%d key:%d dfu:%d bum:%d lid:%d lid(open):%d lid(close):%d]\n",
+                  _event.chg, _event.bud, _event.key, _event.dfu_ver_diff, _event.bum_mac_dismatch, _event.lid_open_when_delay_close, IS_LID_CLOSE());
+    }
+
+    static led_state_t led_state_old = LED_STATE_NORMAL;
+    static buds_match_t match_old;
+    static ver_compare_t ver_old;
+
+    if(match_old!=match || ver_old!=ver || _event_debug)
+    {
+        match_old = match;
+        ver_old = ver;
+        DEBUG_LOG("[led state:%s rgb:%s timer:%d match:%d ver:%s]\n", _led_state_state_debug[led.state], _led_rgb_ch_debug[rgb], timer, match == BUDS_MAC_MATCH, _ver_debug[ver]);
     }
 #endif
 
@@ -549,6 +617,9 @@ void led_state_handle(app_event_t _event)
                     }
                     else
                     {
+                        #if TEST_VER
+                            break;//pair未到
+                        #endif
                         if (is_pairing(BUD_ID_LFET) || is_pairing(BUD_ID_RIGHT))
                         {
                             DEBUG_LOG("led - pair-1(mac)\n");
@@ -656,6 +727,9 @@ void led_state_handle(app_event_t _event)
             }
             break;
         }
+#if SAVE_LED_STATE
+        led_save_last(led.state, rgb, timer);
+#endif
     }
     else
     {
@@ -688,6 +762,17 @@ void led_state_handle(app_event_t _event)
                     led_set_next(rgb, LED_DISPLAY_TIME_ENDLESS);
                 else
                     led_set_next(rgb, timer);
+            }
+
+            //优先级--版本不同时候--但是
+            if (match == BUDS_MAC_MATCH && (ver == FW_VER_SAME|| ver == VER_NONE))
+            {
+                if (is_pairing(BUD_ID_LFET) || is_pairing(BUD_ID_RIGHT))
+                {
+                    DEBUG_LOG("[led - pair(mac)-2]\n");
+                    led.state = LED_STATE_PAIR;
+                    led_set_next_breath(RGB_CH_B, LED_DISPLAY_TIME_ENDLESS, 0);
+                }
             }
         }
         else

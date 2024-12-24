@@ -313,9 +313,18 @@ void _app_uart_send_cmds_LR(uint8_t bud_type, const uint8_t *p_cmd, uint8_t len)
         {
             if(p_cmd[i] == cmd_96_sn)
             {
-                return;
+                continue;
             }
         }
+
+        if (p_cmd[i] == cmd_52_wakeupble && is_lid_open() == 0)
+        {
+            if (bud_info[bud_type][BUD_FLAG_B2_POS] & BUD_FLAG_B2_BLE_DFU)
+            {
+                continue;
+            }
+        }
+
         // if (p_cmd[i] == 0)
         //     continue;
 #if KEEP_SEND_WHEN_ERR == 0
@@ -420,7 +429,7 @@ uint8_t app_uart_send_one_cmd(uint8_t bud_id, uint8_t cmd)
     )
 #endif
     {
-		// 备份boost/boost_en
+        // 备份boost/boost_en
 		// 开启DEAD_CASE_L/MCO/选择BUD_EN_LEFT_RIGHT
 		// tx-rx
 		// 关闭DEAD_CASE_L/MCO/
@@ -633,6 +642,7 @@ void app_uart_lid_close(void)
 //要两个耳机都在，只发送一次
 void app_uart_pair(void)
 {
+    set_roles_in_dfu();
     app_uart_send_one_cmd_LR(cmd_5A_set_role);
     app_uart_send_one_cmd_LR(cmd_56_case_lid);
 
@@ -874,17 +884,17 @@ void fw_upgrate_update(app_event_t _event)
                 DEBUG_LOG("[couple 64]\n");
                 reset_recv_65_len4B(BUD_ID_LFET);
                 reset_recv_65_len4B(BUD_ID_RIGHT);
-                for (uint8_t i = 0; i < 500; i++)
+                for (uint8_t i = 0; i < 100; i++)
                 {
                     IWDG_ReloadKey();
                     // send_66();
-                    if (check_recv_65_len4B(BUD_ID_LFET) == 0)
+                    if (check_recv_65_len4B(BUD_ID_LFET) == 0 && bud_uart_is_connect(BUD_ID_LFET))
                     {
                         set_dfu_tran_64_once(BUD_ID_LFET);
                         app_uart_send_one_cmd_1(BUD_ID_LFET, cmd_64_case_ver);
                     }
 
-                    if (check_recv_65_len4B(BUD_ID_RIGHT) == 0)
+                    if (check_recv_65_len4B(BUD_ID_RIGHT) == 0 && bud_uart_is_connect(BUD_ID_RIGHT))
                     {
                         set_dfu_tran_64_once(BUD_ID_RIGHT);
                         app_uart_send_one_cmd_1(BUD_ID_RIGHT, cmd_64_case_ver);
@@ -1058,13 +1068,13 @@ void app_uart_couple_1(void)
     app_uart_send_one_cmd_LR(cmd_56_case_lid);
     app_uart_send_one_cmd_LR(cmd_58);
 #if RUN_CMD_WHEN_COUPLE
-    for (j = 0; j < 2; j++)
+    for (j = 0; j < 40; j++)
     {
         factory_mode_handle();
         delay_ms(50); //
     }
 #else
-    delay_ms(100);
+    delay_ms(50*40);
 #endif
     // send_66();
 
@@ -1286,6 +1296,16 @@ void app_uart_couple_2()
     app_uart_send_one_cmd_LR(cmd_58);
     app_uart_send_one_cmd_LR(cmd_56_case_lid);
     app_uart_send_one_cmd_LR(cmd_58);
+
+#if RUN_CMD_WHEN_COUPLE
+    for ( j = 0; j < 5; j++)
+    {
+        factory_mode_handle();
+        delay_ms(50); //
+    }
+#else
+    delay_ms(250);
+#endif
 
     // DEBUG_LOG("[couple 58-20]\n");
     // set_cmd_58_send_len(0x26);//20

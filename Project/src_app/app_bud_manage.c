@@ -407,6 +407,118 @@ void reset_recv_65_len4B(uint8_t bud_id)
     is_recv_65_len4B[bud_id] = 0;
 }
 
+uint8_t bud_err_count[2] = {0, 0};//出错计数
+uint8_t bud_reset_count[2] = {0, 0};//延时复位
+
+void bud_recv_reset(uint8_t bud_id)
+{
+    bud_err_count[bud_id] = 0;
+    bud_reset_count[bud_id] = 0;    
+}
+
+#if KEEP_RADIO_ON_WHEN_BUD_IN
+uint8_t bud_in_timer_en[2] = {0, 0};
+uint8_t bud_in_reset_count[2] = {0, 0};
+uint8_t bud_in_timer[2] = {0, 0};
+void bud_in_timer_start(uint8_t bud)
+{
+    if (event.main_timer_1 > 3 * 4)
+    {
+        if (bud_uart_is_connect(bud))
+        {
+            if (bud_update_get_ver_flag(bud) && is_lid_open())
+            {
+                bud_in_timer_en[bud] = 1;
+                bud_in_timer[bud] = 0;
+            }
+        }
+    }
+}
+
+void bud_in_timer_update()
+{
+    for (uint8_t i = 0; i < 2; i++)
+    {
+        if(bud_in_timer_en[i])
+        {
+            bud_in_timer[i]++;
+            if (bud_in_timer[i] > 20)
+            {
+                bud_in_timer_en[i] = 0;
+            }
+        }
+    }
+}
+#endif
+
+uint8_t bud_recv_err_info_handle()
+{
+    uint8_t j =0;
+    uint8_t is_en_reset_bud =0;
+    for (uint8_t i = 0; i < 2; i++)
+    {
+        if(bud_uart_is_connect(i))
+        {
+            if (bud_err_count[i] > 1)
+            {
+                if (bud_reset_count[i]++ >= 5)
+                {
+                    DEBUG_LOG("[bud %s info err - reset]\n", i == BUD_ID_LFET ? "LFET" : "RIGHT");
+                    is_en_reset_bud = 1;
+                    bud_recv_reset(i);
+                }
+            }
+            else
+            {
+                bud_recv_reset(i);
+            }
+
+#if KEEP_RADIO_ON_WHEN_BUD_IN
+            // 耳机蓝牙广播标志 检测
+            if (is_lid_open() && bud_in_timer_en[i] )
+            {
+                if (bud_update_get_ver_flag(i))
+                {
+                    if ((bud_info[i][BUD_FLAG_B2_POS] & BUD_FLAG_B2_BLE_AD) == 0)
+                    {
+                        if (bud_in_reset_count[i]++ > 5)
+                        {
+                            bud_in_reset_count[i] = 0;
+                            app_uart_send_one_cmd_LR(cmd_52_wakeupble);
+                            // is_en_reset_bud = 1;
+                            DEBUG_LOG("[bud %s adv err - reset]\n", i == BUD_ID_LFET ? "LFET" : "RIGHT");
+                        }
+                    }
+                    else
+                    {
+                        bud_in_reset_count[i] = 0;
+                    }
+                }
+                else
+                {
+                    bud_in_reset_count[i] = 0;
+                }
+            }
+#endif
+        }
+        if(is_en_reset_bud)
+        {
+            app_uart_send_one_cmd_1(i, cmd_5C_reset);
+            set_bud_disconn(i);
+
+            for (j = 0; j < 2 * 9; j++)
+            {
+                set_boost_en(i, 0);
+                //factory_mode_handle();
+                delay_ms(50); //
+            }
+
+            app_uart_send_one_cmd_1(i, cmd_54_bat);
+            app_uart_send_one_cmd_1(i, cmd_56_case_lid);
+        }
+    }
+}
+
 // uint32_t  d9_long_count= 0;
 void bud_rx_cmd_handler(uint8_t bud,bud_cmd_t cmd)
 {
@@ -428,25 +540,91 @@ void bud_rx_cmd_handler(uint8_t bud,bud_cmd_t cmd)
 
             //FF BC 00 21 2E 55 00 1B 02 62 10 C7 00 06 01 2B 01 98 10 CA 11 6F 13 6A 13 7A 01 2B FF FB 76 F1 35 
             //-------------------------|
+
+// #define TEST_55_RECV_ERR 1
+// #if TEST_55_RECV_ERR
+//             for (uint8_t i = 0; i < 7; i++)
+//             {
+//                 bud_str[bud].rx_buffer[8 + i] = 0xff;
+//             }
+// #endif
+
+            //FF BC 00 10 0A 55 00 0A 00 FF FF FF FF FF FF BE  出错
+            //-------------------------8
             extern torch_t torch;
             if (bud == BUD_ID_LFET)
             {
-                batman.lcs = bud_str[bud].rx_buffer[8+0];
-                batman.lsoc= bud_str[bud].rx_buffer[8+1];
-                batman.lvol= bud_str[bud].rx_buffer[8+2]*256 + bud_str[bud].rx_buffer[8+3];
-                batman.lcurrent= bud_str[bud].rx_buffer[8+4]*256 + bud_str[bud].rx_buffer[8+5];
-                torch.ltemp = bud_str[bud].rx_buffer[8+6];
+                batman.lcs = bud_str[bud].rx_buffer[8 + 0];//其他数据出错的时候0xff，这个为0
+                batman.lsoc = bud_str[bud].rx_buffer[8 + 1];
+                batman.lvol = bud_str[bud].rx_buffer[8 + 2] * 256 + bud_str[bud].rx_buffer[8 + 3];
+                batman.lcurrent = bud_str[bud].rx_buffer[8 + 4] * 256 + bud_str[bud].rx_buffer[8 + 5];
+                torch.ltemp = bud_str[bud].rx_buffer[8 + 6];
             }
             else
             {
-                batman.rcs = bud_str[bud].rx_buffer[8+0];
-                batman.rsoc= bud_str[bud].rx_buffer[8+1];
-                batman.rvol= bud_str[bud].rx_buffer[8+2]*256 + bud_str[bud].rx_buffer[8+3];
-                batman.rcurrent= bud_str[bud].rx_buffer[8+4]*256 + bud_str[bud].rx_buffer[8+5];
-                torch.rtemp = bud_str[bud].rx_buffer[8+6];
+                batman.rcs = bud_str[bud].rx_buffer[8 + 0];
+                batman.rsoc = bud_str[bud].rx_buffer[8 + 1];
+                batman.rvol = bud_str[bud].rx_buffer[8 + 2] * 256 + bud_str[bud].rx_buffer[8 + 3];
+                batman.rcurrent = bud_str[bud].rx_buffer[8 + 4] * 256 + bud_str[bud].rx_buffer[8 + 5];
+                torch.rtemp = bud_str[bud].rx_buffer[8 + 6];
             }
 
-            set_bud_bat_percent(bud, bud_str[bud].rx_buffer[9]);
+            // if (is_bud_gen1())
+            {
+                bud_err_count[bud] = 0;
+                if (batman.lcs == 0xff)
+                {
+                    batman.lcs = 0;
+                }
+                if (batman.lsoc == 0xff)
+                {
+                    batman.lsoc = 0;
+                    bud_err_count[bud]++;
+                }
+                if (batman.lvol == 0xffff)
+                {
+                    bud_err_count[bud]++;
+                    batman.lvol = 0;
+                }
+                if (torch.ltemp == 0xff)
+                {
+                    torch.ltemp = 0;
+                }
+
+                if (batman.rcs == 0xff)
+                {
+                    batman.rcs = 0;
+                }
+                if (batman.rsoc == 0xff)
+                {
+                    bud_err_count[bud]++;
+                    batman.rsoc = 0;
+                }
+                if (batman.rvol == 0xffff)
+                {
+                    bud_err_count[bud]++;
+                    batman.rvol = 0;
+                }
+                if (torch.rtemp == 0xff)
+                {
+                    torch.rtemp = 0;
+                }
+            }
+
+            if (bud_update_get_ver_flag(bud))
+            {
+                if (is_budx_gen1(bud))
+                {
+                    if (bud_str[bud].rx_buffer[9] != 0xff)
+                    {
+                        set_bud_bat_percent(bud, bud_str[bud].rx_buffer[9]);
+                    }
+                }
+                else
+                {
+                    set_bud_bat_percent(bud, bud_str[bud].rx_buffer[9]); // 有些耳机只有soc出错
+                }
+            }
             //  buds_status[BUD_ID_LEFT].bat.soc = bud_str[BUD_ID_LEFT].rx_buffer[9];
             //buds_status[BUD_ID_LEFT].bat.level = get_bud_bat_level(buds_status[BUD_ID_LEFT].bat.soc);
 
@@ -454,34 +632,81 @@ void bud_rx_cmd_handler(uint8_t bud,bud_cmd_t cmd)
         case cmd_57:
 //            extern bsys_t bsys_l ;
 //            extern bsys_t bsys_r ;
-            if (bud == BUD_ID_LFET)
+            // if (bud == BUD_ID_LFET)
+            // {
+            //     bytes_copy(&(bsys_l.ba[0]), &(bud_str[bud].rx_buffer[8]), 6);
+            //     bytes_copy(&(bsys_l.ca[0]), &(bud_str[bud].rx_buffer[8 + 6]), 6);
+            //     bytes_copy(&(bsys_l.fv[0]), &(bud_str[bud].rx_buffer[8 + 12]), 3);
+            //     bytes_copy(&(bsys_l.fu[0]), &(bud_str[bud].rx_buffer[8 + 15]), 3);
+            // }
+            // else
+            // {
+            //     bytes_copy(&(bsys_r.ba[0]), &(bud_str[bud].rx_buffer[8]), 6);
+            //     bytes_copy(&(bsys_r.ca[0]), &(bud_str[bud].rx_buffer[8 + 6]), 6);
+            //     bytes_copy(&(bsys_r.fv[0]), &(bud_str[bud].rx_buffer[8 + 12]), 3);
+            //     bytes_copy(&(bsys_r.fu[0]), &(bud_str[bud].rx_buffer[8 + 15]), 3);
+            // }
+
+
+            if((is_mac_data_avilable(bsys_l.ba) && bud == BUD_ID_LFET)
+            || (is_mac_data_avilable(bsys_r.ba) && bud == BUD_ID_RIGHT))
             {
-                bytes_copy(&(bsys_l.ba[0]), &(bud_str[bud].rx_buffer[8]), 6);
-                bytes_copy(&(bsys_l.ca[0]), &(bud_str[bud].rx_buffer[8 + 6]), 6);
-                bytes_copy(&(bsys_l.fv[0]), &(bud_str[bud].rx_buffer[8 + 12]), 3);
-                bytes_copy(&(bsys_l.fu[0]), &(bud_str[bud].rx_buffer[8 + 15]), 3);
+                bud_update_set_ver_flag(bud, 1); // 只要有一次就行，其他缓存 bud_info
             }
-            else
-            {
-                bytes_copy(&(bsys_r.ba[0]), &(bud_str[bud].rx_buffer[8]), 6);
-                bytes_copy(&(bsys_r.ca[0]), &(bud_str[bud].rx_buffer[8 + 6]), 6);
-                bytes_copy(&(bsys_r.fv[0]), &(bud_str[bud].rx_buffer[8 + 12]), 3);
-                bytes_copy(&(bsys_r.fu[0]), &(bud_str[bud].rx_buffer[8 + 15]), 3);
-            }
-            bud_update_set_ver_flag(bud, 1);
 
             bud_flag[bud] |= BUD_FLAG_GET_BUD_INFO;
             if(bud_str[bud].rx_load_len >4)
             {
-                bytes_copy(&(bud_info[bud][0]),&(bud_str[bud].rx_buffer[8]),bud_str[bud].rx_load_len -3);
-            }
-            bud_state[bud]=bud_state_54_case_bat;
+#if KEEP_RADIO_ON_WHEN_BUD_IN
+                bud_in_reset_count[bud]++;
+#endif
+                if (bud == BUD_ID_LFET)
+                {
+                    bytes_copy(&(bsys_l.ba[0]), &(bud_str[bud].rx_buffer[8]), 6);
+                    bytes_copy(&(bsys_l.ca[0]), &(bud_str[bud].rx_buffer[8 + 6]), 6);
+                    bytes_copy(&(bsys_l.fv[0]), &(bud_str[bud].rx_buffer[8 + 12]), 3);
+                    bytes_copy(&(bsys_l.fu[0]), &(bud_str[bud].rx_buffer[8 + 15]), 3);
+                }
+                else
+                {
+                    bytes_copy(&(bsys_r.ba[0]), &(bud_str[bud].rx_buffer[8]), 6);
+                    bytes_copy(&(bsys_r.ca[0]), &(bud_str[bud].rx_buffer[8 + 6]), 6);
+                    bytes_copy(&(bsys_r.fv[0]), &(bud_str[bud].rx_buffer[8 + 12]), 3);
+                    bytes_copy(&(bsys_r.fu[0]), &(bud_str[bud].rx_buffer[8 + 15]), 3);
+                }
 
-#if DEBUG_MASTER           
-            DEBUG_LOG("[master, L(%d),R(%d)]\n",
-            bud_info[BUD_ID_LFET][BUD_FLAG_B1_POS]&BUD_FLAG_B1_MASTER,
-            bud_info[BUD_ID_RIGHT][BUD_FLAG_B1_POS]&BUD_FLAG_B1_MASTER
-            );
+                bytes_copy(&(bud_info[bud][0]),&(bud_str[bud].rx_buffer[8]),bud_str[bud].rx_load_len -3);
+
+// #define TEST_BLE_ADV 1
+// #if TEST_BLE_ADV
+//                 bud_info[bud][BUD_FLAG_B2_POS] &= ~BUD_FLAG_B2_BLE_AD;
+// #endif
+
+#if DEBUG_MASTER
+                DEBUG_LOG("[master:L(%d),R(%d) pair:L(%d),R(%d)]\n",
+                          bud_info[BUD_ID_LFET][BUD_FLAG_B1_POS] & BUD_FLAG_B1_MASTER,
+                          bud_info[BUD_ID_RIGHT][BUD_FLAG_B1_POS] & BUD_FLAG_B1_MASTER,
+                          (bud_info[BUD_ID_LFET][BUD_FLAG_B1_POS] & BUD_FLAG_B1_PAIRING) > 0 ? 1 : 0,
+                          (bud_info[BUD_ID_RIGHT][BUD_FLAG_B1_POS] & BUD_FLAG_B1_PAIRING) > 0 ? 1 : 0);
+#endif
+            }
+            bud_state[bud] = bud_state_54_case_bat;
+
+#if DEBUG_MAC
+            DEBUG_LOG("[mac(L)][");
+            uint8_t len = 12;
+            uint8_t i;
+            for (i = 0; i < len - 1; i++)
+            {
+                DEBUG_LOG("%02X ", bsys_l.ba[i]);
+            }
+            DEBUG_LOG("]\n");
+            DEBUG_LOG("[mac(R)][");
+            for (i = 0; i < len - 1; i++)
+            {
+                DEBUG_LOG("%02X ", bsys_r.ba[i]);
+            }
+            DEBUG_LOG("]\n");
 #endif
 
 // FF BC 00 24 5D 57 00 1E 90 62 3F 29 8B A4 90 62 3F 36 18 DA 65 01 50 00 00 00 02 0F 20 9A 21 68 02 00 06 26

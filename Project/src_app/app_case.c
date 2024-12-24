@@ -591,6 +591,21 @@ void app_case_clear_send_count()
     _send_count = 0;
 }
 
+void app_keep_radio_on(uint8_t bud)
+{
+    if (bud_uart_is_connect(bud))
+    {
+        if (bud_update_get_ver_flag(bud))
+        {
+            if ((bud_info[bud][BUD_FLAG_B2_POS] & BUD_FLAG_B2_BLE_AD) == 0)
+            {
+
+                app_uart_send_one_cmd_1(bud, cmd_52_wakeupble);
+            }
+        }
+    }
+}
+
 void app_case_handle(app_event_t _event)
 {
     static uint8_t _timer_1s = 0;
@@ -656,6 +671,13 @@ void app_case_handle(app_event_t _event)
         cmd_count = 0;
     }
 
+#if DELAY_CLOSE_BT_WHEN_PAIRING
+    uint8_t is_in_pairing = 0;
+    if (is_pairing(BUD_ID_LFET) || is_pairing(BUD_ID_RIGHT))
+    {
+        is_in_pairing = 1;
+    }
+#endif
     // 开关盖事件
     if (_event.lid == LID_EVENT_OPEN)
     {
@@ -766,9 +788,12 @@ void app_case_handle(app_event_t _event)
                 //     _send_count_1 = 0;
 
                     app_uart_update();
-                // }
-                // else
-                // {
+
+                    app_keep_radio_on(BUD_ID_LFET);
+                    app_keep_radio_on(BUD_ID_RIGHT);
+                    // }
+                    // else
+                    // {
                     app_uart_ping();
                 // }
 
@@ -870,7 +895,12 @@ void app_case_handle(app_event_t _event)
                 }
                 else if (_send_count == 2)
                 {
+#if DELAY_CLOSE_BT_WHEN_PAIRING
+                    if (is_in_pairing == 0)
+                        app_uart_update_bt();
+#else
                     app_uart_update_bt();
+#endif
                 }
 #if BUD_SLEEP_WHEN_TIMEOUT
                 if (_send_count == 3)
@@ -1026,10 +1056,22 @@ void app_case_handle(app_event_t _event)
             }
             else if (_send_count == 5)
             {
+#if DELAY_CLOSE_BT_WHEN_PAIRING
+                if (is_in_pairing == 0)
+                    app_uart_update_bt();
+#else
                 app_uart_update_bt();
+#endif
             }
             else if (_send_count < 15)
             {
+#if DELAY_CLOSE_BT_WHEN_PAIRING
+                if (_send_count == 10)
+                {
+                    if (is_in_pairing == 1)
+                        app_uart_update_bt();
+                }
+#endif
                 app_uart_update();
             }
             else if (_send_count < 20)

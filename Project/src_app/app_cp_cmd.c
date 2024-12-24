@@ -444,7 +444,7 @@ void cmd_handler(uint8_t *cmd, uint32_t cmd_len)
                 bsys->pair = 1;
             else
                 bsys->pair = 0;
-            if (bud_info[BUD_ID_LFET][BUD_FLAG_B2_POS] & 1)
+            if (bud_info[BUD_ID_LFET][BUD_FLAG_B2_POS] & BUD_FLAG_B2_BLE_AD)
                 bsys->radio = 1;
             else
                 bsys->radio = 0;
@@ -485,7 +485,7 @@ FV:%1x.%1x.%1x-FU:%1x.%1x.%1x-HV:%1d.%1d.%1d-CV:%1d.%1d.%1d\
                 bsys->pair = 1;
             else
                 bsys->pair = 0;
-            if (bud_info[BUD_ID_RIGHT][BUD_FLAG_B2_POS] & 1)
+            if (bud_info[BUD_ID_RIGHT][BUD_FLAG_B2_POS] & BUD_FLAG_B2_BLE_AD)
                 bsys->radio = 1;
             else
                 bsys->radio = 0;

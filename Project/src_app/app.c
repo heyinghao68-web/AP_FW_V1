@@ -185,7 +185,11 @@ void usb_detect()
 void app_event_handle()
 {
     static uint8_t count = 0;
-    
+
+#if TEST_UNCOUPLE
+    test_uncouple();
+#endif
+
     //-----------------------
     //  量产调试
     //-----------------------
@@ -299,6 +303,16 @@ void app_event_handle()
     //-----------------------
     if (event.bud)
     {
+#if KEEP_RADIO_ON_WHEN_BUD_IN
+        if(event.bud == BUD_EVENT_IN_BOX_LEFT)
+        {
+            bud_in_timer_start(BUD_ID_LFET);
+        }
+        else if(event.bud == BUD_EVENT_IN_BOX_RIGHT)
+        {
+            bud_in_timer_start(BUD_ID_RIGHT);
+        }
+#endif
         if (get_case_bat_level() != BAT_EMPTY)//低电量时候，不用发送，否则唤醒蓝牙
         {
             app_uart_send_one_cmd_LR(cmd_54_bat);
@@ -447,6 +461,7 @@ void app_event_handle()
             {
                 app_uart_reset();
                 app_uart_pair();
+                auto_send_pair_start();
             }
         }
 
@@ -465,6 +480,7 @@ void app_event_handle()
         if(uid_state == false)
             return;
 #endif
+        auto_send_pair(event);
         update_temp();
         update_soc_to_99_timer();
 
@@ -475,7 +491,11 @@ void app_event_handle()
         // bud_update_handle();
 #endif
         app_bud_mac_handle();
-        
+        bud_recv_err_info_handle();
+#if KEEP_RADIO_ON_WHEN_BUD_IN
+        bud_in_timer_update();
+#endif
+
         update_chg_adc();
 
         IWDG_ReloadKey();

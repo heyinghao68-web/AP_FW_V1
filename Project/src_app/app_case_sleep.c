@@ -292,6 +292,25 @@ void read_bat_adc_step2(void)
     adc_deinit();
 }
 
+
+uint8_t is_full;
+led_rgb_ch_t rgb;
+uint16_t timer;
+void led_save_before_sleep()
+{
+    update_level();
+    is_full = is_levels_full();
+    rgb = is_full ? RGB_CH_G : RGB_CH_R;
+    timer = LED_DISPLAY_TIME_10S;
+    // buds_match_t match = get_bud_mac_match();
+    // ver_compare_t ver = get_ver_compare();
+}
+
+void led_restore_after_sleep()
+{
+    led_set_next(rgb, timer);
+}
+
 //---------------------------------------
 // 深度睡眠计时
 // uint8_t enter_deep_sleep_timer = 0;
@@ -517,6 +536,19 @@ REAPEAT_SLEPP:
         app_case_clear_send_count();
         wait_chg_adc_5V();
 
+        // led_restore_after_sleep();
+        if(is_lid_open())
+        {
+            DEBUG_LOG("[sleep is_lid_open]\n");
+#if SAVE_LED_STATE
+            led_restore_last();
+#else
+            event.lid = LID_EVENT_OPEN;
+            led_state_handle(event);
+            led_set_up_down_max();
+            event.lid = LID_EVENT_NONE;
+#endif
+        }
         //timer_start_bat_adc_prechg();
         read_bat_adc_step1();
 #if USE_WAKEUP_DELAY        

@@ -437,6 +437,11 @@ uint8_t app_bud_update_ver()
                 is_pending[BUD_ID_RIGHT] = is_ver_data_avilable(&bsys_r.fu[0]);
 
                 ver_compare = bud_lr_ver_compare();
+#if TEST_VER_NEW
+                ver_compare = VER_LEFT_NEW;
+                is_pending[BUD_ID_LFET] = 1;
+#endif
+
 #if TEST_VER
                 is_pending[BUD_ID_LFET] = is_pending_1;
                 is_pending[BUD_ID_RIGHT] = is_pending_1;
@@ -570,8 +575,8 @@ void set_test_dfu()
 
 void set_roles_in_dfu()
 {
-    uint8_t bud_to_upgrate = -1;
-    uint8_t bud_new = -1;
+    uint8_t bud_to_upgrate = 0xff;
+    uint8_t bud_new = 0xff;
     ver_compare_t ver = get_ver_compare();
     switch (ver)
     {
@@ -585,7 +590,7 @@ void set_roles_in_dfu()
     }
 
     // 设置更新者为从机
-    if (bud_to_upgrate != -1)
+    if (bud_to_upgrate != 0xff)
     {
         bud_new = bud_to_upgrate == BUD_ID_LFET ? BUD_ID_RIGHT : BUD_ID_LFET;
         DEBUG_LOG("[dfu sec:%s]\n", bud_to_upgrate == BUD_ID_LFET ? "L" : "R");

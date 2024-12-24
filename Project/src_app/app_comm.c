@@ -565,6 +565,47 @@ bat_level_t convert_case_bat_level(uint8_t soc)
 // }
 //---------------------------
 
+static uint8_t count = 0;
+static uint8_t is_en_count = 0;
+
+void auto_send_pair_start()
+{
+    is_en_count = 1;
+}
+void auto_send_pair(app_event_t _event)
+{
+    if (is_lid_open() && is_key_press())
+    {
+        if (is_en_count)
+        {
+            if(_event.timer_1s)
+            {
+                if (count++ > 5)
+                {
+                    count = 0;
+                    app_uart_pair();
+                }
+            }
+        }
+    }
+    else
+    {
+       is_en_count = 0; 
+    }
+}
+
+#if TEST_UNCOUPLE
+uint8_t test_uncouple_flag = 0;
+void test_uncouple()
+{
+    if (test_uncouple_flag)
+    {
+        test_uncouple_flag = 0;
+        clear_bud_mac();
+    }
+}
+#endif
+
 uint8_t is_key_press(void)
 {
     return get_key() == 0;
