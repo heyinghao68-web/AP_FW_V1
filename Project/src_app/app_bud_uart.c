@@ -317,13 +317,6 @@ void _app_uart_send_cmds_LR(uint8_t bud_type, const uint8_t *p_cmd, uint8_t len)
             }
         }
 
-        if (p_cmd[i] == cmd_52_wakeupble && is_lid_open() == 0)
-        {
-            if (bud_info[bud_type][BUD_FLAG_B2_POS] & BUD_FLAG_B2_BLE_DFU)
-            {
-                continue;
-            }
-        }
 
         // if (p_cmd[i] == 0)
         //     continue;
@@ -409,6 +402,13 @@ uint8_t app_uart_send_one_cmd(uint8_t bud_id, uint8_t cmd)
     }
 #endif
 
+    if (cmd == cmd_52_wakeupble && is_lid_open() == 0)
+    {
+        if (bud_info[bud_id][BUD_FLAG_B1_POS] & BUD_FLAG_B2_BLE_DFU)
+        {
+            return 1; // 方便打印
+        }
+    }
 
 // #if USE_BOOST_ADC 
 //     uint8_t boost_level_ok = is_boost_level_ok();

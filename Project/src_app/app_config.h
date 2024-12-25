@@ -16,7 +16,7 @@
 #define NO_COMMU_WHEN_WAKEUP 0     //[默认：0] 1：唤醒后，不发送指令，解决唤醒问题
 #define USE_CHG_ADC 1               //[默认：1] 1：使用CHG adc(也是input，分时复用)
 
-#define UID_ENCRYPT 1               //[默认：1] 1：启用UID加密
+#define UID_ENCRYPT 0               //[默认：1] 1：启用UID加密
 
 
 //----------------//pro1

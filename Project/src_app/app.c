@@ -455,13 +455,14 @@ void app_event_handle()
                 set_pending_test(0);
 #endif
                 app_bud_mac_handle();
+                auto_send_pair_start();
             }
 
             if (event.key == KEY_EVENT_RESET)
             {
                 app_uart_reset();
                 app_uart_pair();
-                auto_send_pair_start();
+                // auto_send_pair_start();
             }
         }
 
