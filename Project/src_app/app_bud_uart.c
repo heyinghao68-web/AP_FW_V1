@@ -404,7 +404,7 @@ uint8_t app_uart_send_one_cmd(uint8_t bud_id, uint8_t cmd)
 
     if (cmd == cmd_52_wakeupble && is_lid_open() == 0)
     {
-        if (bud_info[bud_id][BUD_FLAG_B1_POS] & BUD_FLAG_B2_BLE_DFU)
+        if (bud_info[bud_id][BUD_FLAG_B1_POS] & BUD_FLAG_B1_BLE_DFU)
         {
             return 1; // 方便打印
         }

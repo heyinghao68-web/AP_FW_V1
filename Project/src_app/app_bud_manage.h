@@ -24,13 +24,12 @@ extern "C" {
 #define BUD_FLAG_B1_PAIRING         0x01//手机进行配对中1，手机没有在进行配对0，两个耳机分别进行，先进行主机配对再进行从机配对，已确认
 #define BUD_FLAG_B1_MASTER          0x02//主1，从0，已确认
 #define BUD_FLAG_B1_BLE_CONNECTED   0x08//已连接1，未连接0，待确认
-#define BUD_FLAG_B1_80              0x80//未知
 #define BUD_FLAG_B1_10              0x10//未知，蓝牙已连接?
+#define BUD_FLAG_B1_BLE_DFU         0x40//升级
+#define BUD_FLAG_B1_80              0x80//未知
 
 #define BUD_FLAG_B2_POS             22
-
 #define BUD_FLAG_B2_BLE_AD          0x01//蓝牙广播1，关闭广播0
-#define BUD_FLAG_B2_BLE_DFU         0x40//升级
 
 #define BUD_FLAG_58_FEEDBACK_MASK_1      0x06//0000 0xx0
 

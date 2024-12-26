@@ -599,12 +599,58 @@ void app_keep_radio_on(uint8_t bud)
         {
             if ((bud_info[bud][BUD_FLAG_B2_POS] & BUD_FLAG_B2_BLE_AD) == 0)
             {
-
                 app_uart_send_one_cmd_1(bud, cmd_52_wakeupble);
             }
         }
     }
 }
+
+uint8_t is_in_ble_dfu(uint8_t bud)
+{
+    if (bud_uart_is_connect(bud))
+    {
+        // if (bud_update_get_ver_flag(bud))
+        {
+            if ((bud_info[bud][BUD_FLAG_B1_POS] & BUD_FLAG_B1_BLE_DFU)) // 升级
+            {
+                return 1;
+            }
+        }
+    }
+    return 0;
+}
+
+uint8_t is_in_ble_dfu_LR()
+{
+    return is_in_ble_dfu(BUD_ID_LFET) || is_in_ble_dfu(BUD_ID_RIGHT);
+}
+
+
+void app_keep_radio_off(uint8_t bud)
+{
+    if (bud_uart_is_connect(bud))
+    {
+        if (bud_update_get_ver_flag(bud))
+        {
+            if ((bud_info[bud][BUD_FLAG_B2_POS] & BUD_FLAG_B2_BLE_AD) )//radio开
+            {
+                if ((bud_info[bud][BUD_FLAG_B1_POS] & BUD_FLAG_B1_BLE_DFU) == 0) // 升级
+                {
+                    app_uart_send_one_cmd_1(bud, cmd_54_bat);
+                    app_uart_send_one_cmd_1(bud, cmd_56_case_lid);
+                    app_uart_send_one_cmd_1(bud, cmd_52_wakeupble);
+                }
+            }
+        }
+    }
+}
+
+// void app_keep_radio_off_LR()
+// {
+//     app_keep_radio_off(BUD_ID_LFET);
+//     app_keep_radio_off(BUD_ID_RIGHT);
+// }
+
 
 void app_case_handle(app_event_t _event)
 {
@@ -895,6 +941,7 @@ void app_case_handle(app_event_t _event)
                 }
                 else if (_send_count == 2)
                 {
+                    app_uart_update();
 #if DELAY_CLOSE_BT_WHEN_PAIRING
                     if (is_in_pairing == 0)
                         app_uart_update_bt();
@@ -905,7 +952,14 @@ void app_case_handle(app_event_t _event)
 #if BUD_SLEEP_WHEN_TIMEOUT
                 if (_send_count == 3)
                 {
-                    if(is_bud_ver_diff() == 0)
+// #if DELAY_CLOSE_BT_WHEN_PAIRING
+//                     if (is_in_pairing == 0)
+//                         app_keep_radio_off_LR();//关闭radio，需要时才发送
+// #else
+//                     app_keep_radio_off_LR();
+// #endif
+
+                    if(is_bud_ver_diff() == 0 && is_in_ble_dfu_LR() == 0)
                         app_uart_buds_sleep();
                 }
                 _send_count ++;//重复
@@ -919,10 +973,20 @@ void app_case_handle(app_event_t _event)
 
                 if(is_cmd_state())
                 {
-                    #define BUD_SLEEP_COUNT 120 //2~200 120-60s
+                    #define BUD_SLEEP_COUNT 10 //2~200 120-60s
                     if (_send_count > 2 && _send_count < BUD_SLEEP_COUNT)
                     {
                         app_uart_update();
+
+                        if (_send_count > 10)
+                        {
+// #if DELAY_CLOSE_BT_WHEN_PAIRING
+//                             if (is_in_pairing == 0)
+//                                 app_keep_radio_off_LR();
+// #else
+//                             app_keep_radio_off_LR();
+// #endif
+                        }
                     }
                     if (_send_count == BUD_SLEEP_COUNT)
                     {
@@ -948,9 +1012,12 @@ void app_case_handle(app_event_t _event)
                         if (is_bud_ver_diff())
                             is_bud_sleep = 0;
 
+                        if (is_in_ble_dfu_LR())//不能sleep
+                            is_bud_sleep = 0;
+
                         if (is_bud_sleep)
                         {
-                            if (is_bud_ver_diff() == 0)
+                            if (is_bud_ver_diff() == 0 && is_in_ble_dfu_LR() == 0)
                                 app_uart_buds_sleep();
                         }
                     }
@@ -990,11 +1057,13 @@ void app_case_handle(app_event_t _event)
 
                     if(is_bud_ver_diff() )
                         is_bud_sleep = 0;
-                    
-                    
+
+                    if (is_in_ble_dfu_LR()) // 不能sleep
+                        is_bud_sleep = 0;
+
                     if (is_bud_sleep)
                     {
-                        if(is_bud_ver_diff() == 0)
+                        if(is_bud_ver_diff() == 0 && is_in_ble_dfu_LR() == 0)
                             app_uart_buds_sleep();
                     }
                     else
@@ -1090,7 +1159,11 @@ void app_case_handle(app_event_t _event)
                 // {
                 //     set_power_mode(POWER_MODE_NORAL);
                 // }
-                event.lid_close_timeout = 1;
+
+                if (is_in_ble_dfu_LR() == 0)
+                {
+                    event.lid_close_timeout = 1;
+                }
 
                 _send_count = 6; // 重复发送
             }

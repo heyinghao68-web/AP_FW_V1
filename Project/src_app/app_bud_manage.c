@@ -551,78 +551,81 @@ void bud_rx_cmd_handler(uint8_t bud,bud_cmd_t cmd)
 
             //FF BC 00 10 0A 55 00 0A 00 FF FF FF FF FF FF BE  出错
             //-------------------------8
-            extern torch_t torch;
-            if (bud == BUD_ID_LFET)
+            if(bud_str[bud].rx_buffer[7] == 0x1b)
             {
-                batman.lcs = bud_str[bud].rx_buffer[8 + 0];//其他数据出错的时候0xff，这个为0
-                batman.lsoc = bud_str[bud].rx_buffer[8 + 1];
-                batman.lvol = bud_str[bud].rx_buffer[8 + 2] * 256 + bud_str[bud].rx_buffer[8 + 3];
-                batman.lcurrent = bud_str[bud].rx_buffer[8 + 4] * 256 + bud_str[bud].rx_buffer[8 + 5];
-                torch.ltemp = bud_str[bud].rx_buffer[8 + 6];
-            }
-            else
-            {
-                batman.rcs = bud_str[bud].rx_buffer[8 + 0];
-                batman.rsoc = bud_str[bud].rx_buffer[8 + 1];
-                batman.rvol = bud_str[bud].rx_buffer[8 + 2] * 256 + bud_str[bud].rx_buffer[8 + 3];
-                batman.rcurrent = bud_str[bud].rx_buffer[8 + 4] * 256 + bud_str[bud].rx_buffer[8 + 5];
-                torch.rtemp = bud_str[bud].rx_buffer[8 + 6];
-            }
-
-            // if (is_bud_gen1())
-            {
-                bud_err_count[bud] = 0;
-                if (batman.lcs == 0xff)
+                extern torch_t torch;
+                if (bud == BUD_ID_LFET)
                 {
-                    batman.lcs = 0;
-                }
-                if (batman.lsoc == 0xff)
-                {
-                    batman.lsoc = 0;
-                    bud_err_count[bud]++;
-                }
-                if (batman.lvol == 0xffff)
-                {
-                    bud_err_count[bud]++;
-                    batman.lvol = 0;
-                }
-                if (torch.ltemp == 0xff)
-                {
-                    torch.ltemp = 0;
-                }
-
-                if (batman.rcs == 0xff)
-                {
-                    batman.rcs = 0;
-                }
-                if (batman.rsoc == 0xff)
-                {
-                    bud_err_count[bud]++;
-                    batman.rsoc = 0;
-                }
-                if (batman.rvol == 0xffff)
-                {
-                    bud_err_count[bud]++;
-                    batman.rvol = 0;
-                }
-                if (torch.rtemp == 0xff)
-                {
-                    torch.rtemp = 0;
-                }
-            }
-
-            if (bud_update_get_ver_flag(bud))
-            {
-                if (is_budx_gen1(bud))
-                {
-                    if (bud_str[bud].rx_buffer[9] != 0xff)
-                    {
-                        set_bud_bat_percent(bud, bud_str[bud].rx_buffer[9]);
-                    }
+                    batman.lcs = bud_str[bud].rx_buffer[8 + 0]; // 其他数据出错的时候0xff，这个为0
+                    batman.lsoc = bud_str[bud].rx_buffer[8 + 1];
+                    batman.lvol = bud_str[bud].rx_buffer[8 + 2] * 256 + bud_str[bud].rx_buffer[8 + 3];
+                    batman.lcurrent = bud_str[bud].rx_buffer[8 + 4] * 256 + bud_str[bud].rx_buffer[8 + 5];
+                    torch.ltemp = bud_str[bud].rx_buffer[8 + 6];
                 }
                 else
                 {
-                    set_bud_bat_percent(bud, bud_str[bud].rx_buffer[9]); // 有些耳机只有soc出错
+                    batman.rcs = bud_str[bud].rx_buffer[8 + 0];
+                    batman.rsoc = bud_str[bud].rx_buffer[8 + 1];
+                    batman.rvol = bud_str[bud].rx_buffer[8 + 2] * 256 + bud_str[bud].rx_buffer[8 + 3];
+                    batman.rcurrent = bud_str[bud].rx_buffer[8 + 4] * 256 + bud_str[bud].rx_buffer[8 + 5];
+                    torch.rtemp = bud_str[bud].rx_buffer[8 + 6];
+                }
+
+                // if (is_bud_gen1())
+                {
+                    bud_err_count[bud] = 0;
+                    if (batman.lcs == 0xff)
+                    {
+                        batman.lcs = 0;
+                    }
+                    if (batman.lsoc == 0xff)
+                    {
+                        batman.lsoc = 0;
+                        bud_err_count[bud]++;
+                    }
+                    if (batman.lvol == 0xffff)
+                    {
+                        bud_err_count[bud]++;
+                        batman.lvol = 0;
+                    }
+                    if (torch.ltemp == 0xff)
+                    {
+                        torch.ltemp = 0;
+                    }
+
+                    if (batman.rcs == 0xff)
+                    {
+                        batman.rcs = 0;
+                    }
+                    if (batman.rsoc == 0xff)
+                    {
+                        bud_err_count[bud]++;
+                        batman.rsoc = 0;
+                    }
+                    if (batman.rvol == 0xffff)
+                    {
+                        bud_err_count[bud]++;
+                        batman.rvol = 0;
+                    }
+                    if (torch.rtemp == 0xff)
+                    {
+                        torch.rtemp = 0;
+                    }
+                }
+
+                if (bud_update_get_ver_flag(bud))
+                {
+                    if (is_budx_gen1(bud))
+                    {
+                        if (bud_str[bud].rx_buffer[9] != 0xff)
+                        {
+                            set_bud_bat_percent(bud, bud_str[bud].rx_buffer[9]);
+                        }
+                    }
+                    else
+                    {
+                        set_bud_bat_percent(bud, bud_str[bud].rx_buffer[9]); // 有些耳机只有soc出错
+                    }
                 }
             }
             //  buds_status[BUD_ID_LEFT].bat.soc = bud_str[BUD_ID_LEFT].rx_buffer[9];
