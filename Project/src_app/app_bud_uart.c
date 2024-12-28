@@ -99,7 +99,7 @@ uint8_t bud_uart_tx_retry(uint8_t bud_id, bud_cmd_t cmd, uint8_t try)
             MCO_set(1); // MCO
 #endif
             delay_10us(20);
-            if (is_bud_gen1())
+            if (is_bud_gen1())//延时--提供成功率
             {
                 delay_ms(2);
             }
@@ -337,10 +337,19 @@ void _app_uart_send_cmds_LR(uint8_t bud_type, const uint8_t *p_cmd, uint8_t len)
     }
     if (bud_type == BUD_ID_LFET)
     {
+#if DEBUG_SHOW_LAST_CMD
+        DEBUG_LOG("[left:%s(%d)][%2X]\n", _s[ret_l],bud_uart[BUD_ID_LFET].err_count,p_cmd[len - 1]);
+#else
         DEBUG_LOG("[left:%s(%d)]\n", _s[ret_l],bud_uart[BUD_ID_LFET].err_count);
+#endif
     }
     else if (bud_type == BUD_ID_RIGHT)
     {
+#if DEBUG_SHOW_LAST_CMD
+        DEBUG_LOG("[right:%s(%d)][%2X]\n", _s[ret_r],bud_uart[BUD_ID_RIGHT].err_count,p_cmd[len - 1]);
+        DEBUG_LOG("[right:%s(%d)]\n", _s[ret_r],bud_uart[BUD_ID_RIGHT].err_count);
+#else
+#endif
         DEBUG_LOG("[right:%s(%d)]\n", _s[ret_r],bud_uart[BUD_ID_RIGHT].err_count);
     }
     else
@@ -496,7 +505,8 @@ uint8_t app_uart_send_one_cmd(uint8_t bud_id, uint8_t cmd)
 
         // 耳机在盒，或者通讯正常，发送指令
         uint8_t retry = 4;
-        if (is_bud_gen1())
+
+        if (is_bud_gen1())//延时--提供成功率
         {
             retry = 7;
         }
@@ -785,12 +795,22 @@ uint8_t is_fw_upgrate()
 
 void fw_upgrate_update(app_event_t _event)
 {
+    ver_compare_t ver = get_ver_compare();
+    if(is_fw_upgrate_mode == 0)
+    {
+        if(ver == VER_LEFT_RIGHT_NEW)
+        {
+            is_fw_upgrate_mode = 1;
+            is_fw_upgrate_mode_step = 3*4;
+        }
+    }
+
     if(is_fw_upgrate_mode)
     {
         if(is_lid_open() == 0)
         {
-            uint8_t bud_to_upgrate = -1;
-            ver_compare_t ver = get_ver_compare();
+            uint8_t bud_to_upgrate = 0xff;
+            // ver_compare_t ver = get_ver_compare();
             switch (ver)
             {
             case VER_LEFT_NEW:
@@ -806,12 +826,23 @@ void fw_upgrate_update(app_event_t _event)
                 is_fw_upgrate_mode_step = 1;
                 return;
                 break;
+
+            case VER_LEFT_RIGHT_NEW:
+                if ((bud_info[BUD_ID_LFET][BUD_FLAG_B1_POS] & BUD_FLAG_B1_MASTER) == 0)
+                {
+                    bud_to_upgrate = BUD_ID_LFET;
+                }
+                else if ((bud_info[BUD_ID_RIGHT][BUD_FLAG_B1_POS] & BUD_FLAG_B1_MASTER) == 0)
+                {
+                    bud_to_upgrate = BUD_ID_RIGHT;
+                }
+                break;
             }
 
             if (is_fw_upgrate_mode_step == 1)
             {
                 // 设置更新者为从机
-                if (bud_to_upgrate != -1)
+                if (bud_to_upgrate != 0xff)
                 {
                     DEBUG_LOG("[couple sec:%s]\n", bud_to_upgrate == BUD_ID_LFET ? "L" : "R");
                     set_role(bud_to_upgrate, 0);
@@ -865,8 +896,15 @@ void fw_upgrate_update(app_event_t _event)
             {
                 // 从机发送
                 DEBUG_LOG("[couple D0]\n");
-                if (bud_to_upgrate != -1)
+                if (bud_to_upgrate != 0xff)
+                {
+                    DEBUG_LOG("[couple -sec:%s]\n", bud_to_upgrate == BUD_ID_LFET ? "L" : "R");
                     app_uart_send_one_cmd_1(bud_to_upgrate, cmd_D0);
+                }
+                else
+                {
+                    app_uart_send_one_cmd_LR(cmd_D0);
+                }
                 // if (ver == VER_LEFT_NEW)
                 //     app_uart_send_one_cmd_1(BUD_ID_RIGHT, cmd_D0);
                 // if (ver == VER_RIGHT_NEW)

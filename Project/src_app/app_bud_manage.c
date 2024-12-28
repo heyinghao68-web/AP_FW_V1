@@ -613,7 +613,7 @@ void bud_rx_cmd_handler(uint8_t bud,bud_cmd_t cmd)
                     }
                 }
 
-                if (bud_update_get_ver_flag(bud))
+                // if (bud_update_get_ver_flag(bud))
                 {
                     if (is_budx_gen1(bud))
                     {
@@ -686,11 +686,13 @@ void bud_rx_cmd_handler(uint8_t bud,bud_cmd_t cmd)
 // #endif
 
 #if DEBUG_MASTER
-                DEBUG_LOG("[master:L(%d),R(%d) pair:L(%d),R(%d)]\n",
+                DEBUG_LOG("[master:L(%d),R(%d) pair:L(%d),R(%d) ble:L(%d),R(%d)]\n",
                           bud_info[BUD_ID_LFET][BUD_FLAG_B1_POS] & BUD_FLAG_B1_MASTER,
                           bud_info[BUD_ID_RIGHT][BUD_FLAG_B1_POS] & BUD_FLAG_B1_MASTER,
                           (bud_info[BUD_ID_LFET][BUD_FLAG_B1_POS] & BUD_FLAG_B1_PAIRING) > 0 ? 1 : 0,
-                          (bud_info[BUD_ID_RIGHT][BUD_FLAG_B1_POS] & BUD_FLAG_B1_PAIRING) > 0 ? 1 : 0);
+                          (bud_info[BUD_ID_RIGHT][BUD_FLAG_B1_POS] & BUD_FLAG_B1_PAIRING) > 0 ? 1 : 0,
+                          (bud_info[BUD_ID_LFET][BUD_FLAG_B1_POS] & BUD_FLAG_B1_BLE_DFU) > 0 ? 1 : 0,
+                          (bud_info[BUD_ID_RIGHT][BUD_FLAG_B1_POS] & BUD_FLAG_B1_BLE_DFU) > 0 ? 1 : 0);
 #endif
             }
             bud_state[bud] = bud_state_54_case_bat;

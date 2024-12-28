@@ -133,6 +133,7 @@ typedef enum {
     VER_NONE,
     VER_LEFT_NEW,
     VER_RIGHT_NEW,
+    VER_LEFT_RIGHT_NEW,
     FW_VER_SAME,
 } ver_compare_t;
 

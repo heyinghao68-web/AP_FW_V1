@@ -607,7 +607,8 @@ void app_keep_radio_on(uint8_t bud)
 
 uint8_t is_in_ble_dfu(uint8_t bud)
 {
-    if (bud_uart_is_connect(bud))
+    if (app_bud_is_inbox(bud))
+    // if (bud_uart_is_connect(bud))
     {
         // if (bud_update_get_ver_flag(bud))
         {
