@@ -16,7 +16,7 @@
 #define NO_COMMU_WHEN_WAKEUP 0     //[默认：0] 1：唤醒后，不发送指令，解决唤醒问题
 #define USE_CHG_ADC 1               //[默认：1] 1：使用CHG adc(也是input，分时复用)
 
-#define UID_ENCRYPT 0               //[默认：1] 1：启用UID加密
+#define UID_ENCRYPT 1               //[默认：1] 1：启用UID加密
 
 
 //----------------//pro1
@@ -62,7 +62,6 @@
 #define GEN1_SLEEP_SUPPORT 1            //[默认：1] 1：支持1代休眠
 #define TWO_IWDG_TIMER 1                //[默认：1] 1：两种开门时间，平时8秒，休眠26秒
 #define SEND_WITHOUT_BOOST 0            //[默认：0] 1：发送时候不打开boost
-#define DEBUG_SHOW_LAST_CMD 1           //[默认：0] 1：显示指令号（多个指令一起，只显示最后一个），方便调试
 #define SUPPORT_SPLITE_UART 1           //[默认：1] 1：支持发包的uart
 #define DELAY_LID_CLOSE 1               //[默认：1] 1：延时关盖
 #define TEST_VER 0                      //[默认：0] 1：测试版本差异
@@ -72,6 +71,8 @@
 #define TEST_UNCOUPLE 0                 //[默认：0] 1：解绑
 #define DELAY_CLOSE_BT_WHEN_PAIRING 1   //[默认：1] 1：配对时延时关闭蓝牙
 #define KEEP_RADIO_ON_WHEN_BUD_IN 0     //[默认：0] 1：耳机进入后，保持蓝牙打开
+#define SAVE_PAIR_STATE 1               //[默认：1] 1：休眠-保存配对状态
+
 
 
 
@@ -148,7 +149,7 @@
 
 
     #define VERSION_SHOW()\
-        "XM-G-D1-GF V1.1.6 (" ##__DATE__ ##"-" ##__TIME__ ##")\n"           
+        "XM-G-D1-GF V1.1.7 (" ##__DATE__ ##"-" ##__TIME__ ##")\n"           
 #endif
 #endif
 
@@ -167,7 +168,13 @@
 //     #endif
 // #endif
 //----------------
-#define DEBUG_NO_CP_MODE 1           //[默认：0]cp mode，否则debug mode
+#define DEBUG_NO_CP_MODE 0              //[默认：0]cp mode，否则debug mode
+
+#define DEBUG_UART_DATA 1               //[默认：0] 1: 串口数据字符串格式
+#define DEBUG_UART_FULL 1               //[默认：0] 1：通讯debug数据
+#define DEBUG_MASTER 1                  //[默认：0] 显示耳机主从
+#define DEBUG_SHOW_LAST_CMD 1           //[默认：0] 1：显示指令号（多个指令一起，只显示最后一个），方便调试
+
 
 #if DEBUG_NO_CP_MODE
     #define DEBUG_NO_ACC_CHECK 1         //[默认：0] 1：不检查ACC,使能串口
@@ -191,8 +198,9 @@
 #define TEST_NO_SLEEP_DELAY 0        //[默认：0] 1：加速测试，休眠后唤醒，不做延时
 #define TEST_SLEEP_SHORT 0           //[默认：0] 1：缩短长休眠时间
 
-#define DEBUG_UART_DATA 1            //[默认：0] 1: 串口数据字符串格式
-#define DEBUG_UART_FULL 1            //[默认：0] 1：通讯debug数据
+
+
+
 #define USE_DELAY_SEND_WHEN_5V_OFF 1 //[默认：1]发送前检测到boost-en关闭时候，先开启en，然后延时发送
 #define USE_WAKEUP_DELAY 1           //[默认：1]使用唤醒延时
 //----------------
@@ -218,9 +226,8 @@
 #define DEBUG_FULL_BAT 0     //[默认：0] 测试，电池满电量
 #define DEBUG_LOW_BAT 0      //[默认：0] 测试，电池low电量
 #define USE_48MHZ_SYSCLK 1   //[默认：1] 1：使用48Mhz 0:64Mhz
-#define KEEP_SEND_WHEN_ERR 0 //[默认：0] 1：就算发送失败，仍继续发送
+#define KEEP_SEND_WHEN_ERR 1 //[默认：0] 1：就算发送失败，仍继续发送
 #define USE_LPUART 0         //[默认：0] 使用lpuasrt
-#define DEBUG_MASTER 1       //[默认：0] 显示耳机主从
 #define DEBUG_54_CMD 1       //[默认：0] 显示54命令
 #define DEBUG_MAC 0          //[默认：0] 显示mac
 
@@ -230,6 +237,9 @@
 #define DEBUG_UART_SHORT 0     //[默认：0] 1：通讯debug数据缩短
 #define DEBUG_BUD_BAT 1        //[默认：0] 1：调试耳机电量
 #define DEBUG_IN_SLEEP 1       //[默认：0] 休眠模式下jlnk调试
+
+
+
 
 extern unsigned char _debug;
 #define DEBUG_LOG_EN(x) _debug = x;

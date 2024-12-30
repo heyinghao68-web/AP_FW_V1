@@ -540,14 +540,30 @@ REAPEAT_SLEPP:
         if(is_lid_open())
         {
             DEBUG_LOG("[sleep is_lid_open]\n");
+
+
 #if SAVE_LED_STATE
             led_restore_last();
 #else
+
+
             event.lid = LID_EVENT_OPEN;
             led_state_handle(event);
             led_set_up_down_max();
             event.lid = LID_EVENT_NONE;
 #endif
+
+// #if SAVE_PAIR_STATE
+//             if (led_get_pair_state() == 1)
+//             {
+//                 event.lid_open_pair_when_wakeup = 1;
+//                 led_state_handle(event);
+//                 event.lid_open_pair_when_wakeup = 0;
+//                 update_case_open_state();
+//                 reset_led_save_timer();
+//             }
+// #endif
+
         }
         //timer_start_bat_adc_prechg();
         read_bat_adc_step1();
@@ -555,6 +571,24 @@ REAPEAT_SLEPP:
         app_case_deep_wakeup_delay();
 #endif
         read_bat_adc_step2();
+
+
+        // if (event.intr.lid) // 盖子
+        // {
+        //     event.lid = LID_EVENT_OPEN;
+        //     event.intr.lid = 0;
+        //     app_uart_update();
+        //     app_uart_update();
+        //     app_uart_update();
+        //     app_uart_update();
+        //     app_uart_update();
+        //     app_uart_update();
+        //     app_uart_update();
+        //     app_uart_update();
+        //     app_uart_update();
+        //     app_uart_update();
+        // }
+
         break;
 
     case POWER_MODE_TIMER_WAKEUP:

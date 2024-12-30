@@ -184,6 +184,38 @@ const char *_ver_debug[] = {
     "FW_VER_SAME",
 };
 
+
+#if SAVE_PAIR_STATE
+uint8_t is_led_pair = 0;
+
+void reset_led_save_timer()
+{
+    event.keep_led_state_timer = 0;
+}
+
+
+void led_save_pair_state()
+{
+    //关盖后，pair会off，开盖后，会延时pair变on
+    if (is_lid_open()) // 开盖-
+    {
+        if (led.state == LED_STATE_PAIR)
+        {
+            is_led_pair = 1;
+        }
+        else
+        {
+            is_led_pair = 0;
+        }
+    }
+}
+
+uint8_t led_get_pair_state()
+{
+    return is_led_pair;
+}
+#endif
+
 #if SAVE_LED_STATE
 led_state_t led_state_last = LED_STATE_NORMAL;
 led_rgb_ch_t rgb_last = RGB_CH_NONE;
@@ -264,8 +296,8 @@ void led_state_handle(app_event_t _event)
     if(_event.chg || _event.bud || _event.key || _event.dfu_ver_diff || _event.bum_mac_dismatch || _event.lid || _event.lid_open_when_delay_close || IS_LID_CLOSE())
     {
         _event_debug = 1;
-        DEBUG_LOG("[led -chg:%d bud:%d key:%d dfu:%d bum:%d lid:%d lid(open):%d lid(close):%d]\n",
-                  _event.chg, _event.bud, _event.key, _event.dfu_ver_diff, _event.bum_mac_dismatch, _event.lid_open_when_delay_close, IS_LID_CLOSE());
+        DEBUG_LOG("[led -chg:%d bud:%d key:%d dfu:%d mac-dismacth:%d lid:%d lid(open):%d lid(close):%d]\n",
+                  _event.chg, _event.bud, _event.key, _event.dfu_ver_diff, _event.bum_mac_dismatch, _event.lid, _event.lid_open_when_delay_close, IS_LID_CLOSE());
     }
 
     static led_state_t led_state_old = LED_STATE_NORMAL;
@@ -291,6 +323,13 @@ void led_state_handle(app_event_t _event)
             led.state = LED_STATE_NORMAL;
         }
     }
+
+#if SAVE_PAIR_STATE
+    if (event.keep_led_state_timer > 5)
+    {
+        led_save_pair_state();
+    }
+#endif
 
     //开盖事件比开盖状态更快，待优化
     if(is_case_open() 
@@ -330,6 +369,7 @@ void led_state_handle(app_event_t _event)
         switch (led.state)
         {
         case LED_STATE_NORMAL:
+           
 
             if (bud_uart_is_connect(BUD_ID_LFET) == 0 && bud_uart_is_connect(BUD_ID_RIGHT) == 0)
             {
@@ -538,6 +578,15 @@ void led_state_handle(app_event_t _event)
                 _is_pair_done[BUD_ID_RIGHT] = 1;
             }
 
+#if SAVE_PAIR_STATE
+            if(led_get_pair_state())
+            {
+                if (event.keep_led_state_timer < 12)
+                {
+                    break;
+                }
+            }
+#endif
             if(_is_pair_done[BUD_ID_LFET] && _is_pair_done[BUD_ID_RIGHT])
             {
                 DEBUG_LOG("[led - pair done]\n");
@@ -763,6 +812,18 @@ void led_state_handle(app_event_t _event)
                     led_set_next(rgb, LED_DISPLAY_TIME_ENDLESS);
                 else
                     led_set_next(rgb, timer);
+
+#if SAVE_PAIR_STATE
+                //开盖
+                if (led_get_pair_state() == 1)
+                {
+                    reset_led_save_timer();
+                    // update_case_open_state();
+                    DEBUG_LOG("[led - pair - open]\n");
+                    led.state = LED_STATE_PAIR;
+                    led_set_next_breath(RGB_CH_B, LED_DISPLAY_TIME_ENDLESS, 0);
+                }
+#endif
             }
 
             //优先级--版本不同时候--但是
@@ -778,8 +839,18 @@ void led_state_handle(app_event_t _event)
         }
         else
         {
+#if SAVE_PAIR_STATE
+            reset_led_save_timer();
+#endif
             led_shut_down();
         }
+
+        // if (_event.lid_open_pair_when_wakeup)
+        // {
+        //     DEBUG_LOG("[led - pair - wakeup]\n");
+        //     led.state = LED_STATE_PAIR;
+        //     led_set_next_breath(RGB_CH_B, LED_DISPLAY_TIME_ENDLESS, 0);
+        // }
     }
 }
 

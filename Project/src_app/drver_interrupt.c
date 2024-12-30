@@ -1108,6 +1108,11 @@ void TIM2_IRQHandler(void)
                 event.main_timer = 1;
                 event.main_timer_1 ++;
                 event.sleep_wakeup_timer++;
+                event.keep_led_state_timer++;
+                if(event.keep_led_state_timer > 200)
+                {
+                    event.keep_led_state_timer = 200;
+                }
                 if(event.sleep_wakeup_timer > 100)
                 {
                     event.sleep_wakeup_timer = 100;

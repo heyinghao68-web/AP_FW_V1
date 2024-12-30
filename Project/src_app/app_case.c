@@ -653,6 +653,11 @@ void app_keep_radio_off(uint8_t bud)
 // }
 
 
+void update_case_open_state()
+{
+    case_obj.state = CASE_STATE_OPEN;
+}
+
 void app_case_handle(app_event_t _event)
 {
     static uint8_t _timer_1s = 0;
@@ -737,6 +742,14 @@ void app_case_handle(app_event_t _event)
         app_uart_update();
         app_uart_lid_open();
         app_case_bud_err_check();
+
+// #if SAVE_PAIR_STATE
+//         if (led_get_pair_state() == 1)
+//         {
+//             reset_led_save_timer();
+//         }
+// #endif
+
     }
     else if (_event.lid == LID_EVENT_CLOSE)
     {
