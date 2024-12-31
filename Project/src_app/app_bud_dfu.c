@@ -36,14 +36,17 @@ ver_compare_t get_ver_compare()
 }
 
 #if TEST_VER
-    ver_compare_t comp = VER_LEFT_NEW;
-    void set_test_same()
-    {
-        comp = FW_VER_SAME;
-    }
+ver_compare_t comp = VER_LEFT_NEW;
+void set_test_same()
+{
+    comp = FW_VER_SAME;
+}
 #endif
 uint8_t get_pending(uint8_t bud_id);
 
+
+// 主版本一样，有pending，升级
+// 主版本不一样，没有pneding，升级
 ver_compare_t bud_lr_ver_compare()
 {
 #if TEST_VER
@@ -64,7 +67,7 @@ ver_compare_t bud_lr_ver_compare()
             {
                 if (get_pending(BUD_ID_LFET) || get_pending(BUD_ID_RIGHT))//有pending
                 {
-                    return FW_VER_SAME; // 升级完后，等待切换
+                    return FW_VER_WAIT_TRANS; // 升级完后，等待切换
                 }
             }
 
@@ -230,6 +233,7 @@ uint8_t app_bud_update_ver()
                             DEBUG_LOG("[DFU -%s is new]\n",ver_compare == VER_LEFT_NEW?"left":"right");
                         }
                         is_en_dfu = 1;
+
                         return 1;
                     }
                     else

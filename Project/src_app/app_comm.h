@@ -131,10 +131,11 @@ typedef enum{
 
 typedef enum {
     VER_NONE,
-    VER_LEFT_NEW,
-    VER_RIGHT_NEW,
-    VER_LEFT_RIGHT_NEW,
+    VER_LEFT_NEW,//升级
+    VER_RIGHT_NEW,//升级
+    VER_LEFT_RIGHT_NEW,//主版本一样，左右有pending
     FW_VER_SAME,
+    FW_VER_WAIT_TRANS,//主版本不一样，左或右有pending
 } ver_compare_t;
 
 //-----------------------------------

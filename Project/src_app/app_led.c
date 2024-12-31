@@ -182,6 +182,7 @@ const char *_ver_debug[] = {
     "VER_RIGHT_NEW",
     "VER_LEFT_RIGHT_NEW",
     "FW_VER_SAME",
+    "FW_VER_WAIT_TRANS",
 };
 
 
@@ -709,7 +710,7 @@ void led_state_handle(app_event_t _event)
             break;
 
         case LED_STATE_MAC_ERR:
-            if (_event.dfu_ver_diff == 1 || (ver == VER_LEFT_NEW || ver == VER_RIGHT_NEW))
+            if (_event.dfu_ver_diff == 1 || (ver == VER_LEFT_NEW || ver == VER_RIGHT_NEW || ver == FW_VER_WAIT_TRANS))
             {
                 //----------------------------
                 // 版本差异
@@ -796,7 +797,7 @@ void led_state_handle(app_event_t _event)
                 led.state = LED_STATE_VER_ERR;
                 led_set_next_breath(RGB_CH_R, LED_DISPLAY_TIME_ENDLESS);
             }
-            else if (ver == VER_LEFT_NEW || ver == VER_RIGHT_NEW)
+            else if (ver == VER_LEFT_NEW || ver == VER_RIGHT_NEW || ver == FW_VER_WAIT_TRANS)
             {
                 led.state = LED_STATE_VER_ERR;
                 led_set_next_breath(RGB_CH_R, LED_DISPLAY_TIME_ENDLESS);
@@ -827,7 +828,7 @@ void led_state_handle(app_event_t _event)
             }
 
             //优先级--版本不同时候--但是
-            if (match == BUDS_MAC_MATCH && (ver == FW_VER_SAME|| ver == VER_NONE))
+            if (match == BUDS_MAC_MATCH && (ver == FW_VER_SAME|| ver == VER_NONE ||  ver == FW_VER_WAIT_TRANS))
             {
                 if (is_pairing(BUD_ID_LFET) || is_pairing(BUD_ID_RIGHT))
                 {

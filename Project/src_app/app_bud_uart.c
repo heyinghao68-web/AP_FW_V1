@@ -798,7 +798,7 @@ void fw_upgrate_update(app_event_t _event)
     ver_compare_t ver = get_ver_compare();
     if(is_fw_upgrate_mode == 0)
     {
-        if(ver == VER_LEFT_RIGHT_NEW)
+        if(ver == VER_LEFT_RIGHT_NEW)//主动升级
         {
             is_fw_upgrate_mode = 1;
             is_fw_upgrate_mode_step = 3*4;
@@ -813,11 +813,11 @@ void fw_upgrate_update(app_event_t _event)
             // ver_compare_t ver = get_ver_compare();
             switch (ver)
             {
-            case VER_LEFT_NEW:
+            case VER_LEFT_NEW://
                 bud_to_upgrate = BUD_ID_RIGHT;
                 break;
 
-            case VER_RIGHT_NEW:
+            case VER_RIGHT_NEW://
                 bud_to_upgrate = BUD_ID_LFET;
                 break;
                 
@@ -827,7 +827,8 @@ void fw_upgrate_update(app_event_t _event)
                 return;
                 break;
 
-            case VER_LEFT_RIGHT_NEW:
+            case VER_LEFT_RIGHT_NEW://主版本一样，两个pending
+            case FW_VER_WAIT_TRANS://主版本不同，有pending
                 if ((bud_info[BUD_ID_LFET][BUD_FLAG_B1_POS] & BUD_FLAG_B1_MASTER) == 0)
                 {
                     bud_to_upgrate = BUD_ID_LFET;
@@ -1371,7 +1372,7 @@ void app_uart_couple(void)
     }
     else
     {
-        if (ver == VER_LEFT_NEW || ver == VER_RIGHT_NEW)
+        if (ver == VER_LEFT_NEW || ver == VER_RIGHT_NEW ||  ver == FW_VER_WAIT_TRANS)
         {
             app_uart_couple_1();
         }

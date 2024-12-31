@@ -149,7 +149,7 @@
 
 
     #define VERSION_SHOW()\
-        "XM-G-D1-GF V1.1.7 (" ##__DATE__ ##"-" ##__TIME__ ##")\n"           
+        "XM-G-D1-GF V1.1.8 (" ##__DATE__ ##"-" ##__TIME__ ##")\n"           
 #endif
 #endif
 
@@ -170,10 +170,10 @@
 //----------------
 #define DEBUG_NO_CP_MODE 0              //[默认：0]cp mode，否则debug mode
 
-#define DEBUG_UART_DATA 1               //[默认：0] 1: 串口数据字符串格式
-#define DEBUG_UART_FULL 1               //[默认：0] 1：通讯debug数据
+#define DEBUG_UART_DATA 0               //[默认：0] 1: 串口数据字符串格式
+#define DEBUG_UART_FULL 0               //[默认：0] 1：通讯debug数据
 #define DEBUG_MASTER 1                  //[默认：0] 显示耳机主从
-#define DEBUG_SHOW_LAST_CMD 1           //[默认：0] 1：显示指令号（多个指令一起，只显示最后一个），方便调试
+#define DEBUG_SHOW_LAST_CMD 0           //[默认：0] 1：显示指令号（多个指令一起，只显示最后一个），方便调试
 
 
 #if DEBUG_NO_CP_MODE
