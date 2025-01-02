@@ -45,7 +45,12 @@ void cmd_send_byte(uint8_t send_byte,GPIO_Module* GPIOx, uint16_t Pin)
 #endif
 }
 
+
+#if USE_ACC_CMD_1
+const uint8_t _74_cmd_str[] = {0x74,0x00,0x02,0x1f};
+#else
 const uint8_t _74_cmd_str[] = {0x74,0x00,0x07,0x20};
+#endif
 
 void lightning_en_cmd(GPIO_Module* GPIOx, uint16_t Pin)
 {

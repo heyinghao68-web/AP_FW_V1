@@ -250,6 +250,37 @@ void led_restore_last()
 }
 #endif
 
+
+#if FACTORY_MODE_LED
+void factory_mode_led()
+{
+    if (is_case_open())
+    {
+
+        static uint8_t count = 0;
+        count++;
+        count %= 6;
+        if (count == 0)
+        {
+            led_set_next(RGB_CH_R, LED_DISPLAY_TIME_2S);
+        }
+        else if (count == 2)
+        {
+            led_set_next(RGB_CH_G, LED_DISPLAY_TIME_2S);
+        }
+        else if (count == 4)
+        {
+            led_set_next(RGB_CH_B, LED_DISPLAY_TIME_2S);
+        }
+        else
+        {
+            led_display_off();
+        }
+    }
+}
+#endif
+
+
 //led 状态机
 void led_state_handle(app_event_t _event)
 {    

@@ -616,11 +616,19 @@ void TIM5_IRQHandler(void)
 
         uint16_t pwm_tmp = get_rgb_ch_pwm(led_status.cur.ch);
         uint8_t breath_index = led_status.breath_type;
-		
-// #if DEBUG_LED_DATA
-//         _debug_led_state(led_status.state);
-//         DEBUG_LOG("[led -pwm:%d]\n", pwm_tmp);
-// #endif                        
+
+#if DEBUG_LED_DATA_DRIVER
+        const char *_s[] = {
+        "RGB_CH_NONE",
+        "RGB_CH_R",
+        "RGB_CH_G",
+        "RGB_CH_B",   
+        // "RGB_CH_RGB",
+        };
+        _debug_led_state(led_status.state);
+        DEBUG_LOG("[led -pwm:%d -cnt:%03d -cnt-up-dwn:%03d rgb:%s]\n", pwm_tmp,led_status.cnt,led_status.cnt_up_dowm,_s[led_status.cur.ch]);
+#endif  
+                     
         switch(led_status.state)
         {
             case LED_CLOSE:

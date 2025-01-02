@@ -72,8 +72,9 @@
 #define DELAY_CLOSE_BT_WHEN_PAIRING 1   //[默认：1] 1：配对时延时关闭蓝牙
 #define KEEP_RADIO_ON_WHEN_BUD_IN 0     //[默认：0] 1：耳机进入后，保持蓝牙打开
 #define SAVE_PAIR_STATE 1               //[默认：1] 1：休眠-保存配对状态
+#define USE_ACC_CMD_1 0                 //[默认：0] 1：使用?苹果线协议
 
-
+#define FACTORY_MODE_LED 0              //[默认：0] 1：工厂模式LED，用于贴片组装测试，不能使用
 
 
 #if D1_GF_V1
@@ -212,6 +213,7 @@
 #define TEST_BAT_AD_ON 0            //[默认：0] 1：电池的ad常开，用于测试ad值
 #define TEST_LED_BAT_FULL 0         //[默认：0] 测试，1:显示电池满电量
 #define DEBUG_LED_DATA 1            //[默认：1] 1：DEBUG灯数据
+#define DEBUG_LED_DATA_DRIVER 0     //[默认：0] 1：调试led的全部数据
 
 #define DEBUG_BUD_ADC 1               // 调试，显示耳机adc
 #define KEEP_SEND_WITHOUT_BUD_CHECK 1 //[默认：1] 每次发送，不用检测耳机在盒
