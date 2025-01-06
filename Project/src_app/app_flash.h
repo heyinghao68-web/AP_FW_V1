@@ -7,6 +7,7 @@
 // 				+ 0x4000 = 0xDC40
 // 					        使用 E000
 #define FLASH_WRITE_START_ADDR (0x801E000)//__at_0x0801FFF4
+#define FLASH_WRITE_1_START_ADDR (0x801D000)
 // #define FLASH_WRITE_START_ADDR (0x800E000)
 
 //简化，对齐32位
@@ -20,6 +21,7 @@ typedef struct {
     uint32_t sn_3;
     uint32_t sn_4;
     uint32_t sn_5;
+    uint32_t case_flag;
     uint32_t check;
 } flash_data_t;
 

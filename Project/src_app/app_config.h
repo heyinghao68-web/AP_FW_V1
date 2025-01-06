@@ -16,7 +16,7 @@
 #define NO_COMMU_WHEN_WAKEUP 0     //[默认：0] 1：唤醒后，不发送指令，解决唤醒问题
 #define USE_CHG_ADC 1               //[默认：1] 1：使用CHG adc(也是input，分时复用)
 
-#define UID_ENCRYPT 1               //[默认：1] 1：启用UID加密
+#define UID_ENCRYPT 0               //[默认：1] 1：启用UID加密
 
 
 //----------------//pro1
@@ -70,12 +70,12 @@
 #define TEST_VER_NEW 0                  //[默认：0] 1：测试版本-设置一边为new
 #define TEST_UNCOUPLE 0                 //[默认：0] 1：解绑
 #define DELAY_CLOSE_BT_WHEN_PAIRING 1   //[默认：1] 1：配对时延时关闭蓝牙
-#define KEEP_RADIO_ON_WHEN_BUD_IN 0     //[默认：0] 1：耳机进入后，保持蓝牙打开
+#define KEEP_RADIO_ON_WHEN_BUD_IN 0     //[默认：0] 1：耳机进入后，保持蓝牙打开 --已有代码支持
 #define SAVE_PAIR_STATE 1               //[默认：1] 1：休眠-保存配对状态
 #define USE_ACC_CMD_1 0                 //[默认：0] 1：使用?苹果线协议
 
 #define FACTORY_MODE_LED 0              //[默认：0] 1：工厂模式LED，用于贴片组装测试，不能使用
-
+#define SAVE_SN_ALONE 1                 //[默认：1] 1：保存SN到独立flash
 
 #if D1_GF_V1
 //     //----------------
@@ -150,7 +150,7 @@
 
 
     #define VERSION_SHOW()\
-        "XM-G-D1-GF V1.1.8 (" ##__DATE__ ##"-" ##__TIME__ ##")\n"           
+        "XM-G-D1-GF V1.1.9 (" ##__DATE__ ##"-" ##__TIME__ ##")\n"           
 #endif
 #endif
 
@@ -174,7 +174,7 @@
 #define DEBUG_UART_DATA 0               //[默认：0] 1: 串口数据字符串格式
 #define DEBUG_UART_FULL 0               //[默认：0] 1：通讯debug数据
 #define DEBUG_MASTER 1                  //[默认：0] 显示耳机主从
-#define DEBUG_SHOW_LAST_CMD 0           //[默认：0] 1：显示指令号（多个指令一起，只显示最后一个），方便调试
+#define DEBUG_SHOW_LAST_CMD 1           //[默认：0] 1：显示指令号（多个指令一起，只显示最后一个），方便调试
 
 
 #if DEBUG_NO_CP_MODE

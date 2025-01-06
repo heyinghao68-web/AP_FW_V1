@@ -555,12 +555,25 @@ void NVIC_Configuration(void)
 
     uart_debug_init();
 
+#if SAVE_SN_ALONE
+    uint8_t flash_ret = flash_read();
+    uint8_t flash_ret_1 = flash_read_1();
+    if(flash_ret == 0)
+    {
+        set_cp_mode(flash_get_cp_mode());
+    }
+    if(flash_ret_1 == 0)
+    {
+        update_sn_from_flash();
+    }
+#else
     uint8_t flash_ret = flash_read();
     if(flash_ret == 0)
     {
         set_cp_mode(flash_get_cp_mode());
         update_sn_from_flash();
     }
+#endif
 
     uart_debug_init();
     ChipUIDInitial();

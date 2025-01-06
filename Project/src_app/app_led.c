@@ -198,6 +198,8 @@ void reset_led_save_timer()
 void led_save_pair_state()
 {
     //关盖后，pair会off，开盖后，会延时pair变on
+    static uint8_t is_lid_open_last = 0;
+    static uint8_t is_close_save_pair = 0;
     if (is_lid_open()) // 开盖-
     {
         if (led.state == LED_STATE_PAIR)
@@ -208,12 +210,39 @@ void led_save_pair_state()
         {
             is_led_pair = 0;
         }
+        if (is_lid_open_last != is_led_pair)
+        {
+            is_lid_open_last = is_led_pair;
+            DEBUG_LOG("[led is_led_pair:%d]\n", is_led_pair);
+            save_case_flag(is_led_pair);
+            // if (is_led_pair == 0)
+            //     save_case_flag(0);
+        }
+        // is_close_save_pair = 0;
+        // if (get_case_flag())
+        //     save_case_flag(0);
     }
+    // else
+    // {
+    //     if (is_close_save_pair == 0)
+    //     {
+    //         is_close_save_pair = 1;
+    //         if (is_led_pair == 1)
+    //             save_case_flag(is_led_pair);
+    //     }
+    // }
 }
 
 uint8_t led_get_pair_state()
 {
     return is_led_pair;
+}
+
+
+void led_get_pair_state_from_flash()
+{
+    uint32_t case_flag = get_case_flag();
+    is_led_pair = case_flag & 1;
 }
 #endif
 
@@ -301,6 +330,21 @@ void led_state_handle(app_event_t _event)
 #if DEBUG_LED_DATA
             DEBUG_LOG("[led power_on]\n");
 #endif
+
+#if SAVE_PAIR_STATE
+            if (is_lid_open() == 0)
+            {
+                led_get_pair_state_from_flash();
+                if (led_get_pair_state() == 1)
+                {
+                    reset_led_save_timer();
+                    DEBUG_LOG("[led - pair - power on]\n");
+                    led.state = LED_STATE_PAIR;
+                    led_set_next_breath(RGB_CH_B, LED_DISPLAY_TIME_ENDLESS, 0);
+                }
+            }
+#endif
+
         }
         else if( _event.chg == CHG_EVENT_IN)
         {
@@ -344,7 +388,7 @@ void led_state_handle(app_event_t _event)
     }
 #endif
 
-    if (led.state != LED_STATE_VER_ERR && led.state != LED_STATE_MAC_ERR)
+    if (led.state != LED_STATE_VER_ERR && led.state != LED_STATE_MAC_ERR && led.state != LED_STATE_PAIR)
     {
         if (_event.chg == CHG_EVENT_IN)
         {
