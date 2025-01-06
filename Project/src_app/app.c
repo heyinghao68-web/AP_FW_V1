@@ -317,8 +317,16 @@ void app_event_handle()
         {
             app_uart_send_one_cmd_LR(cmd_54_bat);
         }
+#if BUD_CHECK_LED_FAST
+        if (event.bud != BUD_EVENT_OUT_BOX_LEFT && event.bud != BUD_EVENT_OUT_BOX_RIGHT)
+        {
+            led_state_handle(event);
+            // 在其他地方处理.
+        }
+#else
         led_state_handle(event);
-        //在其他地方处理.
+        // 在其他地方处理.
+#endif
 
         // app_case_handle(event);
         //灯逻辑
@@ -394,6 +402,21 @@ void app_event_handle()
 #else
         app_buds_in_box_handle(); // 耳机在盒检测
 #endif
+
+#if BUD_CHECK_LED_FAST
+        if (event.bud == BUD_EVENT_OUT_BOX_LEFT || event.bud == BUD_EVENT_OUT_BOX_RIGHT)
+        {
+            if (get_case_bat_level() != BAT_EMPTY) // 低电量时候，不用发送，否则唤醒蓝牙
+            {
+                app_uart_send_one_cmd_LR(cmd_54_bat);
+            }
+            led_state_handle(event);
+
+            DEBUG_LOG("[event-bud:%d]\n", event.bud);
+            event.bud = 0;
+        }
+#endif
+
 
         timer_update_all();
         if(timer_check_bat_adc_prechg())
@@ -564,7 +587,7 @@ void NVIC_Configuration(void)
     }
     if(flash_ret_1 == 0)
     {
-        update_sn_from_flash();
+        update_sn_from_flash();//判断有效
     }
 #else
     uint8_t flash_ret = flash_read();
@@ -609,6 +632,20 @@ void NVIC_Configuration(void)
         // flash_ret = flash_read();
         DEBUG_LOG("[flash chk err]\n");
     }
+
+#if SAVE_SN_ALONE
+    if(flash_ret_1 == 0)
+    {
+        _debug_flash_1();
+        DEBUG_LOG("[flash read 1 ok]\n");
+    }
+    // else
+    // {
+    //     flash_save_1();//初始值保存
+    //     // flash_ret = flash_read();
+    //     DEBUG_LOG("[flash chk 1 err]\n");
+    // }
+#endif
 
     if(flash_ret == 0)
     {

@@ -284,7 +284,11 @@ void bud_check(uint8_t bud_id)
             return;
         }
 #endif
+#if BUD_CHECK_LED_FAST
+        if (buds_check_count[bud_id]++ == 1)//首次，可能有临时的断开，间隔一次在检测
+#else
         if (buds_check_count[bud_id]++ == 2)//首次，可能有临时的断开，间隔一次在检测
+#endif
         {
             app_buds_in_box_check_start();
         }
@@ -402,11 +406,13 @@ void boost_en_LR_out_box_update()
     // _boost_en_LR_out_box_update(BUD_ID_RIGHT);
 }
 
+#if BUD_CHECK_BY_ADC
 void boost_en_LR_handle()
 {
     boost_en_LR_manager(BUD_ID_LFET);
     boost_en_LR_manager(BUD_ID_RIGHT);
 }
+#endif
 
 #endif
 //------------------------------------------

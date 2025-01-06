@@ -551,7 +551,8 @@ void bud_rx_cmd_handler(uint8_t bud,bud_cmd_t cmd)
 
             //FF BC 00 10 0A 55 00 0A 00 FF FF FF FF FF FF BE  出错
             //-------------------------8
-            if(bud_str[bud].rx_buffer[7] == 0x1b)
+            if((bud_str[bud].rx_buffer[7] == 0x1b)|| 
+             (is_budx_gen1(bud) && bud_str[bud].rx_buffer[7] == 0x0A))
             {
                 extern torch_t torch;
                 if (bud == BUD_ID_LFET)

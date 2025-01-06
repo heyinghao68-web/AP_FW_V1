@@ -45,11 +45,14 @@ void _debug_flash()
     DEBUG_LOG("[mode:%d]\n", flash_data.mode);
     DEBUG_LOG("[soc:%d]\n", flash_data.soc);
     DEBUG_LOG("[full:%d]\n", flash_data.full);
+#if SAVE_SN_ALONE
+#else
     DEBUG_LOG("[sn_1:%08x]\n", flash_data.sn_1);
     DEBUG_LOG("[sn_2:%08x]\n", flash_data.sn_2);
     DEBUG_LOG("[sn_3:%08x]\n", flash_data.sn_3);
     DEBUG_LOG("[sn_4:%08x]\n", flash_data.sn_4);
     DEBUG_LOG("[sn_5:%08x]\n", flash_data.sn_5);
+#endif
     DEBUG_LOG("[case_flag:%x]\n", flash_data.case_flag);
 }
 

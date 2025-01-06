@@ -73,6 +73,8 @@
 #define KEEP_RADIO_ON_WHEN_BUD_IN 0     //[默认：0] 1：耳机进入后，保持蓝牙打开 --已有代码支持
 #define SAVE_PAIR_STATE 1               //[默认：1] 1：休眠-保存配对状态
 #define USE_ACC_CMD_1 0                 //[默认：0] 1：使用?苹果线协议
+#define BUD_CHECK_LED_FAST 1            //[默认：1] 1：耳机拿出，快速闪灯
+#define PAIR_ONLY_WHEN_KEY_RELEASE 0    //[默认：0] 1：按键释放后，才配对(长按重新配对时候，可能在中间会自动配对)
 
 #define FACTORY_MODE_LED 0              //[默认：0] 1：工厂模式LED，用于贴片组装测试，不能使用
 #define SAVE_SN_ALONE 1                 //[默认：1] 1：保存SN到独立flash
@@ -150,7 +152,7 @@
 
 
     #define VERSION_SHOW()\
-        "XM-G-D1-GF V1.1.9 (" ##__DATE__ ##"-" ##__TIME__ ##")\n"           
+        "XM-G-D1-GF V1.1.10 (" ##__DATE__ ##"-" ##__TIME__ ##")\n"           
 #endif
 #endif
 
@@ -169,7 +171,7 @@
 //     #endif
 // #endif
 //----------------
-#define DEBUG_NO_CP_MODE 0              //[默认：0]cp mode，否则debug mode
+#define DEBUG_NO_CP_MODE 1              //[默认：0]cp mode，否则debug mode
 
 #define DEBUG_UART_DATA 0               //[默认：0] 1: 串口数据字符串格式
 #define DEBUG_UART_FULL 0               //[默认：0] 1：通讯debug数据

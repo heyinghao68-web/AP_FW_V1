@@ -659,10 +659,16 @@ void led_state_handle(app_event_t _event)
             {
                 if (event.keep_led_state_timer < 12)
                 {
-                    break;
+                    break;//刚刚开盖/上电时，配对状态没有出来
                 }
             }
 #endif
+
+#if PAIR_ONLY_WHEN_KEY_RELEASE
+            if(is_key_press() )
+                break;
+#endif
+
             if(_is_pair_done[BUD_ID_LFET] && _is_pair_done[BUD_ID_RIGHT])
             {
                 DEBUG_LOG("[led - pair done]\n");
