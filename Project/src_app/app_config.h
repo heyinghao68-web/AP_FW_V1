@@ -71,13 +71,15 @@
 #define TEST_UNCOUPLE 0                 //[默认：0] 1：解绑
 #define DELAY_CLOSE_BT_WHEN_PAIRING 1   //[默认：1] 1：配对时延时关闭蓝牙
 #define KEEP_RADIO_ON_WHEN_BUD_IN 0     //[默认：0] 1：耳机进入后，保持蓝牙打开 --已有代码支持
-#define SAVE_PAIR_STATE 1               //[默认：1] 1：休眠-保存配对状态
+#define SAVE_PAIR_STATE 0               //[默认：1] 1：休眠-保存配对状态
 #define USE_ACC_CMD_1 0                 //[默认：0] 1：使用?苹果线协议
 #define BUD_CHECK_LED_FAST 1            //[默认：1] 1：耳机拿出，快速闪灯
 #define PAIR_ONLY_WHEN_KEY_RELEASE 0    //[默认：0] 1：按键释放后，才配对(长按重新配对时候，可能在中间会自动配对)
 
 #define FACTORY_MODE_LED 0              //[默认：0] 1：工厂模式LED，用于贴片组装测试，不能使用
 #define SAVE_SN_ALONE 1                 //[默认：1] 1：保存SN到独立flash
+#define UPDATE_PAIR_STATE 1             //[默认：1] 1：开盖时候，根据reset更新pair状态
+#define SEND_WHEN_BUD_SLEEP 1            //[默认：1] 1：耳机休眠时候，发送数据唤醒
 
 #if D1_GF_V1
 //     //----------------

@@ -377,7 +377,8 @@ uint8_t is_pairing(uint8_t bud)
 {
     if(bud_uart_is_connect(bud) == 0)
         return 0;
-    return bud_info[bud][BUD_FLAG_B1_POS] & BUD_FLAG_B1_PAIRING;
+    return (bud_info[bud][BUD_FLAG_B1_POS] & BUD_FLAG_B1_PAIRING) || 
+    (bud_info[bud][BUD_FLAG_B1_POS] & BUD_FLAG_B1_RESET);
 }
 
 void clear_bud_info_flag(uint8_t bud)
@@ -687,11 +688,13 @@ void bud_rx_cmd_handler(uint8_t bud,bud_cmd_t cmd)
 // #endif
 
 #if DEBUG_MASTER
-                DEBUG_LOG("[master:L(%d),R(%d) pair:L(%d),R(%d) ble:L(%d),R(%d)]\n",
-                          bud_info[BUD_ID_LFET][BUD_FLAG_B1_POS] & BUD_FLAG_B1_MASTER,
-                          bud_info[BUD_ID_RIGHT][BUD_FLAG_B1_POS] & BUD_FLAG_B1_MASTER,
+                DEBUG_LOG("[master:L(%d),R(%d) pair:L(%d),R(%d) reset:L(%d),R(%d) dfu:L(%d),R(%d)]\n",
+                          (bud_info[BUD_ID_LFET][BUD_FLAG_B1_POS] & BUD_FLAG_B1_MASTER) > 0 ? 1 : 0,
+                          (bud_info[BUD_ID_RIGHT][BUD_FLAG_B1_POS] & BUD_FLAG_B1_MASTER) > 0 ? 1 : 0,
                           (bud_info[BUD_ID_LFET][BUD_FLAG_B1_POS] & BUD_FLAG_B1_PAIRING) > 0 ? 1 : 0,
                           (bud_info[BUD_ID_RIGHT][BUD_FLAG_B1_POS] & BUD_FLAG_B1_PAIRING) > 0 ? 1 : 0,
+                          (bud_info[BUD_ID_LFET][BUD_FLAG_B1_POS] & BUD_FLAG_B1_RESET) > 0 ? 1 : 0,
+                          (bud_info[BUD_ID_RIGHT][BUD_FLAG_B1_POS] & BUD_FLAG_B1_RESET) > 0 ? 1 : 0,
                           (bud_info[BUD_ID_LFET][BUD_FLAG_B1_POS] & BUD_FLAG_B1_BLE_DFU) > 0 ? 1 : 0,
                           (bud_info[BUD_ID_RIGHT][BUD_FLAG_B1_POS] & BUD_FLAG_B1_BLE_DFU) > 0 ? 1 : 0);
 #endif

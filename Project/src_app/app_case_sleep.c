@@ -510,6 +510,7 @@ REAPEAT_SLEPP:
                 goto REAPEAT_SLEPP;
             }
 #endif
+// enter_deep_sleep_count_max = 0;
             // 重复进入休眠
             if (enter_deep_sleep_count == 0 || enter_deep_sleep_count > enter_deep_sleep_count_max)
             {

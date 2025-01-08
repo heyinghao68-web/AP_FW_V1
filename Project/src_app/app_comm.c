@@ -4,6 +4,65 @@
 
 
 app_event_t event;
+
+#if UPDATE_PAIR_STATE
+// uint8_t is_pair_state = 0;//缓存
+// void set_pair_state(uint8_t state)
+// {
+//     is_pair_state = state;
+// }
+
+// uint8_t get_pair_state()
+// {
+//     return is_pair_state;
+// }
+
+uint8_t get_bud_pair_state(uint8_t bud_id)
+{
+    return bud_info[bud_id][BUD_FLAG_B1_POS] & BUD_FLAG_B1_PAIRING;
+}
+
+uint8_t get_bud_reset_state(uint8_t bud_id)
+{
+    return (bud_info[bud_id][BUD_FLAG_B1_POS] & BUD_FLAG_B1_RESET) ;
+}
+
+
+void keep_pair_when_open()
+{
+    uint8_t bud = BUD_ID_LFET;
+    // 查询主机 --同时为主机？
+    uint8_t master_l = bud_info[BUD_ID_LFET][BUD_FLAG_B1_POS] & BUD_FLAG_B1_MASTER;
+    uint8_t master_r = bud_info[BUD_ID_RIGHT][BUD_FLAG_B1_POS] & BUD_FLAG_B1_MASTER;
+    if (master_l && master_r == 0)
+    {
+        bud = BUD_ID_LFET;
+    }
+    if (master_l == 0 && master_r)
+    {
+        bud = BUD_ID_RIGHT;
+    }
+    if (bud_uart_is_connect(bud))
+    {
+        if (get_bud_reset_state(bud)) 
+        {
+            if (get_bud_pair_state(bud) == 0)
+            {
+                app_uart_pair();
+            }
+        }
+    }
+}
+
+
+// void pair_is_done()
+// {
+//     if (bud_uart_is_connect(BUD_ID_LFET)&& bud_uart_is_connect(BUD_ID_RIGHT))
+//     {
+//         set_pair_state(0);
+//     }
+// }
+#endif
 // app_state
 
 

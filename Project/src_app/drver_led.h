@@ -43,7 +43,7 @@ extern "C" {
 #define LED_DISPLAY_TIME_10S            50*10*4.13
 #define LED_DISPLAY_TIME_60S            50*60*4.13
 #define LED_DISPLAY_TIME_300S           50*300*4.13
-#define LED_DISPLAY_TIME_ENDLESS        (-1)
+#define LED_DISPLAY_TIME_ENDLESS        0xFFFF//(-1)
 
 
 // typedef enum{

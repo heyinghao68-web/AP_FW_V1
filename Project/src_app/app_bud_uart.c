@@ -670,10 +670,12 @@ void app_uart_pair(void)
         {
             if (master_l)
             {
+                DEBUG_LOG("[app_uart_pair -L]\n");
                 app_uart_send_one_cmd(BUD_ID_LFET, cmd_50_key);
             }
             if (master_r)
             {
+                DEBUG_LOG("[app_uart_pair]\n -R");
                 app_uart_send_one_cmd(BUD_ID_RIGHT, cmd_50_key);
             }
         }

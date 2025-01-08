@@ -344,7 +344,17 @@ void led_state_handle(app_event_t _event)
                 }
             }
 #endif
-
+#if UPDATE_PAIR_STATE
+            if (is_lid_open() == 0)
+            {
+                if (is_pairing(BUD_ID_LFET) || is_pairing(BUD_ID_RIGHT))
+                {
+                    DEBUG_LOG("[led - pair - power on]\n");
+                    led.state = LED_STATE_PAIR;
+                    led_set_next_breath(RGB_CH_B, LED_DISPLAY_TIME_ENDLESS, 0);
+                }
+            }
+#endif
         }
         else if( _event.chg == CHG_EVENT_IN)
         {
@@ -584,11 +594,11 @@ void led_state_handle(app_event_t _event)
             break;
 
         case LED_STATE_PAIR:
-            if (bud_uart_is_connect(BUD_ID_LFET) == 0 && (bud_uart_is_connect(BUD_ID_RIGHT) == 0))
-            {
-                led.state = LED_STATE_NORMAL;
-                led_set_next_smooth(rgb, timer);
-            }
+            // if (bud_uart_is_connect(BUD_ID_LFET) == 0 && (bud_uart_is_connect(BUD_ID_RIGHT) == 0))
+            // {
+            //     led.state = LED_STATE_NORMAL;
+            //     led_set_next_smooth(rgb, timer);
+            // }
 
             // if (_event.bud == BUD_EVENT_OUT_BOX_LEFT || _event.bud == BUD_EVENT_OUT_BOX_RIGHT)
             // {
@@ -894,7 +904,14 @@ void led_state_handle(app_event_t _event)
                     led_set_next(rgb, LED_DISPLAY_TIME_ENDLESS);
                 else
                     led_set_next(rgb, timer);
-
+#if UPDATE_PAIR_STATE
+                if(is_pairing(BUD_ID_LFET) || is_pairing(BUD_ID_RIGHT))
+                {
+                    DEBUG_LOG("[led - pair - open]\n");
+                    led.state = LED_STATE_PAIR;
+                    led_set_next_breath(RGB_CH_B, LED_DISPLAY_TIME_ENDLESS, 0);                   
+                }
+#endif
 #if SAVE_PAIR_STATE
                 //开盖
                 if (led_get_pair_state() == 1)

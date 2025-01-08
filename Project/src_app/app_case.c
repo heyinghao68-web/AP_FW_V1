@@ -743,6 +743,21 @@ void app_case_handle(app_event_t _event)
         app_uart_lid_open();
         app_case_bud_err_check();
 
+#if SEND_WHEN_BUD_SLEEP
+        //插电时候，耳机休眠唤醒，增加重试
+        if ((bud_uart_is_connect(BUD_ID_LFET) == 0 && app_bud_is_inbox(BUD_ID_LFET)) ||
+            bud_uart_is_connect(BUD_ID_RIGHT) == 0 && app_bud_is_inbox(BUD_ID_RIGHT))
+        {
+            app_uart_update();
+            app_uart_lid_open();
+            if(is_bud_sleep)
+            {
+                delay_ms(100);
+            }
+            app_uart_update();
+            app_uart_lid_open();
+        }
+#endif
 // #if SAVE_PAIR_STATE
 //         if (led_get_pair_state() == 1)
 //         {
@@ -855,6 +870,9 @@ void app_case_handle(app_event_t _event)
                     // else
                     // {
                     app_uart_ping();
+#if UPDATE_PAIR_STATE
+                    keep_pair_when_open();
+#endif
                 // }
 
 
@@ -956,12 +974,17 @@ void app_case_handle(app_event_t _event)
                 else if (_send_count == 2)
                 {
                     app_uart_update();
-#if DELAY_CLOSE_BT_WHEN_PAIRING
-                    if (is_in_pairing == 0)
-                        app_uart_update_bt();
-#else
+// #if DELAY_CLOSE_BT_WHEN_PAIRING
+//                     if (is_in_pairing == 0)
+//                         app_uart_update_bt();
+// #else
                     app_uart_update_bt();
-#endif
+                    app_uart_update();//刷新配对状态
+                    app_uart_update();
+                    app_uart_update();
+                    app_uart_update();
+                    app_uart_update();
+// #endif
                 }
 #if BUD_SLEEP_WHEN_TIMEOUT
                 if (_send_count == 3)
@@ -1044,7 +1067,8 @@ void app_case_handle(app_event_t _event)
                         }
                     }
                     break;
-                }//
+                }//cmd
+                //----------------------------------------------
 
 
                 // static uint8_t is_bud_sleep_when_case_low;

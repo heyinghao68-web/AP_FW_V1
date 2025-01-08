@@ -785,7 +785,13 @@ void TIM5_IRQHandler(void)
 						{
 							led_status.cnt_up_dowm = 0;
 							led_status.state = LED_BREATH_DOWN;
-							if(led_status.cnt >= led_status.cnt_trg)
+                            if (led_status.cnt_trg == LED_DISPLAY_TIME_ENDLESS)
+                            {
+								led_status.cnt = 0;
+								led_status.state = LED_BREATH_UP;
+                                break;
+                            }
+                            if(led_status.cnt >= led_status.cnt_trg)
 							{
 								led_status.cnt = 0;
 								led_timer_off();
@@ -805,6 +811,12 @@ void TIM5_IRQHandler(void)
 						{
 							led_status.cnt_up_dowm = 0;
 							led_status.state = LED_BREATH_DOWN;
+                            if (led_status.cnt_trg == LED_DISPLAY_TIME_ENDLESS)
+                            {
+								led_status.cnt = 0;
+								led_status.state = LED_BREATH_UP;
+                                break;
+                            }
 							if(led_status.cnt >= led_status.cnt_trg)
 							{
 								led_status.cnt = 0;
