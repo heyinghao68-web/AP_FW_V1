@@ -378,6 +378,15 @@ void led_state_handle(app_event_t _event)
 
 
 #if DEBUG_LED_DATA
+#if USB_GF_P1
+    uint8_t _event_debug = 0;
+    if (_event.chg || _event.bud || _event.key || _event.dfu_ver_diff || _event.bum_mac_dismatch || _event.lid || _event.lid_open_when_delay_close || IS_LID_CLOSE() || _event.double_click)
+    {
+        _event_debug = 1;
+        DEBUG_LOG("[led -chg:%d bud:%d key:%d dfu:%d mac-dismacth:%d lid:%d lid(open):%d lid(close):%d d_click:%d]\n",
+                  _event.chg, _event.bud, _event.key, _event.dfu_ver_diff, _event.bum_mac_dismatch, _event.lid, _event.lid_open_when_delay_close, IS_LID_CLOSE(), _event.double_click);
+    }
+#else
     uint8_t _event_debug = 0;
     if(_event.chg || _event.bud || _event.key || _event.dfu_ver_diff || _event.bum_mac_dismatch || _event.lid || _event.lid_open_when_delay_close || IS_LID_CLOSE())
     {
@@ -385,6 +394,7 @@ void led_state_handle(app_event_t _event)
         DEBUG_LOG("[led -chg:%d bud:%d key:%d dfu:%d mac-dismacth:%d lid:%d lid(open):%d lid(close):%d]\n",
                   _event.chg, _event.bud, _event.key, _event.dfu_ver_diff, _event.bum_mac_dismatch, _event.lid, _event.lid_open_when_delay_close, IS_LID_CLOSE());
     }
+#endif
 
     static led_state_t led_state_old = LED_STATE_NORMAL;
     static buds_match_t match_old;
@@ -394,18 +404,24 @@ void led_state_handle(app_event_t _event)
     {
         match_old = match;
         ver_old = ver;
-        DEBUG_LOG("[led state:%s rgb:%s timer:%d match:%d ver:%s]\n", _led_state_state_debug[led.state], _led_rgb_ch_debug[rgb], timer, match == BUDS_MAC_MATCH, _ver_debug[ver]);
+        DEBUG_LOG("[led state:%s rgb:%s timer:%d match:%d ver:%s]\n", _led_state_state_debug[led.state], _led_rgb_ch_debug[rgb], timer/200, match == BUDS_MAC_MATCH, _ver_debug[ver]);
     }
 #endif
+
+
 
     if (led.state != LED_STATE_VER_ERR && led.state != LED_STATE_MAC_ERR && led.state != LED_STATE_PAIR)
     {
         if (_event.chg == CHG_EVENT_IN)
         {
+#if USB_GF_P1
+            led_set_next_smooth(rgb, LED_DISPLAY_TIME_ENDLESS);
+#else
             if (is_led_off())
                 led_set_next(rgb, LED_DISPLAY_TIME_ENDLESS);
             else
                 led_set_next_smooth(rgb, LED_DISPLAY_TIME_ENDLESS);
+#endif
             led.state = LED_STATE_NORMAL;
         }
     }
@@ -421,12 +437,15 @@ void led_state_handle(app_event_t _event)
     if(is_case_open() 
     || (is_lid_delay_close_runing() && is_case_open()==0))//关盖但是未灭灯
     {
+#if USB_GF_P1
+#else
         if (IS_LID_CLOSE())
         // if (_event.lid == LID_EVENT_CLOSE)
         {
             led.state = LED_STATE_NORMAL;
             led_display_off();
         }
+#endif
 
         if(led.state == LED_STATE_NORMAL 
         || led.state == LED_STATE_PAIR)
@@ -461,10 +480,14 @@ void led_state_handle(app_event_t _event)
             {
                 if (_event.soc_change)
                 {
+#if USB_GF_P1
+                        led_set_next_smooth(rgb, timer);
+#else
                     if (is_chg_in())
                         led_set_next_smooth(rgb, LED_DISPLAY_TIME_ENDLESS);
                     else
                         led_set_next_smooth(rgb, timer);
+#endif
                 }
             }
 
@@ -478,11 +501,15 @@ void led_state_handle(app_event_t _event)
 
             if (_event.bud)//后面要配对判断//配对时候拿出再放入耳机，需要判断一次配对
             {
+#if USB_GF_P1
+                led_set_next_smooth(rgb, timer);
+#else
                 if (is_chg_in())
                     led_set_next_smooth(rgb, LED_DISPLAY_TIME_ENDLESS);
                 else
                     led_set_next_smooth(rgb, timer);
                 // return;
+#endif
             }
 
             //----------------------------
@@ -683,10 +710,14 @@ void led_state_handle(app_event_t _event)
             {
                 DEBUG_LOG("[led - pair done]\n");
                 led.state = LED_STATE_NORMAL;
+#if USB_GF_P1
+                led_set_next_smooth(rgb, timer);
+#else
                 if (is_chg_in())
                     led_set_next_smooth(rgb, LED_DISPLAY_TIME_ENDLESS);
                 else
                     led_set_next_smooth(rgb, timer);
+#endif
             }
 
             // if (bud_uart_is_connect(BUD_ID_LFET) && (bud_uart_is_connect(BUD_ID_RIGHT)))
@@ -720,10 +751,14 @@ void led_state_handle(app_event_t _event)
             {
                 if (_event.key == KEY_EVENT_SHORT_PRESS)
                 {
+#if USB_GF_P1
+                    led_set_next_smooth(rgb, timer);
+#else
                     if (is_chg_in())
                         led_set_next_smooth(rgb, LED_DISPLAY_TIME_ENDLESS);
                     else
                         led_set_next_smooth(rgb, timer);
+#endif
                     led.state = LED_STATE_NORMAL;
                 }
             }
@@ -752,10 +787,14 @@ void led_state_handle(app_event_t _event)
                     if (is_key_press() == 0)//没按下
                     {
                         led.state = LED_STATE_NORMAL;
+#if USB_GF_P1
+                        led_set_next_smooth(rgb, timer);
+#else
                         if (is_chg_in())
                             led_set_next_smooth(rgb, LED_DISPLAY_TIME_ENDLESS);
                         else
                             led_set_next_smooth(rgb, timer);
+#endif
                     }
                     else
                     {
@@ -772,12 +811,32 @@ void led_state_handle(app_event_t _event)
                 }           
             }
 
+#if USB_GF_P1
+            if (_event.lid == LID_EVENT_CLOSE)
+            {
+                if (is_led_off())
+                {
+                    led_set_next_smooth(rgb, LED_DISPLAY_TIME_3S);
+                }
+                else
+                {
+                    if (led.state == LED_STATE_NORMAL)
+                    {
+                        led_reset_timer_1(LED_DISPLAY_TIME_3S);
+                    }
+                    else
+                        led_set_next_smooth(rgb, LED_DISPLAY_TIME_3S);
+                }
+            }
+
+#else
             if(IS_LID_CLOSE())
             // if (_event.lid == LID_EVENT_CLOSE)
             {
                 led.state = LED_STATE_NORMAL;
                 led_display_off();
             }
+#endif
             // if (_event.key == KEY_EVENT_PAIRE_PREPARE)
             // {
             //     DEBUG_LOG("led - pre-press 1\n");
@@ -836,10 +895,14 @@ void led_state_handle(app_event_t _event)
             {
                 DEBUG_LOG("led - match \n");
                 led.state = LED_STATE_NORMAL;
+#if USB_GF_P1
+                led_set_next_smooth(rgb, timer);
+#else
                 if (is_chg_in())
                     led_set_next_smooth(rgb, LED_DISPLAY_TIME_ENDLESS);
                 else
                     led_set_next_smooth(rgb, timer);
+#endif
             }
             break;
 
@@ -872,6 +935,35 @@ void led_state_handle(app_event_t _event)
 #if SAVE_LED_STATE
         led_save_last(led.state, rgb, timer);
 #endif
+
+
+#if USB_GF_P1
+        if (_event.lid == LID_EVENT_CLOSE)
+        {
+            if (is_led_off())
+            {
+                led_set_next_smooth(rgb, LED_DISPLAY_TIME_3S);
+            }
+            else
+            {
+                if (led.state == LED_STATE_NORMAL)
+                {
+                    led_reset_timer_1(LED_DISPLAY_TIME_3S);
+                }
+                else
+                    led_set_next_smooth(rgb, LED_DISPLAY_TIME_3S);
+            }
+        }
+
+
+        if(_event.charge == CHARGE_EVENT_PRE_CHARGING)
+        {
+            if (is_led_off())
+                led_set_next(rgb, timer);
+            else
+                led_reset_timer();
+        }
+#endif
     }
     else
     {
@@ -900,10 +992,16 @@ void led_state_handle(app_event_t _event)
             }
             else
             {
+
+#if USB_GF_P1
+                led_set_next_smooth(rgb, timer);
+#else
                 if (is_chg_in())
                     led_set_next(rgb, LED_DISPLAY_TIME_ENDLESS);
                 else
                     led_set_next(rgb, timer);
+#endif
+
 #if UPDATE_PAIR_STATE
                 if(is_pairing(BUD_ID_LFET) || is_pairing(BUD_ID_RIGHT))
                 {
@@ -938,10 +1036,43 @@ void led_state_handle(app_event_t _event)
         }
         else
         {
+
+
+
 #if SAVE_PAIR_STATE
             reset_led_save_timer();
 #endif
-            led_shut_down();
+
+
+            //led_shut_down();
+#if USB_GF_P1
+            if (_event.key == KEY_EVENT_SHORT_PRESS)
+            {
+                if (is_led_off())
+                {
+                    led_set_next_smooth(rgb, timer);
+                }
+                else
+                {
+                    led_reset_timer();
+                }
+            }
+            if (_event.charge == CHARGE_EVENT_PRE_CHARGING)
+            {
+                if (is_led_off())
+                    led_set_next(rgb, timer);
+                else
+                    led_reset_timer();
+            }
+            if (_event.double_click)
+            {
+                if (is_led_off())
+                    led_set_next(rgb, timer);
+                else
+                    led_set_next_smooth(rgb, timer);
+                    // led_reset_timer();
+            }
+#endif
         }
 
         // if (_event.lid_open_pair_when_wakeup)

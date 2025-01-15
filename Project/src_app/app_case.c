@@ -271,7 +271,11 @@ void charger_gp0_check_power_on(void)
     while (count--)
     {
         // state = get_charger_gp0();
+#if USB_GF_P1
+        state = get_charger_gp1();
+#else
         state = get_chg_charging_l() && get_5V();
+#endif
         if(state == 1)
             break;
         delay_ms(100);
@@ -306,8 +310,11 @@ void charger_gp0_intr(void)//不需要一直检测
     {
         // if (charge_exist == 0)
         // {
-            // if (get_charger_gp0())
-            if (get_chg_charging_l() == 0 && check_5v())
+#if USB_GF_P1
+        if (get_charger_gp1())
+#else
+        if (get_chg_charging_l() == 0 && check_5v())
+#endif
             {
                 case_obj.charger = CHARGE_PRE_CHARGING;
                 charge = CHARGE_EVENT_PRE_CHARGING;
@@ -338,8 +345,63 @@ void charger_gp0_intr(void)//不需要一直检测
         return;
     }
 
-    // state = get_charger_gp0();
+#if USB_GF_P1
+   if (get_charger_gp1())
+        low_count = 0;
+
+    // state = get_chg_charging_l();
+    if(state == 1)
+    {
+        hi_count++;
+        low_count = 0;
+        if (hi_count > 22 )
+        {
+            // if(check_5v())
+            // {
+                case_obj.charger = CHARGE_FULL;
+                charge = CHARGE_EVENT_FULL;
+            // }
+            hi_count = 30;
+        }
+    }
+    else
+    {
+       if (hi_count <= 21 && hi_count >= 19) // 1s = 50ms * 20(2s周期)  
+        {
+            case_obj.charger = CHARGE_CHARGING;
+            charge = CHARGE_EVENT_CHARGING;
+            // case_obj.charger = CHARGE_ERR;
+            // charge = CHARGE_EVENT_ERR;
+            
+            // event.is_gp0_exist = 1;
+            // led_state_handle(event);
+        }
+        else if (hi_count <= 11 && hi_count >= 9) // 500ms = 50ms * 10（1s周期）
+        {
+            case_obj.charger = CHARGE_ERR;
+            charge = CHARGE_EVENT_ERR;
+        }
+        hi_count = 0;
+
+        //
+        low_count++;
+        if (low_count > 22)
+        {
+            case_obj.charger = CHARGE_IDLE;
+            charge = CHARGE_EVENT_IDLE;
+
+            // if (check_5v())
+            // {
+                // case_obj.charger = CHARGE_CHARGING;
+                // charge = CHARGE_EVENT_CHARGING;
+            // }
+            
+            low_count = 20;
+        }
+    }
+#else
     state = get_chg_charging_l();
+    // state = get_charger_gp0();
     if(state == 1)
     {
         hi_count++;
@@ -393,6 +455,7 @@ void charger_gp0_intr(void)//不需要一直检测
         case_obj.charger = CHARGE_IDLE;
         charge = CHARGE_EVENT_IDLE;
     }
+#endif
     if(charge_old != charge)
     {
         charge_old = charge;

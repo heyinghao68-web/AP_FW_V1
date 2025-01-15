@@ -95,8 +95,13 @@ extern "C" {
 // #define BUD_EN_LEFT_RIGHT_PORT  GPIOB           //选择左右耳机 0：左
 // #define BUD_EN_LEFT_RIGHT_PIN   GPIO_PIN_6      //
 
+#if USB_GF_P1
+#define BUD_EN_LEFT_RIGHT_PORT  GPIOB           //选择左右耳机 0：左
+#define BUD_EN_LEFT_RIGHT_PIN   GPIO_PIN_10      //
+#else
 #define BUD_EN_LEFT_RIGHT_PORT  GPIOB           //选择左右耳机 0：左
 #define BUD_EN_LEFT_RIGHT_PIN   GPIO_PIN_4      //
+#endif
 
 // #define AD_BATTERY_DIV_EN_PORT  GPIOB
 // #define AD_BATTERY_DIV_EN_PIN   GPIO_PIN_7
@@ -109,15 +114,29 @@ extern "C" {
 
 
 // CHGLED 引脚 充电中拉低常亮，充满高阻灭灯，充电异常闪烁
+#if USB_GF_P1
+#define GP0_PORT                GPIOB//充电器反馈
+#define GP0_PIN                 GPIO_PIN_9
+#define GP1_PORT                GPIOB//充电器反馈
+#define GP1_PIN                 GPIO_PIN_11
+#else
 #define CHG_CHARGING_L_PORT     GPIOB//充电器反馈
 #define CHG_CHARGING_L_PIN      GPIO_PIN_9
+#endif
 // #define GP0_PORT                GPIOB//充电器反馈
 // #define GP0_PIN                 GPIO_PIN_9
 
+#if USB_GF_P1
+#define TRI_UART1_TX_PORT       GPIOB
+#define TRI_UART1_TX_PIN        GPIO_PIN_4
+#define TRI_UART1_RX_PORT       GPIOB
+#define TRI_UART1_RX_PIN        GPIO_PIN_5
+#else
 #define TRI_UART1_TX_PORT       GPIOB
 #define TRI_UART1_TX_PIN        GPIO_PIN_10
 #define TRI_UART1_RX_PORT       GPIOB
 #define TRI_UART1_RX_PIN        GPIO_PIN_11
+#endif
 
 #define BEE_PWM_PORT            GPIOB
 #define BEE_PWM_PIN             GPIO_PIN_12
@@ -217,6 +236,9 @@ void ad_battery_div_dis(void);
 void set_ad_battery_div_en( uint8_t on_off);
 
 uint8_t get_con_0v(void);
+#if USB_GF_P1
+uint8_t get_charger_gp0(void);
+#endif
 // uint8_t get_charger_gp0(void);
 
 void acc1_acc2_en(void);
@@ -235,7 +257,10 @@ void debug_uart_dis(void);
 void mcu2bud_uart_dis(void);
 
 void gpio_all_pin_analog(void);
+#if USB_GF_P1
+#else
 void set_chg_disable_en( uint8_t on_off);
+#endif
 
 #ifdef __cplusplus
 }

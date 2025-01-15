@@ -79,7 +79,9 @@
 #define FACTORY_MODE_LED 0              //[默认：0] 1：工厂模式LED，用于贴片组装测试，不能使用
 #define SAVE_SN_ALONE 1                 //[默认：1] 1：保存SN到独立flash
 #define UPDATE_PAIR_STATE 1             //[默认：1] 1：开盖时候，根据reset更新pair状态
-#define SEND_WHEN_BUD_SLEEP 1            //[默认：1] 1：耳机休眠时候，发送数据唤醒
+#define SEND_WHEN_BUD_SLEEP 1           //[默认：1] 1：耳机休眠时候，发送数据唤醒
+#define USB_GF_P1 1                     //[默认：1] 1：pro设配
+#define CON_IN_ACC 1                    //[默认：1] 1：插入电线，立即发送acc（解决原装线的问题，需要配合延时启动充电器）
 
 #if D1_GF_V1
 //     //----------------
@@ -154,7 +156,7 @@
 
 
     #define VERSION_SHOW()\
-        "XM-G-D1-GF V1.1.10 (" ##__DATE__ ##"-" ##__TIME__ ##")\n"           
+        "XM-G-D1-GF V1.1.11 (" ##__DATE__ ##"-" ##__TIME__ ##")\n"           
 #endif
 #endif
 

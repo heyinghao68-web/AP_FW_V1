@@ -110,6 +110,12 @@ void adc_deinit(void)
         Lid_detect_ExtiInit(LID_DETECT_PORT, LID_DETECT_PIN);
         ChargePlugExtiInit(CHG_PG_L_PORT, CHG_PG_L_PIN);//test
         ConDetMcuExtiInit(CON_DET_MCU_PORT, CON_DET_MCU_PIN);
+
+#if USB_GF_P1
+        Gp0ExtiInit(GP0_PORT, GP0_PIN);
+        Gp1ExtiInit(GP1_PORT, GP1_PIN);
+#endif
+
         // Gp0ExtiInit(GP0_PORT, GP0_PIN);
         // Gp0ExtiInit(CHG_CHARGING_L_PORT, CHG_CHARGING_L_PIN);
 

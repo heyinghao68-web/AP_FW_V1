@@ -16,6 +16,9 @@ typedef enum{
     LID_DETECT_EXIT,
     CON_DET_MCU_EXIT,
     GP0_EXIT,
+#if USB_GF_P1
+    GP1_EXIT,
+#endif
 }interrupt_setting_type_t;
 
 typedef struct 
@@ -45,6 +48,10 @@ const interrupt_setting_t interrupt_setting_map[] = {
 
 // {CON_DET_MCU_PORT, CON_DET_MCU_PIN,      GPIO_No_Pull,   CON_DET_MCU_PORT_SOURCE,CON_DET_MCU_PIN_SOURCE, CON_DET_MCU_EXTI_LINE,  EXTI_Trigger_Rising_Falling, CON_DET_MCU_IRQn},
     {CON_DET_MCU_PORT, CON_DET_MCU_PIN,     GPIO_Pull_Up,   CON_DET_MCU_PORT_SOURCE,CON_DET_MCU_PIN_SOURCE, CON_DET_MCU_EXTI_LINE,  EXTI_Trigger_Falling, CON_DET_MCU_IRQn},
+ #if USB_GF_P1
+    {GP0_PORT,          GP0_PIN,            GPIO_No_Pull,   GP0_PORT_SOURCE,        GP0_PIN_SOURCE,         GP0_EXTI_LINE,          EXTI_Trigger_Rising, GP0_IRQn},
+    {GP1_PORT,          GP1_PIN,            GPIO_No_Pull,   GP1_PORT_SOURCE,        GP1_PIN_SOURCE,         GP1_EXTI_LINE,          EXTI_Trigger_Rising, GP1_IRQn},
+#endif
     // {GP0_PORT,          GP0_PIN,            GPIO_No_Pull,   GP0_PORT_SOURCE,        GP0_PIN_SOURCE,         GP0_EXTI_LINE,          EXTI_Trigger_Rising, GP0_IRQn},
     // {CHG_CHARGING_L_PORT,  CHG_CHARGING_L_PIN,            GPIO_Pull_Up,   GP0_PORT_SOURCE,        GP0_PIN_SOURCE,         GP0_EXTI_LINE,          EXTI_Trigger_Falling, GP0_IRQn},
 };
@@ -152,7 +159,17 @@ void ConDetMcuExtiInit(GPIO_Module* GPIOx, uint16_t Pin)
     InputExtiInit(CON_DET_MCU_EXIT);
 }
 
+#if USB_GF_P1
+void Gp0ExtiInit(GPIO_Module* GPIOx, uint16_t Pin)
+{
+    InputExtiInit(GP0_EXIT);
+}
 
+void Gp1ExtiInit(GPIO_Module* GPIOx, uint16_t Pin)
+{
+    InputExtiInit(GP1_EXIT);
+}
+#endif
 // void Gp0ExtiInit(GPIO_Module* GPIOx, uint16_t Pin)
 // {
 //     InputExtiInit(GP0_EXIT);
@@ -555,6 +572,15 @@ void EXTI15_10_IRQHandler(void)
             event.intr.lid = LID_INT_EVENT_CLOSE;
         }
     }
+
+#if USB_GF_P1
+    if (RESET != EXTI_GetITStatus(GP1_EXTI_LINE))
+    {
+        // key down do something
+        EXTI_ClrITPendBit(GP1_EXTI_LINE);
+        event.intr.gp1 = 1;
+    }
+#endif
 }
 
 // void RTC_init(void)
@@ -622,6 +648,40 @@ uint8_t get_gp0_inir()
    return ret;
 }
 
+#if USB_GF_P1
+uint8_t get_gp1_inir()
+{
+   uint8_t ret = event.intr.gp1;
+   return ret;
+}
+#endif
+
+
+#if CON_IN_ACC
+uint8_t con_in_acc_en_send = 0;
+uint8_t con_in_acc_send_count = 0;
+void start_timer_con_in()
+{
+    con_in_acc_en_send = 1;
+    con_in_acc_send_count = 0;
+}
+
+void con_in_acc_handle()
+{
+    if (con_in_acc_en_send)
+    {
+        if (con_in_acc_send_count++ < 3)
+        {
+            lightning_cmd();
+        }
+        else
+        {
+            con_in_acc_en_send = 0;
+        }
+    }
+}
+#endif
+
 /**
  * @brief  External lines 5 to 9 interrupt.
  */
@@ -631,6 +691,10 @@ void EXTI9_5_IRQHandler(void)
     {
         EXTI_ClrITPendBit(CHG_PG_EXTI_LINE);
 
+#if CON_IN_ACC
+        start_timer_con_in();
+        TIM_SetCnt(TIM2,0);
+#endif
         if (is_chg_in())
         {
             event.intr.chg = CHG_INT_EVENT_IN;
@@ -658,6 +722,11 @@ void EXTI3_IRQHandler()
         if (is_con_in())
         {
             event.intr.con = CON_INT_EVENT_IN;
+
+#if CON_IN_ACC
+            start_timer_con_in();
+            TIM_SetCnt(TIM2, 0);
+#endif
         }
         else
         {
@@ -1095,6 +1164,10 @@ void TIM2_IRQHandler(void)
             charger_gp0_intr();
             // event.timer_50ms = 1;
             check_in_timer();
+
+#if CON_IN_ACC
+            con_in_acc_handle();
+#endif
             update_lid_close_delay_timer();
             // update_cmd_recv_timer();
             event.dfu_cp_intr_timer++;

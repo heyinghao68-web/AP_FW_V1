@@ -509,6 +509,17 @@ void led_reset_timer( )
     led_status.cnt_up_dowm = 0;
 }
 
+#if USB_GF_P1
+void led_reset_timer_1(uint16_t sec)
+{
+    led_status.cnt = 0;
+    led_status.cnt_up_dowm = 0;
+    led_status.cur.sec = sec;
+    led_status.cnt_trg = sec;
+}
+#endif
+
+
 void led_close_cur_smooth( )
 {
     led_status.cnt = 0;

@@ -336,6 +336,9 @@ void app_event_handle()
     }
 
     //-----------------------
+    update_SC7A20();
+    
+    //-----------------------
     // 充电器反馈事件
     //-----------------------
     if (event.charge)
@@ -351,6 +354,15 @@ void app_event_handle()
         {
             bat_need_wait_adc();
             timer_start_bat_adc_prechg();
+
+#if USB_GF_P1
+            if (get_wire_less_charge_mode() == 0)
+            {
+                set_wire_less_charge_mode(1);
+                SC7A20_Init();
+                SC7A20_input_en();
+            }
+#endif
         }
         if(event.charge == CHARGE_EVENT_ERR)
         {
@@ -360,6 +372,13 @@ void app_event_handle()
             delay_ms(100);
             set_chg_disable_en(1);
         }
+
+#if USB_GF_P1
+        if(event.charge == CHARGE_EVENT_PRE_CHARGING )
+        {
+            led_state_handle(event);
+        }
+#endif
         // led_state_handle(event);
         event.charge = 0;
     }
@@ -779,7 +798,10 @@ void NVIC_Configuration(void)
     adc_deinit();
     factory_con_det_power_on();
     
+#if USB_GF_P1
+#else
     set_chg_disable_en(1);
+#endif
     
     // DEBUG_LOG("chg_disable_en:%d\n",get_chg_disable_en());
     // led_key_press_set();

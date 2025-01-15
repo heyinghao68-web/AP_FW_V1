@@ -37,12 +37,14 @@ extern "C" {
 // const uint8_t PWM_BREATH_DOWN_COUNT[2]      ;
 // const uint8_t PWM_BREATH_DOWN_WAIT_COUNT[2] ;
 
-#define LED_DISPLAY_TIME_1S             50*4.13        //20ms*N
-#define LED_DISPLAY_TIME_2S             50*2*4.13      //20ms*N
-#define LED_DISPLAY_TIME_3S             50*3*4.13
-#define LED_DISPLAY_TIME_10S            50*10*4.13
-#define LED_DISPLAY_TIME_60S            50*60*4.13
-#define LED_DISPLAY_TIME_300S           50*300*4.13
+
+#define LED_DISPLAY_TIME_BASE           4//4.13? 浮点
+#define LED_DISPLAY_TIME_1S             50*LED_DISPLAY_TIME_BASE        //20ms*N
+#define LED_DISPLAY_TIME_2S             50*2*LED_DISPLAY_TIME_BASE      //20ms*N
+#define LED_DISPLAY_TIME_3S             50*3*LED_DISPLAY_TIME_BASE
+#define LED_DISPLAY_TIME_10S            50*10*LED_DISPLAY_TIME_BASE
+#define LED_DISPLAY_TIME_60S            50*60*LED_DISPLAY_TIME_BASE
+#define LED_DISPLAY_TIME_300S           50*300*LED_DISPLAY_TIME_BASE
 #define LED_DISPLAY_TIME_ENDLESS        0xFFFF//(-1)
 
 

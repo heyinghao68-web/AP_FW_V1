@@ -1017,3 +1017,16 @@ void test_io(void)
 // }
 
 
+#if USB_GF_P1
+uint8_t is_wire_less_charge_mode = 0;
+uint8_t get_wire_less_charge_mode()
+{
+    return is_wire_less_charge_mode;    
+}
+
+uint8_t set_wire_less_charge_mode(uint8_t mdoe)
+{
+    is_wire_less_charge_mode = mdoe;    
+}
+#endif
+

@@ -534,10 +534,13 @@ void update_case_soc(void)
         }
         else
         {
+#if USB_GF_P1
+#else
             DEBUG_LOG("[chg reset 2]\n"); 
             set_chg_disable_en(0);
             delay_ms(100);
             set_chg_disable_en(1);
+#endif
         }
     }
     else
@@ -596,7 +599,13 @@ void update_case_soc(void)
     }
 
     bat_level_t level = get_case_bat_level();
-    DEBUG_LOG("[bat (get)soc:%03d%%(->%03d) vol:%04d(%04d) level:%s {%s} chr_en:%d chgr:%d]\n", 
-    soc_cur,soc_des, bat_vol,bat_vol_org, _debug_get_bat_level(level), 
-    is_case_charging()?"charging":(is_case_charge_full()?"full":"discharge"), get_chg_disable_en(), chg);
+#if USB_GF_P1
+    DEBUG_LOG("[bat (get)soc:%03d%%(->%03d) vol:%04d(%04d) level:%s {%s} chgr:%d]\n",
+              soc_cur, soc_des, bat_vol, bat_vol_org, _debug_get_bat_level(level),
+              is_case_charging() ? "charging" : (is_case_charge_full() ? "full" : "discharge"), chg);
+#else
+    DEBUG_LOG("[bat (get)soc:%03d%%(->%03d) vol:%04d(%04d) level:%s {%s} chr_en:%d chgr:%d]\n",
+              soc_cur, soc_des, bat_vol, bat_vol_org, _debug_get_bat_level(level),
+              is_case_charging() ? "charging" : (is_case_charge_full() ? "full" : "discharge"), get_chg_disable_en(), chg);
+#endif
 }
