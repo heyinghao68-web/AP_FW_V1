@@ -1522,7 +1522,11 @@ void acc_dis(uint8_t acc_n)
     GPIO_InitType GPIO_InitStructure;
     GPIO_InitStruct(&GPIO_InitStructure);
     GPIO_InitStructure.Pin        = acc_data[acc_n].pin;
+#if USE_ACC_INPUT
+    GPIO_InitStructure.GPIO_Mode  = GPIO_Mode_Input;//所有端口都有外部中断能力，可以在 EXTI 模块中配置, 端口必须配置成输入模式
+#else
     GPIO_InitStructure.GPIO_Mode  = GPIO_Mode_Analog;
+#endif
     GPIO_InitPeripheral(acc_data[acc_n].port, &GPIO_InitStructure);   
 }
 

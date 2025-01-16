@@ -58,6 +58,7 @@ void gpio_sleep(void)
     GPIO_InitStructure.Pin &= ~SWD_CLOCK_MCU_PIN; //排除 
 #endif
     GPIO_InitPeripheral(GPIOA, &GPIO_InitStructure);
+    //-------------------------------------------------
 
     GPIO_InitStructure.Pin = Pin;
     GPIO_InitStructure.Pin &= ~CON_DET_MCU_PIN;    // 排除 CON_DET_MCU_PIN
@@ -67,14 +68,22 @@ void gpio_sleep(void)
 #endif
     // GPIO_InitStructure.Pin &= ~CHG_CHARGING_L_PIN;    // 排除 GP0_PIN
     GPIO_InitPeripheral(GPIOB, &GPIO_InitStructure);
+    //-------------------------------------------------
     
 
     GPIO_InitStructure.Pin = Pin;
     GPIO_InitStructure.Pin &= ~BUTTON_PIN; //排除 KEY
+#if USE_ACC_INPUT
+    GPIO_InitStructure.Pin &= ~ACC1_ID0_PIN;  // 排除 ACC1
+    GPIO_InitStructure.Pin &= ~ACC2_ID1_PIN;  // 排除 ACC2
+#endif
     GPIO_InitPeripheral(GPIOC, &GPIO_InitStructure);
+
+    //-------------------------------------------------
 
     GPIO_InitStructure.Pin = Pin;
     GPIO_InitPeripheral(GPIOD, &GPIO_InitStructure);
+    //-------------------------------------------------
 
 
     

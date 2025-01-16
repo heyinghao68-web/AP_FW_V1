@@ -475,11 +475,22 @@ void con_int_handle(void)
     }
 }
 
+#if USB_GF_P1
+uint8_t is_running_acc = 0;
+#endif
 
 void lightning_cmd(void)
 {
-#if ACC_RECV
+#if USB_GF_P1
+    if(is_running_acc)//预防中断中调用
+    {
+        return;
+    }
+    is_running_acc = 1;
+#endif
 
+
+#if ACC_RECV
     if (is_chg_in() == 0 && is_con_in() == 0)
     {
         reset_acc_check_done();
@@ -497,6 +508,10 @@ void lightning_cmd(void)
     debug_uart_dis();
     // set_en_debug_uart(0);//暂时关闭uart
 
+#if USE_ACC_INPUT
+    EXTI_Disable_IMASK(ACC1_EXTI_LINE);
+    EXTI_Disable_IMASK(ACC2_EXTI_LINE);
+#endif
     // acc1_acc2_en();
     acc1_en();//ACC1_ID0_PORT
     acc_check_resp_pre(0);
@@ -526,6 +541,18 @@ void lightning_cmd(void)
         DEBUG_LOG("[acc resp:%d]\n", get_acc_resp());
         // DEBUG_LOG("[acc --NONE DATA-USB]\n");
     }
+
+#if USE_ACC_INPUT
+    EXTI_ClrITPendBit(ACC1_EXTI_LINE);
+    EXTI_ClrITPendBit(ACC2_EXTI_LINE);
+    EXTI_Enable_IMASK(ACC1_EXTI_LINE);
+    EXTI_Enable_IMASK(ACC2_EXTI_LINE);
+#endif
+
+#if USB_GF_P1
+    is_running_acc = 0;
+#endif
+
 #else
     // acc1_acc2_en();
     acc1_en();//ACC1_ID0_PORT

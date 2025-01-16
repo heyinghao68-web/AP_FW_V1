@@ -190,6 +190,10 @@ void app_event_handle()
     test_uncouple();
 #endif
 
+#if CON_IN_ACC_UPDATE_MAIN
+    con_in_acc_handle();
+#endif
+
     //-----------------------
     //  量产调试
     //-----------------------
@@ -337,7 +341,7 @@ void app_event_handle()
 
     //-----------------------
     update_SC7A20();
-    
+
     //-----------------------
     // 充电器反馈事件
     //-----------------------

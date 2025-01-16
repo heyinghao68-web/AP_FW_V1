@@ -19,6 +19,10 @@ typedef enum{
 #if USB_GF_P1
     GP1_EXIT,
 #endif
+#if USE_ACC_INPUT
+    Acc1Int,
+    Acc2Int,
+#endif
 }interrupt_setting_type_t;
 
 typedef struct 
@@ -51,6 +55,11 @@ const interrupt_setting_t interrupt_setting_map[] = {
  #if USB_GF_P1
     {GP0_PORT,          GP0_PIN,            GPIO_No_Pull,   GP0_PORT_SOURCE,        GP0_PIN_SOURCE,         GP0_EXTI_LINE,          EXTI_Trigger_Rising, GP0_IRQn},
     {GP1_PORT,          GP1_PIN,            GPIO_No_Pull,   GP1_PORT_SOURCE,        GP1_PIN_SOURCE,         GP1_EXTI_LINE,          EXTI_Trigger_Rising, GP1_IRQn},
+#endif
+
+#if USE_ACC_INPUT
+    {ACC1_ID0_PORT,     ACC1_ID0_PIN,       GPIO_No_Pull,   GPIOC_PORT_SOURCE,      GPIO_PIN_SOURCE15,      ACC1_EXTI_LINE,         EXTI_Trigger_Rising_Falling, EXTI15_10_IRQn},
+    {ACC2_ID1_PORT,     ACC2_ID1_PIN,       GPIO_No_Pull,   GPIOC_PORT_SOURCE,      GPIO_PIN_SOURCE13,      ACC2_EXTI_LINE,         EXTI_Trigger_Rising, EXTI15_10_IRQn}
 #endif
     // {GP0_PORT,          GP0_PIN,            GPIO_No_Pull,   GP0_PORT_SOURCE,        GP0_PIN_SOURCE,         GP0_EXTI_LINE,          EXTI_Trigger_Rising, GP0_IRQn},
     // {CHG_CHARGING_L_PORT,  CHG_CHARGING_L_PIN,            GPIO_Pull_Up,   GP0_PORT_SOURCE,        GP0_PIN_SOURCE,         GP0_EXTI_LINE,          EXTI_Trigger_Falling, GP0_IRQn},
@@ -138,6 +147,18 @@ void InputExtiInit(interrupt_setting_type_t type)
     NVIC_InitStructure.NVIC_IRQChannelCmd                = ENABLE;
     NVIC_Init(&NVIC_InitStructure);
 }
+
+#if USE_ACC_INPUT
+void EXTI_Disable_IMASK(uint32_t EXTI_Line)
+{
+	EXTI->IMASK &= ~EXTI_Line;
+}
+
+void EXTI_Enable_IMASK(uint32_t EXTI_Line)
+{
+	EXTI->IMASK |= EXTI_Line;
+}
+#endif
 
 void KeyInputExtiInit(GPIO_Module* GPIOx, uint16_t Pin)
 {
@@ -563,7 +584,45 @@ void EXTI15_10_IRQHandler(void)
     {
         //key down do something
         EXTI_ClrITPendBit(LID_DETECT_EXTI_LINE);
-        if(is_lid_open())
+#if USE_ACC_INPUT
+        if (0 == gpio_read(ACC1_ID0_PORT, ACC1_ID0_PIN)) // 屏蔽ACC1中断，不触发Lid中断
+        {
+            // event.con = CON_EVENT_LIGHTNING_CMD_ACC1;
+            uint8_t timeout_cout = 0;
+            while (0 == gpio_read(ACC1_ID0_PORT, ACC1_ID0_PIN) && timeout_cout < 10) // 等待低电平结束，防止触发上升沿中断
+            {
+                delay_ms(1); //
+                timeout_cout++;
+            }
+
+            EXTI_Disable_IMASK(ACC1_EXTI_LINE);
+            EXTI_Disable_IMASK(ACC2_EXTI_LINE);
+
+            acc1_en();
+            lightning_en_cmd(ACC1_ID0_PORT, ACC1_ID0_PIN);
+
+            delay_ms(2); // 等待数据线命令回复
+            acc1_dis();
+
+            EXTI_ClrITPendBit(ACC1_EXTI_LINE);
+            EXTI_ClrITPendBit(ACC2_EXTI_LINE);
+            EXTI_Enable_IMASK(ACC1_EXTI_LINE);
+            EXTI_Enable_IMASK(ACC2_EXTI_LINE);
+
+        }
+        else
+        {
+            if (is_lid_open())
+            {
+                event.intr.lid = LID_INT_EVENT_OPEND;
+            }
+            else
+            {
+                event.intr.lid = LID_INT_EVENT_CLOSE;
+            }
+        }
+#else
+        if (is_lid_open())
         {
             event.intr.lid = LID_INT_EVENT_OPEND;
         }
@@ -571,7 +630,30 @@ void EXTI15_10_IRQHandler(void)
         {
             event.intr.lid = LID_INT_EVENT_CLOSE;
         }
+#endif
     }
+#if USE_ACC_INPUT
+    if (RESET != EXTI_GetITStatus(ACC2_EXTI_LINE))
+    {
+
+        EXTI_Disable_IMASK(ACC1_EXTI_LINE);
+        EXTI_Disable_IMASK(ACC2_EXTI_LINE);
+
+        // event.con = CON_EVENT_LIGHTNING_CMD_ACC2;
+        EXTI_ClrITPendBit(ACC2_EXTI_LINE);
+        acc2_en();
+        lightning_en_cmd(ACC2_ID1_PORT, ACC2_ID1_PIN);
+        delay_ms(2); // 等待数据线命令回复
+        acc2_dis();
+
+        EXTI_ClrITPendBit(ACC1_EXTI_LINE);
+        EXTI_ClrITPendBit(ACC2_EXTI_LINE);
+        EXTI_Enable_IMASK(ACC1_EXTI_LINE);
+        EXTI_Enable_IMASK(ACC2_EXTI_LINE);
+
+        //EXTI_ClrITPendBit(LID_DETECT_EXTI_LINE);
+    }
+#endif
 
 #if USB_GF_P1
     if (RESET != EXTI_GetITStatus(GP1_EXTI_LINE))
@@ -657,7 +739,7 @@ uint8_t get_gp1_inir()
 #endif
 
 
-#if CON_IN_ACC
+#if (CON_IN_ACC || USE_ACC_INPUT)
 uint8_t con_in_acc_en_send = 0;
 uint8_t con_in_acc_send_count = 0;
 void start_timer_con_in()
@@ -668,9 +750,25 @@ void start_timer_con_in()
 
 void con_in_acc_handle()
 {
+#if USE_ACC_INPUT
     if (con_in_acc_en_send)
     {
+        if (con_in_acc_send_count++ > 6)
+        {
+            con_in_acc_en_send = 0;
+            Lid_detect_ExtiInit(LID_DETECT_PORT, LID_DETECT_PIN);
+        }
+    }
+#endif
+
+#if CON_IN_ACC
+    if (con_in_acc_en_send)
+    {
+#if CON_IN_ACC_UPDATE_MAIN//在main中连续发送
+        if (con_in_acc_send_count++ < 100)
+#else
         if (con_in_acc_send_count++ < 3)
+#endif
         {
             lightning_cmd();
         }
@@ -679,6 +777,7 @@ void con_in_acc_handle()
             con_in_acc_en_send = 0;
         }
     }
+#endif
 }
 #endif
 
@@ -722,7 +821,10 @@ void EXTI3_IRQHandler()
         if (is_con_in())
         {
             event.intr.con = CON_INT_EVENT_IN;
-
+#if USE_ACC_INPUT
+            InputExtiInit(Acc1Int);
+            InputExtiInit(Acc2Int);
+#endif
 #if CON_IN_ACC
             start_timer_con_in();
             TIM_SetCnt(TIM2, 0);
@@ -1165,9 +1267,10 @@ void TIM2_IRQHandler(void)
             // event.timer_50ms = 1;
             check_in_timer();
 
-#if CON_IN_ACC
+#if (CON_IN_ACC && (CON_IN_ACC_UPDATE_MAIN == 0))
             con_in_acc_handle();
 #endif
+
             update_lid_close_delay_timer();
             // update_cmd_recv_timer();
             event.dfu_cp_intr_timer++;

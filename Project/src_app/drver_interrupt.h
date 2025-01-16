@@ -68,6 +68,12 @@ extern "C" {
 #define GP1_IRQn           EXTI15_10_IRQn
 #endif
 
+#if USE_ACC_INPUT
+#define ACC1_EXTI_LINE   EXTI_LINE15 //same LID_DETECT_EXTI_LINE 
+#define ACC2_EXTI_LINE   EXTI_LINE13
+#endif
+
+
 
 void KeyInputExtiInit(GPIO_Module* GPIOx, uint16_t Pin);
 void IntInit(void);

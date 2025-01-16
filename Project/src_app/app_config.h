@@ -81,7 +81,14 @@
 #define UPDATE_PAIR_STATE 1             //[默认：1] 1：开盖时候，根据reset更新pair状态
 #define SEND_WHEN_BUD_SLEEP 1           //[默认：1] 1：耳机休眠时候，发送数据唤醒
 #define USB_GF_P1 1                     //[默认：1] 1：pro设配
-#define CON_IN_ACC 1                    //[默认：1] 1：插入电线，立即发送acc（解决原装线的问题，需要配合延时启动充电器）
+
+//-----------
+//以下 -- 二选一
+#define CON_IN_ACC 0                    //[默认：1] 1：插入电线，立即发送acc（解决原装线的问题，需要配合延时启动充电器）
+#define USE_ACC_INPUT 1                 //[默认：0] 1：使用acc中断（苹果原装线，只对ACC1）
+//
+#define CON_IN_ACC_UPDATE_MAIN 0        //[默认：0] 1：在main里面更新,否则在定时器（有问题）
+//-----------
 
 #if D1_GF_V1
 //     //----------------

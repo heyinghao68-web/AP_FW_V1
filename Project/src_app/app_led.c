@@ -404,7 +404,7 @@ void led_state_handle(app_event_t _event)
     {
         match_old = match;
         ver_old = ver;
-        DEBUG_LOG("[led state:%s rgb:%s timer:%d match:%d ver:%s]\n", _led_state_state_debug[led.state], _led_rgb_ch_debug[rgb], timer/200, match == BUDS_MAC_MATCH, _ver_debug[ver]);
+        DEBUG_LOG("[led state:%s rgb:%s timer:%d match:%d ver:%s]\n", _led_state_state_debug[led.state], _led_rgb_ch_debug[rgb], timer/LED_DISPLAY_TIME_BASE, match == BUDS_MAC_MATCH, _ver_debug[ver]);
     }
 #endif
 
@@ -415,7 +415,7 @@ void led_state_handle(app_event_t _event)
         if (_event.chg == CHG_EVENT_IN)
         {
 #if USB_GF_P1
-            led_set_next_smooth(rgb, LED_DISPLAY_TIME_ENDLESS);
+            led_set_next_smooth(rgb, timer);
 #else
             if (is_led_off())
                 led_set_next(rgb, LED_DISPLAY_TIME_ENDLESS);

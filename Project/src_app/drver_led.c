@@ -658,7 +658,7 @@ void TIM5_IRQHandler(void)
 
                     if(led_status.next.en)
                     {
-                        DEBUG_LOG("[led -next bre:%d,sec:%d]",led_status.next.is_breath,led_status.next.sec/50);
+                        DEBUG_LOG("[led -next bre:%d,sec:%d]",led_status.next.is_breath,led_status.next.sec/LED_DISPLAY_TIME_BASE);
                         _debug_led_rgb(led_status.next.ch);
                         led_status.next.en = 0;
                         led_set_cur(led_status.next);
