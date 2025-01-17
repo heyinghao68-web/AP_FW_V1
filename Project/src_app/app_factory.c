@@ -80,6 +80,20 @@ uint8_t is_cmd_state(void)
     return is_cmd_running;
 }
 
+#if SUPPORT_PRO1_CP
+
+uint8_t _is_first_in_cmd = 0;
+
+void set_is_first_in_cmd(uint8_t on)
+{
+    _is_first_in_cmd = on;
+}
+
+uint8_t is_first_in_cmd(void)
+{
+    return _is_first_in_cmd;
+}
+#endif
 
 // #define DEBUG_TEST_CMD_ONOFF        0x81
 // #define DEBUG_TEST_CP_MODE_ONOFF    0x82
@@ -724,6 +738,7 @@ uint8_t check_recv_one_frame()
 {
     return recv_cmd_mode == 1;
 }
+    uint16_t rx_len_1;
 
 void factory_mode_handle(void)
 {
@@ -765,6 +780,7 @@ void factory_mode_handle(void)
     //     rx_len = uart_debug_receive_timeout(buffer_uart_debug_rx, sizeof(buffer_uart_debug_rx), 8);//延时影响主程序速度 ，注意接线自发自收的情况
     // else
     rx_len = uart_debug_receive_timeout(buffer_uart_debug_rx, sizeof(buffer_uart_debug_rx), 0);
+    rx_len_1 = rx_len;
     if (rx_len)
     {
 #if SUPPORT_SPLITE_UART
@@ -872,6 +888,18 @@ void factory_mode_handle(void)
         // }
         // //uart_debug_send(buffer_uart_debug_rx,rx_len);
         // else if (buffer_uart_debug_rx[DEBUG_POS_HEAD1] == DEBUG_CMD_HEAD1 && buffer_uart_debug_rx[DEBUG_POS_HEAD2] == DEBUG_CMD_HEAD2)
+
+#if SUPPORT_AUTO_CHANGE_CP_FACTORY
+        if(is_cmd_state() == 0)
+        {
+            if (buffer_uart_debug_rx[DEBUG_POS_HEAD1] == 0xF8 && (rx_len<4))
+            {
+                is_factory_running = 1;
+                uart_debug_init();
+            }
+        }
+#endif
+
         if (buffer_uart_debug_rx[DEBUG_POS_HEAD1] == DEBUG_CMD_HEAD1 && buffer_uart_debug_rx[DEBUG_POS_HEAD2] == DEBUG_CMD_HEAD2)
         {
             uart_debug_rx_slow_index = 0;

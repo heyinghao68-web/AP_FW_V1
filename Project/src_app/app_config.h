@@ -10,7 +10,7 @@
 #define D1_GF_V1 0                    //1：高仿 1/2代 首版（200个，左右反/boost由bat提供）
 // #define D1_GF_V3 0                    //1: 高仿 小3
 
-// #define PRO1_VER 0                 //1:修改灯 R->B B->R
+#define PRO1_VER 1                 //1:修改灯 R->B B->R
 // #define V3_VER 0                   //1:修改灯 R->B B->R
 
 #define NO_COMMU_WHEN_WAKEUP 0     //[默认：0] 1：唤醒后，不发送指令，解决唤醒问题
@@ -23,7 +23,7 @@
 // #if PRO1_VER
 //     #define NO_COMMU_WHEN_WAKEUP 1       //[默认：1] 1：唤醒后，不发送指令
 //     #define OCP_6280 1          //1:新的ocp 6280，高电平使能  //0：旧的8024
-//     #define USE_400MAH_HI 0     //1:高压 0：低压
+//     #define USE_400MAH_HI 0     //1:高压 0：低压-
 //     //--------- //pro1-高压
 //     #if USE_400MAH_HI
 //         #define STR_SN "H04CGQP1G20A"
@@ -80,8 +80,7 @@
 #define SAVE_SN_ALONE 1                 //[默认：1] 1：保存SN到独立flash
 #define UPDATE_PAIR_STATE 1             //[默认：1] 1：开盖时候，根据reset更新pair状态
 #define SEND_WHEN_BUD_SLEEP 1           //[默认：1] 1：耳机休眠时候，发送数据唤醒
-#define USB_GF_P1 1                     //[默认：1] 1：pro设配
-
+#define USE_GF_P1 1                     //[默认：1] 1：pro设配
 //-----------
 //以下 -- 二选一
 #define CON_IN_ACC 0                    //[默认：1] 1：插入电线，立即发送acc（解决原装线的问题，需要配合延时启动充电器）
@@ -89,6 +88,18 @@
 //
 #define CON_IN_ACC_UPDATE_MAIN 0        //[默认：0] 1：在main里面更新,否则在定时器（有问题）
 //-----------
+#define SUPPORT_PRO1_CP 1               //[默认：1] 1：支持pro1的cp协议
+#define SUPPORT_PRO1_CP_TEST 1            
+
+
+#if SUPPORT_PRO1_CP
+    #define USE_DEBUG_UART_921600 1     //921600
+#else
+    #define USE_DEBUG_UART_921600 0     //230400
+#endif
+// #define USE_DEBUG_UART_921600 0         //[默认：1] 1：使用debug uart 921600
+
+#define SUPPORT_AUTO_CHANGE_CP_FACTORY 1     //[默认：1] 1：支持自动切换CP和量产波特率
 
 #if D1_GF_V1
 //     //----------------
@@ -163,7 +174,7 @@
 
 
     #define VERSION_SHOW()\
-        "XM-G-D1-GF V1.1.11 (" ##__DATE__ ##"-" ##__TIME__ ##")\n"           
+        "XM-G-D1-GF V1.1.12 (" ##__DATE__ ##"-" ##__TIME__ ##")\n"           
 #endif
 #endif
 
@@ -182,10 +193,10 @@
 //     #endif
 // #endif
 //----------------
-#define DEBUG_NO_CP_MODE 1              //[默认：0]cp mode，否则debug mode
+#define DEBUG_NO_CP_MODE 0              //[默认：0]cp mode，否则debug mode
 
-#define DEBUG_UART_DATA 0               //[默认：0] 1: 串口数据字符串格式
-#define DEBUG_UART_FULL 0               //[默认：0] 1：通讯debug数据
+#define DEBUG_UART_DATA 1               //[默认：0] 1: 串口数据字符串格式
+#define DEBUG_UART_FULL 1               //[默认：0] 1：通讯debug数据
 #define DEBUG_MASTER 1                  //[默认：0] 显示耳机主从
 #define DEBUG_SHOW_LAST_CMD 1           //[默认：0] 1：显示指令号（多个指令一起，只显示最后一个），方便调试
 

@@ -359,7 +359,7 @@ void app_event_handle()
             bat_need_wait_adc();
             timer_start_bat_adc_prechg();
 
-#if USB_GF_P1
+#if USE_GF_P1
             if (get_wire_less_charge_mode() == 0)
             {
                 set_wire_less_charge_mode(1);
@@ -377,7 +377,7 @@ void app_event_handle()
             set_chg_disable_en(1);
         }
 
-#if USB_GF_P1
+#if USE_GF_P1
         if(event.charge == CHARGE_EVENT_PRE_CHARGING )
         {
             led_state_handle(event);
@@ -785,13 +785,16 @@ void NVIC_Configuration(void)
     timer_start_bat_adc_prechg();
     app_buds_in_box_check_start();
 
+#if USE_GF_P1
+#else
     event.power_on = 1;
     boost_en();
     set_boost(1);
     check_bud_connect_when_power_on();
     led_state_handle(event);
     event.power_on = 0;
-    
+#endif
+
     //检测一次耳机在盒，更新事件
     adc_init(); // 800ua
     app_buds_in_box_handle();
@@ -802,7 +805,7 @@ void NVIC_Configuration(void)
     adc_deinit();
     factory_con_det_power_on();
     
-#if USB_GF_P1
+#if USE_GF_P1
 #else
     set_chg_disable_en(1);
 #endif

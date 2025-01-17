@@ -250,7 +250,7 @@ void gpio_init(void)
     // GPIO_InitStructure.GPIO_Mode  = GPIO_Mode_Input;
     // GPIO_InitPeripheral(GP0_PORT, &GPIO_InitStructure);
 
-#if USB_GF_P1
+#if USE_GF_P1
     GPIO_InitStruct(&GPIO_InitStructure);
     GPIO_InitStructure.Pin        = GP0_PIN;//GP0
     GPIO_InitStructure.GPIO_Pull  = GPIO_No_Pull;
@@ -278,7 +278,7 @@ void gpio_init(void)
     // GPIO_InitStructure.GPIO_Mode  = GPIO_Mode_Input;
     // GPIO_InitPeripheral(FAULT_L_OUT_PORT, &GPIO_InitStructure);
     
-#if USB_GF_P1
+#if USE_GF_P1
 #else
     GPIO_InitStruct(&GPIO_InitStructure);
     GPIO_InitStructure.Pin        = CHG_DISABLE_PIN;
@@ -866,7 +866,7 @@ uint8_t get_con_0v(void)//1    0V plug in (拉低), 0   5V out（ldo上拉）
 //     return gpio_read(GP0_PORT, GP0_PIN) ;
 // }
 
-#if USB_GF_P1
+#if USE_GF_P1
 uint8_t get_charger_gp0()//1 满/充/err   0：充/err/idle
 {
     return gpio_read(GP0_PORT, GP0_PIN) ;
@@ -1032,7 +1032,7 @@ void set_boost(uint8_t on_off)
     _set_gpio(BOOST_EN_PORT, BOOST_EN_PIN, on_off);
 }
 
-#if USB_GF_P1
+#if USE_GF_P1
 #else
 void set_chg_disable_en( uint8_t on_off)
 {

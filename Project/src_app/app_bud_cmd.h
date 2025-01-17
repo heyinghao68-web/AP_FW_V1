@@ -39,6 +39,8 @@ typedef enum
     cmd_65             = 0x65,
     cmd_66             = 0x66,//1代
     cmd_67             = 0x67,//1代
+    cmd_6A             = 0x6A,
+    cmd_6B             = 0x6B,
 
     cmd_70_bud_sn      = 0x70,
     cmd_71             = 0x71,

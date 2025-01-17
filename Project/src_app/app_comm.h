@@ -48,7 +48,7 @@ typedef struct
     key_int_event_t key;    // 按键
     lid_int_event_t lid;    // 盖子
     uint8_t gp0;    // gp0--hi
-#if USB_GF_P1
+#if USE_GF_P1
     uint8_t gp1;    // gp1--hi
 #endif
     uint8_t recv_debug_uart;    // 
@@ -182,7 +182,7 @@ typedef struct
     uint8_t bum_mac_dismatch;
     uint8_t power_on;
     uint8_t soc_change;
-#if USB_GF_P1
+#if USE_GF_P1
     uint8_t double_click;
 #endif
     uint8_t lid_delay_close;

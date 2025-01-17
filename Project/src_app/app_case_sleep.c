@@ -62,7 +62,7 @@ void gpio_sleep(void)
 
     GPIO_InitStructure.Pin = Pin;
     GPIO_InitStructure.Pin &= ~CON_DET_MCU_PIN;    // 排除 CON_DET_MCU_PIN
-#if USB_GF_P1
+#if USE_GF_P1
     // GPIO_InitStructure.Pin &= ~GP0_PIN;    // 排除 GP0_PIN
     GPIO_InitStructure.Pin &= ~GP1_PIN;    // 排除 GP0_PIN
 #endif
@@ -177,7 +177,7 @@ void case_sleep(uint8_t is_short)
     ChargePlugExtiInit(CHG_PG_L_PORT, CHG_PG_L_PIN);//test
     ConDetMcuExtiInit(CON_DET_MCU_PORT, CON_DET_MCU_PIN);
 
-#if USB_GF_P1
+#if USE_GF_P1
     Gp0ExtiInit(GP0_PORT, GP0_PIN);
     // Gp1ExtiInit(GP1_PORT, GP1_PIN);
 #endif

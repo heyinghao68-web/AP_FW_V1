@@ -758,6 +758,12 @@ void send_66()
         app_uart_send_one_cmd_1(BUD_ID_LFET, cmd_66);
 }
 
+#if SUPPORT_PRO1_CP
+void send_6A()
+{
+    app_uart_send_one_cmd_LR(cmd_6A);
+}
+#endif
 
 // uint8_t get_dfu_bud()
 // {

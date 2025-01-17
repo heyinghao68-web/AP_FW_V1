@@ -44,7 +44,7 @@ extern "C" {
 // #else
 
 
-#if USB_GF_P1
+#if USE_GF_P1
 
 #define USART_debug            UART5
 #define USART_debug_IRQ        UART5_IRQn

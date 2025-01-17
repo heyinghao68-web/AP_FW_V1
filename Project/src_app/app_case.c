@@ -271,7 +271,7 @@ void charger_gp0_check_power_on(void)
     while (count--)
     {
         // state = get_charger_gp0();
-#if USB_GF_P1
+#if USE_GF_P1
         state = get_charger_gp1();
 #else
         state = get_chg_charging_l() && get_5V();
@@ -310,7 +310,7 @@ void charger_gp0_intr(void)//不需要一直检测
     {
         // if (charge_exist == 0)
         // {
-#if USB_GF_P1
+#if USE_GF_P1
         if (get_charger_gp1())
 #else
         if (get_chg_charging_l() == 0 && check_5v())
@@ -345,7 +345,7 @@ void charger_gp0_intr(void)//不需要一直检测
         return;
     }
 
-#if USB_GF_P1
+#if USE_GF_P1
    if (get_charger_gp1())
         low_count = 0;
 
@@ -770,13 +770,20 @@ void app_case_handle(app_event_t _event)
             return;
         }
     }
-
+#if SUPPORT_PRO1_CP_TEST
+                send_6A();//test
+#endif
     if(is_cmd_state())//cmd模式可能会误入，限制其发送
     {
         if(is_bud_sleep == 0)
         {
             if(cmd_count ++ < 10)
+            {
                 app_uart_send_one_cmd_LR(cmd_64_case_ver);
+#if SUPPORT_PRO1_CP
+                send_6A();
+#endif
+            }
             else
             cmd_count = 10;
         }

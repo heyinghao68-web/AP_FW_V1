@@ -7,7 +7,7 @@
 // const uint8_t case_fw_versino[3]={1,8,7};
 
 #if PRO1_VER
-const uint8_t case_fw_versino[3]={1,4,0};//手机上显示
+const uint8_t case_fw_versino[3]={1,4,1};//手机上显示
 #elif V3_VER
 const uint8_t case_fw_versino[3]={60,85,0};//手机上显示
 #elif  D1_GF
@@ -607,6 +607,11 @@ void budLR_cmd_tx(uint8_t bud,bud_cmd_t cmd)
             bud_str[bud].load[2] = 0;
             bud_str[bud].load_len= bud_str_load_len_base+3;
             break;
+        case cmd_6A:
+            bud_str[bud].load[0] = 1;
+            bud_str[bud].load_len= bud_str_load_len_base+1;
+            break;
+
         case cmd_5A_set_role:
             if (bud_uart_is_connect(BUD_ID_LFET) && bud_uart_is_connect(BUD_ID_RIGHT))
             {

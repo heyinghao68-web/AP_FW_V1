@@ -378,7 +378,7 @@ void led_state_handle(app_event_t _event)
 
 
 #if DEBUG_LED_DATA
-#if USB_GF_P1
+#if USE_GF_P1
     uint8_t _event_debug = 0;
     if (_event.chg || _event.bud || _event.key || _event.dfu_ver_diff || _event.bum_mac_dismatch || _event.lid || _event.lid_open_when_delay_close || IS_LID_CLOSE() || _event.double_click)
     {
@@ -414,7 +414,7 @@ void led_state_handle(app_event_t _event)
     {
         if (_event.chg == CHG_EVENT_IN)
         {
-#if USB_GF_P1
+#if USE_GF_P1
             led_set_next_smooth(rgb, timer);
 #else
             if (is_led_off())
@@ -437,7 +437,7 @@ void led_state_handle(app_event_t _event)
     if(is_case_open() 
     || (is_lid_delay_close_runing() && is_case_open()==0))//关盖但是未灭灯
     {
-#if USB_GF_P1
+#if USE_GF_P1
 #else
         if (IS_LID_CLOSE())
         // if (_event.lid == LID_EVENT_CLOSE)
@@ -480,7 +480,7 @@ void led_state_handle(app_event_t _event)
             {
                 if (_event.soc_change)
                 {
-#if USB_GF_P1
+#if USE_GF_P1
                         led_set_next_smooth(rgb, timer);
 #else
                     if (is_chg_in())
@@ -501,7 +501,7 @@ void led_state_handle(app_event_t _event)
 
             if (_event.bud)//后面要配对判断//配对时候拿出再放入耳机，需要判断一次配对
             {
-#if USB_GF_P1
+#if USE_GF_P1
                 led_set_next_smooth(rgb, timer);
 #else
                 if (is_chg_in())
@@ -710,7 +710,7 @@ void led_state_handle(app_event_t _event)
             {
                 DEBUG_LOG("[led - pair done]\n");
                 led.state = LED_STATE_NORMAL;
-#if USB_GF_P1
+#if USE_GF_P1
                 led_set_next_smooth(rgb, timer);
 #else
                 if (is_chg_in())
@@ -751,7 +751,7 @@ void led_state_handle(app_event_t _event)
             {
                 if (_event.key == KEY_EVENT_SHORT_PRESS)
                 {
-#if USB_GF_P1
+#if USE_GF_P1
                     led_set_next_smooth(rgb, timer);
 #else
                     if (is_chg_in())
@@ -787,7 +787,7 @@ void led_state_handle(app_event_t _event)
                     if (is_key_press() == 0)//没按下
                     {
                         led.state = LED_STATE_NORMAL;
-#if USB_GF_P1
+#if USE_GF_P1
                         led_set_next_smooth(rgb, timer);
 #else
                         if (is_chg_in())
@@ -811,7 +811,7 @@ void led_state_handle(app_event_t _event)
                 }           
             }
 
-#if USB_GF_P1
+#if USE_GF_P1
             if (_event.lid == LID_EVENT_CLOSE)
             {
                 if (is_led_off())
@@ -895,7 +895,7 @@ void led_state_handle(app_event_t _event)
             {
                 DEBUG_LOG("led - match \n");
                 led.state = LED_STATE_NORMAL;
-#if USB_GF_P1
+#if USE_GF_P1
                 led_set_next_smooth(rgb, timer);
 #else
                 if (is_chg_in())
@@ -937,7 +937,7 @@ void led_state_handle(app_event_t _event)
 #endif
 
 
-#if USB_GF_P1
+#if USE_GF_P1
         if (_event.lid == LID_EVENT_CLOSE)
         {
             if (is_led_off())
@@ -993,7 +993,7 @@ void led_state_handle(app_event_t _event)
             else
             {
 
-#if USB_GF_P1
+#if USE_GF_P1
                 led_set_next_smooth(rgb, timer);
 #else
                 if (is_chg_in())
@@ -1045,7 +1045,7 @@ void led_state_handle(app_event_t _event)
 
 
             //led_shut_down();
-#if USB_GF_P1
+#if USE_GF_P1
             if (_event.key == KEY_EVENT_SHORT_PRESS)
             {
                 if (is_led_off())
@@ -1067,9 +1067,9 @@ void led_state_handle(app_event_t _event)
             if (_event.double_click)
             {
                 if (is_led_off())
-                    led_set_next(rgb, timer);
+                    led_set_next(rgb, LED_DISPLAY_TIME_1S);
                 else
-                    led_set_next_smooth(rgb, timer);
+                    led_set_next_smooth(rgb, LED_DISPLAY_TIME_1S);
                     // led_reset_timer();
             }
 #endif

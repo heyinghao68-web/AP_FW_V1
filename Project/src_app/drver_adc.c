@@ -111,7 +111,7 @@ void adc_deinit(void)
         ChargePlugExtiInit(CHG_PG_L_PORT, CHG_PG_L_PIN);//test
         ConDetMcuExtiInit(CON_DET_MCU_PORT, CON_DET_MCU_PIN);
 
-#if USB_GF_P1
+#if USE_GF_P1
         Gp0ExtiInit(GP0_PORT, GP0_PIN);
         Gp1ExtiInit(GP1_PORT, GP1_PIN);
 #endif

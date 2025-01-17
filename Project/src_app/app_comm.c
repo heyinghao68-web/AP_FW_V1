@@ -475,13 +475,13 @@ void con_int_handle(void)
     }
 }
 
-#if USB_GF_P1
+#if USE_GF_P1
 uint8_t is_running_acc = 0;
 #endif
 
 void lightning_cmd(void)
 {
-#if USB_GF_P1
+#if USE_GF_P1
     if(is_running_acc)//预防中断中调用
     {
         return;
@@ -549,7 +549,7 @@ void lightning_cmd(void)
     EXTI_Enable_IMASK(ACC2_EXTI_LINE);
 #endif
 
-#if USB_GF_P1
+#if USE_GF_P1
     is_running_acc = 0;
 #endif
 
@@ -1044,7 +1044,7 @@ void test_io(void)
 // }
 
 
-#if USB_GF_P1
+#if USE_GF_P1
 uint8_t is_wire_less_charge_mode = 0;
 uint8_t get_wire_less_charge_mode()
 {

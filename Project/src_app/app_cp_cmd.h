@@ -52,6 +52,18 @@ typedef enum
     _DUT_L_BFSN,
     _DUT_R_BFSN,
     _TEST_DFU,
+
+#if SUPPORT_PRO1_CP
+    _BSV_L, 
+    _BSV_R, 
+    _PS, 
+    _CRAP, 
+    _MSTAT,
+    _DM_,
+    _MSV,
+    _TORCH,
+#endif
+
 } cmd_id_t;
 
 typedef struct

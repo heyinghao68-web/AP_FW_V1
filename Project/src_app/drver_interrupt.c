@@ -16,7 +16,7 @@ typedef enum{
     LID_DETECT_EXIT,
     CON_DET_MCU_EXIT,
     GP0_EXIT,
-#if USB_GF_P1
+#if USE_GF_P1
     GP1_EXIT,
 #endif
 #if USE_ACC_INPUT
@@ -52,7 +52,7 @@ const interrupt_setting_t interrupt_setting_map[] = {
 
 // {CON_DET_MCU_PORT, CON_DET_MCU_PIN,      GPIO_No_Pull,   CON_DET_MCU_PORT_SOURCE,CON_DET_MCU_PIN_SOURCE, CON_DET_MCU_EXTI_LINE,  EXTI_Trigger_Rising_Falling, CON_DET_MCU_IRQn},
     {CON_DET_MCU_PORT, CON_DET_MCU_PIN,     GPIO_Pull_Up,   CON_DET_MCU_PORT_SOURCE,CON_DET_MCU_PIN_SOURCE, CON_DET_MCU_EXTI_LINE,  EXTI_Trigger_Falling, CON_DET_MCU_IRQn},
- #if USB_GF_P1
+ #if USE_GF_P1
     {GP0_PORT,          GP0_PIN,            GPIO_No_Pull,   GP0_PORT_SOURCE,        GP0_PIN_SOURCE,         GP0_EXTI_LINE,          EXTI_Trigger_Rising, GP0_IRQn},
     {GP1_PORT,          GP1_PIN,            GPIO_No_Pull,   GP1_PORT_SOURCE,        GP1_PIN_SOURCE,         GP1_EXTI_LINE,          EXTI_Trigger_Rising, GP1_IRQn},
 #endif
@@ -180,7 +180,7 @@ void ConDetMcuExtiInit(GPIO_Module* GPIOx, uint16_t Pin)
     InputExtiInit(CON_DET_MCU_EXIT);
 }
 
-#if USB_GF_P1
+#if USE_GF_P1
 void Gp0ExtiInit(GPIO_Module* GPIOx, uint16_t Pin)
 {
     InputExtiInit(GP0_EXIT);
@@ -655,7 +655,7 @@ void EXTI15_10_IRQHandler(void)
     }
 #endif
 
-#if USB_GF_P1
+#if USE_GF_P1
     if (RESET != EXTI_GetITStatus(GP1_EXTI_LINE))
     {
         // key down do something
@@ -730,7 +730,7 @@ uint8_t get_gp0_inir()
    return ret;
 }
 
-#if USB_GF_P1
+#if USE_GF_P1
 uint8_t get_gp1_inir()
 {
    uint8_t ret = event.intr.gp1;

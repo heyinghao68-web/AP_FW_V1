@@ -250,10 +250,23 @@ void uart_debug_init(void)
     uart_debug_gpio_init();
 
     USART_StructInit(&USART_InitStructure);
-if(is_cp_mode())
-    USART_InitStructure.BaudRate            = 230400;
-else
-    USART_InitStructure.BaudRate            = 750000;
+    if (is_cp_mode())
+    {
+#if USE_DEBUG_UART_921600
+        USART_InitStructure.BaudRate = 921600;
+
+        if(is_factory_state())
+        {
+            USART_InitStructure.BaudRate = 230400;
+        }
+#else
+        USART_InitStructure.BaudRate = 230400;
+#endif
+    }
+    else
+    {
+        USART_InitStructure.BaudRate = 750000;
+    }
 
     USART_InitStructure.WordLength          = USART_WL_8B;
     USART_InitStructure.StopBits            = USART_STPB_1;

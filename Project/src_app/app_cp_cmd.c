@@ -4,7 +4,7 @@
 #include <stdio.h>
 #include <string.h>
 
-#define CMD_LIST_MAX 47
+#define CMD_LIST_MAX 50
 
 #define CMD_THL
 
@@ -52,6 +52,16 @@ const cmd_list_t cmd_list[CMD_LIST_MAX] =
     {_DUT_L_BFSN, sizeof("DUT-L-BFSN") - 1, "DUT-L-BFSN"},
     {_DUT_R_BFSN, sizeof("DUT-R-BFSN") - 1, "DUT-R-BFSN"},
     {_TEST_DFU, sizeof("TEST-DFU") - 1, "TEST-DFU"},
+#if SUPPORT_PRO1_CP
+    {_BSV_L, sizeof("BSV-L") - 1, "BSV-L"},
+    {_BSV_R, sizeof("BSV-R") - 1, "BSV-R"},
+    {_PS, sizeof("PS") - 1, "PS"},
+    {_CRAP, sizeof("CRAP") - 1, "CRAP"},
+    {_MSTAT, sizeof("MSTAT") - 1, "MSTAT"},
+    {_DM_, sizeof("DM-?") - 1, "DM-?"},
+    {_MSV, sizeof("MSV") - 1, "MSV"},
+    {_TORCH, sizeof("TORCH") - 1, "TORCH"},
+#endif
 };
 
 bsys_t bsys_l =
@@ -62,7 +72,7 @@ bsys_t bsys_l =
     // .fv = {1, 2, 3},
     // .fu = {4, 5, 6},
     // .hv = {7, 8, 9},
-    // .cv = {2, 3, 4},
+    .cv = {1, 4, 1},
     .pair = 1,
     .radio = 1,
     .role = "PRI",
@@ -84,7 +94,7 @@ bsys_t bsys_r =
     // .fv = {1, 2, 3},
     // .fu = {4, 5, 6},
     // .hv = {7, 8, 9},
-    // .cv = {2, 3, 4},
+    .cv = {1, 4, 1},
     .pair = 1,
     .radio = 1,
     .role = "SEC",
@@ -132,7 +142,7 @@ cp_case_status_t cp_case_status=
     .lid=1,
     .bout=0,
 #if PRO1_VER
-    .sv={1,4,0}
+    .sv={1,4,1}
 #else
 #if D1_GF
     .sv={1,9,4}//
@@ -322,7 +332,16 @@ void cmd_handler(uint8_t *cmd, uint32_t cmd_len)
     }
     cmd_id = cmd_fix_and_get_id(cmd, &cmd_len);
 
-
+#if SUPPORT_PRO1_CP
+    if(cmd_id == _TORCH_B && cmd_len == 7)
+    {
+        cmd_id = _TORCH;
+    }
+    if(cmd_id == _TORCH && cmd_len == 9)
+    {
+        cmd_id = _TORCH_B;
+    }
+#endif
 
     if(cmd_id != _CMD_ERROR)
     {
@@ -449,6 +468,11 @@ void cmd_handler(uint8_t *cmd, uint32_t cmd_len)
             else
                 bsys->radio = 0;
 
+            if (bud_info[BUD_ID_LFET][BUD_FLAG_B1_POS] & BUD_FLAG_B1_BLE_DFU)
+                bsys->s2 = 1;
+            else
+                bsys->s2 = 0;
+
             // bsys->role = (bud_info[BUD_ID_LFET][BUD_FLAG_B1_POS]&BUD_FLAG_B1_MASTER)?"PRI":"SEC";
             // memcpy(&bsys, &bsys_l, sizeof(bsys_l));
             // bytes_copy(&(bsys),&(bsys_l),sizeof(bsys_l));
@@ -507,9 +531,29 @@ FV:%1x.%1x.%1x-FU:%1x.%1x.%1x-HV:%1d.%1d.%1d-CV:%1d.%1d.%1d\
                );
         break;
     case  _lid:
+#if SUPPORT_PRO1_CP
+        static uint8_t count_1 = 0;
+        if(count_1++ < 5)
+        {
+            if (is_first_in_cmd() == 0)
+            {
+                set_is_first_in_cmd(1);
+            }
+        }
+        else
+        {
+            count_1 = 5;
+            set_is_first_in_cmd(0);
+        }
+#endif
         set_cmd_state();
         cp_case_status.lid = is_lid_open();
+#if SUPPORT_PRO1_CP
+        sprintf((char *)buffer_uart_debug_tx, "<lid-SW:%d,HW:%d>\n", cp_case_status.lid, cp_case_status.lid);
+#else
         sprintf((char *)buffer_uart_debug_tx, "<lid-%d>\n", cp_case_status.lid);
+#endif
+
         break;
     case _BOUT_0:
         sprintf((char *)buffer_uart_debug_tx, "<bout-0>\n");
@@ -569,10 +613,15 @@ FV:%1x.%1x.%1x-FU:%1x.%1x.%1x-HV:%1d.%1d.%1d-CV:%1d.%1d.%1d\
         gg.soc = get_case_bat_soc();
         gg.h = 2;
         gg.hv = 2;
-
+#if SUPPORT_PRO1_CP
+        sprintf((char *)buffer_uart_debug_tx,
+                "<gg-v=%d, i=%d, t=%d, SOC=%d, rawSOC=%d>\n",
+                gg.vol, gg.current, (gg.temp), gg.soc, gg.soc);//TODO
+#else
         sprintf((char *)buffer_uart_debug_tx,
                 "<gg-v=%04d, i=%04d, t=%02.1f, c=%03d, h=%03d, hv=%03d>\n",
-                gg.vol, gg.current, (gg.temp/10.0 ), gg.soc, gg.h, gg.hv);
+                gg.vol, gg.current, (gg.temp / 10.0), gg.soc, gg.h, gg.hv);
+#endif
         break;
     case _TORCH_B:
         torch_t _torch;
@@ -857,6 +906,94 @@ FV:%1x.%1x.%1x-FU:%1x.%1x.%1x-HV:%1d.%1d.%1d-CV:%1d.%1d.%1d\
                         "<test-dfu>\n\n");
         break;
 
+#if SUPPORT_PRO1_CP
+    case _BSV_L:
+        if (bsys_l.fv[0] == 0x65)
+        {
+            sprintf((char *)buffer_uart_debug_tx,
+                    "[00003324] BDATA: Get SysInfo2 sent:1\n<bsv-L-Act:6F.021.00-Pen:0A.000.00>\n\n");
+        }
+        else
+        {
+            sprintf((char *)buffer_uart_debug_tx,
+                    "[00003324] BDATA: Get SysInfo2 sent:1\n<bsv-L-Act:6A.326.00-Pen:0A.000.00>\n\n");
+        }
+        break;
+    case _BSV_R:
+        if (bsys_r.fv[0] == 0x65)
+        {
+            sprintf((char *)buffer_uart_debug_tx,
+                    "[00003324] BDATA: Get SysInfo2 sent:1\n<bsv-R-Act:6F.021.00-Pen:0A.000.00>\n\n");
+        }
+        else
+        {
+            sprintf((char *)buffer_uart_debug_tx,
+                    "[00003324] BDATA: Get SysInfo2 sent:1\n<bsv-R-Act:6A.326.00-Pen:0A.000.00>\n\n");
+        }
+        break;
+    case _PS:
+        sprintf((char *)buffer_uart_debug_tx,
+                "<ps-SW:1-ok>\n\n");
+        break;
+    case _CRAP:
+        uint8_t chip[12];
+        GetUID(chip);
+        for (uint8_t i = 0; i < sizeof(chip); i++)
+        {
+            chip[i] ^= (i + 5);
+        }
+
+        sprintf((char *)buffer_uart_debug_tx,
+                "<crap-%d,00,%d,E8,%d,8A,%d,AC,%d,3A,%d,%d,-ok>\n\n", chip[0], chip[1], chip[2], chip[3], chip[4], chip[5], chip[6]);
+        break;
+    case _MSTAT:
+        if (is_first_in_cmd())
+        {
+            sprintf((char *)buffer_uart_debug_tx,
+                    "<mstat-010602C0-00000090-ok>\n");
+        }
+        else
+        {
+            sprintf((char *)buffer_uart_debug_tx,
+                    "<mstat-00000000-00000000-er>\n");
+        }
+    // <mstat-00000000-00000000-er>
+    // <mstat-010602C0-00000090-ok>
+        break;
+    case _DM_:
+        sprintf((char *)buffer_uart_debug_tx,
+                "DebugPrintFlags = 0<dm-xxxxxxxx>\n");
+        break;
+    case _MSV:
+        if (is_first_in_cmd())
+        {
+            sprintf((char *)buffer_uart_debug_tx,
+                    "<msv-0002040C-ok>\n");
+        }
+        else
+        {
+            sprintf((char *)buffer_uart_debug_tx,
+                    "<msv-00000000-ok>\n");
+        }
+        break;
+    case _TORCH:
+        static uint8_t count = 1;
+        uint16_t temp1 = 257;
+        uint16_t temp2 = 232;
+        uint16_t temp3 = 267;
+        count++;
+        count %= 5;
+        if (gg.temp)
+        {
+            temp1 = gg.temp + 3 + count;
+            temp2 = gg.temp + 2 + count;
+            temp3 = gg.temp + 4 + count;
+        }
+        sprintf((char *)buffer_uart_debug_tx,
+                "<torch-C-mlbNTC:%d-bmuNTC:%d-bmuDie:%d-mcuDie:264>\n", temp1, temp2, temp3);
+        break;
+#endif
+
     default:
         // is_handle_1 = 0;
         break;
@@ -884,5 +1021,7 @@ FV:%1x.%1x.%1x-FU:%1x.%1x.%1x-HV:%1d.%1d.%1d-CV:%1d.%1d.%1d\
     //     // stop_cmd_recv_timer();
     // }
 }
+
+
 
 

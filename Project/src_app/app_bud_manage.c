@@ -562,7 +562,11 @@ void bud_rx_cmd_handler(uint8_t bud,bud_cmd_t cmd)
                     batman.lsoc = bud_str[bud].rx_buffer[8 + 1];
                     batman.lvol = bud_str[bud].rx_buffer[8 + 2] * 256 + bud_str[bud].rx_buffer[8 + 3];
                     batman.lcurrent = bud_str[bud].rx_buffer[8 + 4] * 256 + bud_str[bud].rx_buffer[8 + 5];
+#if SUPPORT_PRO1_CP
+                    torch.ltemp = bud_str[bud].rx_buffer[8 + 6]*256 + bud_str[bud].rx_buffer[8 + 7];
+#else
                     torch.ltemp = bud_str[bud].rx_buffer[8 + 6];
+#endif
                 }
                 else
                 {
@@ -570,7 +574,11 @@ void bud_rx_cmd_handler(uint8_t bud,bud_cmd_t cmd)
                     batman.rsoc = bud_str[bud].rx_buffer[8 + 1];
                     batman.rvol = bud_str[bud].rx_buffer[8 + 2] * 256 + bud_str[bud].rx_buffer[8 + 3];
                     batman.rcurrent = bud_str[bud].rx_buffer[8 + 4] * 256 + bud_str[bud].rx_buffer[8 + 5];
+#if SUPPORT_PRO1_CP
+                    torch.rtemp = bud_str[bud].rx_buffer[8 + 6]*256 + bud_str[bud].rx_buffer[8 + 7];
+#else
                     torch.rtemp = bud_str[bud].rx_buffer[8 + 6];
+#endif
                 }
 
                 // if (is_bud_gen1())
@@ -671,6 +679,9 @@ void bud_rx_cmd_handler(uint8_t bud,bud_cmd_t cmd)
                     bytes_copy(&(bsys_l.ca[0]), &(bud_str[bud].rx_buffer[8 + 6]), 6);
                     bytes_copy(&(bsys_l.fv[0]), &(bud_str[bud].rx_buffer[8 + 12]), 3);
                     bytes_copy(&(bsys_l.fu[0]), &(bud_str[bud].rx_buffer[8 + 15]), 3);
+#if SUPPORT_PRO1_CP
+                    bytes_copy(&(bsys_l.hv[0]), &(bud_str[bud].rx_buffer[8 + 18]), 3);
+#endif
                 }
                 else
                 {
@@ -678,6 +689,9 @@ void bud_rx_cmd_handler(uint8_t bud,bud_cmd_t cmd)
                     bytes_copy(&(bsys_r.ca[0]), &(bud_str[bud].rx_buffer[8 + 6]), 6);
                     bytes_copy(&(bsys_r.fv[0]), &(bud_str[bud].rx_buffer[8 + 12]), 3);
                     bytes_copy(&(bsys_r.fu[0]), &(bud_str[bud].rx_buffer[8 + 15]), 3);
+#if SUPPORT_PRO1_CP
+                    bytes_copy(&(bsys_r.hv[0]), &(bud_str[bud].rx_buffer[8 + 18]), 3);
+#endif
                 }
 
                 bytes_copy(&(bud_info[bud][0]),&(bud_str[bud].rx_buffer[8]),bud_str[bud].rx_load_len -3);
@@ -789,6 +803,11 @@ void bud_rx_cmd_handler(uint8_t bud,bud_cmd_t cmd)
             bud_state[bud]++;
             break;  
 
+        //FF BC 00 49 20 6B 00 43 AC 90 85 82 7D 8E D8 A2 5E 11 97 AC 65 01 50 00 00 00 02 0E 20 9A 21 00 00 00 00 41 00 40 57 8D 5A FA A2 06 00 34 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 D1
+        case cmd_6B:
+            // bytes_copy(&(bsys_l.cv[0]), &(bud_str[bud].rx_buffer[8 + 23]), 3);
+            break;
+
         case cmd_53:
             bud_state[bud]=bud_state_64_version;;
             break;
@@ -797,6 +816,7 @@ void bud_rx_cmd_handler(uint8_t bud,bud_cmd_t cmd)
         case cmd_D1:
             bud_state[bud]++;
             break;
+
 
         case cmd_71:
             // G---> 47,

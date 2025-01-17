@@ -61,7 +61,7 @@ extern "C" {
 #define GP0_PIN_SOURCE     GPIO_PIN_SOURCE9
 #define GP0_IRQn           EXTI9_5_IRQn
 
-#if USB_GF_P1
+#if USE_GF_P1
 #define GP1_EXTI_LINE      EXTI_LINE11
 #define GP1_PORT_SOURCE    GPIOB_PORT_SOURCE
 #define GP1_PIN_SOURCE     GPIO_PIN_SOURCE11
