@@ -258,8 +258,11 @@ void key_int_handle(void)
         DEBUG_LOG("\n\n--------------------\n[intr- key release]\n--------------------\n");
         delay_10us(10);
 
+#if TODO_TEST
+#else
         //休眠唤醒后会有一个中断，不处理
         if(event.sleep_wakeup_timer > 4)
+#endif
         {
             if(is_key_press() == 0)
             {
@@ -536,7 +539,10 @@ void lightning_cmd(void)
     {
         uart_debug_init();
         // DEBUG_LOG("\nB235 HW EVT FW ver 1.9.4 Application\n");
+#if USE_GF_P1
+#else
         printf("\nB235 HW EVT FW ver 1.9.4 Application\n");//1代仓，上电复位？需要主动发送一次，cp模式下是关闭的
+#endif
 
         DEBUG_LOG("[acc resp:%d]\n", get_acc_resp());
         // DEBUG_LOG("[acc --NONE DATA-USB]\n");
@@ -919,18 +925,28 @@ uint8_t is_wait_chg_adc()
    return _is_wait_chg_adv == 1;
 }
 
+
+#if WAIT_5V
+uint8_t _is_waiting_5v = 0;
+#endif
+uint8_t is_waiting_5v()
+{
+    return _is_waiting_5v;
+}
+
 void wait_chg_adc_5V()
 {
     if(is_chg_in())
     {
         uint8_t count = 10;
+        _is_waiting_5v = 1;
         adc_init(); // 800ua
         while (--count)
         {
             lightning_cmd();
             delay_ms(10);
             chg_adc = get_chg_adc_vol();
-            DEBUG_LOG("[chg-1=%d]\n", chg_adc);
+            DEBUG_LOG("[chg-1=%d(%d)]\n", chg_adc,count);
             if(chg_adc > 4500)
                 break;
         }
@@ -965,6 +981,9 @@ void wait_chg_adc_5V()
     }
     else
         chg_adc = 0; 
+#if WAIT_5V
+    _is_waiting_5v = 0;
+#endif
 }
 
 //---------------------------

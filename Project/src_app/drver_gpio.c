@@ -257,11 +257,14 @@ void gpio_init(void)
     GPIO_InitStructure.GPIO_Mode  = GPIO_Mode_Input;
     GPIO_InitPeripheral(GP0_PORT, &GPIO_InitStructure);
 
+#if USE_GP0
+#else
     GPIO_InitStruct(&GPIO_InitStructure);
     GPIO_InitStructure.Pin = GP1_PIN; // GP1
     GPIO_InitStructure.GPIO_Pull = GPIO_No_Pull;
     GPIO_InitStructure.GPIO_Mode = GPIO_Mode_Input;
     GPIO_InitPeripheral(GP1_PORT, &GPIO_InitStructure);
+#endif
 
 #else
     GPIO_InitStruct(&GPIO_InitStructure);

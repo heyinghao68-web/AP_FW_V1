@@ -75,7 +75,11 @@ uint16_t get_boost_vol(uint16_t vol)
 void set_case_bat_soc(uint8_t soc)
 {
     case_obj.soc = soc;
+#if DEBUG_BAT_SOC
+    case_obj.soc = DEBUG_BAT_SOC;
+#endif
     case_obj.level = convert_case_bat_level(soc);
+
 }
 
 void set_case_vol(uint16_t vol)
@@ -272,7 +276,13 @@ void charger_gp0_check_power_on(void)
     {
         // state = get_charger_gp0();
 #if USE_GF_P1
+
+#if USE_GP0
+        state = get_charger_gp0();
+#else
         state = get_charger_gp1();
+#endif
+
 #else
         state = get_chg_charging_l() && get_5V();
 #endif
@@ -295,6 +305,41 @@ uint8_t check_5v()
 {
     return get_5V() && is_chg_adc_5v();
 }
+
+
+#if USE_CHARGE_ERR_CHECK
+charger_t charger_old;
+uint8_t charger_err_count;
+uint8_t is_charger_err;
+uint8_t charger_err_timer;
+void check_charge_err()
+{
+    if (charger_err_timer++ > 100)
+    {
+        charger_err_timer = 0;
+        charger_err_count = 0;
+    }
+    if (charger_old == CHARGE_PRE_CHARGING && case_obj.charger == CHARGE_IDLE)
+    {
+        charger_err_count++;
+    }
+    else if (charger_old == CHARGE_IDLE && case_obj.charger == CHARGE_PRE_CHARGING)
+    {
+        charger_err_count++;
+    }
+    if (charger_err_count > 3)
+    {
+        is_charger_err = 1;
+        DEBUG_LOG("[charge err]\n");
+    }
+    charger_old = case_obj.charger;
+}
+uint8_t is_charger_err_state()
+{
+    return is_charger_err;
+}
+#endif
+
 //使用TM2 ，50ms中断
 //在中断中检测高电平，
 void charger_gp0_intr(void)//不需要一直检测
@@ -311,23 +356,35 @@ void charger_gp0_intr(void)//不需要一直检测
         // if (charge_exist == 0)
         // {
 #if USE_GF_P1
+
+#if USE_GP0
+        if (get_charger_gp0())
+#else
         if (get_charger_gp1())
+#endif
+
 #else
         if (get_chg_charging_l() == 0 && check_5v())
 #endif
-            {
-                case_obj.charger = CHARGE_PRE_CHARGING;
-                charge = CHARGE_EVENT_PRE_CHARGING;
+        {
+            case_obj.charger = CHARGE_PRE_CHARGING;
+            charge = CHARGE_EVENT_PRE_CHARGING;
 
-
-                // charge_exist = 1;
-                // event.is_gp0_exist = 1;
-                // led_state_handle(event);
-                // event.is_gp0_exist = 0;
-                // DEBUG_LOG("**********************\n");
-                led_power_on_done();//低电量-拔尾插复位-休眠过快
-                charger_check_once();
-            }
+            // charge_exist = 1;
+            // event.is_gp0_exist = 1;
+            // led_state_handle(event);
+            // event.is_gp0_exist = 0;
+            // DEBUG_LOG("**********************\n");
+            led_power_on_done(); // 低电量-拔尾插复位-休眠过快
+            charger_check_once();
+        }
+#if FAST_PRE_CHARGE_CLOSE
+        else
+        {
+            case_obj.charger = CHARGE_IDLE;
+            charge = CHARGE_EVENT_IDLE;
+        }
+#endif
         // }
     }
     // else
@@ -345,8 +402,13 @@ void charger_gp0_intr(void)//不需要一直检测
         return;
     }
 
+    state = get_charger_gp0();
 #if USE_GF_P1
-   if (get_charger_gp1())
+#if USE_GP0
+    if (get_charger_gp0())
+#else
+    if (get_charger_gp1())
+#endif
         low_count = 0;
 
     // state = get_chg_charging_l();
@@ -458,9 +520,24 @@ void charger_gp0_intr(void)//不需要一直检测
 #endif
     if(charge_old != charge)
     {
-        charge_old = charge;
         event.charge = charge;
-        led_state_handle(event);
+        // if(is_con_in() && charge == CHARGE_PRE_CHARGING)
+        //     return;
+#if DELAY_LED_ON_WHEN_CHAGER
+#else
+
+#if TODO_TEST
+        if (charge == CHARGE_EVENT_PRE_CHARGING)
+#endif
+            led_state_handle(event);
+
+        if(charge == CHARGE_EVENT_IDLE && 
+        (charge_old == CHARGE_EVENT_PRE_CHARGING || charge_old == CHARGE_EVENT_FULL || charge_old ==CHARGE_EVENT_CHARGING))
+        {
+            led_state_handle(event);
+        }
+#endif
+        charge_old = charge;
     }
 }
 

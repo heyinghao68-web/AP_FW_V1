@@ -260,12 +260,22 @@ void SC7A20_run_Init(void)
 	i2c_master_send(0x3d,1,0x32);	//单击检测的最大允许时长： （3*64+20）/ODR = 1.06S   最大敲击次数为2
 
 }
+#if SC7A20_EN_CLOSE_DOULBLE_CLICK
+void SCA20_stop()
+{
+    DEBUG_LOG("[sca20 stop]\n");
+	i2c_master_init();
+	i2c_master_send(0x20,1,0);   //控制寄存器，200HZ工作模式，三轴使能
+}
+#endif
 
 void SC7A20_Init(void)
 {
+    DEBUG_LOG("[sca20 init]\n");
 	i2c_master_init();
 	SC7A20_run_Init();
 }
+
 
 
 void SC7A20_input_en(void)
@@ -277,10 +287,10 @@ void SC7A20_input_en(void)
     // RCC_EnableAPB2PeriphClk(RCC_APB2_PERIPH_GPIOB | RCC_APB2_PERIPH_AFIO, ENABLE);
 	// RCC_EnableAPB2PeriphClk(RCC_APB2_PERIPH_GPIOD, ENABLE);
     GPIO_InitStruct(&GPIO_InitStructure);
-    GPIO_InitStructure.Pin        = GPIO_PIN_0;
+    GPIO_InitStructure.Pin        = DOUBLE_CLICK_PIN;
     GPIO_InitStructure.GPIO_Pull  = GPIO_Pull_Down;
     GPIO_InitStructure.GPIO_Mode  =  GPIO_Mode_Input;
-    GPIO_InitPeripheral(GPIOD, &GPIO_InitStructure);
+    GPIO_InitPeripheral(DOUBLE_CLICK_PORT, &GPIO_InitStructure);
 	
 	// GPIO_InitStruct(&GPIO_InitStructure);
     // GPIO_InitStructure.Pin        = GPIO_PIN_13;
@@ -292,11 +302,38 @@ void SC7A20_input_en(void)
 
 uint8_t get_SC7A20_input(void)
 {
-	return GPIO_ReadInputDataBit(GPIOD, GPIO_PIN_0);
+	return GPIO_ReadInputDataBit(DOUBLE_CLICK_PORT, DOUBLE_CLICK_PIN);
 }
 
-
 uint8_t senser_old = 0;
+#if SC7A20_READ_IN_INTR
+
+void get_SC7A20(void)
+{
+    if (get_wire_less_charge_mode())
+    {
+        if(event.con_in_timer > 2*4*4)
+        {
+            event.double_click = 1;
+            DEBUG_LOG("[double_click\n]");
+        }
+    }
+}
+
+void update_SC7A20(void)
+{
+    if (get_wire_less_charge_mode())
+    {
+        if (event.double_click)
+        {
+            led_state_handle(event);
+            event.double_click = 0;
+        }
+    }
+}
+
+#else
+
 void update_SC7A20(void)
 {
     if (get_wire_less_charge_mode())
@@ -311,3 +348,4 @@ void update_SC7A20(void)
         senser_old = senser;
     }
 }
+#endif

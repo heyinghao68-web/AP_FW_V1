@@ -80,7 +80,22 @@
 #define SAVE_SN_ALONE 1                 //[默认：1] 1：保存SN到独立flash
 #define UPDATE_PAIR_STATE 1             //[默认：1] 1：开盖时候，根据reset更新pair状态
 #define SEND_WHEN_BUD_SLEEP 1           //[默认：1] 1：耳机休眠时候，发送数据唤醒
+
+
 #define USE_GF_P1 1                     //[默认：1] 1：pro设配
+#define WAIT_5V 1                       //[默认：1] 1：5v检测时候等待
+#define USE_GP0 0                       //[默认：0] 1：使用gp0中断（pro1）
+#define SC7A20_READ_IN_INTR 1           //[默认：1] 1：使用中断读取SC7A20
+#define LED_CHECK_CHARGE_EVENT 0        //[默认：0] 1：led显示使用charge事件 //太慢
+#define USE_LED_CHG_EVENT_IN 0          //[默认：0] 1：使用event in(led)
+#define DEBUG_BAT_SOC 0                 //[默认：0] xx：测试battery soc :xx
+#define USE_CHARGE_ERR_CHECK 0          //[默认：0] 1：充电器错误检测
+#define FAST_PRE_CHARGE_CLOSE 0         //[默认：1] 1：加快--预充电-关闭判断
+#define SC7A20_EN_CLOSE_DOULBLE_CLICK 1 //[默认：1] 1：双击关闭 ??
+#define SC7A20_EN_CLOSE_IN_SLEEP 0      //[默认：1] 1：休眠-关闭SC7A20 --可以不用，因为ldo会关闭
+#define DELAY_LED_ON_WHEN_CHAGER 1      //[默认：1] 1：插入充电，延时led on
+
+#define TODO_TEST 1 //!!
 //-----------
 //以下 -- 二选一
 #define CON_IN_ACC 0                    //[默认：1] 1：插入电线，立即发送acc（解决原装线的问题，需要配合延时启动充电器）
@@ -89,7 +104,8 @@
 #define CON_IN_ACC_UPDATE_MAIN 0        //[默认：0] 1：在main里面更新,否则在定时器（有问题）
 //-----------
 #define SUPPORT_PRO1_CP 1               //[默认：1] 1：支持pro1的cp协议
-#define SUPPORT_PRO1_CP_TEST 1            
+// #define SUPPORT_PRO1_CP_TEST 1            
+#define SAVE_LAST_LED_FOR_BUD_IN 1       //[默认：1] 1：保存last led状态，耳机插入时用
 
 
 #if SUPPORT_PRO1_CP
@@ -193,10 +209,10 @@
 //     #endif
 // #endif
 //----------------
-#define DEBUG_NO_CP_MODE 0              //[默认：0]cp mode，否则debug mode
+#define DEBUG_NO_CP_MODE 1              //[默认：0]cp mode，否则debug mode
 
-#define DEBUG_UART_DATA 1               //[默认：0] 1: 串口数据字符串格式
-#define DEBUG_UART_FULL 1               //[默认：0] 1：通讯debug数据
+#define DEBUG_UART_DATA 0               //[默认：0] 1: 串口数据字符串格式
+#define DEBUG_UART_FULL 0               //[默认：0] 1：通讯debug数据
 #define DEBUG_MASTER 1                  //[默认：0] 显示耳机主从
 #define DEBUG_SHOW_LAST_CMD 1           //[默认：0] 1：显示指令号（多个指令一起，只显示最后一个），方便调试
 

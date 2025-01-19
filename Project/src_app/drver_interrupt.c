@@ -23,6 +23,9 @@ typedef enum{
     Acc1Int,
     Acc2Int,
 #endif
+#if SC7A20_READ_IN_INTR
+    DOUBLE_CLICK_EXIT,
+#endif
 }interrupt_setting_type_t;
 
 typedef struct 
@@ -54,12 +57,21 @@ const interrupt_setting_t interrupt_setting_map[] = {
     {CON_DET_MCU_PORT, CON_DET_MCU_PIN,     GPIO_Pull_Up,   CON_DET_MCU_PORT_SOURCE,CON_DET_MCU_PIN_SOURCE, CON_DET_MCU_EXTI_LINE,  EXTI_Trigger_Falling, CON_DET_MCU_IRQn},
  #if USE_GF_P1
     {GP0_PORT,          GP0_PIN,            GPIO_No_Pull,   GP0_PORT_SOURCE,        GP0_PIN_SOURCE,         GP0_EXTI_LINE,          EXTI_Trigger_Rising, GP0_IRQn},
+
+#if USE_GP0
+#else
     {GP1_PORT,          GP1_PIN,            GPIO_No_Pull,   GP1_PORT_SOURCE,        GP1_PIN_SOURCE,         GP1_EXTI_LINE,          EXTI_Trigger_Rising, GP1_IRQn},
+#endif
+
 #endif
 
 #if USE_ACC_INPUT
     {ACC1_ID0_PORT,     ACC1_ID0_PIN,       GPIO_No_Pull,   GPIOC_PORT_SOURCE,      GPIO_PIN_SOURCE15,      ACC1_EXTI_LINE,         EXTI_Trigger_Rising_Falling, EXTI15_10_IRQn},
-    {ACC2_ID1_PORT,     ACC2_ID1_PIN,       GPIO_No_Pull,   GPIOC_PORT_SOURCE,      GPIO_PIN_SOURCE13,      ACC2_EXTI_LINE,         EXTI_Trigger_Rising, EXTI15_10_IRQn}
+    {ACC2_ID1_PORT,     ACC2_ID1_PIN,       GPIO_No_Pull,   GPIOC_PORT_SOURCE,      GPIO_PIN_SOURCE13,      ACC2_EXTI_LINE,         EXTI_Trigger_Rising, EXTI15_10_IRQn},
+#endif
+
+#if SC7A20_READ_IN_INTR
+    {DOUBLE_CLICK_PORT, DOUBLE_CLICK_PIN,   GPIO_No_Pull,   GPIOD_PORT_SOURCE,      GPIO_PIN_SOURCE0,        EXTI_LINE0,            EXTI_Trigger_Rising, EXTI0_IRQn}
 #endif
     // {GP0_PORT,          GP0_PIN,            GPIO_No_Pull,   GP0_PORT_SOURCE,        GP0_PIN_SOURCE,         GP0_EXTI_LINE,          EXTI_Trigger_Rising, GP0_IRQn},
     // {CHG_CHARGING_L_PORT,  CHG_CHARGING_L_PIN,            GPIO_Pull_Up,   GP0_PORT_SOURCE,        GP0_PIN_SOURCE,         GP0_EXTI_LINE,          EXTI_Trigger_Falling, GP0_IRQn},
@@ -72,18 +84,18 @@ const interrupt_setting_t interrupt_setting_map[] = {
 // #define CHG_PG_EXTI_LINE        interrupt_setting_map[CHG_PG_L_EXIT].EXTI_Line
 
 
-void _debug_intr_init(uint8_t _intr)
-{
-    const char *_s[] = {
-    "BUTTON_EXIT",
-    "CHG_PG_L_EXIT",
-    "LID_DETECT_EXIT",
-    "CON_DET_MCU_EXIT",
-    "GP0_EXTI_LINE",
-    };
+// void _debug_intr_init(uint8_t _intr)
+// {
+//     const char *_s[] = {
+//     "BUTTON_EXIT",
+//     "CHG_PG_L_EXIT",
+//     "LID_DETECT_EXIT",
+//     "CON_DET_MCU_EXIT",
+//     "GP0_EXTI_LINE",
+//     };
 
-    DEBUG_LOG("[intr-init:%s]\n",_s[_intr]);
-}
+//     DEBUG_LOG("[intr-init:%s]\n",_s[_intr]);
+// }
 
 void InputExtiInit(interrupt_setting_type_t type)
 {
@@ -191,6 +203,15 @@ void Gp1ExtiInit(GPIO_Module* GPIOx, uint16_t Pin)
     InputExtiInit(GP1_EXIT);
 }
 #endif
+
+#if SC7A20_READ_IN_INTR
+void DoubleClickExtiInit(GPIO_Module* GPIOx, uint16_t Pin)
+{
+    InputExtiInit(DOUBLE_CLICK_EXIT);
+}
+#endif
+
+
 // void Gp0ExtiInit(GPIO_Module* GPIOx, uint16_t Pin)
 // {
 //     InputExtiInit(GP0_EXIT);
@@ -565,6 +586,19 @@ uint8_t is_lid_event(void)
     return event.intr.lid > 0;
 }
 
+
+#if SC7A20_READ_IN_INTR
+void EXTI0_IRQHandler(void)
+{
+	if (EXTI_GetITStatus(EXTI_LINE0) != RESET)
+   {
+		EXTI_ClrITPendBit(EXTI_LINE0);
+        get_SC7A20();
+   }
+}
+#endif
+
+
 void EXTI15_10_IRQHandler(void)
 {
     if (RESET != EXTI_GetITStatus(KEY_INPUT_EXTI_LINE))
@@ -612,13 +646,16 @@ void EXTI15_10_IRQHandler(void)
         }
         else
         {
-            if (is_lid_open())
+            if(event.con_in_timer > 1*4*4)//开启ACC中断时候，会有抖动，误入？
             {
-                event.intr.lid = LID_INT_EVENT_OPEND;
-            }
-            else
-            {
-                event.intr.lid = LID_INT_EVENT_CLOSE;
+                if (is_lid_open())
+                {
+                    event.intr.lid = LID_INT_EVENT_OPEND;
+                }
+                else
+                {
+                    event.intr.lid = LID_INT_EVENT_CLOSE;
+                }
             }
         }
 #else
@@ -822,6 +859,9 @@ void EXTI3_IRQHandler()
         {
             event.intr.con = CON_INT_EVENT_IN;
 #if USE_ACC_INPUT
+#if USE_GF_P1
+            event.con_in_timer = 0;//预防开启acc，导致误触lid
+#endif
             InputExtiInit(Acc1Int);
             InputExtiInit(Acc2Int);
 #endif
@@ -1253,6 +1293,7 @@ uint8_t check_run_timer(void)
 }
 
 
+// 定时器
 void TIM2_IRQHandler(void)
 {
     if (TIM_GetIntStatus(TIM2, TIM_INT_UPDATE) != RESET)
@@ -1263,7 +1304,18 @@ void TIM2_IRQHandler(void)
             static uint8_t _count = 0;
             static uint8_t _count_1 = 0;
 
+#if WAIT_5V
+            if (is_waiting_5v() == 0)
+                charger_gp0_intr();
+#else
             charger_gp0_intr();
+#endif
+
+#if USE_CHARGE_ERR_CHECK
+            check_charge_err();
+#endif
+
+
             // event.timer_50ms = 1;
             check_in_timer();
 
@@ -1274,6 +1326,11 @@ void TIM2_IRQHandler(void)
             update_lid_close_delay_timer();
             // update_cmd_recv_timer();
             event.dfu_cp_intr_timer++;
+            event.con_in_timer++;
+            if(event.con_in_timer > (3*4*4))
+            {
+                event.con_in_timer = 50;
+            }
 
             if (_count_2++ >= 4) // 50ms - 250ma
             {

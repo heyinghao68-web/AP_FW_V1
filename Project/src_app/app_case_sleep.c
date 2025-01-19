@@ -63,8 +63,13 @@ void gpio_sleep(void)
     GPIO_InitStructure.Pin = Pin;
     GPIO_InitStructure.Pin &= ~CON_DET_MCU_PIN;    // 排除 CON_DET_MCU_PIN
 #if USE_GF_P1
-    // GPIO_InitStructure.Pin &= ~GP0_PIN;    // 排除 GP0_PIN
+
+#if USE_GP0
+    GPIO_InitStructure.Pin &= ~GP0_PIN;    // 排除 GP0_PIN
+#else
     GPIO_InitStructure.Pin &= ~GP1_PIN;    // 排除 GP0_PIN
+#endif
+
 #endif
     // GPIO_InitStructure.Pin &= ~CHG_CHARGING_L_PIN;    // 排除 GP0_PIN
     GPIO_InitPeripheral(GPIOB, &GPIO_InitStructure);
@@ -74,8 +79,8 @@ void gpio_sleep(void)
     GPIO_InitStructure.Pin = Pin;
     GPIO_InitStructure.Pin &= ~BUTTON_PIN; //排除 KEY
 #if USE_ACC_INPUT
-    GPIO_InitStructure.Pin &= ~ACC1_ID0_PIN;  // 排除 ACC1
-    GPIO_InitStructure.Pin &= ~ACC2_ID1_PIN;  // 排除 ACC2
+    // GPIO_InitStructure.Pin &= ~ACC1_ID0_PIN;  // 排除 ACC1
+    // GPIO_InitStructure.Pin &= ~ACC2_ID1_PIN;  // 排除 ACC2
 #endif
     GPIO_InitPeripheral(GPIOC, &GPIO_InitStructure);
 
@@ -167,7 +172,25 @@ void case_sleep(uint8_t is_short)
 // #endif
     // TIM_DeInit(TIM2);
 
+#if TODO_TEST
+    led_display_off();
+    led_clear();
+    set_wire_less_charge_mode(0);
+#endif
     led_timer_off();
+
+#if USE_GF_P1
+#if SC7A20_EN_CLOSE_DOULBLE_CLICK
+#if SC7A20_EN_CLOSE_IN_SLEEP
+    ldo_en();
+    set_ldo(1);
+    delay_ms(10);
+    SCA20_stop();
+    // delay_ms(2);
+    // set_ldo(0);
+#endif
+#endif
+#endif
 
     //禁止全部中断
     EXTI_DeInit();
@@ -178,8 +201,13 @@ void case_sleep(uint8_t is_short)
     ConDetMcuExtiInit(CON_DET_MCU_PORT, CON_DET_MCU_PIN);
 
 #if USE_GF_P1
+
+#if USE_GP0
     Gp0ExtiInit(GP0_PORT, GP0_PIN);
-    // Gp1ExtiInit(GP1_PORT, GP1_PIN);
+#else
+    Gp1ExtiInit(GP1_PORT, GP1_PIN);
+#endif
+
 #endif
     // Gp0ExtiInit(CHG_CHARGING_L_PORT, CHG_CHARGING_L_PIN);
 //----------------------------
@@ -488,7 +516,7 @@ REAPEAT_SLEPP:
         // if(is_key_press() || is_lid_open() || is_case_power_supply() || is_case_charging() || get_gp0_inir())
         if(is_key_press() || is_lid_open()  || is_chg_in()  || event.intr.con == CON_INT_EVENT_IN || is_case_charging() || get_gp0_inir())
         {
-            DEBUG_LOG ("[key:%d,lid:%d,con:%d,chg:%d gp0:%d-]\n",is_key_press(), is_lid_open(), is_con_in(), is_chg_in(), get_gp0_inir());
+            DEBUG_LOG ("[key:%d,lid:%d,con:%d,chg:%d gp0:%d]\n",is_key_press(), is_lid_open(), is_con_in(), is_chg_in(), get_gp0_inir());
             DEBUG_LOG("\n[wakeup]\n");
             set_power_mode(POWER_MODE_NORAL);                
         }

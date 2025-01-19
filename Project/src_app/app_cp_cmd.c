@@ -689,8 +689,12 @@ FV:%1x.%1x.%1x-FU:%1x.%1x.%1x-HV:%1d.%1d.%1d-CV:%1d.%1d.%1d\
         }
         else
         {
+#if USE_GF_P1
+#else
             sprintf((char *)buffer_uart_debug_tx,
                     "\nB235 HW EVT FW ver 1.9.4 Application\n");
+#endif
+
 
             // printf("\nB235 HW EVT FW ver 1.9.4 Application\n");
         }

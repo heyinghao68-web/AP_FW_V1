@@ -160,6 +160,12 @@ extern "C" {
 //-------------GPIOD
 #define BOOT0_PORT              GPIOD
 #define BOOT0_PIN               GPIO_PIN_0
+
+#if USE_GF_P1
+#define DOUBLE_CLICK_PORT              GPIOD
+#define DOUBLE_CLICK_PIN               GPIO_PIN_0
+#endif
+
 #define DEAD_CASE_L_PORT        GPIOD
 #define DEAD_CASE_L_PIN         GPIO_PIN_14 // LDO en
 #define BOOST_EN_PORT           GPIOD

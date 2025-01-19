@@ -93,6 +93,60 @@ uint8_t is_levels_full()
     }
     #endif
 
+#if USE_GF_P1
+    //------------------------------
+    // 接电--
+    // 	    仓满--放耳机--跟耳机
+    // 		    --开关盖--跟耳机
+    // 	    仓没电--放耳机--满欠（红）
+    // 		    --开关盖-跟仓（红）
+    // 不接电--
+    //      仓满 --放耳机--跟耳机
+    // 	        --开关盖--跟耳机
+    //      仓欠 --放耳机--跟耳机
+    // 	        --开关盖--跟耳机
+    //------------------------------
+    if (is_chg_in() || is_case_charging() || is_case_charge_full())
+    {
+        if (bat_level != BAT_FULL)
+        {
+            return 0;
+        }
+    }
+
+    if (level_l != BAT_NONE && level_r != BAT_NONE)
+    {
+        if (is_level_full(level_l) && is_level_full(level_r))
+            return 1;
+        else
+            return 0;
+    }
+    else
+    {
+        if (level_l != BAT_NONE)
+        {
+            if (is_level_full(level_l))
+                return 1;
+            else
+                return 0;
+        }
+        else if (level_r != BAT_NONE)
+        {
+            if (is_level_full(level_r))
+                return 1;
+            else
+                return 0;
+        }
+        else
+        {
+            if (BAT_FULL == bat_level)
+                return 1;
+            else
+                return 0;
+        }
+    }
+
+#else
     if (level_l == BAT_NONE && level_r == BAT_NONE)
     {
         if (BAT_FULL == bat_level)
@@ -102,7 +156,7 @@ uint8_t is_levels_full()
     }
     else
     {
-        if(level_l != BAT_NONE && level_r != BAT_NONE)
+        if (level_l != BAT_NONE && level_r != BAT_NONE)
         {
             if (is_level_full(level_l) && is_level_full(level_r))
                 return 1;
@@ -111,14 +165,14 @@ uint8_t is_levels_full()
         }
         else
         {
-            if(level_l != BAT_NONE )
+            if (level_l != BAT_NONE)
             {
                 if (is_level_full(level_l))
                     return 1;
                 else
                     return 0;
             }
-            else if(level_r != BAT_NONE )
+            else if (level_r != BAT_NONE)
             {
                 if (is_level_full(level_r))
                     return 1;
@@ -127,6 +181,7 @@ uint8_t is_levels_full()
             }
         }
     }
+#endif
 }
 
 
@@ -310,12 +365,23 @@ void factory_mode_led()
 #endif
 
 
+#if SAVE_LAST_LED_FOR_BUD_IN
+led_rgb_ch_t rgb_old;
+#endif
+
 //led 状态机
 void led_state_handle(app_event_t _event)
 {    
+#if USE_LED_CHG_EVENT_IN
+#else
+    if(_event.chg == CHG_EVENT_IN)
+        return;
+#endif
+
     update_level();
     uint8_t is_full = is_levels_full();
     led_rgb_ch_t rgb = is_full ? RGB_CH_G : RGB_CH_R;
+
     // uint16_t timer = is_full ? LED_DISPLAY_TIME_10S : LED_DISPLAY_TIME_3S;
     uint16_t timer =  LED_DISPLAY_TIME_10S ;
     buds_match_t match = get_bud_mac_match();
@@ -344,6 +410,7 @@ void led_state_handle(app_event_t _event)
                 }
             }
 #endif
+
 #if UPDATE_PAIR_STATE
             if (is_lid_open() == 0)
             {
@@ -358,10 +425,22 @@ void led_state_handle(app_event_t _event)
         }
         else if( _event.chg == CHG_EVENT_IN)
         {
+#if USE_LED_CHG_EVENT_IN
+
 #if DEBUG_LED_DATA
-            DEBUG_LOG("[led chg-in]\n");
+            DEBUG_LOG("[led chg-in -power-on]\n");
 #endif
-            led_set_next_smooth(rgb, LED_DISPLAY_TIME_ENDLESS);
+            // led_set_next_smooth(rgb, LED_DISPLAY_TIME_ENDLESS);
+
+            if (is_led_off())
+            {
+                led_set_next_smooth(rgb, timer);
+            }
+            else
+            {
+                led_reset_timer();
+            }
+#endif
         }
         // else if(_event.power_on_bud_led)
         // {
@@ -380,11 +459,13 @@ void led_state_handle(app_event_t _event)
 #if DEBUG_LED_DATA
 #if USE_GF_P1
     uint8_t _event_debug = 0;
-    if (_event.chg || _event.bud || _event.key || _event.dfu_ver_diff || _event.bum_mac_dismatch || _event.lid || _event.lid_open_when_delay_close || IS_LID_CLOSE() || _event.double_click)
+    if (_event.chg || _event.bud || _event.key || _event.dfu_ver_diff || _event.bum_mac_dismatch || _event.lid ||
+     _event.lid_open_when_delay_close || IS_LID_CLOSE() || _event.double_click || _event.charge)
     {
         _event_debug = 1;
-        DEBUG_LOG("[led -chg:%d bud:%d key:%d dfu:%d mac-dismacth:%d lid:%d lid(open):%d lid(close):%d d_click:%d]\n",
-                  _event.chg, _event.bud, _event.key, _event.dfu_ver_diff, _event.bum_mac_dismatch, _event.lid, _event.lid_open_when_delay_close, IS_LID_CLOSE(), _event.double_click);
+        DEBUG_LOG("[led -chg:%d bud:%d key:%d dfu:%d mac-dismacth:%d lid:%d lid(open):%d lid(close):%d d_click:%d charge:%d]\n",
+                  _event.chg, _event.bud, _event.key, _event.dfu_ver_diff, _event.bum_mac_dismatch, _event.lid, 
+                  _event.lid_open_when_delay_close, IS_LID_CLOSE(), _event.double_click, _event.charge);
     }
 #else
     uint8_t _event_debug = 0;
@@ -404,18 +485,30 @@ void led_state_handle(app_event_t _event)
     {
         match_old = match;
         ver_old = ver;
-        DEBUG_LOG("[led state:%s rgb:%s timer:%d match:%d ver:%s]\n", _led_state_state_debug[led.state], _led_rgb_ch_debug[rgb], timer/LED_DISPLAY_TIME_BASE, match == BUDS_MAC_MATCH, _ver_debug[ver]);
+        DEBUG_LOG("[led state:%s rgb:%s timer:%d match:%d ver:%s]\n", 
+        _led_state_state_debug[led.state], _led_rgb_ch_debug[rgb], (timer/(uint16_t)LED_DISPLAY_TIME_BASE), match == BUDS_MAC_MATCH, _ver_debug[ver]);
     }
 #endif
 
 
 
+#if USE_LED_CHG_EVENT_IN
     if (led.state != LED_STATE_VER_ERR && led.state != LED_STATE_MAC_ERR && led.state != LED_STATE_PAIR)
     {
         if (_event.chg == CHG_EVENT_IN)
         {
+#if DEBUG_LED_DATA
+            DEBUG_LOG("[led chg-in]\n");
+#endif
 #if USE_GF_P1
-            led_set_next_smooth(rgb, timer);
+            if (is_led_off())
+            {
+                led_set_next_smooth(rgb, timer);
+            }
+            else
+            {
+                led_reset_timer();
+            }
 #else
             if (is_led_off())
                 led_set_next(rgb, LED_DISPLAY_TIME_ENDLESS);
@@ -425,6 +518,8 @@ void led_state_handle(app_event_t _event)
             led.state = LED_STATE_NORMAL;
         }
     }
+#endif
+
 
 #if SAVE_PAIR_STATE
     if (event.keep_led_state_timer > 5)
@@ -502,7 +597,22 @@ void led_state_handle(app_event_t _event)
             if (_event.bud)//后面要配对判断//配对时候拿出再放入耳机，需要判断一次配对
             {
 #if USE_GF_P1
+
+#if SAVE_LAST_LED_FOR_BUD_IN
+                if(rgb_old == RGB_CH_R || rgb_old == RGB_CH_G)
+                {
+                    led_set_next_smooth(rgb_old, timer);
+                }
+                else
+                {
+                    led_set_next_smooth(rgb, timer);
+                }
+                if(_event.bud == BUD_EVENT_IN_BOX_LEFT || _event.bud == BUD_EVENT_IN_BOX_RIGHT)
+                    rgb_old = rgb;
+#else
                 led_set_next_smooth(rgb, timer);
+#endif
+
 #else
                 if (is_chg_in())
                     led_set_next_smooth(rgb, LED_DISPLAY_TIME_ENDLESS);
@@ -591,7 +701,7 @@ void led_state_handle(app_event_t _event)
                     //----------------------------
                     if (_event.key == KEY_EVENT_PAIRE_PREPARE)
                     {
-                        DEBUG_LOG("[led - pre-pres]s\n");
+                        DEBUG_LOG("[led - pre-pres]\n");
                         led_set_next_smooth(RGB_CH_B, LED_DISPLAY_TIME_ENDLESS);
                     }
                     //----------------------------
@@ -948,7 +1058,14 @@ void led_state_handle(app_event_t _event)
             {
                 if (led.state == LED_STATE_NORMAL)
                 {
-                    led_reset_timer_1(LED_DISPLAY_TIME_3S);
+                    if(check_if_cur_ch(rgb))
+                    {
+                        led_reset_timer_1(LED_DISPLAY_TIME_3S);
+                    }
+                    else
+                    {
+                        led_set_next(rgb, LED_DISPLAY_TIME_3S);
+                    }
                 }
                 else
                     led_set_next_smooth(rgb, LED_DISPLAY_TIME_3S);
@@ -956,10 +1073,14 @@ void led_state_handle(app_event_t _event)
         }
 
 
-        if(_event.charge == CHARGE_EVENT_PRE_CHARGING)
+#if LED_CHECK_CHARGE_EVENT
+        if (_event.charge == CHARGE_EVENT_CHARGING || _event.charge == CHARGE_EVENT_FULL)
+#else
+        if (_event.charge == CHARGE_EVENT_PRE_CHARGING)
+#endif
         {
             if (is_led_off())
-                led_set_next(rgb, timer);
+                led_set_next_smooth(rgb, timer);
             else
                 led_reset_timer();
         }
@@ -971,7 +1092,9 @@ void led_state_handle(app_event_t _event)
         if (_event.lid == LID_EVENT_OPEN)
         {
             // buds_match_t match = get_bud_mac_match();
-
+#if SAVE_LAST_LED_FOR_BUD_IN
+            rgb_old = rgb;
+#endif
             if (is_in_dfu())
             {
                 //----------------------------
@@ -994,7 +1117,7 @@ void led_state_handle(app_event_t _event)
             {
 
 #if USE_GF_P1
-                led_set_next_smooth(rgb, timer);
+                led_set_next(rgb, timer);
 #else
                 if (is_chg_in())
                     led_set_next(rgb, LED_DISPLAY_TIME_ENDLESS);
@@ -1057,13 +1180,23 @@ void led_state_handle(app_event_t _event)
                     led_reset_timer();
                 }
             }
+#if LED_CHECK_CHARGE_EVENT
+            if (_event.charge == CHARGE_EVENT_CHARGING || _event.charge == CHARGE_EVENT_FULL)
+#else
             if (_event.charge == CHARGE_EVENT_PRE_CHARGING)
+#endif
             {
                 if (is_led_off())
-                    led_set_next(rgb, timer);
+                    led_set_next_smooth(rgb, timer);
                 else
                     led_reset_timer();
             }
+            if (_event.charge == CHARGE_EVENT_IDLE)
+            {
+                if (is_led_off() == 0)
+                    led_shut_down();
+            }
+
             if (_event.double_click)
             {
                 if (is_led_off())
@@ -1082,6 +1215,8 @@ void led_state_handle(app_event_t _event)
         //     led_set_next_breath(RGB_CH_B, LED_DISPLAY_TIME_ENDLESS, 0);
         // }
     }
+
+
 }
 
 

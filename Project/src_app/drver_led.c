@@ -121,6 +121,7 @@ void led_timer_on(void)
 
 void led_timer_off(void)
 {
+    DEBUG_LOG("[led timer off]\n");
     TIM_Enable(TIM5, DISABLE);
 }
 
@@ -328,7 +329,8 @@ void set_rgb_green_pwm(uint16_t val)
 void set_rgb_blue_pwm(uint16_t val)
 {
 #if PRO1_VER
-    TIM9->CCDAT4 = val;
+    TIM9->CCDAT3 = val;//3-PB14
+    // TIM9->CCDAT4 = val;
 #elif V3_VER
     TIM9->CCDAT4 = val;
 #elif D1_GF
@@ -341,7 +343,8 @@ void set_rgb_blue_pwm(uint16_t val)
 void set_rgb_red_pwm(uint16_t val)
 {
 #if PRO1_VER
-    TIM9->CCDAT2 = val;
+    TIM9->CCDAT4 = val;//4-PB15
+    // TIM9->CCDAT2 = val;
 #elif V3_VER
     TIM9->CCDAT2 = val;
 #else
@@ -505,6 +508,7 @@ void led_set_next(led_rgb_ch_t ch, uint16_t sec)
 
 void led_reset_timer( )
 {
+    DEBUG_LOG("[led reset timer]\n");
     led_status.cnt = 0;
     led_status.cnt_up_dowm = 0;
 }
@@ -546,7 +550,7 @@ void led_open_smooth(led_rgb_ch_t ch, uint16_t sec)
 
 void led_set_next_smooth(led_rgb_ch_t ch, uint16_t sec)
 {
-    DEBUG_LOG("[led set smooth]\n");
+    DEBUG_LOG("[led set next smooth]\n");
     led_status.next.en = 1;
     led_status.next.ch = ch;
     led_status.next.sec = sec;
@@ -615,6 +619,12 @@ uint8_t is_led_off(void)
     return get_rgb_ch_pwm(led_status.cur.ch)==0;
 }
 
+#if USE_GF_P1
+uint8_t check_if_cur_ch(led_rgb_ch_t ch)
+{
+    return led_status.cur.ch == ch;
+}
+#endif
     
 void TIM5_IRQHandler(void)
 {
@@ -658,16 +668,16 @@ void TIM5_IRQHandler(void)
 
                     if(led_status.next.en)
                     {
-                        DEBUG_LOG("[led -next bre:%d,sec:%d]",led_status.next.is_breath,led_status.next.sec/LED_DISPLAY_TIME_BASE);
+                        DEBUG_LOG("[led -next bre:%d,sec:%d]", led_status.next.is_breath, (led_status.next.sec / (uint16_t)LED_DISPLAY_TIME_BASE));
                         _debug_led_rgb(led_status.next.ch);
                         led_status.next.en = 0;
                         led_set_cur(led_status.next);
-                        if(led_status.cur.is_breath)
+                        if (led_status.cur.is_breath)
                         {
                             led_status.state = LED_BREATH_UP;
                         }
                         else
-                        led_status.state = LED_OPEN;
+                            led_status.state = LED_OPEN;
                         led_status.cnt_trg = led_status.cur.sec;
                         led_timer_on();
                     }
@@ -754,7 +764,7 @@ void TIM5_IRQHandler(void)
 						}
 						else if(led_status.cnt_up_dowm < red_breath_up_CNT)
 						{
-					        pwm_tmp = red_breath_up[led_status.cnt_up_dowm];
+					        pwm_tmp = red_breath_up[led_status.cnt_up_dowm]/LED_DIV;
 							// set_rgb_ch_pwm(led_status.cur.ch, red_breath_up[led_status.cnt_up_dowm]);
 						}
 						break;
@@ -767,7 +777,7 @@ void TIM5_IRQHandler(void)
 						}
 						else if(led_status.cnt_up_dowm < white_breath_up_CNT)
 						{
-					        pwm_tmp = white_breath_up[led_status.cnt_up_dowm];
+					        pwm_tmp = white_breath_up[led_status.cnt_up_dowm]/LED_DIV;
 							// set_rgb_ch_pwm(led_status.cur.ch, white_breath_up[led_status.cnt_up_dowm]);
 						}
 						break;
@@ -812,7 +822,7 @@ void TIM5_IRQHandler(void)
 						}
 						else if(led_status.cnt_up_dowm < red_breath_dowm_CNT)
 						{
-					        pwm_tmp = red_breath_dowm[led_status.cnt_up_dowm];
+					        pwm_tmp = red_breath_dowm[led_status.cnt_up_dowm]/LED_DIV;
 							// set_rgb_ch_pwm(led_status.cur.ch, red_breath_dowm[led_status.cnt_up_dowm]);
 						}
 						break;
@@ -838,7 +848,7 @@ void TIM5_IRQHandler(void)
 						}
 						else if(led_status.cnt_up_dowm < white_breath_dowm_CNT)
 						{
-					        pwm_tmp = white_breath_dowm[led_status.cnt_up_dowm];
+					        pwm_tmp = white_breath_dowm[led_status.cnt_up_dowm]/LED_DIV;
 							// set_rgb_ch_pwm(led_status.cur.ch, white_breath_dowm[led_status.cnt_up_dowm]);
 						}
 						break;

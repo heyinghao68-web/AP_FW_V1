@@ -113,7 +113,15 @@ void adc_deinit(void)
 
 #if USE_GF_P1
         Gp0ExtiInit(GP0_PORT, GP0_PIN);
+#if USE_GP0
+#else
         Gp1ExtiInit(GP1_PORT, GP1_PIN);
+#endif
+
+#if SC7A20_READ_IN_INTR
+        DoubleClickExtiInit(DOUBLE_CLICK_PORT, DOUBLE_CLICK_PIN);
+#endif
+
 #endif
 
         // Gp0ExtiInit(GP0_PORT, GP0_PIN);
@@ -299,7 +307,7 @@ uint16_t get_case_bat_vol(void)
 #endif
     //case_status.bat.vol = bat_vol;
 #if DEBUG_LOW_BAT
-    bat_vol = 3000;
+    bat_vol = 3800;
 #endif
 
     return bat_vol;

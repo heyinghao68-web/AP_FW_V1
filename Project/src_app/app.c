@@ -363,9 +363,19 @@ void app_event_handle()
             if (get_wire_less_charge_mode() == 0)
             {
                 set_wire_less_charge_mode(1);
+                event.con_in_timer = 0;
                 SC7A20_Init();
                 SC7A20_input_en();
             }
+#endif
+        }
+        else
+        {
+#if USE_GF_P1
+#if SC7A20_EN_CLOSE_DOULBLE_CLICK
+            SCA20_stop();
+#endif
+            set_wire_less_charge_mode(0);
 #endif
         }
         if(event.charge == CHARGE_EVENT_ERR)
