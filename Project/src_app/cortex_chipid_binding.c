@@ -50,58 +50,54 @@ static char mJunkCodeVar[UID_KEY_LENGTH];	//junkCode for mix
 //The following code may warn in KEIL(MDK), ignore it
 static void ChipUIDAlgo(char pUserID[], char pChipID[], char pKey[])
 {
-	pKey[0] = pChipID[7] & pUserID[7] + pChipID[6] - pChipID[3] ;
-	mJunkCodeVar[10] = pUserID[8] | pKey[9] * pUserID[10] + pKey[4] ;//junk code,Your can remove or add your's junk code
-	pKey[1] = pUserID[1] | pUserID[2] * pUserID[10] ^ pUserID[5] ;
-	mJunkCodeVar[10] = pChipID[8] | pUserID[5] & pChipID[11] * mJunkCodeVar[0] ;//junk code,Your can remove or add your's junk code
-	mJunkCodeVar[9] = pChipID[5] ^ pChipID[2] * pUserID[0] | pUserID[1] ;//junk code,Your can remove or add your's junk code
-	mJunkCodeVar[10] = pChipID[5] + mJunkCodeVar[0] * pChipID[4] & pKey[3] ;//junk code,Your can remove or add your's junk code
-	pKey[2] = pUserID[0] ^ pUserID[6] & pChipID[9] - pChipID[1] ;
-	mJunkCodeVar[1] = pChipID[2] - pChipID[0] - mJunkCodeVar[3] * pChipID[7] ;//junk code,Your can remove or add your's junk code
-	mJunkCodeVar[9] = mJunkCodeVar[4] & pKey[5] - pUserID[9] | pKey[5] ;//junk code,Your can remove or add your's junk code
-	mJunkCodeVar[11] = mJunkCodeVar[1] & pKey[10] ^ mJunkCodeVar[5] - pKey[6] ;//junk code,Your can remove or add your's junk code
-	pKey[3] = pChipID[4] + pChipID[2] * pChipID[10] | pUserID[8] ;
-	pKey[4] = pChipID[11] * pUserID[11] + pUserID[9] - pChipID[0] ;
-	mJunkCodeVar[6] = mJunkCodeVar[7] | mJunkCodeVar[8] + pUserID[7] - pKey[5] ;//junk code,Your can remove or add your's junk code
-	pKey[5] = pChipID[5] | pChipID[8] ^ pUserID[4] & pUserID[3] ;
-	mJunkCodeVar[9] = pChipID[6] * pUserID[1] | pUserID[0] + mJunkCodeVar[2] ;//junk code,Your can remove or add your's junk code
-	pKey[6] = pChipID[1] + pChipID[10] | pUserID[7] * pUserID[1] ;
-	mJunkCodeVar[2] = pUserID[1] & pUserID[11] * mJunkCodeVar[11] * pChipID[11] ;//junk code,Your can remove or add your's junk code
-	mJunkCodeVar[9] = mJunkCodeVar[2] & pUserID[6] & pChipID[3] - pUserID[4] ;//junk code,Your can remove or add your's junk code
-	pKey[7] = pChipID[8] & pChipID[2] - pChipID[9] ^ pChipID[11] ;
-	mJunkCodeVar[11] = mJunkCodeVar[5] + pUserID[2] - pKey[10] | mJunkCodeVar[7] ;//junk code,Your can remove or add your's junk code
-	mJunkCodeVar[11] = mJunkCodeVar[3] ^ pUserID[3] ^ pKey[10] | pKey[0] ;//junk code,Your can remove or add your's junk code
-	mJunkCodeVar[1] = pKey[3] ^ pChipID[8] ^ pKey[7] ^ pKey[11] ;//junk code,Your can remove or add your's junk code
-	pKey[8] = pChipID[3] + pUserID[0] ^ pUserID[3] & pUserID[2] ;
-	mJunkCodeVar[6] = pKey[8] - pUserID[4] | pUserID[5] ^ pChipID[3] ;//junk code,Your can remove or add your's junk code
-	mJunkCodeVar[9] = pChipID[8] & pUserID[9] * pChipID[7] - mJunkCodeVar[6] ;//junk code,Your can remove or add your's junk code
-	mJunkCodeVar[3] = pKey[5] + pChipID[5] + mJunkCodeVar[8] | mJunkCodeVar[3] ;//junk code,Your can remove or add your's junk code
-	pKey[9] = pUserID[9] - pUserID[5] | pUserID[6] * pChipID[6] ;
-	mJunkCodeVar[5] = mJunkCodeVar[5] + pKey[8] & pKey[1] & pChipID[3] ;//junk code,Your can remove or add your's junk code
-	mJunkCodeVar[5] = pChipID[10] ^ pChipID[11] - pUserID[7] ^ pChipID[6] ;//junk code,Your can remove or add your's junk code
-	mJunkCodeVar[6] = pChipID[0] ^ mJunkCodeVar[11] + pUserID[0] ^ pChipID[9] ;//junk code,Your can remove or add your's junk code
-	pKey[10] = pChipID[0] - pChipID[5] + pChipID[7] & pUserID[4] ;
-	mJunkCodeVar[8] = pKey[4] * pKey[8] ^ pUserID[9] ^ pUserID[6] ;//junk code,Your can remove or add your's junk code
-	pKey[11] = pUserID[8] ^ pUserID[10] * pChipID[4] | pUserID[11] ;
-	mJunkCodeVar[10] = pKey[5] | pKey[6] - mJunkCodeVar[1] - pUserID[6] ;//junk code,Your can remove or add your's junk code
+	pKey[0] = pUserID[8] * pChipID[0] | pUserID[4] + pChipID[3] ;
+	mJunkCodeVar[3] = pKey[7] * pKey[2] ^ pKey[1] + pKey[4] ;//junk code,Your can remove or add your's junk code
+	pKey[1] = pUserID[2] - pChipID[5] & pUserID[5] ^ pChipID[4] ;
+	mJunkCodeVar[4] = pKey[11] & pChipID[8] & pUserID[11] - pChipID[7] ;//junk code,Your can remove or add your's junk code
+	pKey[2] = pUserID[11] * pChipID[10] | pUserID[6] ^ pChipID[8] ;
+	pKey[3] = pChipID[11] - pUserID[9] & pUserID[7] + pChipID[1] ;
+	mJunkCodeVar[3] = pChipID[3] + pUserID[9] ^ pUserID[3] * pChipID[5] ;//junk code,Your can remove or add your's junk code
+	mJunkCodeVar[10] = pKey[7] * pUserID[1] + pUserID[8] * pUserID[9] ;//junk code,Your can remove or add your's junk code
+	pKey[4] = pUserID[0] - pUserID[10] ^ pChipID[6] | pUserID[3] ;
+	mJunkCodeVar[1] = mJunkCodeVar[1] | pUserID[3] | pChipID[3] - mJunkCodeVar[2] ;//junk code,Your can remove or add your's junk code
+	mJunkCodeVar[10] = pUserID[8] ^ pUserID[1] | mJunkCodeVar[4] | pUserID[9] ;//junk code,Your can remove or add your's junk code
+	mJunkCodeVar[10] = mJunkCodeVar[9] * mJunkCodeVar[9] + mJunkCodeVar[2] + pUserID[4] ;//junk code,Your can remove or add your's junk code
+	pKey[5] = pChipID[9] + pChipID[2] & pUserID[1] * pChipID[7] ;
+	pKey[6] = pChipID[3] ^ pUserID[11] * pChipID[4] | pUserID[1] ;
+	mJunkCodeVar[5] = pChipID[1] ^ pChipID[1] + pUserID[1] | mJunkCodeVar[1] ;//junk code,Your can remove or add your's junk code
+	pKey[7] = pUserID[2] + pChipID[1] & pUserID[6] - pChipID[8] ;
+	mJunkCodeVar[1] = pUserID[3] & mJunkCodeVar[4] | pKey[9] + mJunkCodeVar[5] ;//junk code,Your can remove or add your's junk code
+	mJunkCodeVar[0] = mJunkCodeVar[4] * mJunkCodeVar[4] * pChipID[10] ^ mJunkCodeVar[1] ;//junk code,Your can remove or add your's junk code
+	mJunkCodeVar[6] = pChipID[2] & mJunkCodeVar[1] + pChipID[3] * pKey[1] ;//junk code,Your can remove or add your's junk code
+	pKey[8] = pChipID[10] ^ pUserID[8] | pChipID[9] - pUserID[4] ;
+	mJunkCodeVar[7] = pUserID[3] + pKey[0] + pKey[6] ^ pKey[10] ;//junk code,Your can remove or add your's junk code
+	pKey[9] = pChipID[11] & pUserID[10] * pUserID[7] + pUserID[9] ;
+	mJunkCodeVar[0] = pChipID[2] & pUserID[2] * mJunkCodeVar[9] | mJunkCodeVar[1] ;//junk code,Your can remove or add your's junk code
+	mJunkCodeVar[11] = pChipID[6] & pKey[10] & pUserID[3] & pKey[6] ;//junk code,Your can remove or add your's junk code
+	pKey[10] = pUserID[5] * pChipID[6] + pUserID[3] ^ pUserID[0] ;
+	mJunkCodeVar[2] = mJunkCodeVar[3] + pKey[0] - pChipID[2] + mJunkCodeVar[4] ;//junk code,Your can remove or add your's junk code
+	mJunkCodeVar[9] = pKey[7] | mJunkCodeVar[0] ^ pUserID[1] - pKey[8] ;//junk code,Your can remove or add your's junk code
+	pKey[11] = pChipID[7] | pChipID[0] & pChipID[5] - pChipID[2] ;
+	mJunkCodeVar[8] = pChipID[8] & pKey[3] | mJunkCodeVar[3] & mJunkCodeVar[10] ;//junk code,Your can remove or add your's junk code
+	mJunkCodeVar[3] = pUserID[6] + pKey[6] & pChipID[1] & pChipID[10] ;//junk code,Your can remove or add your's junk code
 }
 
 #else
 //The following code may warn in KEIL(MDK), ignore it
 static void ChipUIDAlgo(char pUserID[], char pChipID[], char pKey[])
 {
-	pKey[0] = pChipID[7] & pUserID[7] + pChipID[6] - pChipID[3] ;
-	pKey[1] = pUserID[1] | pUserID[2] * pUserID[10] ^ pUserID[5] ;
-	pKey[2] = pUserID[0] ^ pUserID[6] & pChipID[9] - pChipID[1] ;
-	pKey[3] = pChipID[4] + pChipID[2] * pChipID[10] | pUserID[8] ;
-	pKey[4] = pChipID[11] * pUserID[11] + pUserID[9] - pChipID[0] ;
-	pKey[5] = pChipID[5] | pChipID[8] ^ pUserID[4] & pUserID[3] ;
-	pKey[6] = pChipID[1] + pChipID[10] | pUserID[7] * pUserID[1] ;
-	pKey[7] = pChipID[8] & pChipID[2] - pChipID[9] ^ pChipID[11] ;
-	pKey[8] = pChipID[3] + pUserID[0] ^ pUserID[3] & pUserID[2] ;
-	pKey[9] = pUserID[9] - pUserID[5] | pUserID[6] * pChipID[6] ;
-	pKey[10] = pChipID[0] - pChipID[5] + pChipID[7] & pUserID[4] ;
-	pKey[11] = pUserID[8] ^ pUserID[10] * pChipID[4] | pUserID[11] ;
+	pKey[0] = pUserID[8] * pChipID[0] | pUserID[4] + pChipID[3] ;
+	pKey[1] = pUserID[2] - pChipID[5] & pUserID[5] ^ pChipID[4] ;
+	pKey[2] = pUserID[11] * pChipID[10] | pUserID[6] ^ pChipID[8] ;
+	pKey[3] = pChipID[11] - pUserID[9] & pUserID[7] + pChipID[1] ;
+	pKey[4] = pUserID[0] - pUserID[10] ^ pChipID[6] | pUserID[3] ;
+	pKey[5] = pChipID[9] + pChipID[2] & pUserID[1] * pChipID[7] ;
+	pKey[6] = pChipID[3] ^ pUserID[11] * pChipID[4] | pUserID[1] ;
+	pKey[7] = pUserID[2] + pChipID[1] & pUserID[6] - pChipID[8] ;
+	pKey[8] = pChipID[10] ^ pUserID[8] | pChipID[9] - pUserID[4] ;
+	pKey[9] = pChipID[11] & pUserID[10] * pUserID[7] + pUserID[9] ;
+	pKey[10] = pUserID[5] * pChipID[6] + pUserID[3] ^ pUserID[0] ;
+	pKey[11] = pChipID[7] | pChipID[0] & pChipID[5] - pChipID[2] ;
 }
 
 #endif
@@ -233,7 +229,7 @@ char * ChipUIDAlgo_Calc()
   ChipUIDAlgo_Typedef func = ChipUIDAlgo;
 	(*func)(mUserID,mChipID,mCalcKey);
 	if(UID_DATAENDIAN == bigEndian){
-		U32DataEndiaSwap((uint32_t *)mCalcKey,sizeof(uint32_t));
+		U32DataEndiaSwap((uint32_t *)mCalcKey, sizeof(mCalcKey)/ sizeof(uint32_t));
 	}
 	return mCalcKey;
 }

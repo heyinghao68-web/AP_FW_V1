@@ -210,6 +210,20 @@ void io_restore_after_send(void)
 
 
 //---------------------------------------
+#if CHECK_KEY_IN_50MS
+// #define BASE_TIME_1S 20//20-50ms 4-250ms
+#define BASE_TIME_1S 4*4//20-50ms 4-250ms
+#define KEY_SHORT_TIME 3*4//250*4 1秒
+
+// #define KEY_5S_LONG_TIME 20//250*4*5 5秒
+// #define KEY_15S_LONG_TIME 60//250*4*15 5秒
+
+#define KEY_0p5S_LONG_TIME 1*6
+#define KEY_1S_LONG_TIME 1*BASE_TIME_1S
+#define KEY_2S_LONG_TIME 7*4//2*BASE_TIME_1S
+#define KEY_5S_LONG_TIME 5*BASE_TIME_1S
+#define KEY_15S_LONG_TIME 15*BASE_TIME_1S
+#else
 // #define BASE_TIME_1S 20//20-50ms 4-250ms
 #define BASE_TIME_1S 4//20-50ms 4-250ms
 #define KEY_SHORT_TIME 3//250*4 1秒
@@ -222,6 +236,7 @@ void io_restore_after_send(void)
 #define KEY_2S_LONG_TIME 7//2*BASE_TIME_1S
 #define KEY_5S_LONG_TIME 5*BASE_TIME_1S
 #define KEY_15S_LONG_TIME 15*BASE_TIME_1S
+#endif
 
 typedef enum
 {
@@ -484,15 +499,6 @@ uint8_t is_running_acc = 0;
 
 void lightning_cmd(void)
 {
-#if USE_GF_P1
-    if(is_running_acc)//预防中断中调用
-    {
-        return;
-    }
-    is_running_acc = 1;
-#endif
-
-
 #if ACC_RECV
     if (is_chg_in() == 0 && is_con_in() == 0)
     {
@@ -504,6 +510,13 @@ void lightning_cmd(void)
     {
        return; 
     }
+#if USE_GF_P1
+    if(is_running_acc)//预防中断中调用
+    {
+        return;
+    }
+    is_running_acc = 1;//这里有误
+#endif
     DEBUG_LOG("[ACC]\n");
 
     uart_debug_close();
@@ -515,6 +528,8 @@ void lightning_cmd(void)
     EXTI_Disable_IMASK(ACC1_EXTI_LINE);
     EXTI_Disable_IMASK(ACC2_EXTI_LINE);
 #endif
+
+
     // acc1_acc2_en();
     acc1_en();//ACC1_ID0_PORT
     acc_check_resp_pre(0);

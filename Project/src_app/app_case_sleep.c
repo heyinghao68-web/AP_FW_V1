@@ -185,7 +185,7 @@ void case_sleep(uint8_t is_short)
     ldo_en();
     set_ldo(1);
     delay_ms(10);
-    SCA20_stop();
+    SCA20_stop();//可能影响功耗，能降下就不用
     // delay_ms(2);
     // set_ldo(0);
 #endif

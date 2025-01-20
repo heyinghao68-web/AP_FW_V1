@@ -92,8 +92,11 @@
 #define USE_CHARGE_ERR_CHECK 0          //[默认：0] 1：充电器错误检测
 #define FAST_PRE_CHARGE_CLOSE 0         //[默认：1] 1：加快--预充电-关闭判断
 #define SC7A20_EN_CLOSE_DOULBLE_CLICK 1 //[默认：1] 1：双击关闭 ??
-#define SC7A20_EN_CLOSE_IN_SLEEP 0      //[默认：1] 1：休眠-关闭SC7A20 --可以不用，因为ldo会关闭
+#define SC7A20_EN_CLOSE_IN_SLEEP 0      //[默认：0] 1：休眠-关闭SC7A20 --可以不用，因为ldo会关闭
 #define DELAY_LED_ON_WHEN_CHAGER 1      //[默认：1] 1：插入充电，延时led on
+#define CHECK_KEY_IN_50MS 1             //[默认：1] 1：50ms检测按键
+#define LED_EVENT_LIMIT_WHEN_CON_IN 1   //[默认：1] 1：在con in的时候,led事件限制pre-chg
+#define BUD_ROLE_CHG 1                  //[默认：0] 1：耳机角色切换(待测试)
 
 #define TODO_TEST 1 //!!
 //-----------
@@ -183,14 +186,14 @@
     #define OCP_6280 1
     #define USE_400MAH_HI 1
     // #define STR_SN "H0GFGD1N21A"
-    #define STR_SN "H04CGQEVLX2Y"
+    #define STR_SN "H6RFQJC20C6L"
     #define STR_USB_SN \
-        'H', 0, '0', 0, '4', 0, 'C', 0, 'G', 0, 'Q', 0, 'E', 0, 'V', 0, 'L', 0, 'X', 0, '2', 0, 'Y', 0    \
+        'H', 0, '6', 0, 'R', 0, 'F', 0, 'Q', 0, 'J', 0, 'C', 0, '2', 0, '0', 0, 'C', 0, '6', 0, 'L', 0    \
         , 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
 
 
     #define VERSION_SHOW()\
-        "XM-G-D1-GF V1.1.12 (" ##__DATE__ ##"-" ##__TIME__ ##")\n"           
+        "XM-G-D1-GF V1.1.13 (" ##__DATE__ ##"-" ##__TIME__ ##")\n"           
 #endif
 #endif
 

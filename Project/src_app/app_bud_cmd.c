@@ -615,30 +615,38 @@ void budLR_cmd_tx(uint8_t bud,bud_cmd_t cmd)
         case cmd_5A_set_role:
             if (bud_uart_is_connect(BUD_ID_LFET) && bud_uart_is_connect(BUD_ID_RIGHT))
             {
-
-                if(BUD_ID_LFET==bud)
+                if ((bud_info[BUD_ID_LFET][BUD_FLAG_B1_POS] & BUD_FLAG_B1_MASTER) == (bud_info[BUD_ID_RIGHT][BUD_FLAG_B1_POS] & BUD_FLAG_B1_MASTER))//主从一样，修改主从
                 {
-                    bud_str[bud].load[0] = 1;//1 role send
-                    // bud_str[bud].load_len= bud_str_load_len_base + 1;
-                }
-                else
-                {
-                    bud_str[bud].load[0] = 0;//0 role pri
-                    // bud_str[bud].load_len= bud_str_load_len_base + 1;
+                    if(BUD_ID_LFET==bud)
+                    {
+                        bud_str[bud].load[0] = 1;//1 role pri
+                    }
+                    else
+                    {
+                        bud_str[bud].load[0] = 0;//0 role sec
+                    }
                 }
             }
-            else if (bud_uart_is_connect(bud))
+            else if (bud_uart_is_connect(bud))//单个耳机
             {
+#if BUD_ROLE_CHG
+                bud_str[bud].load[0] = 1;
+#else
                 bud_str[bud].load[0] = 0;
+#endif
             }
 
             if(is_set_as_sec)
             {
+#if BUD_ROLE_CHG
+                bud_str[bud].load[0] = is_set_as_sec == ROLE_PRI ? 1 : 0; // 1 role send
+#else
                 bud_str[bud].load[0] = is_set_as_sec == ROLE_PRI ? 0 : 1; // 1 role send
+#endif
                 // bud_str[bud].load_len= bud_str_load_len_base + 1;
                 is_set_as_sec = 0;
             }
-                    bud_str[bud].load_len= bud_str_load_len_base + 1;
+            bud_str[bud].load_len = bud_str_load_len_base + 1;
             break;
         case cmd_96_sn:
             bud_str[bud].load_len= bud_str_load_len_base + 20;
@@ -665,7 +673,6 @@ void budLR_cmd_tx(uint8_t bud,bud_cmd_t cmd)
 // #if DEBUG_DFU
 //                 DEBUG_LOG("[DFU - D8(%s) - tran]\n",bud==BUD_ID_LFET?"L":"R");
 // #endif
-
 
 #if RESEND_DFU_CMD
                 //FF BC 00 12 08 D8 00 0C 01 7E 00 04 05 00 00 1E D9 F3

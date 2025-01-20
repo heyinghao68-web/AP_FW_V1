@@ -653,7 +653,8 @@ void app_uart_lid_close(void)
 void app_uart_pair(void)
 {
     set_roles_in_dfu();
-    app_uart_send_one_cmd_LR(cmd_5A_set_role);
+    app_uart_send_one_cmd_LR(cmd_5A_set_role);//会导致配对时候，切换master，pair消失
+
     app_uart_send_one_cmd_LR(cmd_56_case_lid);
 
     DEBUG_LOG("[app_uart_pair]\n");

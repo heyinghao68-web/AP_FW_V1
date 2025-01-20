@@ -57,8 +57,8 @@ extern "C" {
    Please do not modify them to keep them consistent */
 
 #define    UID_CHIP_SIZE                12								       //ChipID Size
-#define	   UID_CHIP_ADDR_MIX            0x1219DA2B               //ChipID Inner Addr MIX in chip
-#define    UID_CHIP_ADDR                0x0DE62DDB               //ChipID Inner Addr in chip
+#define	   UID_CHIP_ADDR_MIX            0x4DBB18B4               //ChipID Inner Addr MIX in chip
+#define    UID_CHIP_ADDR                0x5244EF44               //ChipID Inner Addr in chip
 
 #define    UID_ENABLE_TAG               1                        //when = 1,Addr in flash at UID_KEYADDR_INNER has tag value when complied project
 #define    UID_KEY_TAG                  0x5AA5A55A               //Key Tag in flash
@@ -81,14 +81,14 @@ extern "C" {
 #define    UID_KEYADDR_PLACEHOLDER_EN   0                        //Key Store Addr In Flash Enable/Disable Placeholder
 /*******************************************************************************/
 
-#define    UID_KEYADDR_MIX              0x1939697E               //Key Store Addr In Flash Mix Rand
+#define    UID_KEYADDR_MIX              0x26BC27B7               //Key Store Addr In Flash Mix Rand
 																																 //Key Store Addr In Flash Mixed
 #define    UID_KEYADDR_INNER_MIXED      (0x0801FFF4 ^ UID_KEYADDR_MIX)    
 
 #define    UID_USERID_LENGTH            UID_KEY_LENGTH           //Customize password length
-#define    UID_USERID_KEY1              0x351AC0E8               //UserID 1
-#define    UID_USERID_KEY2              0x56EDCC14               //UserID 2
-#define    UID_USERID_KEY3              0x29BDD1A5               //UserID 3
+#define    UID_USERID_KEY1              0x001115CD               //UserID 1
+#define    UID_USERID_KEY2              0x65DFE56F               //UserID 2
+#define    UID_USERID_KEY3              0x769A65D6               //UserID 3
 
 #define 	 UID_DATAENDIAN               littleEndian             //Data Endian
 /* Exported struct enum -----------------------------------------------------*/

@@ -321,6 +321,16 @@ void app_event_handle()
         {
             app_uart_send_one_cmd_LR(cmd_54_bat);
         }
+
+#if LED_EVENT_LIMIT_WHEN_CON_IN
+        if (event.con_in_timer < (1 * 4 * 4) && is_con_in()) // 尾插插入时候不处理bud事件
+        {
+            DEBUG_LOG("[event-bud:%d]\n", event.bud);
+            event.bud = 0;
+            return;
+        }
+#else
+#endif
 #if BUD_CHECK_LED_FAST
         if (event.bud != BUD_EVENT_OUT_BOX_LEFT && event.bud != BUD_EVENT_OUT_BOX_RIGHT)
         {
@@ -412,6 +422,15 @@ void app_event_handle()
      usb_detect();
 #endif
 
+#if CHECK_KEY_IN_50MS
+    if (event.timer_50ms)
+    {
+        key_handle();
+        led_state_handle(event);
+        event.timer_50ms = 0;
+    }
+#endif
+    
 
     //-----------------------
     // 250ms
@@ -421,8 +440,13 @@ void app_event_handle()
         // IWDG_ReloadKey();
         factory_mode_auto();
         
+#if CHECK_KEY_IN_50MS
+        if (event.key == KEY_EVENT_NONE)
+            led_state_handle(event);
+#else
         key_handle();
         led_state_handle(event);
+#endif
 
         fw_upgrate_update(event);
 
@@ -796,6 +820,15 @@ void NVIC_Configuration(void)
     app_buds_in_box_check_start();
 
 #if USE_GF_P1
+    if (is_lid_open())
+    {
+        event.power_on = 1;
+        boost_en();
+        set_boost(1);
+        check_bud_connect_when_power_on();
+        led_state_handle(event);
+        event.power_on = 0;
+    }
 #else
     event.power_on = 1;
     boost_en();

@@ -521,15 +521,19 @@ void charger_gp0_intr(void)//不需要一直检测
     if(charge_old != charge)
     {
         event.charge = charge;
+        DEBUG_LOG("[charger event:%d]\n", event.charge);
         // if(is_con_in() && charge == CHARGE_PRE_CHARGING)
         //     return;
 #if DELAY_LED_ON_WHEN_CHAGER
 #else
 
-#if TODO_TEST
-        if (charge == CHARGE_EVENT_PRE_CHARGING)
-#endif
-            led_state_handle(event);
+// #if TODO_TEST //和外部的重复了
+//         if (charge == CHARGE_EVENT_PRE_CHARGING)
+// #endif
+//         {
+//             DEBUG_LOG("[led --event pre-chg]\n");
+//             led_state_handle(event); 
+//         }
 
         if(charge == CHARGE_EVENT_IDLE && 
         (charge_old == CHARGE_EVENT_PRE_CHARGING || charge_old == CHARGE_EVENT_FULL || charge_old ==CHARGE_EVENT_CHARGING))

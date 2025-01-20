@@ -1315,8 +1315,7 @@ void TIM2_IRQHandler(void)
             check_charge_err();
 #endif
 
-
-            // event.timer_50ms = 1;
+            event.timer_50ms = 1;
             check_in_timer();
 
 #if (CON_IN_ACC && (CON_IN_ACC_UPDATE_MAIN == 0))
@@ -1331,6 +1330,7 @@ void TIM2_IRQHandler(void)
             {
                 event.con_in_timer = 50;
             }
+
 
             if (_count_2++ >= 4) // 50ms - 250ma
             {

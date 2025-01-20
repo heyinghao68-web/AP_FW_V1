@@ -388,6 +388,55 @@ void led_state_handle(app_event_t _event)
     ver_compare_t ver = get_ver_compare();
     #define IS_LID_CLOSE()  (_event.lid_delay_close)
 
+    if (_event.key == KEY_EVENT_SHORT_PRESS)
+    {
+        timer = LED_DISPLAY_TIME_2S;
+    }
+    else if (_event.lid == LID_EVENT_OPEN)
+    {
+        timer = LED_DISPLAY_TIME_10S;
+    }
+    else if (_event.lid == LID_EVENT_CLOSE)
+    {
+        timer = LED_DISPLAY_TIME_3S;
+    }
+    else if (_event.bud)
+    {
+        timer = LED_DISPLAY_TIME_3S;
+    }
+    else if (_event.charge == CHARGE_EVENT_PRE_CHARGING)
+    {
+        timer = LED_DISPLAY_TIME_8S;
+    }
+
+#if LED_EVENT_LIMIT_WHEN_CON_IN
+{
+    static uint8_t pre_chg_run_once = 0;
+    if(is_con_in())
+    {
+        if (event.con_in_timer < (2 * 4 * 4)) // 尾插插入时候只处理pre事件--需要维持2秒
+        {
+            if(pre_chg_run_once)
+            {
+                // DEBUG_LOG("[led pre_chg_run_once]\n");
+                return;
+            }
+            if (_event.charge != CHARGE_EVENT_PRE_CHARGING)
+            {
+                // DEBUG_LOG("[led pre_chg_run_once -- no]\n");
+                return;
+            }
+            pre_chg_run_once = 1;
+            // DEBUG_LOG("[led pre_chg_run_once -- y]\n");
+        }
+        else
+        {
+            pre_chg_run_once = 0;//TODO--正常清除？
+        }
+    }
+}
+#endif
+
     if (is_led_power_on)
     {
         if(_event.power_on)
@@ -725,6 +774,17 @@ void led_state_handle(app_event_t _event)
                             led_set_next_breath(RGB_CH_R, LED_DISPLAY_TIME_ENDLESS, 1);
                             led.state = LED_STATE_RESET;
                         }
+                    }
+                }
+                else
+                {
+                    if (_event.key == KEY_EVENT_PAIRE_PREPARE)
+                    {
+                        DEBUG_LOG("[led - pre-pres(no buds) open]\n");
+                        if (is_led_off())
+                            led_set_next_smooth(rgb, timer);
+                        else
+                            led_reset_timer();
                     }
                 }
             }
@@ -1079,10 +1139,10 @@ void led_state_handle(app_event_t _event)
         if (_event.charge == CHARGE_EVENT_PRE_CHARGING)
 #endif
         {
-            if (is_led_off())
+            // if (is_led_off())
                 led_set_next_smooth(rgb, timer);
-            else
-                led_reset_timer();
+            // else
+            //     led_reset_timer();
         }
 #endif
     }
@@ -1169,7 +1229,7 @@ void led_state_handle(app_event_t _event)
 
             //led_shut_down();
 #if USE_GF_P1
-            if (_event.key == KEY_EVENT_SHORT_PRESS)
+            if (_event.key == KEY_EVENT_SHORT_PRESS || (_event.key == KEY_EVENT_PAIRE_PREPARE))
             {
                 if (is_led_off())
                 {
@@ -1180,16 +1240,17 @@ void led_state_handle(app_event_t _event)
                     led_reset_timer();
                 }
             }
+    
 #if LED_CHECK_CHARGE_EVENT
             if (_event.charge == CHARGE_EVENT_CHARGING || _event.charge == CHARGE_EVENT_FULL)
 #else
             if (_event.charge == CHARGE_EVENT_PRE_CHARGING)
 #endif
             {
-                if (is_led_off())
+                // if (is_led_off())
                     led_set_next_smooth(rgb, timer);
-                else
-                    led_reset_timer();
+                // else
+                //     led_reset_timer();
             }
             if (_event.charge == CHARGE_EVENT_IDLE)
             {

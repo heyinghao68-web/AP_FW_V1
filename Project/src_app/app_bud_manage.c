@@ -702,7 +702,7 @@ void bud_rx_cmd_handler(uint8_t bud,bud_cmd_t cmd)
 // #endif
 
 #if DEBUG_MASTER
-                DEBUG_LOG("[master:L(%d),R(%d) pair:L(%d),R(%d) reset:L(%d),R(%d) dfu:L(%d),R(%d)]\n",
+                DEBUG_LOG("[master:L(%d),R(%d) pair:L(%d),R(%d) reset:L(%d),R(%d) dfu:L(%d),R(%d) ad:L(%d),R(%d)]\n",
                           (bud_info[BUD_ID_LFET][BUD_FLAG_B1_POS] & BUD_FLAG_B1_MASTER) > 0 ? 1 : 0,
                           (bud_info[BUD_ID_RIGHT][BUD_FLAG_B1_POS] & BUD_FLAG_B1_MASTER) > 0 ? 1 : 0,
                           (bud_info[BUD_ID_LFET][BUD_FLAG_B1_POS] & BUD_FLAG_B1_PAIRING) > 0 ? 1 : 0,
@@ -710,7 +710,10 @@ void bud_rx_cmd_handler(uint8_t bud,bud_cmd_t cmd)
                           (bud_info[BUD_ID_LFET][BUD_FLAG_B1_POS] & BUD_FLAG_B1_RESET) > 0 ? 1 : 0,
                           (bud_info[BUD_ID_RIGHT][BUD_FLAG_B1_POS] & BUD_FLAG_B1_RESET) > 0 ? 1 : 0,
                           (bud_info[BUD_ID_LFET][BUD_FLAG_B1_POS] & BUD_FLAG_B1_BLE_DFU) > 0 ? 1 : 0,
-                          (bud_info[BUD_ID_RIGHT][BUD_FLAG_B1_POS] & BUD_FLAG_B1_BLE_DFU) > 0 ? 1 : 0);
+                          (bud_info[BUD_ID_RIGHT][BUD_FLAG_B1_POS] & BUD_FLAG_B1_BLE_DFU) > 0 ? 1 : 0,
+                          (bud_info[BUD_ID_RIGHT][BUD_FLAG_B2_POS] & BUD_FLAG_B2_BLE_AD) > 0 ? 1 : 0,
+                          (bud_info[BUD_ID_RIGHT][BUD_FLAG_B2_POS] & BUD_FLAG_B2_BLE_AD) > 0 ? 1 : 0
+                          );
 #endif
             }
             bud_state[bud] = bud_state_54_case_bat;
