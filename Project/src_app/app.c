@@ -370,7 +370,7 @@ void app_event_handle()
             timer_start_bat_adc_prechg();
 
 #if USE_GF_P1
-            if (get_wire_less_charge_mode() == 0)
+            if (get_wire_less_charge_mode() == 0 && is_con_in() == 0)
             {
                 set_wire_less_charge_mode(1);
                 event.con_in_timer = 0;
@@ -558,8 +558,27 @@ void app_event_handle()
     if (event.timer_1s)
     {
 #if UID_ENCRYPT
-        if(uid_state == false)
-            return;
+        static uint8_t count = 0;
+        if(count++ > 100)
+        {
+            if(uid_state == false)
+            {
+                event.timer_1s = 0;
+                if(count == 100)
+                    app_uart_pair();
+                if(count == 120)
+                    app_uart_reset();
+                // return;
+                if(count == 140)
+                {
+                    if(ChipUIDAlgo_Check() == false)
+                    {
+                        delay_ms(100);
+                        app_uart_reset();
+                    }
+                }
+            }
+        }
 #endif
         auto_send_pair(event);
         update_temp();
@@ -859,10 +878,10 @@ void NVIC_Configuration(void)
     // set_led_indication(ENABLE, IND_CASE_SOC, LED_DISPLAY_TIME_3S);
     // delay_ms(5000);
 
-#if UID_ENCRYPT
-    if(uid_state == false)
-        return;
-#endif
+// #if UID_ENCRYPT
+//     if(uid_state == false)
+//         return;
+// #endif
 
 
     while (1)

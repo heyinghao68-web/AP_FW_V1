@@ -62,6 +62,7 @@ typedef enum
     _DM_,
     _MSV,
     _TORCH,
+    _DM_XX,
 #endif
 
 } cmd_id_t;

@@ -12,7 +12,7 @@ extern "C" {
 #define BUD_RX_BUFFER_SIZE      200
 #define BUD_TX_LOAD_SIZE        200
 #define BUD_RX_HEAD_BUFFER_LEN  8   //4~(tota_len-1) 实测自收发不丢数据，其他丢失
-#define CASE_SN_LEN             20
+#define CASE_SN_LEN             20+1
 
 
 typedef enum

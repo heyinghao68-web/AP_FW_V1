@@ -591,6 +591,7 @@ REPEAT_DFU:
             {
                 DEBUG_LOG("[dfu - -sec:%s]\n", bud_to_upgrate == BUD_ID_LFET ? "L" : "R");
                 app_uart_send_one_cmd_1(bud_to_upgrate, cmd_D0);
+                delay_ms(50); //
 
                 DEBUG_LOG("[dfu reset]\n");
                 {

@@ -388,7 +388,7 @@ void led_state_handle(app_event_t _event)
     ver_compare_t ver = get_ver_compare();
     #define IS_LID_CLOSE()  (_event.lid_delay_close)
 
-    if (_event.key == KEY_EVENT_SHORT_PRESS)
+    if (_event.key == KEY_EVENT_SHORT_PRESS || _event.key == KEY_EVENT_PAIRE_PREPARE)
     {
         timer = LED_DISPLAY_TIME_2S;
     }
@@ -1110,25 +1110,36 @@ void led_state_handle(app_event_t _event)
 #if USE_GF_P1
         if (_event.lid == LID_EVENT_CLOSE)
         {
-            if (is_led_off())
-            {
-                led_set_next_smooth(rgb, LED_DISPLAY_TIME_3S);
-            }
-            else
+            // if (is_led_off())
+            // {
+            //     led_set_next_smooth(rgb, LED_DISPLAY_TIME_3S);
+            // }
+            // else
             {
                 if (led.state == LED_STATE_NORMAL)
                 {
-                    if(check_if_cur_ch(rgb))
+                    if (is_led_off())
                     {
-                        led_reset_timer_1(LED_DISPLAY_TIME_3S);
+                        led_set_next_smooth(rgb, LED_DISPLAY_TIME_3S);
                     }
                     else
                     {
-                        led_set_next(rgb, LED_DISPLAY_TIME_3S);
+                        if(check_if_cur_ch(rgb))
+                        {
+                            led_reset_timer_1(LED_DISPLAY_TIME_3S);
+                        }
+                        else
+                        {
+                            led_set_next(rgb, LED_DISPLAY_TIME_3S);
+                        }
                     }
                 }
                 else
-                    led_set_next_smooth(rgb, LED_DISPLAY_TIME_3S);
+                {
+                    led_display_off();
+                }
+                // else
+                //     led_set_next_smooth(rgb, LED_DISPLAY_TIME_3S);
             }
         }
 
@@ -1148,6 +1159,10 @@ void led_state_handle(app_event_t _event)
     }
     else
     {
+        //------------------------------------------------
+        //  盖子关闭时
+        //------------------------------------------------
+
         led.state = LED_STATE_NORMAL;
         if (_event.lid == LID_EVENT_OPEN)
         {
@@ -1261,9 +1276,14 @@ void led_state_handle(app_event_t _event)
             if (_event.double_click)
             {
                 if (is_led_off())
-                    led_set_next(rgb, LED_DISPLAY_TIME_1S);
-                else
                     led_set_next_smooth(rgb, LED_DISPLAY_TIME_1S);
+                else
+                {
+                    if(get_cur_timer() == LED_DISPLAY_TIME_1S)//时间长度不同时候，先显示完
+                    {
+                        led_reset_timer(rgb, LED_DISPLAY_TIME_1S);
+                    }
+                }
                     // led_reset_timer();
             }
 #endif

@@ -890,14 +890,19 @@ void factory_mode_handle(void)
         // else if (buffer_uart_debug_rx[DEBUG_POS_HEAD1] == DEBUG_CMD_HEAD1 && buffer_uart_debug_rx[DEBUG_POS_HEAD2] == DEBUG_CMD_HEAD2)
 
 #if SUPPORT_AUTO_CHANGE_CP_FACTORY
-        if(is_cmd_state() == 0)
+        // if (event.main_timer_1 < 2 * 4)//3秒内--mac命令行软件时候，可能会有230400串口--同时预防其他情况下
         {
-            if (buffer_uart_debug_rx[DEBUG_POS_HEAD1] == 0xF8 && (rx_len<4))
+            if (is_cmd_state() == 0 && is_factory_state() == 0)
             {
-                is_factory_running = 1;
-                uart_debug_init();
+                if (buffer_uart_debug_rx[DEBUG_POS_HEAD1] == 0xF8 && (rx_len < 4))
+                {
+                    is_factory_running = 1;
+                    uart_debug_init();
+                    is_factory_running = 0;
+                }
             }
         }
+
 #endif
 
         if (buffer_uart_debug_rx[DEBUG_POS_HEAD1] == DEBUG_CMD_HEAD1 && buffer_uart_debug_rx[DEBUG_POS_HEAD2] == DEBUG_CMD_HEAD2)

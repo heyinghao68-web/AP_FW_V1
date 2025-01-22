@@ -16,7 +16,7 @@
 #define NO_COMMU_WHEN_WAKEUP 0     //[默认：0] 1：唤醒后，不发送指令，解决唤醒问题
 #define USE_CHG_ADC 1               //[默认：1] 1：使用CHG adc(也是input，分时复用)
 
-#define UID_ENCRYPT 0               //[默认：1] 1：启用UID加密
+#define UID_ENCRYPT 1               //[默认：1] 1：启用UID加密
 
 
 //----------------//pro1
@@ -96,7 +96,8 @@
 #define DELAY_LED_ON_WHEN_CHAGER 1      //[默认：1] 1：插入充电，延时led on
 #define CHECK_KEY_IN_50MS 1             //[默认：1] 1：50ms检测按键
 #define LED_EVENT_LIMIT_WHEN_CON_IN 1   //[默认：1] 1：在con in的时候,led事件限制pre-chg
-#define BUD_ROLE_CHG 1                  //[默认：0] 1：耳机角色切换(待测试)
+#define BUD_ROLE_CHG 0                  //[默认：0] 1：耳机角色切换(待测试--会出现 蓝牙升级时候，pending左右变动的问题)
+#define BUD_SLEEP_LONG 1                //[默认：1] 1：cmd下休眠60s
 
 #define TODO_TEST 1 //!!
 //-----------
@@ -193,7 +194,7 @@
 
 
     #define VERSION_SHOW()\
-        "XM-G-D1-GF V1.1.13 (" ##__DATE__ ##"-" ##__TIME__ ##")\n"           
+        "XM-G-P1-GF V1.1.14 (" ##__DATE__ ##"-" ##__TIME__ ##")\n"           
 #endif
 #endif
 
@@ -212,7 +213,7 @@
 //     #endif
 // #endif
 //----------------
-#define DEBUG_NO_CP_MODE 1              //[默认：0]cp mode，否则debug mode
+#define DEBUG_NO_CP_MODE 0              //[默认：0]cp mode，否则debug mode
 
 #define DEBUG_UART_DATA 0               //[默认：0] 1: 串口数据字符串格式
 #define DEBUG_UART_FULL 0               //[默认：0] 1：通讯debug数据

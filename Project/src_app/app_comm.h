@@ -162,7 +162,10 @@ typedef struct
     // uint8_t timer_50ms;      // TIMER2 --
     uint8_t timer_50ms;      // TIMER2 
     uint8_t main_timer;      // TIMER2 --250ms或者其他
-    uint32_t main_timer_1;     
+    uint32_t main_timer_1;
+#if SUPPORT_PRO1_CP
+    uint32_t main_timer_cp;
+#endif
     uint8_t timer_500ms;     // TIMER2 --
     uint8_t timer_1s;       // TIMER2 --
     uint8_t sleep_wakeup_timer;       // 

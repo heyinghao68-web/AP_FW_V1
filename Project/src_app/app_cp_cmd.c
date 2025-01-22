@@ -4,7 +4,7 @@
 #include <stdio.h>
 #include <string.h>
 
-#define CMD_LIST_MAX 50
+#define CMD_LIST_MAX 55
 
 #define CMD_THL
 
@@ -61,6 +61,7 @@ const cmd_list_t cmd_list[CMD_LIST_MAX] =
     {_DM_, sizeof("DM-?") - 1, "DM-?"},
     {_MSV, sizeof("MSV") - 1, "MSV"},
     {_TORCH, sizeof("TORCH") - 1, "TORCH"},
+    {_DM_XX, sizeof("DM-FFFFE2FF") - 1, "DM-FFFFE2FF"},
 #endif
 };
 
@@ -278,7 +279,7 @@ extern uint8_t case_sn[CASE_SN_LEN];
 
 
 uint8_t is_valid_char(char c) {
-    return (c >= '0' && c <= '9') || (c >= 'A' && c <= 'Z');
+    return (c >= '0' && c <= '9') || (c >= 'A' && c <= 'Z') ;
 }
 
 uint8_t is_update_sn_mode = 0;
@@ -449,6 +450,7 @@ void cmd_handler(uint8_t *cmd, uint32_t cmd_len)
         {
             // memset(&bsys, 0, sizeof(bsys));
             bsys = &bsys_none;
+            str_copy(bsys->role, 3, "SEC", 3);
         }
         else
         {
@@ -480,7 +482,7 @@ void cmd_handler(uint8_t *cmd, uint32_t cmd_len)
         sprintf((char *)buffer_uart_debug_tx,
                 "<bsys-L-BA:%02X%02X%02X%02X%02X%02X-CA:%02X%02X%02X%02X%02X%02X-\
 FV:%1x.%1x.%1x-FU:%1x.%1x.%1x-HV:%1d.%1d.%1d-CV:%1d.%1d.%1d\
--P%1d-R%1d-%3s-S0:0x%02X-S1:0x%02X-S2:0x%02X-L:%02d-T:%05d-%1d>\n",
+-P%1d-R%1d-%s-S0:0x%02X-S1:0x%02X-S2:0x%02X-L:%02d-T:%05d-%1d>\n",
                 bsys->ba[0], bsys->ba[1], bsys->ba[2], bsys->ba[3], bsys->ba[4], bsys->ba[5],
                 bsys->ca[0], bsys->ca[1], bsys->ca[2], bsys->ca[3], bsys->ca[4], bsys->ca[5],
                 bsys->fv[0], bsys->fv[1], bsys->fv[2],
@@ -496,6 +498,7 @@ FV:%1x.%1x.%1x-FU:%1x.%1x.%1x-HV:%1d.%1d.%1d-CV:%1d.%1d.%1d\
         {
             // memset(&bsys, 0, sizeof(bsys));
             bsys = &bsys_none;
+            str_copy(bsys->role, 3, "SEC", 3);
             // memset(&bsys_r, 0, sizeof(bsys_r));
         }
         else
@@ -513,6 +516,10 @@ FV:%1x.%1x.%1x-FU:%1x.%1x.%1x-HV:%1d.%1d.%1d-CV:%1d.%1d.%1d\
                 bsys->radio = 1;
             else
                 bsys->radio = 0;
+            if (bud_info[BUD_ID_RIGHT][BUD_FLAG_B1_POS] & BUD_FLAG_B1_BLE_DFU)
+                bsys->s2 = 1;
+            else
+                bsys->s2 = 0;
             // bsys->role = (bud_info[BUD_ID_RIGHT][BUD_FLAG_B1_POS]&BUD_FLAG_B1_MASTER)?"PRI":"SEC";
             // memcpy(&bsys, &bsys_r, sizeof(bsys_r));
             // bytes_copy(&(bsys),&(bsys_l),sizeof(bsys_l));
@@ -679,6 +686,12 @@ FV:%1x.%1x.%1x-FU:%1x.%1x.%1x-HV:%1d.%1d.%1d-CV:%1d.%1d.%1d\
                 bsys->scp_arch[0], bsys->scp_arch[1], bsys->scp_arch[2]);
         break;
     case _SR:
+#if USE_GF_P1
+        //不用重启，可能会导致乱码
+        sprintf((char *)buffer_uart_debug_tx,
+                // "FP: EEPROM param block 4 updated\n[00022996] B\nB427 HW EVT FW ver 1.4.1 Application\n");
+                "\nB427 HW EVT FW ver 1.4.1 Application\n");
+#else
         //连续按下，后面都是重启
         // if(is_cp_timer_timeout())
         if(event.main_timer_1 > 10*4)
@@ -689,15 +702,13 @@ FV:%1x.%1x.%1x-FU:%1x.%1x.%1x-HV:%1d.%1d.%1d-CV:%1d.%1d.%1d\
         }
         else
         {
-#if USE_GF_P1
-#else
             sprintf((char *)buffer_uart_debug_tx,
                     "\nB235 HW EVT FW ver 1.9.4 Application\n");
-#endif
 
 
             // printf("\nB235 HW EVT FW ver 1.9.4 Application\n");
         }
+#endif
         // reset_cp_timer();
         break;
     case _SV:
@@ -854,6 +865,7 @@ FV:%1x.%1x.%1x-FU:%1x.%1x.%1x-HV:%1d.%1d.%1d-CV:%1d.%1d.%1d\
             {
                 for (uint8_t i = 0; i < len; i++)
                 {
+                    sn[i] = toupper(sn[i]);
                     if (is_valid_char(sn[i]) == 0)
                     {
                         is_all_char = 0;
@@ -892,7 +904,7 @@ FV:%1x.%1x.%1x-FU:%1x.%1x.%1x-HV:%1d.%1d.%1d-CV:%1d.%1d.%1d\
     case _DUT_R_BFSN:
         sprintf((char *)buffer_uart_debug_tx,
                 "<dut-R-BFSN-noresponse-er>\n\n");
-        if (bud_uart_is_connect(BUD_ID_LFET))
+        if (bud_uart_is_connect(BUD_ID_RIGHT))
         {
             memset(&(bsys_r.sn[0]), 0, 20);
             app_uart_send_one_cmd_1(BUD_ID_RIGHT, cmd_70_bud_sn);
@@ -912,32 +924,71 @@ FV:%1x.%1x.%1x-FU:%1x.%1x.%1x-HV:%1d.%1d.%1d-CV:%1d.%1d.%1d\
 
 #if SUPPORT_PRO1_CP
     case _BSV_L:
-        if (bsys_l.fv[0] == 0x65)
+        if (bud_uart_is_connect(BUD_ID_LFET))
         {
+            uint16_t dat[2];
+            dat[1] = bsys_l.fv[0]+10;
+            dat[2] = (bsys_l.fv[1] * 256 + bsys_l.fv[2])>>4;
             sprintf((char *)buffer_uart_debug_tx,
-                    "[00003324] BDATA: Get SysInfo2 sent:1\n<bsv-L-Act:6F.021.00-Pen:0A.000.00>\n\n");
+                    "[%08d] BDATA: Get SysInfo2 sent:1\n<bsv-L-Act:%X.%03d.00-Pen:0A.000.00>\n", event.main_timer_cp, dat[1], dat[2]);
+
+            // if (bsys_l.fv[0] == 0x65)//65.1.50
+            // {
+            //     sprintf((char *)buffer_uart_debug_tx,
+            //             "[%08d] BDATA: Get SysInfo2 sent:1\n<bsv-L-Act:6F.021.00-Pen:0A.000.00>\n", event.main_timer_cp);
+            // }
+            // else if (bsys_l.fv[0] == 0x34)//34-2E-F0
+            // {
+            //     sprintf((char *)buffer_uart_debug_tx,
+            //             "[%08d] BDATA: Get SysInfo2 sent:1\n<bsv-L-Act:3E.751.00-Pen:0A.000.00>\n", event.main_timer_cp);
+            // }
+            // else//60.14.10
+            // {
+            //     sprintf((char *)buffer_uart_debug_tx,
+            //             "[%08d] BDATA: Get SysInfo2 sent:1\n<bsv-L-Act:6A.326.00-Pen:0A.000.00>\n", event.main_timer_cp);
+            // }
         }
         else
         {
             sprintf((char *)buffer_uart_debug_tx,
-                    "[00003324] BDATA: Get SysInfo2 sent:1\n<bsv-L-Act:6A.326.00-Pen:0A.000.00>\n\n");
+                    "[%08d] BDATA: Get SysInfo2 sent:0\n<bsv-L-Act:0.0.0-Pen:0.0.0>\n", event.main_timer_cp);
         }
         break;
     case _BSV_R:
-        if (bsys_r.fv[0] == 0x65)
+        if (bud_uart_is_connect(BUD_ID_RIGHT))
         {
+            uint16_t dat[2];
+            dat[1] = bsys_r.fv[0] + 10;
+            dat[2] = (bsys_r.fv[1] * 256 + bsys_r.fv[2])>>4;
+            // dat[2] = bsys_l.fv[1] * 256 + bsys_l.fv[2];
             sprintf((char *)buffer_uart_debug_tx,
-                    "[00003324] BDATA: Get SysInfo2 sent:1\n<bsv-R-Act:6F.021.00-Pen:0A.000.00>\n\n");
+                    "[%08d] BDATA: Get SysInfo2 sent:1\n<bsv-R-Act:%X.%03d.00-Pen:0A.000.00>\n", event.main_timer_cp, dat[1], dat[2]);
+
+            // if (bsys_r.fv[0] == 0x65)
+            // {
+            //     sprintf((char *)buffer_uart_debug_tx,
+            //             "[%08d] BDATA: Get SysInfo2 sent:1\n<bsv-R-Act:6F.021.00-Pen:0A.000.00>\n", event.main_timer_cp);
+            // }
+            // else if (bsys_l.fv[0] == 0x34)//34-2E-F0
+            // {
+            //     sprintf((char *)buffer_uart_debug_tx,
+            //             "[%08d] BDATA: Get SysInfo2 sent:1\n<bsv-R-Act:3E.751.00-Pen:0A.000.00>\n", event.main_timer_cp);
+            // }
+            // else
+            // {
+            //     sprintf((char *)buffer_uart_debug_tx,
+            //             "[%08d] BDATA: Get SysInfo2 sent:1\n<bsv-R-Act:6A.326.00-Pen:0A.000.00>\n", event.main_timer_cp);
+            // }
         }
         else
         {
             sprintf((char *)buffer_uart_debug_tx,
-                    "[00003324] BDATA: Get SysInfo2 sent:1\n<bsv-R-Act:6A.326.00-Pen:0A.000.00>\n\n");
+                    "[%08d] BDATA: Get SysInfo2 sent:0\n<bsv-R-Act:0.0.0-Pen:0.0.0>\n", event.main_timer_cp);
         }
         break;
     case _PS:
         sprintf((char *)buffer_uart_debug_tx,
-                "<ps-SW:1-ok>\n\n");
+                "<ps-SW:1-ok>\n");
         break;
     case _CRAP:
         uint8_t chip[12];
@@ -948,7 +999,7 @@ FV:%1x.%1x.%1x-FU:%1x.%1x.%1x-HV:%1d.%1d.%1d-CV:%1d.%1d.%1d\
         }
 
         sprintf((char *)buffer_uart_debug_tx,
-                "<crap-%d,00,%d,E8,%d,8A,%d,AC,%d,3A,%d,%d,-ok>\n\n", chip[0], chip[1], chip[2], chip[3], chip[4], chip[5], chip[6]);
+                "<crap-%d,00,%d,E8,%d,8A,%d,AC,%d,3A,%d,%d,-ok>\n", chip[0], chip[1], chip[2], chip[3], chip[4], chip[5], chip[6]);
         break;
     case _MSTAT:
         if (is_first_in_cmd())
@@ -967,6 +1018,11 @@ FV:%1x.%1x.%1x-FU:%1x.%1x.%1x-HV:%1d.%1d.%1d-CV:%1d.%1d.%1d\
     case _DM_:
         sprintf((char *)buffer_uart_debug_tx,
                 "DebugPrintFlags = 0<dm-xxxxxxxx>\n");
+        break;
+
+    case _DM_XX:
+        sprintf((char *)buffer_uart_debug_tx,
+                "DebugPrintFlags = FFFFE2FF<dm-xxxxxxxx>\n");
         break;
     case _MSV:
         if (is_first_in_cmd())
@@ -1003,6 +1059,47 @@ FV:%1x.%1x.%1x-FU:%1x.%1x.%1x-HV:%1d.%1d.%1d-CV:%1d.%1d.%1d\
         break;
     };
     uart_debug_send(buffer_uart_debug_tx, strlen((char *)buffer_uart_debug_tx));
+
+#if SUPPORT_PRO1_CP
+    {
+        #define CMD_LEN 4
+        const uint8_t* _cmd[CMD_LEN] = {" GG: V:4255, I:309, SoC:35, RawSOC:36, bState:2, tMLB:306, tBatt:256, boostCtrl:0, ppChgIn:4694mV\n",
+                                "PM: VBUS 1, iLim 400, fc 300, temp 256, rateTarget 300 | Case PB:0 CL:0 | R bud PB:0 CL:0 EC:0 | L bud PB:0 CL:0 EC:0\n",
+                                "BMU: FCC: 507, Flags: 0, Rem_cap: 177, True_rem_cap: 177, charge Accum: 65530\n",
+                                "BMU: DoD0: 12736, Present Dod: 10139, PassedChg: 65448, Res Scale:1000 ItMisc :14850, Qstart: 418\n"};
+
+// [%08d] BMAN: Headroom R: Session Active: 121889 120890
+// [%08d] BMAN: Headroom R: Headroom Error: 32mV vbatvss: 4129mV vdd_main: 4272mV vmid: 4386mV vchgin: 4426mV
+// [%08d] BMAN: Headroom R: Target: 4409mV Compensation Proposed: 0mV
+// [%08d] BMAN: Headroom L: Session Active: 121890 120889
+// [%08d] BMAN: Headroom L: Headroom Error: 33mV vbatvss: 4134mV vdd_main: 4279mV vmid: 4384mV vchgin: 4432mV
+// [%08d] BMAN: Headroom L: Target: 4409mV Compensation Proposed: 0mV
+// [%08d] BMAN: Headroom: Session status: R : 2, L : 2 Ibatt L : 4, Ibatt R : 3
+// [%08d] BMAN: Headroom: targetBoost:4409mV, measuredBoost:4409mV, ppChgIn:4959mV
+// event.main_timer_cp,event.main_timer_cp,event.main_timer_cp,event.main_timer_cp,event.main_timer_cp
+
+        static uint8_t count = 0;
+        if (cmd_id == _BSV_L || cmd_id == _BSV_R || cmd_id == _TORCH || cmd_id == _PS || cmd_id == _CRAP || cmd_id == _MSTAT || cmd_id == _DM_ || cmd_id == _DM_XX || cmd_id == _MSV)
+        {
+            count = (count++) % (CMD_LEN);
+            sprintf((char *)buffer_uart_debug_tx, _cmd[count]);
+
+            // [00007891] BDATA: Get SysI<bsys-R-BA:6083738A10AF-CA:6CB1338FE51E-FV:65.1.50-FU:0.0.0-HV:2M: UpdFrom N, or Apply N, or Err N [FUMAct 0, BM_FEL 1, VBUS 1, SOC 100, BudsStable 0]
+            // [00007939] TRISTAR: id = 20 00 00 00
+            // [00007939] RP: Bottom/Acc1 ID: 20 00 00 00 00 00
+            // [00007940[00007945] RP: DP (DN source on): 0000
+            // [00007947] RP: ADC BID: 0, Orient: 1, voltage: 0, 0
+            // [00007947] PM: BRICK ID 0
+            // [00007947] PM: Check USB
+            // [00007947] BRD: USected!
+            // [00007947] FP: eParamGetFn 1
+            // [00008000] RP: USB init, bcen=1
+
+            uart_debug_send(buffer_uart_debug_tx, strlen((char *)buffer_uart_debug_tx));
+        }
+    }
+#endif
+
     if(cmd_id==_TUNNEL)
     {
         delay_ms(1);

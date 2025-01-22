@@ -1161,7 +1161,11 @@ void app_case_handle(app_event_t _event)
 
                 if(is_cmd_state())
                 {
+#if BUD_SLEEP_LONG
+                    #define BUD_SLEEP_COUNT 120 //2~200 120-60s
+#else
                     #define BUD_SLEEP_COUNT 10 //2~200 120-60s
+#endif
                     if (_send_count > 2 && _send_count < BUD_SLEEP_COUNT)
                     {
                         app_uart_update();

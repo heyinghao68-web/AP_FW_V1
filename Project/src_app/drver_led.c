@@ -513,6 +513,11 @@ void led_reset_timer( )
     led_status.cnt_up_dowm = 0;
 }
 
+uint16_t get_cur_timer()
+{
+    return led_status.cur.sec;
+}
+
 #if USE_GF_P1
 void led_reset_timer_1(uint16_t sec)
 {

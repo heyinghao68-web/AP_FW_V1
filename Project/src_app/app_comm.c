@@ -316,7 +316,7 @@ void key_handle(void)
             DEBUG_LOG("\n--------------------\n[key press 15s]\n--------------------\n");
             // key.state = KEY_STATE_NONE;
         }
-        if (key._timer > KEY_15S_LONG_TIME+5)//更久自动释放
+        if (key._timer > KEY_15S_LONG_TIME*5)//更久自动释放---太短则关盖长按会出现发送short和release//TODO
         {
             key.state = KEY_STATE_NONE;
         }
@@ -515,7 +515,7 @@ void lightning_cmd(void)
     {
         return;
     }
-    is_running_acc = 1;//这里有误
+    is_running_acc = 1;//注意到=0时候，中间不能return
 #endif
     DEBUG_LOG("[ACC]\n");
 
@@ -555,6 +555,7 @@ void lightning_cmd(void)
         uart_debug_init();
         // DEBUG_LOG("\nB235 HW EVT FW ver 1.9.4 Application\n");
 #if USE_GF_P1
+        printf("\nB427 HW EVT FW ver 1.4.1 Application\n");//1代仓，上电复位？需要主动发送一次，cp模式下是关闭的
 #else
         printf("\nB235 HW EVT FW ver 1.9.4 Application\n");//1代仓，上电复位？需要主动发送一次，cp模式下是关闭的
 #endif
@@ -959,6 +960,7 @@ void wait_chg_adc_5V()
         while (--count)
         {
             lightning_cmd();
+            factory_mode_handle();
             delay_ms(10);
             chg_adc = get_chg_adc_vol();
             DEBUG_LOG("[chg-1=%d(%d)]\n", chg_adc,count);
