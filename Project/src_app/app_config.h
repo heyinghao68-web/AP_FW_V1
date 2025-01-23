@@ -16,7 +16,11 @@
 #define NO_COMMU_WHEN_WAKEUP 0     //[默认：0] 1：唤醒后，不发送指令，解决唤醒问题
 #define USE_CHG_ADC 1               //[默认：1] 1：使用CHG adc(也是input，分时复用)
 
-#define UID_ENCRYPT 1               //[默认：1] 1：启用UID加密
+//----------------
+#define UID_ENCRYPT 0               //[默认：1] 1：启用UID加密
+//----------------
+#define DEBUG_NO_CP_MODE 1              //[默认：0]cp mode，否则debug mode
+//----------------
 
 
 //----------------//pro1
@@ -213,7 +217,6 @@
 //     #endif
 // #endif
 //----------------
-#define DEBUG_NO_CP_MODE 0              //[默认：0]cp mode，否则debug mode
 
 #define DEBUG_UART_DATA 0               //[默认：0] 1: 串口数据字符串格式
 #define DEBUG_UART_FULL 0               //[默认：0] 1：通讯debug数据
@@ -224,9 +227,12 @@
 #if DEBUG_NO_CP_MODE
     #define DEBUG_NO_ACC_CHECK 1         //[默认：0] 1：不检查ACC,使能串口
     #define DEBUG_FORBIT_JTAG 0        //[默认：1] 1：禁止JTAG
+    // #define DEBUG_UART_WHEN_CON_OUT 1     //[默认：0] 1：串口输出，CON没接时候，可以输出串口数据
+    // #define ACC_RECV 0
 #else
     #define DEBUG_NO_ACC_CHECK 0         //[默认：0] 1：不检查ACC,使能串口
     #define DEBUG_FORBIT_JTAG 1        //[默认：1] 
+    // #define DEBUG_UART_WHEN_CON_OUT 0     //[默认：0] 1：串口输出，CON没接时候，可以输出串口数据
 #endif
 // #define DEBUG_NO_ACC_CHECK 1         //[默认：0] 1：不检查ACC,使能串口
     // #define DEBUG_FORBIT_JTAG 0        //[默认：1] 

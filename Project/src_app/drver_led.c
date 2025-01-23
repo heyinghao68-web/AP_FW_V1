@@ -119,10 +119,15 @@ void led_timer_on(void)
     TIM_Enable(TIM5, ENABLE);
 }
 
+void _led_timer_off(void)
+{
+    TIM_Enable(TIM5, DISABLE);
+}
+
 void led_timer_off(void)
 {
     DEBUG_LOG("[led timer off]\n");
-    TIM_Enable(TIM5, DISABLE);
+    _led_timer_off();
 }
 
 
@@ -140,7 +145,7 @@ void led_init(void)
     led_status.next.en = 0;
     // led_status.func = led_close_handle;
     // led_status.ind = IND_NONE;
-    led_timer_off();
+    _led_timer_off();
 }
 
 
@@ -596,6 +601,7 @@ void led_clear_last()
 
 void led_set_next_breath(led_rgb_ch_t ch, uint16_t sec, uint8_t fast)
 {
+    DEBUG_LOG("[led set breath]\n");
     led_status.next.en = 1;
     led_status.next.ch = ch;
     led_status.next.sec = sec;

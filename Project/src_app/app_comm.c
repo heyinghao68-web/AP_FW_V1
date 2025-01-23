@@ -500,12 +500,15 @@ uint8_t is_running_acc = 0;
 void lightning_cmd(void)
 {
 #if ACC_RECV
+#if DEBUG_UART_WHEN_CON_OUT
+#else
     if (is_chg_in() == 0 && is_con_in() == 0)
     {
         reset_acc_check_done();
         acc_recv_clear();//复位也会清空
         return;
     }
+#endif
     if(is_acc_check_done())
     {
        return; 

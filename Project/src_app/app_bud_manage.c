@@ -711,7 +711,7 @@ void bud_rx_cmd_handler(uint8_t bud,bud_cmd_t cmd)
                           (bud_info[BUD_ID_RIGHT][BUD_FLAG_B1_POS] & BUD_FLAG_B1_RESET) > 0 ? 1 : 0,
                           (bud_info[BUD_ID_LFET][BUD_FLAG_B1_POS] & BUD_FLAG_B1_BLE_DFU) > 0 ? 1 : 0,
                           (bud_info[BUD_ID_RIGHT][BUD_FLAG_B1_POS] & BUD_FLAG_B1_BLE_DFU) > 0 ? 1 : 0,
-                          (bud_info[BUD_ID_RIGHT][BUD_FLAG_B2_POS] & BUD_FLAG_B2_BLE_AD) > 0 ? 1 : 0,
+                          (bud_info[BUD_ID_LFET][BUD_FLAG_B2_POS] & BUD_FLAG_B2_BLE_AD) > 0 ? 1 : 0,
                           (bud_info[BUD_ID_RIGHT][BUD_FLAG_B2_POS] & BUD_FLAG_B2_BLE_AD) > 0 ? 1 : 0
                           );
 #endif

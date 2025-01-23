@@ -203,6 +203,11 @@ void check_bud_connect_when_power_on()
         if(is_chg_in() == 0)
         {
             app_uart_update();
+            app_uart_update();
+            app_uart_update();
+            app_uart_update();
+            app_uart_update();
+            app_uart_update();
             // if (bud_uart_is_connect(BUD_ID_LFET) || bud_uart_is_connect(BUD_ID_RIGHT))
             // {
             //     if (check_bud_connect_when_power_once)
@@ -442,12 +447,30 @@ void led_state_handle(app_event_t _event)
         if(_event.power_on)
         {
             led_set_next(rgb, timer);
+
+            if (ver != FW_VER_SAME && ver != VER_NONE)
+            {
+                //----------------------------
+                // 版本差异
+                //----------------------------
+                led.state = LED_STATE_VER_ERR;
+                led_set_next_breath(RGB_CH_R, LED_DISPLAY_TIME_ENDLESS);
+            }
+            else if (match == BUDS_MAC_DISMATCH)
+            {
+                //----------------------------
+                // mac差异
+                //----------------------------
+                led.state = LED_STATE_MAC_ERR;
+                led_set_next_breath(RGB_CH_R, LED_DISPLAY_TIME_ENDLESS);
+            }
+
 #if DEBUG_LED_DATA
             DEBUG_LOG("[led power_on]\n");
 #endif
 
 #if SAVE_PAIR_STATE
-            if (is_lid_open() == 0)
+            if (is_lid_open() == 0)//？
             {
                 led_get_pair_state_from_flash();
                 if (led_get_pair_state() == 1)
@@ -461,7 +484,7 @@ void led_state_handle(app_event_t _event)
 #endif
 
 #if UPDATE_PAIR_STATE
-            if (is_lid_open() == 0)
+            if (is_lid_open() )
             {
                 if (is_pairing(BUD_ID_LFET) || is_pairing(BUD_ID_RIGHT))
                 {
@@ -1143,20 +1166,22 @@ void led_state_handle(app_event_t _event)
             }
         }
 
-
-#if LED_CHECK_CHARGE_EVENT
-        if (_event.charge == CHARGE_EVENT_CHARGING || _event.charge == CHARGE_EVENT_FULL)
-#else
-        if (_event.charge == CHARGE_EVENT_PRE_CHARGING)
-#endif
+        if (led.state != LED_STATE_VER_ERR && led.state != LED_STATE_MAC_ERR && led.state != LED_STATE_PAIR)
         {
-            // if (is_led_off())
+#if LED_CHECK_CHARGE_EVENT
+            if (_event.charge == CHARGE_EVENT_CHARGING || _event.charge == CHARGE_EVENT_FULL)
+#else
+            if (_event.charge == CHARGE_EVENT_PRE_CHARGING)
+#endif
+            {
+                // if (is_led_off())
                 led_set_next_smooth(rgb, timer);
-            // else
-            //     led_reset_timer();
+                // else
+                //     led_reset_timer();
+            }
         }
 #endif
-    }
+    }//开盖----
     else
     {
         //------------------------------------------------

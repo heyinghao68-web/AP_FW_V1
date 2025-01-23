@@ -535,12 +535,12 @@ void charger_gp0_intr(void)//不需要一直检测
 //             led_state_handle(event); 
 //         }
 
+#endif
         if(charge == CHARGE_EVENT_IDLE && 
         (charge_old == CHARGE_EVENT_PRE_CHARGING || charge_old == CHARGE_EVENT_FULL || charge_old ==CHARGE_EVENT_CHARGING))
         {
             led_state_handle(event);
         }
-#endif
         charge_old = charge;
     }
 }
@@ -691,6 +691,25 @@ void app_case_wakeup_delay()
     DEBUG_LOG("[wakeup delay]\n");
 }
 
+
+void app_get_connect()
+{
+    for (uint8_t try = 0; try < 50; try++)
+    {
+        for (uint8_t i = 0; i < 2; i++)
+        {
+            if (app_bud_is_inbox(i))
+            {
+                if (bud_uart_is_connect(i) == 0)
+                {
+                    app_uart_update();
+                    delay_ms(10);
+                }
+            }
+        }
+    }
+}
+
 //休眠唤醒延时处理
 void app_case_deep_wakeup_delay()
 {
@@ -703,8 +722,8 @@ void app_case_deep_wakeup_delay()
     delay_ms(20);
     set_boost_en(BUD_ID_LFET, 1);
     set_boost_en(BUD_ID_RIGHT, 1);
-    delay_ms(400);
-    app_uart_ping();
+    app_uart_update();
+    app_get_connect();
     DEBUG_LOG("[deep wakeup delay]\n");
 }
 

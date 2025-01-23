@@ -1297,8 +1297,12 @@ uint8_t is_acc_forbit_debug_uart()
 {
     if (is_en_debug_uart == 0)//串口使能关闭，不能使用发送
         return 1;
+#if DEBUG_UART_WHEN_CON_OUT
+    return 0;//通过
+#else
     if (is_chg_in() == 0 && is_con_in() == 0) // 没接线，关闭uart
         return 1;
+#endif
     uint8_t data = (is_data_usb[0] + is_data_usb[1]);//2开启
     if (data == 1)
         return 1;

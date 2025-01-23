@@ -1058,13 +1058,27 @@ FV:%1x.%1x.%1x-FU:%1x.%1x.%1x-HV:%1d.%1d.%1d-CV:%1d.%1d.%1d\
         // is_handle_1 = 0;
         break;
     };
+
+
+// #if SUPPORT_PRO1_CP
+//     if (cmd_id == _BSV_L || cmd_id == _BSV_R )
+//     {
+//         sprintf((char *)buffer_uart_debug_tx,
+//                 "[%08d] BDATA: Get SysInfo2 sent:1\n", event.main_timer_cp);
+//         uart_debug_send(buffer_uart_debug_tx, strlen((char *)buffer_uart_debug_tx));
+//     }
+// #endif
+
+                    
     uart_debug_send(buffer_uart_debug_tx, strlen((char *)buffer_uart_debug_tx));
 
 #if SUPPORT_PRO1_CP
     {
-        #define CMD_LEN 4
+        #define CMD_LEN 6
         const uint8_t* _cmd[CMD_LEN] = {" GG: V:4255, I:309, SoC:35, RawSOC:36, bState:2, tMLB:306, tBatt:256, boostCtrl:0, ppChgIn:4694mV\n",
                                 "PM: VBUS 1, iLim 400, fc 300, temp 256, rateTarget 300 | Case PB:0 CL:0 | R bud PB:0 CL:0 EC:0 | L bud PB:0 CL:0 EC:0\n",
+                                "[00007891] BMAN: Headroom R: Session Active: 121889 120890\n",
+                                "[00007891] BMAN: Headroom R: Target: 4409mV Compensation Proposed: 0mV\n",
                                 "BMU: FCC: 507, Flags: 0, Rem_cap: 177, True_rem_cap: 177, charge Accum: 65530\n",
                                 "BMU: DoD0: 12736, Present Dod: 10139, PassedChg: 65448, Res Scale:1000 ItMisc :14850, Qstart: 418\n"};
 
@@ -1079,10 +1093,10 @@ FV:%1x.%1x.%1x-FU:%1x.%1x.%1x-HV:%1d.%1d.%1d-CV:%1d.%1d.%1d\
 // event.main_timer_cp,event.main_timer_cp,event.main_timer_cp,event.main_timer_cp,event.main_timer_cp
 
         static uint8_t count = 0;
-        if (cmd_id == _BSV_L || cmd_id == _BSV_R || cmd_id == _TORCH || cmd_id == _PS || cmd_id == _CRAP || cmd_id == _MSTAT || cmd_id == _DM_ || cmd_id == _DM_XX || cmd_id == _MSV)
+        if (cmd_id == _BSV_L || cmd_id == _BSV_R)
         {
-            count = (count++) % (CMD_LEN);
-            sprintf((char *)buffer_uart_debug_tx, _cmd[count]);
+            uint8_t count_1 = (count++) % (CMD_LEN);
+            sprintf((char *)buffer_uart_debug_tx, _cmd[count_1]);
 
             // [00007891] BDATA: Get SysI<bsys-R-BA:6083738A10AF-CA:6CB1338FE51E-FV:65.1.50-FU:0.0.0-HV:2M: UpdFrom N, or Apply N, or Err N [FUMAct 0, BM_FEL 1, VBUS 1, SOC 100, BudsStable 0]
             // [00007939] TRISTAR: id = 20 00 00 00
