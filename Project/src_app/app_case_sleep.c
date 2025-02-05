@@ -70,6 +70,11 @@ void gpio_sleep(void)
     GPIO_InitStructure.Pin &= ~GP1_PIN;    // 排除 GP0_PIN
 #endif
 
+#if IIC_LOW_WHEN_SLEEP
+    GPIO_InitStructure.Pin &= ~GPIO_PIN_6;    // 排除 IIC
+    GPIO_InitStructure.Pin &= ~GPIO_PIN_7;    // 排除 IIC
+#endif
+
 #endif
     // GPIO_InitStructure.Pin &= ~CHG_CHARGING_L_PIN;    // 排除 GP0_PIN
     GPIO_InitPeripheral(GPIOB, &GPIO_InitStructure);
@@ -87,6 +92,7 @@ void gpio_sleep(void)
     //-------------------------------------------------
 
     GPIO_InitStructure.Pin = Pin;
+    // GPIO_InitStructure.Pin &= ~DEAD_CASE_L_PIN;    // 排除 GP0_PIN --可以使ldo为0，但是scl/sck拉高，导致漏电
     GPIO_InitPeripheral(GPIOD, &GPIO_InitStructure);
     //-------------------------------------------------
 
@@ -187,9 +193,13 @@ void case_sleep(uint8_t is_short)
     delay_ms(10);
     SCA20_stop();//可能影响功耗，能降下就不用
     // delay_ms(2);
-    // set_ldo(0);
+    set_ldo(0);
+#else
 #endif
 #endif
+    ldo_en();
+    set_ldo(0);
+    SC7A20_dis();
 #endif
 
     //禁止全部中断
@@ -246,6 +256,10 @@ void case_sleep(uint8_t is_short)
     set_boost_en(BUD_ID_RIGHT,0); 
     set_boost(0); 
 
+#if IIC_LOW_WHEN_SLEEP
+    SC7A20_low();
+#endif
+
     gpio_sleep();//降低功耗
 
     //休眠开启充电
@@ -282,10 +296,10 @@ void case_sleep(uint8_t is_short)
 
     // timer_clear_bat_adc_prechg();
     // timer_start_bat_adc_prechg();
-// set_ldo(1);
-// set_boost(1);
-// set_boost_en(BUD_ID_LFET, 1);
-// set_boost_en(BUD_ID_RIGHT, 1);
+    // set_ldo(1);
+    // set_boost(1);
+    // set_boost_en(BUD_ID_LFET, 1);
+    // set_boost_en(BUD_ID_RIGHT, 1);
     IWDG_ReloadKey();
 
     TIM2_Configuration();
@@ -366,6 +380,11 @@ uint16_t enter_deep_sleep_count_max = 20;
 void app_sleep_mode_handle(void)
 {
     power_mode_t mode = get_power_mode();
+
+// delay_ms(3000);
+// ldo_en();
+// set_ldo(1);
+// case_sleep(0);
 
     switch (mode)
     {

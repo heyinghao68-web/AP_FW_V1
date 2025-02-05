@@ -89,19 +89,23 @@
 #define USE_GF_P1 1                     //[默认：1] 1：pro设配
 #define WAIT_5V 1                       //[默认：1] 1：5v检测时候等待
 #define USE_GP0 0                       //[默认：0] 1：使用gp0中断（pro1）
-#define SC7A20_READ_IN_INTR 1           //[默认：1] 1：使用中断读取SC7A20
 #define LED_CHECK_CHARGE_EVENT 0        //[默认：0] 1：led显示使用charge事件 //太慢
 #define USE_LED_CHG_EVENT_IN 0          //[默认：0] 1：使用event in(led)
 #define DEBUG_BAT_SOC 0                 //[默认：0] xx：测试battery soc :xx
 #define USE_CHARGE_ERR_CHECK 0          //[默认：0] 1：充电器错误检测
 #define FAST_PRE_CHARGE_CLOSE 0         //[默认：1] 1：加快--预充电-关闭判断
-#define SC7A20_EN_CLOSE_DOULBLE_CLICK 1 //[默认：1] 1：双击关闭 ??
-#define SC7A20_EN_CLOSE_IN_SLEEP 0      //[默认：0] 1：休眠-关闭SC7A20 --可以不用，因为ldo会关闭
 #define DELAY_LED_ON_WHEN_CHAGER 1      //[默认：1] 1：插入充电，延时led on
 #define CHECK_KEY_IN_50MS 1             //[默认：1] 1：50ms检测按键
 #define LED_EVENT_LIMIT_WHEN_CON_IN 1   //[默认：1] 1：在con in的时候,led事件限制pre-chg
 #define BUD_ROLE_CHG 0                  //[默认：0] 1：耳机角色切换(待测试--会出现 蓝牙升级时候，pending左右变动的问题)
 #define BUD_SLEEP_LONG 1                //[默认：1] 1：cmd下休眠60s
+
+//----------SC7A20-------------------
+#define SC7A20_READ_IN_INTR 1           //[默认：1] 1：使用中断读取SC7A20
+#define SC7A20_EN_CLOSE_DOULBLE_CLICK 1 //[默认：1] 1：双击关闭 ??
+#define SC7A20_EN_CLOSE_IN_SLEEP 0      //[默认：0] 1：休眠-关闭SC7A20 --可以不用，因为ldo会关闭
+#define TEST_SC7A20_CLICK 0             //[默认：0] 1：测试SC7A20的充电时候就可以触发
+#define USE_SC7A20_IIC_PUSH_UP 1        //[默认：1] 1：使用SC7A20的iic内部上拉--(用于去除外部上拉，解决外部上拉耗电问题)
 
 #define TODO_TEST 1 //!!
 //-----------

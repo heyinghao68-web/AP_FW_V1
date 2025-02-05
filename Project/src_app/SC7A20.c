@@ -49,6 +49,8 @@ void CommTimeOut_CallBack(ErrCode_t errcode);
 //     }
 // }
 
+
+
 int i2c_master_init(void)
 {
     I2C_InitType i2c1_master;
@@ -59,12 +61,17 @@ int i2c_master_init(void)
 
     /*PB6 -- SCL; PB7 -- SDA*/
     GPIO_InitStruct(&i2c1_gpio);
-    i2c1_gpio.Pin               = GPIO_PIN_6 | GPIO_PIN_7;
+    i2c1_gpio.Pin               = SC7A_IIC_SCL_PIN | SC7A_IIC_SDA_PIN;
     i2c1_gpio.GPIO_Slew_Rate    = GPIO_Slew_Rate_High;
+#if USE_SC7A20_IIC_PUSH_UP
+    i2c1_gpio.GPIO_Mode         = GPIO_Mode_AF_PP;
+#else
     i2c1_gpio.GPIO_Mode         = GPIO_Mode_AF_OD;
+#endif
     i2c1_gpio.GPIO_Alternate    = GPIO_AF1_I2C1;
     i2c1_gpio.GPIO_Pull         = GPIO_Pull_Up;	  
-    GPIO_InitPeripheral(GPIOB, &i2c1_gpio);
+    // i2c1_gpio.GPIO_Current      = GPIO_DC_12mA;
+    GPIO_InitPeripheral(SC7A_IIC_PORT, &i2c1_gpio);
 
     I2C_DeInit(I2C1);
     i2c1_master.BusMode     = I2C_BUSMODE_I2C;
@@ -342,6 +349,42 @@ void SC7A20_input_en(void)
     // GPIO_InitStructure.GPIO_Mode  = GPIO_Mode_Out_PP;
     // GPIO_InitPeripheral(GPIOB, &GPIO_InitStructure);
 
+}
+
+
+void SC7A20_dis()
+{
+    I2C_Enable(I2C1, DISABLE);
+    I2C_DeInit(I2C1);
+
+    GPIO_InitType GPIO_InitStructure;
+    GPIO_InitStruct(&GPIO_InitStructure);
+    GPIO_InitStructure.Pin        = SC7A_IIC_SCL_PIN|SC7A_IIC_SDA_PIN;//AD_BATTERY_DIV_EN
+    GPIO_InitStructure.GPIO_Mode  = GPIO_Mode_Analog;
+    GPIO_InitPeripheral(SC7A_IIC_PORT, &GPIO_InitStructure);
+}
+
+void SC7A20_low()
+{
+    I2C_Enable(I2C1, DISABLE);
+    I2C_DeInit(I2C1);
+
+    GPIO_InitType GPIO_InitStructure;
+    GPIO_InitStruct(&GPIO_InitStructure);
+    GPIO_InitStructure.Pin        = SC7A_IIC_SCL_PIN|SC7A_IIC_SDA_PIN;//AD_BATTERY_DIV_EN
+    // GPIO_InitStructure.GPIO_Current = GPIO_DC_2mA;
+    GPIO_InitStructure.GPIO_Pull    = GPIO_No_Pull;
+    GPIO_InitStructure.GPIO_Mode  = GPIO_Mode_Out_PP;
+    GPIO_InitPeripheral(SC7A_IIC_PORT, &GPIO_InitStructure);
+
+    gpio_off(SC7A_IIC_PORT,SC7A_IIC_SCL_PIN);
+    gpio_off(SC7A_IIC_PORT,SC7A_IIC_SDA_PIN);
+
+  	// // GPIO_InitType GPIO_InitStructure;
+    // GPIO_InitStruct(&GPIO_InitStructure);
+    // GPIO_InitStructure.Pin        = GPIO_PIN_6|GPIO_PIN_7;
+    // GPIO_InitStructure.GPIO_Mode  =  GPIO_Mode_Analog;
+    // GPIO_InitPeripheral(GPIOB, &GPIO_InitStructure);  
 }
 
 uint8_t get_SC7A20_input(void)

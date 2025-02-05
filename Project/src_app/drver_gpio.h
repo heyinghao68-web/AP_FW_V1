@@ -138,6 +138,11 @@ extern "C" {
 #define TRI_UART1_RX_PIN        GPIO_PIN_11
 #endif
 
+
+#define SC7A_IIC_SCL_PIN        GPIO_PIN_6
+#define SC7A_IIC_SDA_PIN        GPIO_PIN_7
+#define SC7A_IIC_PORT           GPIOB
+
 #define BEE_PWM_PORT            GPIOB
 #define BEE_PWM_PIN             GPIO_PIN_12
 

@@ -281,27 +281,7 @@ void app_event_handle()
         event.con = 0;
         // DEBUG_LOG("[ACC chg .con ]\n");
     }
-    // if (event.power_supply)
-    // {
-    //     // app_set_nor_mode();
 
-    //     // if (is_case_power_supply())
-    //     {
-    //         lightning_cmd();
-    //         DEBUG_LOG("[ACC --11]\n");
-    //     }
-    //     event.power_supply = 0;
-    // }
-
-    //-----------------------
-    // 耳机连接事件
-    //-----------------------
-    // if(event.bud_connect)
-    // {
-    //     app_buds_in_box_check_start();
-    //     event.bud_connect = 0;
-    // }
-    
     //-----------------------
     // 耳机在盒事件
     //-----------------------
@@ -352,6 +332,17 @@ void app_event_handle()
     //-----------------------
     update_SC7A20();
 
+#if TEST_SC7A20_CLICK
+    if (get_wire_less_charge_mode() == 0) // 无线充时才能触发
+    {
+        SC7A20_Init();
+        SC7A20_input_en();
+        set_wire_less_charge_mode(1);
+    }
+#endif
+
+
+
     //-----------------------
     // 充电器反馈事件
     //-----------------------
@@ -370,7 +361,11 @@ void app_event_handle()
             timer_start_bat_adc_prechg();
 
 #if USE_GF_P1
-            if (get_wire_less_charge_mode() == 0 && is_con_in() == 0)
+// #if TEST_SC7A20_CLICK
+//             if (get_wire_less_charge_mode() == 0)//充电时候，可以触发
+// #else
+            if (get_wire_less_charge_mode() == 0 && is_con_in() == 0)//无线充时才能触发
+// #endif
             {
                 set_wire_less_charge_mode(1);
                 event.con_in_timer = 0;

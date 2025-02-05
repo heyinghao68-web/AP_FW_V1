@@ -1322,6 +1322,12 @@ void led_state_handle(app_event_t _event)
         // }
     }
 
+#if TEST_SC7A20_CLICK
+    if (_event.double_click)
+        led_set_next_smooth(rgb, LED_DISPLAY_TIME_1S);
+#endif
+
+
 
 }
 

@@ -828,42 +828,42 @@ void cp_mode_handle(app_event_t _event)
             {
                 printf(VERSION_SHOW());
             }
-            if (_event.key == KEY_EVENT_RESET) // 切换cp
-            {
-                if (_cp_step == 0)
-                {
-                    uint8_t mode = is_cp_mode();
-                    if (mode)
-                    {
-                        cp_mode_set(RGB_CH_B); // 白色
-                    }
-                    else
-                    {
-                        cp_mode_set(RGB_CH_R); // 橙色 --debug
-                    }
-                    _cp_step = 1;
-                }
-            }
-            if (_cp_step == 1)
-            {
-                if (_event.key == KEY_EVENT_SHORT_PRESS) // 切换cp
-                {
-                    _cp_step = 2;
-                    uint8_t mode = is_cp_mode();
-                    if (mode)
-                    {
-                        mode = 0;
-                        cp_mode_set(RGB_CH_R); // 橙色 --debug
-                    }
-                    else
-                    {
-                        mode = 1;
-                        cp_mode_set(RGB_CH_B); // 白色
-                    }
-                    flash_save_cp_mode(mode); // 复位起效
-                    printf("[cp mode:%d(reset-active)]\n", mode);
-                }
-            }
+            // if (_event.key == KEY_EVENT_RESET) // 切换cp
+            // {
+            //     if (_cp_step == 0)
+            //     {
+            //         uint8_t mode = is_cp_mode();
+            //         if (mode)
+            //         {
+            //             cp_mode_set(RGB_CH_B); // 白色
+            //         }
+            //         else
+            //         {
+            //             cp_mode_set(RGB_CH_R); // 橙色 --debug
+            //         }
+            //         _cp_step = 1;
+            //     }
+            // }
+            // if (_cp_step == 1)
+            // {
+            //     if (_event.key == KEY_EVENT_SHORT_PRESS) // 切换cp
+            //     {
+            //         _cp_step = 2;
+            //         uint8_t mode = is_cp_mode();
+            //         if (mode)
+            //         {
+            //             mode = 0;
+            //             cp_mode_set(RGB_CH_R); // 橙色 --debug
+            //         }
+            //         else
+            //         {
+            //             mode = 1;
+            //             cp_mode_set(RGB_CH_B); // 白色
+            //         }
+            //         flash_save_cp_mode(mode); // 复位起效
+            //         printf("[cp mode:%d(reset-active)]\n", mode);
+            //     }
+            // }
         }
     }
     if(is_case_open())
