@@ -212,7 +212,7 @@ void io_restore_after_send(void)
 //---------------------------------------
 #if CHECK_KEY_IN_50MS
 // #define BASE_TIME_1S 20//20-50ms 4-250ms
-#define BASE_TIME_1S 4*4//20-50ms 4-250ms
+#define BASE_TIME_1S 4*5//20-50ms 4-250ms
 #define KEY_SHORT_TIME 3*4//250*4 1秒
 
 // #define KEY_5S_LONG_TIME 20//250*4*5 5秒
@@ -307,7 +307,7 @@ void key_handle(void)
         }
         if (key._timer == KEY_2S_LONG_TIME)
         {
-            DEBUG_LOG("\n--------------------\n[key press 5s]\n--------------------\n");
+            DEBUG_LOG("\n--------------------\n[key press 2s]\n--------------------\n");
             event.key = KEY_EVENT_PAIRE;
         }
         if (key._timer == KEY_15S_LONG_TIME)
@@ -802,77 +802,95 @@ void input_scan(void)
 uint8_t _cp_timer = 0;
 uint8_t _en_cp = 1;
 uint8_t _cp_step = 0;
+uint8_t _mode = 1;
+
 void cp_mode_handle(app_event_t _event)
 {
-    if(_event.main_timer)
-    {
-        if(_en_cp)
-        {
-            _cp_timer ++;
-            if(_cp_timer > 20*4)
-            {
-                _en_cp = 0;
-                DEBUG_LOG("[cp mode off]\n");
-            }
-        }
-        else
-        {
-            _cp_timer = 100;
-        }
-    }
-    if(is_case_open() == 0 && _en_cp == 1)
-    {
-        if (is_case_power_supply())
-        {
-            if (_event.key == KEY_EVENT_PAIRE) // 切换cp
-            {
-                printf(VERSION_SHOW());
-            }
-            // if (_event.key == KEY_EVENT_RESET) // 切换cp
-            // {
-            //     if (_cp_step == 0)
-            //     {
-            //         uint8_t mode = is_cp_mode();
-            //         if (mode)
-            //         {
-            //             cp_mode_set(RGB_CH_B); // 白色
-            //         }
-            //         else
-            //         {
-            //             cp_mode_set(RGB_CH_R); // 橙色 --debug
-            //         }
-            //         _cp_step = 1;
-            //     }
-            // }
-            // if (_cp_step == 1)
-            // {
-            //     if (_event.key == KEY_EVENT_SHORT_PRESS) // 切换cp
-            //     {
-            //         _cp_step = 2;
-            //         uint8_t mode = is_cp_mode();
-            //         if (mode)
-            //         {
-            //             mode = 0;
-            //             cp_mode_set(RGB_CH_R); // 橙色 --debug
-            //         }
-            //         else
-            //         {
-            //             mode = 1;
-            //             cp_mode_set(RGB_CH_B); // 白色
-            //         }
-            //         flash_save_cp_mode(mode); // 复位起效
-            //         printf("[cp mode:%d(reset-active)]\n", mode);
-            //     }
-            // }
-        }
-    }
+    // if(_event.main_timer)
+    // {
+    //     if(_en_cp)
+    //     {
+    //         _cp_timer ++;
+    //         if(_cp_timer > 20*4)
+    //         {
+    //             _en_cp = 0;
+    //             DEBUG_LOG("[cp mode off]\n");
+    //         }
+    //     }
+    //     else
+    //     {
+    //         _cp_timer = 100;
+    //     }
+    // }
+    // if(is_case_open() == 0 && _en_cp == 1)
+    // {
+    //     if (is_case_power_supply())
+    //     {
+    //         if (_event.key == KEY_EVENT_PAIRE) // 切换cp
+    //         {
+    //             printf(VERSION_SHOW());
+    //         }
+    //         // if (_event.key == KEY_EVENT_RESET) // 切换cp
+    //         // {
+    //         //     if (_cp_step == 0)
+    //         //     {
+    //         //         uint8_t mode = is_cp_mode();
+    //         //         if (mode)
+    //         //         {
+    //         //             cp_mode_set(RGB_CH_B); // 白色
+    //         //         }
+    //         //         else
+    //         //         {
+    //         //             cp_mode_set(RGB_CH_R); // 橙色 --debug
+    //         //         }
+    //         //         _cp_step = 1;
+    //         //     }
+    //         // }
+    //         // if (_cp_step == 1)
+    //         // {
+    //         //     if (_event.key == KEY_EVENT_SHORT_PRESS) // 切换cp
+    //         //     {
+    //         //         _cp_step = 2;
+    //         //         uint8_t mode = is_cp_mode();
+    //         //         if (mode)
+    //         //         {
+    //         //             mode = 0;
+    //         //             cp_mode_set(RGB_CH_R); // 橙色 --debug
+    //         //         }
+    //         //         else
+    //         //         {
+    //         //             mode = 1;
+    //         //             cp_mode_set(RGB_CH_B); // 白色
+    //         //         }
+    //         //         flash_save_cp_mode(mode); // 复位起效
+    //         //         printf("[cp mode:%d(reset-active)]\n", mode);
+    //         //     }
+    //         // }
+    //     }
+    // }
     if(is_case_open())
     {
         if (_event.key == KEY_EVENT_PAIRE) 
         {
-            uint8_t mode = 1;
-            flash_save_cp_mode(mode);//复位起效
-            DEBUG_LOG("[cp mode:%d(reset-active)-]\n", mode); 
+            //-----------------
+            // 切换 单步调试
+            //-----------------
+            _mode = 1;
+            if(_mode == 0 || _mode == 1)
+            {
+                flash_save_cp_mode(_mode);//复位起效
+                DEBUG_LOG("[cp mode:%d(reset-active)-]\n", _mode); 
+            }
+
+            if(_mode == 2)
+            {
+                clear_bud_mac();
+            }
+            if(_mode == 3)
+            {
+                app_uart_couple();
+            }
+
         }
     }
 }

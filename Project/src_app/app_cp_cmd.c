@@ -1095,7 +1095,7 @@ FV:%1x.%1x.%1x-FU:%1x.%1x.%1x-HV:%1d.%1d.%1d-CV:%1d.%1d.%1d\
         static uint8_t count = 0;
         if (cmd_id == _BSV_L || cmd_id == _BSV_R)
         {
-            uint8_t count_1 = (count++) % (CMD_LEN);
+            uint8_t count_1 = (count++) % (CMD_LEN);//循环发送数据
             sprintf((char *)buffer_uart_debug_tx, _cmd[count_1]);
 
             // [00007891] BDATA: Get SysI<bsys-R-BA:6083738A10AF-CA:6CB1338FE51E-FV:65.1.50-FU:0.0.0-HV:2M: UpdFrom N, or Apply N, or Err N [FUMAct 0, BM_FEL 1, VBUS 1, SOC 100, BudsStable 0]

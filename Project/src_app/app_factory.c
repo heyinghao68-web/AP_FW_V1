@@ -931,8 +931,10 @@ void factory_mode_handle(void)
                 flash_save_cp_mode(mode);//复位起效
             }
 
+#if 1
             if(is_factory_running == 1)
             {
+                uint8_t _resp = 1;
                 switch (buffer_uart_debug_rx[DEBUG_POS_CMD])
                 {
 //                case DEBUG_TEST_CMD_ONOFF:
@@ -1073,11 +1075,20 @@ void factory_mode_handle(void)
                     buffer_uart_debug_tx[DEBUG_POS_DATA0] = bud_info[BUD_ID_LFET][BUD_INFO_LEN - 1];
                     buffer_uart_debug_tx[DEBUG_POS_DATA1] = bud_info[BUD_ID_RIGHT][BUD_INFO_LEN - 1];
                     break;
+                default:
+                    _resp = 0;
+                    break;
                 }
-                delay_ms(10);
-                uart_debug_send(buffer_uart_debug_tx,rx_len);
-                uart_debug_rx_flush();
+                if(_resp)
+                {
+                    uart_debug_send(buffer_uart_debug_tx, rx_len);
+                    uart_debug_rx_flush();
+                    delay_ms(10);
+                    // if(is_factory_running_old == 0)
+                    //     delay_ms(100);
+                }
             }
+#endif
         }
     }
     uart_debug_rx_flush();

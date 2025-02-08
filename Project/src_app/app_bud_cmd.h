@@ -8,7 +8,13 @@ extern "C" {
 #include "app_includes.h"
 
 #define BUD_CMD_HEAD1           0xFF
+
+#if SUPPORT_P2
+#define BUD_CMD_HEAD2           0xB2
+#else
 #define BUD_CMD_HEAD2           0xBC
+#endif
+
 #define BUD_RX_BUFFER_SIZE      200
 #define BUD_TX_LOAD_SIZE        200
 #define BUD_RX_HEAD_BUFFER_LEN  8   //4~(tota_len-1) 实测自收发不丢数据，其他丢失
@@ -17,6 +23,11 @@ extern "C" {
 
 typedef enum
 {
+    cmd_10             = 0x10,
+    cmd_11             = 0x11,
+    cmd_12             = 0x12,
+    cmd_13             = 0x13,
+
     cmd_50_key         = 0x50,
     cmd_51             = 0x51,
     cmd_52_wakeupble   = 0x52,
@@ -84,6 +95,24 @@ typedef struct _bud_str
     uint16_t rx_load_len;// load_en + 6
     uint16_t rx_buffer_counter;// load_en + 6
 } BUD_STR_T;
+
+
+#if SUPPORT_P2
+typedef struct 
+{
+    uint8_t head1;//0xFF
+    uint8_t head2;//0xB2
+    uint8_t total_len_l;
+    uint8_t total_len_h;
+    uint8_t seq;
+    uint8_t cmd;
+    uint8_t x;
+    uint8_t load[BUD_TX_LOAD_SIZE];
+    uint8_t crc[4];
+    uint8_t total_len; // load_en + 6
+    uint8_t load_len;  // cmd + load_en(2) + load
+} BUD_STR_2_T;
+#endif
 
 extern BUD_STR_T bud_str[2];
 extern uint8_t cmd58_str[2][4];

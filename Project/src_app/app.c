@@ -297,10 +297,29 @@ void app_event_handle()
             bud_in_timer_start(BUD_ID_RIGHT);
         }
 #endif
+
+#if FIRST_CONN_CMD
+        if (get_case_bat_level() != BAT_EMPTY)
+        {
+            if (event.bud == BUD_EVENT_IN_BOX_LEFT)
+            {
+                set_dfu_tran_64_once(BUD_ID_LFET);
+                app_uart_first(BUD_ID_LFET);
+            }
+            else if (event.bud == BUD_EVENT_IN_BOX_RIGHT)
+            {
+                set_dfu_tran_64_once(BUD_ID_RIGHT);
+                app_uart_first(BUD_ID_RIGHT);
+            }
+        }
+#endif
+
         if (get_case_bat_level() != BAT_EMPTY)//低电量时候，不用发送，否则唤醒蓝牙
         {
             app_uart_send_one_cmd_LR(cmd_54_bat);
         }
+
+
 
 #if LED_EVENT_LIMIT_WHEN_CON_IN
         if (event.con_in_timer < (1 * 4 * 4) && is_con_in()) // 尾插插入时候不处理bud事件
@@ -490,7 +509,6 @@ void app_event_handle()
         {
             app_buds_charge_handle(event); // 充电处理
         }
-        cp_mode_handle(event);
 
         // app_buds_charge_handle(event); // 5V充电处理
 
@@ -540,6 +558,7 @@ void app_event_handle()
                 // auto_send_pair_start();
             }
         }
+        cp_mode_handle(event);
 
 // #if DFU_NO_LIMIT
 //         dfu_key_done();

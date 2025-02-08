@@ -870,9 +870,9 @@ void app_case_handle(app_event_t _event)
             return;
         }
     }
-#if SUPPORT_PRO1_CP_TEST
-                send_6A();//test
-#endif
+// #if SUPPORT_PRO1_CP_TEST
+//                 send_6A();//test
+// #endif
     if(is_cmd_state())//cmd模式可能会误入，限制其发送
     {
         if(is_bud_sleep == 0)

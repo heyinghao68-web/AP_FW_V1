@@ -6,21 +6,23 @@
 //----------------
 // 硬件版本选择
 //----------------
-#define D1_GF 1                    //1:修改灯 G->B B->G
-#define D1_GF_V1 0                    //1：高仿 1/2代 首版（200个，左右反/boost由bat提供）
-// #define D1_GF_V3 0                    //1: 高仿 小3
+#define D1_GF 1                         //1:修改灯 G->B B->G
+#define D1_GF_V1 0                      //1：高仿 1/2代 首版（200个，左右反/boost由bat提供）
+// #define D1_GF_V3 0                   //1: 高仿 小3
 
-#define PRO1_VER 1                 //1:修改灯 R->B B->R
-// #define V3_VER 0                   //1:修改灯 R->B B->R
+#define PRO1_VER 1                      //1:修改灯 R->B B->R
+// #define V3_VER 0                     //1:修改灯 R->B B->R
 
-#define NO_COMMU_WHEN_WAKEUP 0     //[默认：0] 1：唤醒后，不发送指令，解决唤醒问题
-#define USE_CHG_ADC 1               //[默认：1] 1：使用CHG adc(也是input，分时复用)
+#define NO_COMMU_WHEN_WAKEUP 0          //[默认：0] 1：唤醒后，不发送指令，解决唤醒问题
+#define USE_CHG_ADC 1                   //[默认：1] 1：使用CHG adc(也是input，分时复用)
 
 //----------------
-#define UID_ENCRYPT 0               //[默认：1] 1：启用UID加密
+#define UID_ENCRYPT 0                   //[默认：1] 1：启用UID加密
 //----------------
-#define DEBUG_NO_CP_MODE 1              //[默认：0]cp mode，否则debug mode
+#define DEBUG_NO_CP_MODE 0              //[默认：0]cp mode，否则debug mode
 //----------------
+#define SUPPORT_P2 0                    //[默认：1] 1：使用P2协议
+#define SUPPORT_PRO1_CP_TEST 0          //[默认：0] 1：--测试P2协议  
 
 
 //----------------//pro1
@@ -107,6 +109,9 @@
 #define TEST_SC7A20_CLICK 0             //[默认：0] 1：测试SC7A20的充电时候就可以触发
 #define USE_SC7A20_IIC_PUSH_UP 1        //[默认：1] 1：使用SC7A20的iic内部上拉--(用于去除外部上拉，解决外部上拉耗电问题)
 
+
+#define DISSCHARGE_400MAH_4350_MODE_1 1 //[默认：1] 1：放电曲线
+
 #define TODO_TEST 1 //!!
 //-----------
 //以下 -- 二选一
@@ -116,7 +121,6 @@
 #define CON_IN_ACC_UPDATE_MAIN 0        //[默认：0] 1：在main里面更新,否则在定时器（有问题）
 //-----------
 #define SUPPORT_PRO1_CP 1               //[默认：1] 1：支持pro1的cp协议
-// #define SUPPORT_PRO1_CP_TEST 1            
 #define SAVE_LAST_LED_FOR_BUD_IN 1       //[默认：1] 1：保存last led状态，耳机插入时用
 
 
@@ -128,6 +132,7 @@
 // #define USE_DEBUG_UART_921600 0         //[默认：1] 1：使用debug uart 921600
 
 #define SUPPORT_AUTO_CHANGE_CP_FACTORY 1     //[默认：1] 1：支持自动切换CP和量产波特率
+#define FIRST_CONN_CMD 1                 //[默认：1] 1：首次连接，发送cmd
 
 #if D1_GF_V1
 //     //----------------
@@ -202,7 +207,7 @@
 
 
     #define VERSION_SHOW()\
-        "XM-G-P1-GF V1.1.14 (" ##__DATE__ ##"-" ##__TIME__ ##")\n"           
+        "XM-P1-GF V1.1.15 (" ##__DATE__ ##"-" ##__TIME__ ##")\n"           
 #endif
 #endif
 
@@ -222,8 +227,13 @@
 // #endif
 //----------------
 
-#define DEBUG_UART_DATA 0               //[默认：0] 1: 串口数据字符串格式
-#define DEBUG_UART_FULL 0               //[默认：0] 1：通讯debug数据
+//----------------
+// 数据显示
+//----------------
+#define DEBUG_UART_DATA 1               //[默认：0] 1: 串口数据字符串格式
+#define DEBUG_UART_CMD_FILTER 0         //[默认：0] 1：过滤串口数据，只显示CP的串口数据
+
+#define DEBUG_UART_FULL 1               //[默认：1] 1：通讯debug数据 --
 #define DEBUG_MASTER 1                  //[默认：0] 显示耳机主从
 #define DEBUG_SHOW_LAST_CMD 1           //[默认：0] 1：显示指令号（多个指令一起，只显示最后一个），方便调试
 

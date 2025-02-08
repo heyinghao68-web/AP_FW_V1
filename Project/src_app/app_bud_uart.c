@@ -258,6 +258,13 @@ const uint8_t wakeup_cmd_list[] = {
     cmd_56_case_lid, 
     };
 
+#if FIRST_CONN_CMD
+const uint8_t first_conn_cmd_list[] = { //0,2,64,96,54,6A
+    cmd_64_case_ver, 
+    cmd_96_sn,
+    };
+#endif
+
 //重要指令，增加重发
 const uint8_t important_cmd[] = {
     cmd_52_wakeupble, 
@@ -691,10 +698,19 @@ void app_uart_pair(void)
 void app_uart_update(void)
 {
     DEBUG_LOG("[update]");
-    // DEBUG_LOG_EN(0);
+
     app_uart_send_cmds_LR(update_info_list);
     // DEBUG_LOG_EN(1);
 }
+
+
+#if FIRST_CONN_CMD
+void app_uart_first(uint8_t bud_id)
+{
+    DEBUG_LOG("[first %s]",bud_id==BUD_ID_LFET?"L":"R");
+    app_uart_send_cmds(bud_id, first_conn_cmd_list);
+}
+#endif
 
 void app_uart_update_bt(void)
 {
