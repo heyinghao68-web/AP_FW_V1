@@ -45,6 +45,26 @@ BUD_STR_T bud_str[2];
 
 #if SUPPORT_P2
 BUD_STR_2_T bud_str_2;
+uint8_t _is_using_p2 = 0;
+uint8_t is_using_p2(void)
+{
+    return _is_using_p2;
+}
+
+void check_to_use_p2()
+{
+    uint8_t err_count = 0;
+    if ((app_bud_is_inbox(BUD_ID_LFET) && bud_uart_is_connect(BUD_ID_LFET) == 0) && 
+    app_bud_is_inbox(BUD_ID_RIGHT) && bud_uart_is_connect(BUD_ID_RIGHT) == 0)
+    {
+        err_count++;
+    }
+}
+
+void set_using_p2(uint8_t _en)
+{
+    _is_using_p2 = _en;
+}
 #endif
 void bud_cmd_init(void)
 {
@@ -283,8 +303,16 @@ void bud_cmd_tx_retry(uint8_t bud)
 {    
 
 #if SUPPORT_P2
-    uart_bud_send(bud, (uint8_t *)&(bud_str_2.head1), (bud_str_2.total_len) - 4);
-    uart_bud_send(bud, (uint8_t *)&(bud_str_2.crc), 4);
+    if(is_using_p2())
+    {
+        uart_bud_send(bud, (uint8_t *)&(bud_str_2.head1), (bud_str_2.total_len) - 4);
+        uart_bud_send(bud, (uint8_t *)&(bud_str_2.crc), 4);
+    }
+    else
+    {
+        uart_bud_send(bud, (uint8_t *)&(bud_str[bud].head1), (bud_str[bud].total_len) - 1);
+        uart_bud_send(bud, (uint8_t *)&bud_str[bud].crc, 1);
+    }
 #else
     uart_bud_send(bud,(uint8_t *)&(bud_str[bud].head1),(bud_str[bud].total_len) - 1);
     uart_bud_send(bud,(uint8_t *)&bud_str[bud].crc,1);
@@ -297,31 +325,60 @@ void bud_cmd_tx_retry(uint8_t bud)
     for (uint8_t i = 0; i < sizeof(filter_cmds); i++)
     {
 #if SUPPORT_P2
-        if (filter_cmds[i] == bud_str_2.cmd)
+        if (is_using_p2())
+        {
+
+            if (filter_cmds[i] == bud_str_2.cmd)
+                _en = 1;
+        }
+        else
+        {
+            if (filter_cmds[i] == bud_str[bud].cmd)
+                _en = 1;
+        }
 #else
         if (filter_cmds[i] == bud_str[bud].cmd)
-#endif
             _en = 1;
+#endif
     }
     
     if(_en)
 #endif
     {
 #if SUPPORT_P2
-        uint8_t *_s = &(bud_str_2.head1);
-        uint8_t len = bud_str_2.total_len - 4;
-        if (len > 200)
-            len = 200;
-        DEBUG_LOG("[T2(%s)][", bud == BUD_ID_LFET ? "l" : "r");
-        for (uint8_t i = 0; i < len ; i++)
+        uint8_t *_s;
+        uint8_t len;
+        if (is_using_p2())
         {
-            DEBUG_LOG("%02X ", _s[i]);
+            _s = &(bud_str_2.head1);
+            len = bud_str_2.total_len - 4;
+            if (len > 200)
+                len = 200;
+            DEBUG_LOG("[T2(%s)][", bud == BUD_ID_LFET ? "l" : "r");
+            for (uint8_t i = 0; i < len; i++)
+            {
+                DEBUG_LOG("%02X ", _s[i]);
+            }
+            for (uint8_t i = 0; i < 4; i++)
+            {
+                DEBUG_LOG("%02X_", bud_str_2.crc[i]);
+            }
+            DEBUG_LOG("][%02X]\n", _s[5]);
         }
-        for (uint8_t i = 0; i < 4; i++)
+        else
         {
-            DEBUG_LOG("%02X_", bud_str_2.crc[i]);
+            _s = &(bud_str[bud].head1);
+            len = bud_str[bud].total_len;
+            if (len > 6)
+                len = 6;
+            DEBUG_LOG("[T2(%s)][", bud == BUD_ID_LFET ? "l" : "r");
+            for (uint8_t i = 0; i < len - 1; i++)
+            {
+                DEBUG_LOG("%02X ", _s[i]);
+            }
+            // DEBUG_LOG("%02X",bud_str[bud].crc);
+            DEBUG_LOG("][%02X]\n", _s[5]);
         }
-        DEBUG_LOG("][%02X]\n", _s[5]);
 #else
 #if DEBUG_UART_SHORT
         DEBUG_LOG("[T2(%s)]\n",bud==BUD_ID_LFET?"l":"r")
@@ -890,6 +947,7 @@ void budLR_cmd_tx(uint8_t bud,bud_cmd_t cmd)
 
 #if SUPPORT_P2
     // if(cmd_54_bat == cmd)
+    if (is_using_p2())
     {
 
 
@@ -915,7 +973,9 @@ void budLR_cmd_tx(uint8_t bud,bud_cmd_t cmd)
 // #endif
 
         uint32_t crc32 = crc_32((uint8_t *)&(bud_str_2.head1), bud_str_2.total_len - 4);
-        bud_str_2.crc[3] = crc32 >> 24;
+      
+
+bud_str_2.crc[3] = crc32 >> 24;
         bud_str_2.crc[2] = crc32 >> 16;
         bud_str_2.crc[1] = crc32 >> 8;
         bud_str_2.crc[0] = crc32;
@@ -929,31 +989,59 @@ void budLR_cmd_tx(uint8_t bud,bud_cmd_t cmd)
     for (uint8_t i = 0; i < sizeof(filter_cmds); i++)
     {
 #if SUPPORT_P2
-        if (filter_cmds[i] == bud_str_2.cmd)
+        if (is_using_p2())
+        {
+            if (filter_cmds[i] == bud_str_2.cmd)
+                _en = 1;
+        }
+        else
+        {
+            if (filter_cmds[i] == bud_str[bud].cmd)
+                _en = 1;
+        }
 #else
         if (filter_cmds[i] == bud_str[bud].cmd)
-#endif
             _en = 1;
+#endif
     }
-    
+
     if(_en)
 #endif
     {
 #if SUPPORT_P2
-        uint8_t *_s = &(bud_str_2.head1);
-        uint8_t len = bud_str_2.total_len - 4;
-        if (len > 200)
-            len = 200;
-        DEBUG_LOG("[T1(%s)][", bud == BUD_ID_LFET ? "l" : "r");
-        for (uint8_t i = 0; i < len ; i++)
+        uint8_t *_s ;
+        uint8_t len ;
+        if (is_using_p2())
         {
-            DEBUG_LOG("%02X ", _s[i]);
+             _s = &(bud_str_2.head1);
+             len = bud_str_2.total_len - 4;
+            if (len > 200)
+                len = 200;
+            DEBUG_LOG("[T1(%s)][", bud == BUD_ID_LFET ? "l" : "r");
+            for (uint8_t i = 0; i < len; i++)
+            {
+                DEBUG_LOG("%02X ", _s[i]);
+            }
+            for (uint8_t i = 0; i < 4; i++)
+            {
+                DEBUG_LOG("%02X_", bud_str_2.crc[i]);
+            }
+            DEBUG_LOG("][%02X]\n", _s[5]);
         }
-        for (uint8_t i = 0; i < 4; i++)
+        else
         {
-            DEBUG_LOG("%02X_", bud_str_2.crc[i]);
+             _s = &(bud_str[bud].head1);
+             len = bud_str[bud].total_len;
+            if (len > 200)
+                len = 200;
+            DEBUG_LOG("[T1(%s)][", bud == BUD_ID_LFET ? "l" : "r");
+            for (uint8_t i = 0; i < len - 1; i++)
+            {
+                DEBUG_LOG("%02X ", _s[i]);
+            }
+            DEBUG_LOG("%02X", bud_str[bud].crc);
+            DEBUG_LOG("][%02X]\n", _s[5]);
         }
-        DEBUG_LOG("][%02X]\n", _s[5]);
 #else
 
         
@@ -995,8 +1083,16 @@ void budLR_cmd_tx(uint8_t bud,bud_cmd_t cmd)
 #endif//DEBUG_UART_DATA
 
 #if SUPPORT_P2
-    uart_buds_async_send(bud, (uint8_t *)&(bud_str_2.head1), (bud_str_2.total_len) - 4);
-    uart_buds_async_send(bud, (uint8_t *)&(bud_str_2.crc), 4);
+    if (is_using_p2())
+    {
+        uart_buds_async_send(bud, (uint8_t *)&(bud_str_2.head1), (bud_str_2.total_len) - 4);
+        uart_buds_async_send(bud, (uint8_t *)&(bud_str_2.crc), 4);
+    }
+    else
+    {
+        uart_buds_async_send(bud, (uint8_t *)&(bud_str[bud].head1), (bud_str[bud].total_len) - 1);
+        uart_buds_async_send(bud, (uint8_t *)&bud_str[bud].crc, 1);
+    }
 #else
     uart_buds_async_send(bud,(uint8_t *)&(bud_str[bud].head1),(bud_str[bud].total_len) - 1);
     uart_buds_async_send(bud,(uint8_t *)&bud_str[bud].crc,1);
@@ -1162,16 +1258,19 @@ uint8_t budLR_cmd_rx(uint8_t bud)
             p_bud_str->rx_buffer_counter += rx_len;
             if(p_bud_str->rx_buffer_counter>=2)
             {
+                uint8_t _head2 = BUD_CMD_HEAD2;
+                if (is_using_p2())
+                    _head2 = BUD_CMD_HEAD2_B2;
                 temp = p_bud_str->rx_buffer_counter -1;
                 for(i=0;i<temp;i++)
                 {
-                    if((p_bud_str->rx_buffer[i]==BUD_CMD_HEAD1)&&(p_bud_str->rx_buffer[i+1]==BUD_CMD_HEAD2))
+                    if((p_bud_str->rx_buffer[i]==BUD_CMD_HEAD1)&&(p_bud_str->rx_buffer[i+1]==_head2))
                     {
                         buffer_remove_head(p_bud_str->rx_buffer,p_bud_str->rx_buffer_counter,i);
                         p_bud_str->rx_buffer_counter -= i;
                     }
                 }
-                if((p_bud_str->rx_buffer[0]==BUD_CMD_HEAD1)&&(p_bud_str->rx_buffer[1]==BUD_CMD_HEAD2))
+                if((p_bud_str->rx_buffer[0]==BUD_CMD_HEAD1)&&(p_bud_str->rx_buffer[1]==_head2))
                 {
                 }
                 else
@@ -1184,7 +1283,11 @@ uint8_t budLR_cmd_rx(uint8_t bud)
         if( p_bud_str->rx_buffer_counter >= 4)//4 is contain length information
         {
 #if SUPPORT_P2
-            uint8touint16(&(p_bud_str->rx_total_len),p_bud_str->rx_buffer[3],p_bud_str->rx_buffer[2]);
+            if (is_using_p2())
+                uint8touint16(&(p_bud_str->rx_total_len), p_bud_str->rx_buffer[3], p_bud_str->rx_buffer[2]);
+            else
+                uint8touint16(&(p_bud_str->rx_total_len), p_bud_str->rx_buffer[2], p_bud_str->rx_buffer[3]);
+
 #else
             uint8touint16(&(p_bud_str->rx_total_len),p_bud_str->rx_buffer[2],p_bud_str->rx_buffer[3]);
 #endif
@@ -1202,19 +1305,35 @@ uint8_t budLR_cmd_rx(uint8_t bud)
             if(p_bud_str->rx_buffer_counter >= p_bud_str->rx_total_len)
             {
 #if SUPPORT_P2
-                static uint32_t _crc32 = 0;
-                _crc32 = crc_32((uint8_t *)&(p_bud_str->rx_buffer), p_bud_str->rx_buffer_counter - 4);
-                // #define crc(x) rx_buffer[p_bud_str->rx_buffer_counter-1]
-                if (p_bud_str->rx_buffer[p_bud_str->rx_buffer_counter - 1] == (uint8_t)(_crc32 >> 24) &&
-                    p_bud_str->rx_buffer[p_bud_str->rx_buffer_counter - 2] == (uint8_t)(_crc32 >> 16) &&
-                    p_bud_str->rx_buffer[p_bud_str->rx_buffer_counter - 3] == (uint8_t)(_crc32 >> 8) &&
-                    p_bud_str->rx_buffer[p_bud_str->rx_buffer_counter - 4] == (uint8_t)(_crc32) )
+                uint8_t _crc_check = 0;
+
+                if (is_using_p2())
+                {
+                    uint32_t _crc32 = 0;
+                    _crc32 = crc_32((uint8_t *)&(p_bud_str->rx_buffer), p_bud_str->rx_buffer_counter - 4);
+                    // #define crc(x) rx_buffer[p_bud_str->rx_buffer_counter-1]
+                    if (p_bud_str->rx_buffer[p_bud_str->rx_buffer_counter - 1] == (uint8_t)(_crc32 >> 24) &&
+                        p_bud_str->rx_buffer[p_bud_str->rx_buffer_counter - 2] == (uint8_t)(_crc32 >> 16) &&
+                        p_bud_str->rx_buffer[p_bud_str->rx_buffer_counter - 3] == (uint8_t)(_crc32 >> 8) &&
+                        p_bud_str->rx_buffer[p_bud_str->rx_buffer_counter - 4] == (uint8_t)(_crc32))
+                        _crc_check = 1;
+                }
+                else
+                {
+                    if (bud_crc(p_bud_str->rx_buffer, p_bud_str->rx_buffer_counter - 1) == p_bud_str->rx_buffer[p_bud_str->rx_buffer_counter - 1])
+                        _crc_check = 1;
+                }
+                if (_crc_check)
 #else
                 if(bud_crc(p_bud_str->rx_buffer,p_bud_str->rx_buffer_counter-1)==p_bud_str->rx_buffer[p_bud_str->rx_buffer_counter-1])
 #endif
                 {
 #if SUPPORT_P2
-                    p_bud_str->rx_load_len = p_bud_str->rx_total_len - 11;//6+4+1
+                    if (is_using_p2())
+                        p_bud_str->rx_load_len = p_bud_str->rx_total_len - 11; // 6+4+1
+                    else
+                        uint8touint16(&(p_bud_str->rx_load_len), p_bud_str->rx_buffer[6], p_bud_str->rx_buffer[7]);
+
 #else
                     uint8touint16(&(p_bud_str->rx_load_len),p_bud_str->rx_buffer[6],p_bud_str->rx_buffer[7]);
 #endif
@@ -1239,7 +1358,6 @@ uint8_t budLR_cmd_rx(uint8_t bud)
 #endif
                     {
 #if SUPPORT_P2
-
                         uint8_t *_s = p_bud_str->rx_buffer;
                         uint8_t len = p_bud_str->rx_total_len;
                         if (len > 200)
@@ -1252,9 +1370,9 @@ uint8_t budLR_cmd_rx(uint8_t bud)
                                 DEBUG_LOG("%02X ", _s[i]);
                             }
                         }
-                        for (uint8_t i = 0; i < 4; i++)
+                        for (uint8_t i = len - 4; i < len; i++)
                         {
-                            DEBUG_LOG("%02X_", bud_str_2.crc[i]);
+                            DEBUG_LOG("%02X_", _s[i]);
                         }
                         DEBUG_LOG("][%02X]\n", _s[5]);
 #else

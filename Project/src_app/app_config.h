@@ -19,10 +19,11 @@
 //----------------
 #define UID_ENCRYPT 0                   //[默认：1] 1：启用UID加密
 //----------------
-#define DEBUG_NO_CP_MODE 0              //[默认：0]cp mode，否则debug mode
+#define DEBUG_NO_CP_MODE 1              //[默认：0]cp mode，否则debug mode
 //----------------
-#define SUPPORT_P2 0                    //[默认：1] 1：使用P2协议
+#define SUPPORT_P2 1                    //[默认：1] 1：使用P2协议
 #define SUPPORT_PRO1_CP_TEST 0          //[默认：0] 1：--测试P2协议  
+#define SUPPORT_P2_DFU 0                    //[默认：1] 1：使用P2协议--升级
 
 
 //----------------//pro1
@@ -207,7 +208,7 @@
 
 
     #define VERSION_SHOW()\
-        "XM-P1-GF V1.1.15 (" ##__DATE__ ##"-" ##__TIME__ ##")\n"           
+        "XM-P1-GF V1.1.16 (" ##__DATE__ ##"-" ##__TIME__ ##")\n"           
 #endif
 #endif
 
@@ -230,7 +231,7 @@
 //----------------
 // 数据显示
 //----------------
-#define DEBUG_UART_DATA 1               //[默认：0] 1: 串口数据字符串格式
+#define DEBUG_UART_DATA 0               //[默认：0] 1: 串口数据字符串格式
 #define DEBUG_UART_CMD_FILTER 0         //[默认：0] 1：过滤串口数据，只显示CP的串口数据
 
 #define DEBUG_UART_FULL 1               //[默认：1] 1：通讯debug数据 --

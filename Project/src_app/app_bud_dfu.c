@@ -423,8 +423,12 @@ REPEAT_DFU:
         set_dfu_trans_num(0);
         dfu_run_mode = DFU_MODE_NONE;
         event.dfu_done = 0;
-#if SUPPORT_P2
-        app_uart_send_one_cmd_LR(cmd_10);
+#if SUPPORT_P2_DFU && SUPPORT_P2
+        if (is_using_p2())
+            app_uart_send_one_cmd_LR(cmd_10);
+        else
+            app_uart_send_one_cmd_LR(cmd_DA);
+
 #else
         app_uart_send_one_cmd_LR(cmd_DA);
 #endif
@@ -447,8 +451,11 @@ REPEAT_DFU:
         break;
 
     case 2:
-#if SUPPORT_P2
-        app_uart_send_one_cmd_LR(cmd_12);
+#if SUPPORT_P2_DFU && SUPPORT_P2
+        if (is_using_p2())
+            app_uart_send_one_cmd_LR(cmd_12);
+        else
+            app_uart_send_one_cmd_LR(cmd_D8);
 #else
         app_uart_send_one_cmd_LR(cmd_D8);
 #endif
@@ -577,8 +584,11 @@ REPEAT_DFU:
         break;
         
      case 3:
-#if SUPPORT_P2
-         app_uart_send_one_cmd_LR(cmd_10);
+#if SUPPORT_P2_DFU && SUPPORT_P2
+         if (is_using_p2())
+             app_uart_send_one_cmd_LR(cmd_10);
+         else
+             app_uart_send_one_cmd_LR(cmd_DA);
 #else
          app_uart_send_one_cmd_LR(cmd_DA);
 #endif

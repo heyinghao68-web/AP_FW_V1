@@ -399,15 +399,15 @@ void led_state_handle(app_event_t _event)
     }
     else if (_event.lid == LID_EVENT_OPEN)
     {
-        timer = LED_DISPLAY_TIME_10S;
+        timer = LED_DISPLAY_TIME_10_5S;
     }
     else if (_event.lid == LID_EVENT_CLOSE)
     {
-        timer = LED_DISPLAY_TIME_3S;
+        timer = LED_DISPLAY_TIME_2_5S;
     }
     else if (_event.bud)
     {
-        timer = LED_DISPLAY_TIME_3S;
+        timer = LED_DISPLAY_TIME_4S;
     }
     else if (_event.charge == CHARGE_EVENT_PRE_CHARGING)
     {
@@ -779,8 +779,7 @@ void led_state_handle(app_event_t _event)
                     //----------------------------
                     // 松开
                     //----------------------------
-                    else if (_event.key == KEY_EVENT_SHORT_PRESS
-                    || _event.key == KEY_EVENT_RELEASE)
+                    else if (_event.key == KEY_EVENT_RELEASE)
                     {
                         DEBUG_LOG("[led - release]\n");
                         led_set_next_smooth(rgb, timer);

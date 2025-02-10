@@ -10,10 +10,9 @@ extern "C" {
 #define BUD_CMD_HEAD1           0xFF
 
 #if SUPPORT_P2
-#define BUD_CMD_HEAD2           0xB2
-#else
-#define BUD_CMD_HEAD2           0xBC
+#define BUD_CMD_HEAD2_B2        0xB2
 #endif
+#define BUD_CMD_HEAD2           0xBC
 
 #define BUD_RX_BUFFER_SIZE      200
 #define BUD_TX_LOAD_SIZE        200

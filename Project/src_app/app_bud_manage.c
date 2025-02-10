@@ -552,7 +552,19 @@ void bud_rx_cmd_handler(uint8_t bud,bud_cmd_t cmd)
 // #endif
 
 #if SUPPORT_P2
-            if((bud_str[bud].rx_buffer[2] == 0x24))
+            uint8_t _en = 0;
+            if (is_using_p2())
+            {
+                if ((bud_str[bud].rx_buffer[2] == 0x24))
+                    _en = 1;
+            }
+            else
+            {
+                if ((bud_str[bud].rx_buffer[7] == 0x1b) ||
+                    (is_budx_gen1(bud) && bud_str[bud].rx_buffer[7] == 0x0A))
+                    _en = 1;
+            }
+            if(_en)
 #else
             //FF BC 00 10 0A 55 00 0A 00 FF FF FF FF FF FF BE  出错
             //-------------------------8
@@ -773,7 +785,20 @@ void bud_rx_cmd_handler(uint8_t bud,bud_cmd_t cmd)
 
             // FF B2 15 00 40 58 00 D8 A2 5E 11 97 AC 16 D1 08 00 C1 8A 79 39
             // FF B2 10 00 40 59 00 00 16 D1 08 00 E9 02 B1 AA
-            if((0x10) == bud_str[bud].rx_buffer[2])
+
+            _en = 0;
+            if (is_using_p2())
+            {
+                if ((0x10) == bud_str[bud].rx_buffer[2])
+                    _en = 1;
+            }
+            else
+            {
+                if (0x0D == bud_str[bud].rx_buffer[3])
+
+                    _en = 1;
+            }
+            if (_en)
 #else
             // FF BC 00 0F 62 58 00 09 90 62 3F 29 8B A4 7F
             // FF BC 00 0D 09 59 00 07 7C 94 09 00 43
@@ -797,16 +822,24 @@ void bud_rx_cmd_handler(uint8_t bud,bud_cmd_t cmd)
             //
             // FF B2 11 00 C5 64 00 36 1A 00 02 07 07 5D 2E C8 58
             // FF B2 54 00 C5 65 00 00 60 14 60 00 00 00 00 00 00 02 0E 20 36 1A 00 01 04 00 02 07 07 00 00 00 3C 00 00 00 00 00 00 00 00 8E 8B 0A F1 A2 06 00 03 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 3E 87 30 7C
-            if(bud_str[bud].rx_load_len == (3-2))//未出现
+            uint8_t para[3] = {3, 0x4B, 0x1E};
+            if (is_using_p2())
+            {
+                para[0] = 3 - 2;
+                para[1] = 0x4B - 2;
+                para[2] = 0x1E - 2;
+            }
+
+            if(bud_str[bud].rx_load_len == para[0])//未出现
             {
                 // FF BC 00 0F 57 64 00 09 02 00 06 02 00 00 B6
                 // FF BC 00 09 57 65 00 03 7C
             }
-            else if(bud_str[bud].rx_load_len == (0x4B-2))//长度为65
+            else if(bud_str[bud].rx_load_len == para[1])//长度为65
             {
                 is_recv_65_len4B[bud] = 1;
             }
-            else if(bud_str[bud].rx_load_len == (0x1E -2))//未出现
+            else if(bud_str[bud].rx_load_len == para[2])//未出现
             {
                 if (bud == BUD_ID_LFET)
                 {
@@ -1039,6 +1072,10 @@ void bud_rx_cmd_handler(uint8_t bud,bud_cmd_t cmd)
                 if(bud_update_get_len(bud) == 8 && bud_update[3] == 5)
                 {
                     set_dfu_trans_num((bud_update[4] << 16) + (bud_update[5] << 8) + bud_update[6]);
+                }
+                else
+                {
+                    set_dfu_trans_num(-1);
                 }
 
 
