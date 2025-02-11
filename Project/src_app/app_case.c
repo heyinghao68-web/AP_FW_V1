@@ -821,6 +821,15 @@ void update_case_open_state()
     case_obj.state = CASE_STATE_OPEN;
 }
 
+
+void app_case_reset_count_when_key_press()
+{
+    if(case_obj.state == CASE_STATE_CLOSE)
+    {
+        _send_count = 0;
+    }
+}
+
 void app_case_handle(app_event_t _event)
 {
     static uint8_t _timer_1s = 0;

@@ -66,14 +66,17 @@
 #define TEST_DFU 0                      //[默认：0] 1：测试DFU,使用错误数据
 #define BUD_SLEEP_WHEN_TIMEOUT 0        //[默认：0] 1：关盖超时时候，耳机休眠 0:正常通讯，等耳机满后才休眠
 #define TEST_FACTORY_NO_LED 0           //[默认：0] 1：产测关闭led，用于测试开启时候的led
-#define GEN1_SLEEP_SUPPORT 1            //[默认：1] 1：支持1代休眠
+#define GEN1_SLEEP_SUPPORT 0            //[默认：1] 1：支持1代休眠
 #define TWO_IWDG_TIMER 1                //[默认：1] 1：两种开门时间，平时8秒，休眠26秒
 #define SEND_WITHOUT_BOOST 0            //[默认：0] 1：发送时候不打开boost
 #define SUPPORT_SPLITE_UART 1           //[默认：1] 1：支持发包的uart
 #define DELAY_LID_CLOSE 1               //[默认：1] 1：延时关盖
 #define TEST_VER 0                      //[默认：0] 1：测试版本差异
 #define RUN_CMD_WHEN_COUPLE 1           //[默认：1] 1：在配对时，运行cmd
+
 #define SAVE_LED_STATE 0                //[默认：0] 1：保存灯的状态
+#define LED_STATE_KEY_WAKEUP 1          //[默认：0] 1：灯的状态--按键唤醒时候
+
 #define TEST_VER_NEW 0                  //[默认：0] 1：测试版本-设置一边为new
 #define TEST_UNCOUPLE 0                 //[默认：0] 1：解绑
 #define DELAY_CLOSE_BT_WHEN_PAIRING 1   //[默认：1] 1：配对时延时关闭蓝牙
@@ -93,7 +96,7 @@
 #define WAIT_5V 1                       //[默认：1] 1：5v检测时候等待
 #define USE_GP0 0                       //[默认：0] 1：使用gp0中断（pro1）
 #define LED_CHECK_CHARGE_EVENT 0        //[默认：0] 1：led显示使用charge事件 //太慢
-#define USE_LED_CHG_EVENT_IN 0          //[默认：0] 1：使用event in(led)
+#define USE_LED_CHG_EVENT_IN 1          //[默认：0] 1：使用event in(led)
 #define DEBUG_BAT_SOC 0                 //[默认：0] xx：测试battery soc :xx
 #define USE_CHARGE_ERR_CHECK 0          //[默认：0] 1：充电器错误检测
 #define FAST_PRE_CHARGE_CLOSE 0         //[默认：1] 1：加快--预充电-关闭判断

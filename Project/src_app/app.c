@@ -251,6 +251,7 @@ void app_event_handle()
     if (event.intr.chg) // 尾插
     {
         // led_state_handle(event);
+        // event.con_in_timer = 0;//只有chg中断，没有con
         chg_int_handle();
         event.intr.chg = 0;
     }
@@ -269,10 +270,33 @@ void app_event_handle()
             delay_ms(1);
             lightning_cmd();
         }
-        if(event.chg == CHG_EVENT_IN)
+        if(event.chg == CHG_EVENT_IN || event.con == CON_EVENT_IN )//con也要检测5V--chg可能会漏
             wait_chg_adc_5V();
-        
-        led_state_handle(event);
+
+#if USE_LED_CHG_EVENT_IN
+        if(event.chg == CHG_EVENT_IN || event.con == CON_EVENT_IN )
+        {
+            DEBUG_LOG("[chg:%d  con:%d --]\n", event.chg, event.con);
+            if (get_chg_adc_buff() > 4500)
+            {
+#if 0
+                DEBUG_LOG("[pre chg]\n");
+                uint8_t chg_old = event.chg;
+                event.chg = CHG_EVENT_NONE;
+                event.charge = CHARGE_EVENT_PRE_CHARGING;
+                led_state_handle(event);
+                event.charge = CHARGE_EVENT_NONE;
+                event.chg = chg_old;
+                led_state_handle(event);
+#else
+                uint8_t chg_old = event.chg;
+                event.chg = CHG_EVENT_IN;
+                led_state_handle(event);
+                event.chg = chg_old;
+#endif
+            }
+        }
+#endif
         update_power_supply();
         DEBUG_LOG("[is_chg_in:%d  is_con_in:%d --]\n",is_chg_in(),is_con_in());
 
@@ -429,6 +453,7 @@ void app_event_handle()
     {
         key_int_handle();
         event.intr.key = 0;
+        app_case_reset_count_when_key_press();
     }
 
 

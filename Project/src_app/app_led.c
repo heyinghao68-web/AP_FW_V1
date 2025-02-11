@@ -63,6 +63,10 @@ void update_level()
         level_l = get_bud_bat_level(BUD_ID_LFET);
     if (bud_uart_is_connect(BUD_ID_RIGHT))
         level_r = get_bud_bat_level(BUD_ID_RIGHT);
+
+#if LED_STATE_KEY_WAKEUP
+
+#endif
 }
 
 
@@ -306,7 +310,7 @@ void led_get_pair_state_from_flash()
 }
 #endif
 
-#if SAVE_LED_STATE
+#if SAVE_LED_STATE 
 led_state_t led_state_last = LED_STATE_NORMAL;
 led_rgb_ch_t rgb_last = RGB_CH_NONE;
 uint16_t timer_last = 0;
@@ -330,14 +334,16 @@ void led_save_last(led_state_t _state, led_rgb_ch_t _rgb, uint16_t _timer)
     DEBUG_LOG("[led save state:%s rgb:%s timer:%d]\n", _led_state_state_debug[led_state_last], _led_rgb_ch_debug[rgb_last], timer_last);
 }
 
+
 void led_restore_last()
 {
     led.state = led_state_last;
     led_set_next_smooth(rgb_last, timer_last);
     DEBUG_LOG("[led restore state:%s rgb:%s timer:%d]\n", _led_state_state_debug[led_state_last], _led_rgb_ch_debug[rgb_last], timer_last);
-    // DEBUG_LOG("[led restore state:%d rgb:%d timer:%d]\n", led_state_last, rgb_last, timer_last);
 }
 #endif
+
+
 
 
 #if FACTORY_MODE_LED
@@ -372,6 +378,49 @@ void factory_mode_led()
 
 #if SAVE_LAST_LED_FOR_BUD_IN
 led_rgb_ch_t rgb_old;
+#endif
+
+#if LED_EVENT_LIMIT_WHEN_CON_IN
+uint8_t pre_chg_run_once = 0;
+uint8_t check_led_pre_chg_limit()
+{
+    if(is_con_in())
+    {
+        if (event.con_in_timer < (2 * 4 * 4)) // 尾插插入时候只处理pre事件--需要维持2秒
+        {
+            if(pre_chg_run_once)
+            {
+                DEBUG_LOG("[led pre_chg_run_once]\n");
+                return 1;
+            }
+#if USE_LED_CHG_EVENT_IN
+            if (event.chg != CHG_EVENT_IN)
+#else
+            if (event.charge != CHARGE_EVENT_PRE_CHARGING)
+#endif
+            {
+                DEBUG_LOG("[led pre_chg_run_once -- no]\n");
+                return 1;
+            }
+            pre_chg_run_once = 1;
+            DEBUG_LOG("[led pre_chg_run_once -- y]\n");
+        }
+        else
+        {
+            pre_chg_run_once = 0;//TODO--正常清除？
+        }
+    }
+    else
+    {
+        pre_chg_run_once = 0;//TODO--正常清除？
+    }
+    return 0;
+}
+
+void reset_led_pre_chg_limit()
+{
+    pre_chg_run_once = 0;
+}
 #endif
 
 //led 状态机
@@ -409,37 +458,17 @@ void led_state_handle(app_event_t _event)
     {
         timer = LED_DISPLAY_TIME_4S;
     }
-    else if (_event.charge == CHARGE_EVENT_PRE_CHARGING)
+    else if (_event.charge == CHARGE_EVENT_PRE_CHARGING || _event.chg == CHG_EVENT_IN)
     {
+        // DEBUG_LOG("[led event.con_in_timer:%d]\n", event.con_in_timer);
         timer = LED_DISPLAY_TIME_8S;
     }
 
 #if LED_EVENT_LIMIT_WHEN_CON_IN
-{
-    static uint8_t pre_chg_run_once = 0;
-    if(is_con_in())
+    if(check_led_pre_chg_limit())
     {
-        if (event.con_in_timer < (2 * 4 * 4)) // 尾插插入时候只处理pre事件--需要维持2秒
-        {
-            if(pre_chg_run_once)
-            {
-                // DEBUG_LOG("[led pre_chg_run_once]\n");
-                return;
-            }
-            if (_event.charge != CHARGE_EVENT_PRE_CHARGING)
-            {
-                // DEBUG_LOG("[led pre_chg_run_once -- no]\n");
-                return;
-            }
-            pre_chg_run_once = 1;
-            // DEBUG_LOG("[led pre_chg_run_once -- y]\n");
-        }
-        else
-        {
-            pre_chg_run_once = 0;//TODO--正常清除？
-        }
+        return;
     }
-}
 #endif
 
     if (is_led_power_on)
@@ -495,9 +524,9 @@ void led_state_handle(app_event_t _event)
             }
 #endif
         }
-        else if( _event.chg == CHG_EVENT_IN)
-        {
 #if USE_LED_CHG_EVENT_IN
+        else if(_event.chg == CHG_EVENT_IN)
+        {
 
 #if DEBUG_LED_DATA
             DEBUG_LOG("[led chg-in -power-on]\n");
@@ -512,8 +541,20 @@ void led_state_handle(app_event_t _event)
             {
                 led_reset_timer();
             }
-#endif
         }
+#else
+        else if(_event.charge == CHARGE_EVENT_PRE_CHARGING)
+        {
+            if (is_led_off())
+            {
+                led_set_next_smooth(rgb, timer);
+            }
+            else
+            {
+                led_reset_timer();
+            }
+        }
+#endif
         // else if(_event.power_on_bud_led)
         // {
         //     led_set_next(rgb, timer);
@@ -1124,14 +1165,17 @@ void led_state_handle(app_event_t _event)
             }
             break;
         }
-#if SAVE_LED_STATE
-        led_save_last(led.state, rgb, timer);
-#endif
+// #if SAVE_LED_STATE
+//         led_save_last(led.state, rgb, timer);
+// #endif
 
 
 #if USE_GF_P1
         if (_event.lid == LID_EVENT_CLOSE)
         {
+// #if SAVE_LED_STATE && LED_STATE_KEY_WAKEUP
+//             led_save_last_for_key_sleep(led.state, rgb, timer);
+// #endif
             // if (is_led_off())
             // {
             //     led_set_next_smooth(rgb, LED_DISPLAY_TIME_3S);
@@ -1170,7 +1214,7 @@ void led_state_handle(app_event_t _event)
 #if LED_CHECK_CHARGE_EVENT
             if (_event.charge == CHARGE_EVENT_CHARGING || _event.charge == CHARGE_EVENT_FULL)
 #else
-            if (_event.charge == CHARGE_EVENT_PRE_CHARGING)
+            if (_event.charge == CHARGE_EVENT_PRE_CHARGING || _event.chg == CHG_EVENT_IN)
 #endif
             {
                 // if (is_led_off())
@@ -1283,7 +1327,7 @@ void led_state_handle(app_event_t _event)
 #if LED_CHECK_CHARGE_EVENT
             if (_event.charge == CHARGE_EVENT_CHARGING || _event.charge == CHARGE_EVENT_FULL)
 #else
-            if (_event.charge == CHARGE_EVENT_PRE_CHARGING)
+            if (_event.charge == CHARGE_EVENT_PRE_CHARGING || _event.chg == CHG_EVENT_IN)
 #endif
             {
                 // if (is_led_off())

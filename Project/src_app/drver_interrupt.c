@@ -861,6 +861,7 @@ void EXTI3_IRQHandler()
 #if USE_ACC_INPUT
 #if USE_GF_P1
             event.con_in_timer = 0;//预防开启acc，导致误触lid
+            reset_led_pre_chg_limit();
 #endif
             InputExtiInit(Acc1Int);
             InputExtiInit(Acc2Int);

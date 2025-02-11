@@ -911,7 +911,7 @@ uint16_t is_chg_adc_5v()
 
 
 
-uint16_t get_chg_adc()
+uint16_t get_chg_adc_buff()
 {
     return chg_adc;
 }
@@ -973,8 +973,14 @@ uint8_t is_waiting_5v()
 
 void wait_chg_adc_5V()
 {
-    if(is_chg_in())
+#if 1
+    if (is_con_in())//休眠唤醒后
+#else
+    if (is_chg_in())
+#endif
     {
+        uint8_t diff = 0;
+        uint16_t chg_adc_old = 0;
         uint8_t count = 10;
         _is_waiting_5v = 1;
         adc_init(); // 800ua
@@ -983,6 +989,11 @@ void wait_chg_adc_5V()
             lightning_cmd();
             factory_mode_handle();
             delay_ms(10);
+            if(chg_adc_old < chg_adc)
+            {
+                chg_adc_old = (chg_adc+10);
+                count = 10;
+            }
             chg_adc = get_chg_adc_vol();
             DEBUG_LOG("[chg-1=%d(%d)]\n", chg_adc,count);
             if(chg_adc > 4500)
@@ -1022,6 +1033,11 @@ void wait_chg_adc_5V()
 #if WAIT_5V
     _is_waiting_5v = 0;
 #endif
+}
+
+uint16_t get_chg_adc()
+{
+    return chg_adc;
 }
 
 //---------------------------

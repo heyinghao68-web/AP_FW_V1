@@ -629,6 +629,27 @@ REAPEAT_SLEPP:
 // #endif
 
         }
+        else if(is_key_press())//关盖按键
+        {
+            event.key = KEY_EVENT_SHORT_PRESS;
+            led_state_handle(event);
+            event.key = LID_EVENT_NONE;
+        }
+        else if(is_chg_in())//关盖插电
+        {
+#if USE_LED_CHG_EVENT_IN
+            uint8_t chg_old = event.chg;
+            event.chg = CHG_EVENT_IN;
+            led_state_handle(event);
+            event.chg = chg_old;
+#else
+            event.charge = CHARGE_EVENT_PRE_CHARGING;
+            charger_set_pre_charging();
+            led_state_handle(event);
+            event.charge = CHARGE_EVENT_NONE;
+#endif
+        }
+
         //timer_start_bat_adc_prechg();
         read_bat_adc_step1();
 #if USE_WAKEUP_DELAY        
