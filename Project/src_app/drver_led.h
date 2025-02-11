@@ -9,11 +9,11 @@ extern "C" {
 
 #define LED_DIV 10
 
-#define LED_DISPLAY_BRIGHTNESS_MAX      1800/LED_DIV
-#define LED_DISPLAY_BRIGHTNESS_MAX_r    3000/LED_DIV
-#define LED_DISPLAY_BRIGHTNESS_MAX_b    3000/LED_DIV
+#define LED_DISPLAY_BRIGHTNESS_MAX      1500/LED_DIV
+#define LED_DISPLAY_BRIGHTNESS_MAX_r    1500/LED_DIV
+#define LED_DISPLAY_BRIGHTNESS_MAX_b    1500/LED_DIV
 
-#define PWM_VALUE_DIF                   40/LED_DIV  //(50*20=1000) 每次变化的pwm值
+#define PWM_VALUE_DIF                   20/LED_DIV  //(50*20=1000) 每次变化的pwm值
 
 #define LED_DOWN_COUNT                  100  //下降
 #define LED_DOWN_WAIT_COUNT             110  //下降+延时

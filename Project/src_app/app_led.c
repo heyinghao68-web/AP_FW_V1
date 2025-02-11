@@ -386,6 +386,7 @@ uint8_t check_led_pre_chg_limit()
 {
     if(is_con_in())
     {
+        static uint8_t debug_pre_chg_run_once = 0;
         if (event.con_in_timer < (2 * 4 * 4)) // 尾插插入时候只处理pre事件--需要维持2秒
         {
             if(pre_chg_run_once)
@@ -399,9 +400,14 @@ uint8_t check_led_pre_chg_limit()
             if (event.charge != CHARGE_EVENT_PRE_CHARGING)
 #endif
             {
-                DEBUG_LOG("[led pre_chg_run_once -- no]\n");
+                if(debug_pre_chg_run_once == 0)
+                {
+                    debug_pre_chg_run_once = 1;
+                    DEBUG_LOG("[led pre_chg_run_once -- no]\n");
+                }
                 return 1;
             }
+            debug_pre_chg_run_once = 0;
             pre_chg_run_once = 1;
             DEBUG_LOG("[led pre_chg_run_once -- y]\n");
         }
@@ -641,18 +647,23 @@ void led_state_handle(app_event_t _event)
     }
 #endif
 
+    uint8_t delay_close_mode = lid_delay_close_runing_mode();
     //开盖事件比开盖状态更快，待优化
     if(is_case_open() 
-    || (is_lid_delay_close_runing() && is_case_open()==0))//关盖但是未灭灯
+    || (delay_close_mode && is_case_open()==0))//关盖但是未灭灯
     {
+        if(delay_close_mode == 2)
+        {
+            stop_lid_delay_close_timer();
+        }
 #if USE_GF_P1
 #else
-        if (IS_LID_CLOSE())
-        // if (_event.lid == LID_EVENT_CLOSE)
-        {
-            led.state = LED_STATE_NORMAL;
-            led_display_off();
-        }
+        // if (IS_LID_CLOSE())
+        // // if (_event.lid == LID_EVENT_CLOSE)
+        // {
+        //     led.state = LED_STATE_NORMAL;
+        //     led_display_off();
+        // }
 #endif
 
         if(led.state == LED_STATE_NORMAL 
@@ -884,12 +895,12 @@ void led_state_handle(app_event_t _event)
                 led_set_next_breath(RGB_CH_R, LED_DISPLAY_TIME_ENDLESS, 1);
                 led.state = LED_STATE_RESET;
             }
-            if(IS_LID_CLOSE())
-            // if (_event.lid == LID_EVENT_CLOSE)
-            {
-                led.state = LED_STATE_NORMAL;
-                led_display_off();
-            }
+            // if(IS_LID_CLOSE())
+            // // if (_event.lid == LID_EVENT_CLOSE)
+            // {
+            //     led.state = LED_STATE_NORMAL;
+            //     led_display_off();
+            // }
 
             uint8_t _is_pair_done[2] = {0,0};
             if (app_bud_is_inbox(BUD_ID_LFET))
@@ -1063,12 +1074,12 @@ void led_state_handle(app_event_t _event)
             }
 
 #else
-            if(IS_LID_CLOSE())
-            // if (_event.lid == LID_EVENT_CLOSE)
-            {
-                led.state = LED_STATE_NORMAL;
-                led_display_off();
-            }
+            // if(IS_LID_CLOSE())
+            // // if (_event.lid == LID_EVENT_CLOSE)
+            // {
+            //     led.state = LED_STATE_NORMAL;
+            //     led_display_off();
+            // }
 #endif
             // if (_event.key == KEY_EVENT_PAIRE_PREPARE)
             // {
@@ -1101,12 +1112,12 @@ void led_state_handle(app_event_t _event)
                 led.state = LED_STATE_VER_ERR;
                 led_set_next_breath(RGB_CH_R, LED_DISPLAY_TIME_ENDLESS);
             }
-            if(IS_LID_CLOSE())
-            // if (_event.lid == LID_EVENT_CLOSE)
-            {
-                led.state = LED_STATE_NORMAL;
-                led_display_off();
-            }
+            // if(IS_LID_CLOSE())
+            // // if (_event.lid == LID_EVENT_CLOSE)
+            // {
+            //     led.state = LED_STATE_NORMAL;
+            //     led_display_off();
+            // }
             if (_event.key == KEY_EVENT_PAIRE_PREPARE)
             {
                 DEBUG_LOG("led - pre-press 1\n");
@@ -1171,7 +1182,8 @@ void led_state_handle(app_event_t _event)
 
 
 #if USE_GF_P1
-        if (_event.lid == LID_EVENT_CLOSE)
+        if (IS_LID_CLOSE())
+        // if (_event.lid == LID_EVENT_CLOSE)
         {
 // #if SAVE_LED_STATE && LED_STATE_KEY_WAKEUP
 //             led_save_last_for_key_sleep(led.state, rgb, timer);

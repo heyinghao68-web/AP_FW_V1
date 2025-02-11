@@ -524,6 +524,7 @@ REAPEAT_SLEPP:
 
         lightning_cmd();
         event.sleep_wakeup_timer = 0;
+        uint8_t key_is_press = is_key_press();//使用缓存，预防中间延时导致的松开
 
 
 
@@ -533,9 +534,9 @@ REAPEAT_SLEPP:
             
         // }
         // if(is_key_press() || is_lid_open() || is_case_power_supply() || is_case_charging() || get_gp0_inir())
-        if(is_key_press() || is_lid_open()  || is_chg_in()  || event.intr.con == CON_INT_EVENT_IN || is_case_charging() || get_gp0_inir())
+        if(key_is_press || is_lid_open()  || is_chg_in()  || event.intr.con == CON_INT_EVENT_IN || is_case_charging() || get_gp0_inir())
         {
-            DEBUG_LOG ("[key:%d,lid:%d,con:%d,chg:%d gp0:%d]\n",is_key_press(), is_lid_open(), is_con_in(), is_chg_in(), get_gp0_inir());
+            DEBUG_LOG ("[key:%d,lid:%d,con:%d,chg:%d gp0:%d]\n",key_is_press, is_lid_open(), is_con_in(), is_chg_in(), get_gp0_inir());
             DEBUG_LOG("\n[wakeup]\n");
             set_power_mode(POWER_MODE_NORAL);                
         }
@@ -604,8 +605,6 @@ REAPEAT_SLEPP:
         if(is_lid_open())
         {
             DEBUG_LOG("[sleep is_lid_open]\n");
-
-
 #if SAVE_LED_STATE
             led_restore_last();
 #else
@@ -629,8 +628,9 @@ REAPEAT_SLEPP:
 // #endif
 
         }
-        else if(is_key_press())//关盖按键
+        else if(key_is_press)//关盖按键
         {
+            DEBUG_LOG("[sleep is_key_press]\n");
             event.key = KEY_EVENT_SHORT_PRESS;
             led_state_handle(event);
             event.key = LID_EVENT_NONE;

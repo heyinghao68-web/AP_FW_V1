@@ -365,7 +365,7 @@ void stop_lid_delay_close_timer()
     // DEBUG_LOG("[stop]+++++++++++\n");
 }
 
-uint8_t is_lid_delay_close_runing()
+uint8_t lid_delay_close_runing_mode()
 {
     return lid_delay_close_mode;
 }
@@ -380,12 +380,14 @@ void update_lid_close_delay_timer()
         }
         else
         {
-            lid_delay_close_mode = 0;
+            lid_delay_close_mode = 2;
             event.lid_delay_close = 1;
             // DEBUG_LOG("[+++++ ]+++++++++++\n");
         }
     }
 }
+
+
 
 void update_lid_close_delay_led()
 {

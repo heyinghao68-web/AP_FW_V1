@@ -224,7 +224,7 @@ void app_event_handle()
     if (event.lid)
     {
         // app_set_nor_mode();
-        if (event.lid == LID_EVENT_OPEN && is_lid_delay_close_runing())//延时关盖的时候-开盖，不用处理open
+        if (event.lid == LID_EVENT_OPEN && lid_delay_close_runing_mode())//延时关盖的时候-开盖，不用处理open
         {
             event.lid_open_when_delay_close = 1;
             led_state_handle(event);
