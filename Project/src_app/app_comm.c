@@ -769,6 +769,16 @@ uint8_t key_old = -1;
 uint8_t lid_old = -1;
 uint8_t con_old = -1;
 uint8_t chg_old = -1;
+
+
+void input_scan_init(void)
+{
+    key_old = is_key_press();
+    lid_old = is_lid_open();
+    con_old = is_con_in();
+    chg_old = is_chg_in();
+}
+
 void input_scan(void)
 {
     uint8_t key = is_key_press();

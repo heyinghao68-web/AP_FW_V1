@@ -834,6 +834,7 @@ void EXTI9_5_IRQHandler(void)
         if (is_chg_in())
         {
             event.intr.chg = CHG_INT_EVENT_IN;
+            event.con_in_timer = 0;
         }
         else
         {

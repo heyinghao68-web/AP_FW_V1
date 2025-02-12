@@ -470,12 +470,7 @@ void led_state_handle(app_event_t _event)
         timer = LED_DISPLAY_TIME_8S;
     }
 
-#if LED_EVENT_LIMIT_WHEN_CON_IN
-    if(check_led_pre_chg_limit())
-    {
-        return;
-    }
-#endif
+
 
     if (is_led_power_on)
     {
@@ -561,6 +556,17 @@ void led_state_handle(app_event_t _event)
             }
         }
 #endif
+        else if (_event.lid == LID_EVENT_OPEN)
+        {
+            if(is_led_off())
+            {
+                led_set_next_smooth(rgb, timer);
+            }
+            else
+            {
+                led_reset_timer();
+            }
+        }
         // else if(_event.power_on_bud_led)
         // {
         //     led_set_next(rgb, timer);
@@ -574,6 +580,12 @@ void led_state_handle(app_event_t _event)
         return;
     }
 
+#if LED_EVENT_LIMIT_WHEN_CON_IN
+    if(check_led_pre_chg_limit())
+    {
+        return;
+    }
+#endif
 
 #if DEBUG_LED_DATA
 #if USE_GF_P1
@@ -781,21 +793,21 @@ void led_state_handle(app_event_t _event)
             {
                 DEBUG_LOG("[led - press]\n");
                 
-                if (is_chg_in())//插线
-                {
-                    //接入耳机
-                    if (bud_uart_is_connect(BUD_ID_LFET) || (bud_uart_is_connect(BUD_ID_RIGHT)))
-                    {
-                        led_set_next_smooth(rgb, LED_DISPLAY_TIME_ENDLESS);
-                    }
-                    else
-                    { 
-                        //灯没亮
-                        if (is_led_off())
-                            led_set_next_smooth(rgb, LED_DISPLAY_TIME_ENDLESS);
-                    }
-                }
-                else //没插线
+                // if (is_chg_in())//插线
+                // {
+                //     //接入耳机
+                //     if (bud_uart_is_connect(BUD_ID_LFET) || (bud_uart_is_connect(BUD_ID_RIGHT)))
+                //     {
+                //         led_set_next_smooth(rgb, timer);
+                //     }
+                //     else
+                //     { 
+                //         //灯没亮
+                //         if (is_led_off())
+                //             led_set_next_smooth(rgb, timer);
+                //     }
+                // }
+                // else //没插线
                 {
                     //灯没亮
                     if (is_led_off())

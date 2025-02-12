@@ -658,21 +658,6 @@ REAPEAT_SLEPP:
         read_bat_adc_step2();
 
 
-        // if (event.intr.lid) // 盖子
-        // {
-        //     event.lid = LID_EVENT_OPEN;
-        //     event.intr.lid = 0;
-        //     app_uart_update();
-        //     app_uart_update();
-        //     app_uart_update();
-        //     app_uart_update();
-        //     app_uart_update();
-        //     app_uart_update();
-        //     app_uart_update();
-        //     app_uart_update();
-        //     app_uart_update();
-        //     app_uart_update();
-        // }
 
         break;
 

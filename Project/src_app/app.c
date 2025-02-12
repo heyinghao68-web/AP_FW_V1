@@ -436,7 +436,11 @@ void app_event_handle()
         }
 
 #if USE_GF_P1
+#if USE_LED_CHG_EVENT_IN //chg 检测时候，不用pre-chg
+        if(event.charge == CHARGE_EVENT_PRE_CHARGING && is_con_in() == 0)
+#else
         if(event.charge == CHARGE_EVENT_PRE_CHARGING )
+#endif
         {
             led_state_handle(event);
         }
@@ -883,7 +887,8 @@ void NVIC_Configuration(void)
         event.power_on = 1;
         boost_en();
         set_boost(1);
-        check_bud_connect_when_power_on();
+        app_get_connect();
+        // check_bud_connect_when_power_on();
         led_state_handle(event);
         event.power_on = 0;
     }
@@ -921,7 +926,7 @@ void NVIC_Configuration(void)
 //     if(uid_state == false)
 //         return;
 // #endif
-
+    input_scan_init();
 
     while (1)
     {
