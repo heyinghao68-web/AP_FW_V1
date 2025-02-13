@@ -694,7 +694,6 @@ void NVIC_Configuration(void)
         lightning_cmd();//这时候boost未开启
     }
 #endif
-
     uart_debug_init();
 
 #if SAVE_SN_ALONE
@@ -887,6 +886,10 @@ void NVIC_Configuration(void)
         event.power_on = 1;
         boost_en();
         set_boost(1);
+        if (is_chg_in() == 0)
+        {
+            app_uart_update();//发送一包，更新状态
+        }
         app_get_connect();
         // check_bud_connect_when_power_on();
         led_state_handle(event);

@@ -55,7 +55,11 @@
 #define DEBUG_BUDS_CAP              0x17
 #define DEBUG_BUDS_CHG              0x18    //充电状态
 
+#if TEST_FACTORY_MODE
+uint8_t is_factory_running = 1;
+#else
 uint8_t is_factory_running = 0;
+#endif
 
 uint8_t debug_fw_version[3] ;
 uint8_t is_factory_state(void)

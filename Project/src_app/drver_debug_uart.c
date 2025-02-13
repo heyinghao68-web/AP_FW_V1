@@ -255,10 +255,12 @@ void uart_debug_init(void)
 #if USE_DEBUG_UART_921600
         USART_InitStructure.BaudRate = 921600;
 
+#if SUPPORT_AUTO_CHANGE_CP_FACTORY
         if(is_factory_state())
         {
             USART_InitStructure.BaudRate = 230400;
         }
+#endif
 #else
         USART_InitStructure.BaudRate = 230400;
 #endif

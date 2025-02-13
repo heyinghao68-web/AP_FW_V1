@@ -1160,6 +1160,7 @@ void app_case_handle(app_event_t _event)
                     app_uart_update_bt();
                     app_uart_update();//刷新配对状态
                     app_uart_update();
+                    // factory_mode_auto();
                     app_uart_update();
                     app_uart_update();
                     app_uart_update();

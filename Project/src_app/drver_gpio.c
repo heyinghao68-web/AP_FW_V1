@@ -1295,6 +1295,12 @@ void set_en_debug_uart(uint8_t en)
 
 uint8_t is_acc_forbit_debug_uart()
 {
+#if TEST_CP_MODE_PASS_UART
+    if (is_cp_mode() == 0)
+    {
+        return 0; // 通过
+    }
+#endif
     if (is_en_debug_uart == 0)//串口使能关闭，不能使用发送
         return 1;
 #if DEBUG_UART_WHEN_CON_OUT
@@ -1488,6 +1494,7 @@ void acc_check_resp(uint8_t acc_n)
             if (is_data_usb[acc_n])
             {
                 _is_acc_check_done = 1;
+                // DEBUG_LOG(" [acc- done: %d]\n", is_data_usb[acc_n]);
             }
 
         }

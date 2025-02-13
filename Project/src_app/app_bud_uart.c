@@ -293,8 +293,13 @@ uint8_t is_important_cmd(uint8_t cmd)
 
 //------------------------------------
 
-
-
+#if NO_SEND_LIST_WHEN_OUT_BOX
+uint8_t send_when_in_box = 0;
+void send_once_when_out_box()
+{
+    send_when_in_box = 1;
+}
+#endif
 
 
 //发送指令集到左右耳
@@ -333,6 +338,13 @@ void _app_uart_send_cmds_LR(uint8_t bud_type, const uint8_t *p_cmd, uint8_t len)
         {
             if (bud_type == BUD_ID_LFET || bud_type == 10)
                 ret_l = app_uart_send_one_cmd(BUD_ID_LFET, p_cmd[i]);
+#if NO_SEND_LIST_WHEN_OUT_BOX
+            if (app_bud_is_inbox(bud_type) == 0 && ret_l == 1 && send_when_in_box)
+            {
+                send_when_in_box = 0;
+                return;
+            }
+#endif
         }
 #if KEEP_SEND_WHEN_ERR == 0
         if (ret_r == 0)
@@ -418,11 +430,11 @@ uint8_t app_uart_send_one_cmd(uint8_t bud_id, uint8_t cmd)
     }
 #endif
 
-    if (cmd == cmd_52_wakeupble && is_lid_open() == 0)
+    if (cmd == cmd_52_wakeupble && is_lid_open() == 0) //升级时候，不发送关闭蓝牙
     {
         if (bud_info[bud_id][BUD_FLAG_B1_POS] & BUD_FLAG_B1_BLE_DFU)
         {
-            return 1; // 方便打印
+            return 1; 
         }
     }
 
@@ -644,6 +656,7 @@ void app_uart_lid_open(void)
     DEBUG_LOG("---------------------\n");
     DEBUG_LOG("[app_uart_lid_open]\n");
     DEBUG_LOG("---------------------\n");
+    send_once_when_out_box();
     app_uart_send_cmds_LR(lid_open_cmd_list);
 }
 
@@ -652,6 +665,7 @@ void app_uart_lid_close(void)
     DEBUG_LOG("---------------------\n");
     DEBUG_LOG("[app_uart_lid_close]\n");
     DEBUG_LOG("---------------------\n");
+    send_once_when_out_box();
     app_uart_send_cmds_LR(lid_close_cmd_list);
 }
 

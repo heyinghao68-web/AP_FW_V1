@@ -21,10 +21,16 @@
 //----------------
 #define DEBUG_NO_CP_MODE 1              //[默认：0]cp mode，否则debug mode
 //----------------
-#define SUPPORT_P2 1                    //[默认：1] 1：使用P2协议
+#define SUPPORT_P2 1                    //[默认：1] 1：使用P2协议（兼容P1）
+#define SUPPORT_P2_USE_P1 1             //[默认：0] 1：--测试P2协议--  
 #define SUPPORT_PRO1_CP_TEST 0          //[默认：0] 1：--测试P2协议  
 #define SUPPORT_P2_DFU 0                    //[默认：1] 1：使用P2协议--升级
 
+
+#define TEST_FACTORY_MODE 0             //[默认：0] 1：开始就进入工厂模式
+#define NO_SEND_LIST_WHEN_OUT_BOX 1     //[默认：1] 1：不在盒的指令列表，只发送一次
+#define TEST_CP_MODE_PASS_UART 0        //[默认：0] 1：测试CP模式，使用uart (注意，开启串口会影响快速充电器适配)
+#define BREATH_MODE_2 1                 //[默认：1] 1：灯呼吸模式
 
 //----------------//pro1
 // #if PRO1_VER
@@ -128,6 +134,7 @@
 #define SAVE_LAST_LED_FOR_BUD_IN 1       //[默认：1] 1：保存last led状态，耳机插入时用
 
 
+
 #if SUPPORT_PRO1_CP
     #define USE_DEBUG_UART_921600 1     //921600
 #else
@@ -135,7 +142,7 @@
 #endif
 // #define USE_DEBUG_UART_921600 0         //[默认：1] 1：使用debug uart 921600
 
-#define SUPPORT_AUTO_CHANGE_CP_FACTORY 1     //[默认：1] 1：支持自动切换CP和量产波特率
+#define SUPPORT_AUTO_CHANGE_CP_FACTORY 0     //[默认：1] 1：支持自动切换CP和量产波特率
 #define FIRST_CONN_CMD 1                 //[默认：1] 1：首次连接，发送cmd
 
 #if D1_GF_V1
@@ -211,7 +218,7 @@
 
 
     #define VERSION_SHOW()\
-        "XM-P1-GF V1.1.16 (" ##__DATE__ ##"-" ##__TIME__ ##")\n"           
+        "XM-P1-GF V1.1.17 (" ##__DATE__ ##"-" ##__TIME__ ##")\n"           
 #endif
 #endif
 
@@ -281,7 +288,7 @@
 #define TEST_BAT_AD_ON 0            //[默认：0] 1：电池的ad常开，用于测试ad值
 #define TEST_LED_BAT_FULL 0         //[默认：0] 测试，1:显示电池满电量
 #define DEBUG_LED_DATA 1            //[默认：1] 1：DEBUG灯数据
-#define DEBUG_LED_DATA_DRIVER 0     //[默认：0] 1：调试led的全部数据
+#define DEBUG_LED_DATA_DRIVER 1     //[默认：0] 1：调试led的全部数据
 
 #define DEBUG_BUD_ADC 1               // 调试，显示耳机adc
 #define KEEP_SEND_WITHOUT_BUD_CHECK 1 //[默认：1] 每次发送，不用检测耳机在盒

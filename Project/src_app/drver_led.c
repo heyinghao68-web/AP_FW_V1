@@ -2,111 +2,214 @@
 #include "app_includes.h"
 #include "app_bud.h"
 #include "stdio.h"
- uint8_t PWM_BREATH_DIF_COUNT[2]           = {PWM_BREATH_DIF_1,                PWM_BREATH_DIF_2};
- uint8_t PWM_BREATH_UP_COUNT[2]            = {PWM_BREATH_UP_COUNT_1,           PWM_BREATH_UP_COUNT_2};
- uint8_t PWM_BREATH_UP_WAIT_COUNT[2]       = {PWM_BREATH_UP_WAIT_COUNT_1,      PWM_BREATH_UP_WAIT_COUNT_2};
- uint8_t PWM_BREATH_DOWN_COUNT[2]          = {PWM_BREATH_DOWN_COUNT_1,         PWM_BREATH_DOWN_COUNT_2};
- uint8_t PWM_BREATH_DOWN_WAIT_COUNT[2]     = {PWM_BREATH_DOWN_WAIT_COUNT_1,    PWM_BREATH_DOWN_WAIT_COUNT_2};
+
 
 
 led_status_t led_status ;
 
-/***********************************红灯呼吸曲线********************************************************************/ 
-// const uint16_t red_breath_up[100] = {100,  200,  300,  400,  500,  600,  700,  800,  900,  1000,
-// 							         1100, 1200, 1300, 1400, 1500, 1600, 1700, 1800, 1900, 2000,
-// 							         2100, 2200, 2300, 2400, 2500, 2600, 2700, 2800, 2900, 3000,
-// 							         3100, 3200, 3300, 3400, 3500, 3600, 3700, 3800, 3900, 4000,
-// 							         4100, 4200, 4300, 4400, 4500, 4600, 4700, 4800, 4900, 5000,
-// 							         5100, 5200, 5300, 5400, 5500, 5600, 5700, 5800
-// };
 
-// const uint16_t red_breath_dowm[100] = {5700, 5600, 5500, 5400, 5300, 5200, 5100, 5000, 4900, 4800,
-// 							           4700, 4600, 4500, 4400, 4300, 4200, 4100, 4000, 3900, 3800,
-// 								       3700, 3600, 3500, 3400, 3300, 3200, 3100, 3000, 2900, 2800,
-// 							           2700, 2600, 2500, 2400, 2300, 2200, 2100, 2000, 1900, 1800,
-// 								       1700, 1600, 1500, 1400, 1300, 1200, 1100, 1000, 900 , 800 ,
-// 								       700 , 600 , 500 , 400 , 300 , 200 , 100 , 
-	
-// 									   100 , 100 , 100 ,
-// 								       100 , 100 , 100 , 100 , 100 , 100 , 100 , 100 , 100 , 100 ,
-// 								       100 , 100 , 100 , 100 , 100 , 100 , 100 , 100 , 100 , 100 ,
-// 								       100 , 100 , 100 , 100 , 100 , 100 , 100 , 100 , 100 , 100 ,
-// 							           100 , 100 , 100 , 100 , 100 , 100 , 100 , 100 , 100 
-// };
 
-const uint16_t red_breath_up[100] = {
-    100,  111,  123,  136,  150,  164,  179,  194,  210,  227,
-    244,  262,  281,  300,  320,  341,  362,  384,  406,  429,
-    452,  476,  501,  526,  552,  578,  604,  631,  658,  686,
-    714,  742,  771,  801,  831,  861,  892,  923,  954,  985,
-    1017, 1050, 1083, 1116, 1150, 1184, 1218, 1253, 1287, 1322,
-    1357, 1392, 1427, 1462, 1497, 1532, 1567, 1602, 1637, 1672,
-    1707, 1742, 1777, 1812, 1847, 1882, 1917, 1952, 1987, 2022,
-    2056, 2091, 2125, 2160, 2194, 2228, 2263, 2297, 2331, 2365,
-    2399, 2433, 2467, 2501, 2535, 2569, 2602, 2635, 2668, 2701,
-    2733, 2765, 2797, 2828, 2859, 2890, 2920, 2950, 2980, 3000
+
+#if BREATH_MODE_2
+
+//------------------------------------------
+#define LED_BREATH_RED_UP_LEN 67//上升
+#define LED_BREATH_RED_UP_WAIT_LEN 64 //上升等待
+
+#define LED_BREATH_RED_DOWN_LEN 67//下降
+#define LED_BREATH_RED_DOWN_WAIT_LEN 67//下降等待
+
+#define led_breath_red_min red_breath_up[0] //最小值
+#define led_breath_red_max red_breath_up[LED_BREATH_RED_UP_LEN-1] //最大值
+
+#define red_breath_up_CNT (LED_BREATH_RED_UP_LEN + LED_BREATH_RED_UP_WAIT_LEN)
+#define red_breath_dowm_CNT (LED_BREATH_RED_DOWN_LEN + LED_BREATH_RED_DOWN_WAIT_LEN)
+
+#define LED_BREATH_RED_DIFF 1  //亮度整体调整
+//------------------------------------------
+#define LED_BREATH_WHITE_UP_LEN 81//上升
+#define LED_BREATH_WHITE_UP_WAIT_LEN 93 //上升等待
+
+#define LED_BREATH_WHITE_DOWN_LEN 81//下降
+#define LED_BREATH_WHITE_DOWN_WAIT_LEN 93//下降等待
+
+#define led_breath_white_min white_breath[0] //最小值
+#define led_breath_white_max white_breath[LED_BREATH_WHITE_UP_LEN-1] //最大值
+
+#define white_breath_up_CNT (LED_BREATH_WHITE_UP_LEN + LED_BREATH_WHITE_UP_WAIT_LEN)
+#define white_breath_dowm_CNT (LED_BREATH_RED_DOWN_LEN + LED_BREATH_WHITE_DOWN_WAIT_LEN)
+
+#define LED_BREATH_WHITE_DIFF 1  //亮度整体调整
+//------------------------------------------
+
+ const uint8_t PWM_BREATH_UP_COUNT[2]               = {LED_BREATH_RED_UP_LEN,           LED_BREATH_WHITE_UP_LEN};
+ const uint8_t PWM_BREATH_UP_WAIT_COUNT[2]          = {LED_BREATH_RED_UP_WAIT_LEN,      LED_BREATH_WHITE_UP_WAIT_LEN};
+ const uint8_t PWM_BREATH_DOWN_COUNT[2]             = {LED_BREATH_RED_DOWN_LEN,         LED_BREATH_WHITE_DOWN_LEN};
+ const uint8_t PWM_BREATH_DOWN_WAIT_COUNT[2]        = {LED_BREATH_RED_DOWN_WAIT_LEN,    LED_BREATH_WHITE_DOWN_WAIT_LEN};
+ const uint8_t PWM_BREATH_DIF[2]                    = {LED_BREATH_RED_DIFF,             LED_BREATH_WHITE_DIFF};
+
+
+//------------------------------------------
+//   呼吸曲线 -- 红色
+//------------------------------------------
+const uint16_t red_breath[] = {
+    50,   129,  209,  288,  368,  448,  527,  607,  686,  766,
+	846,  925,  1005, 1084, 1164, 1244, 1323, 1403, 1482, 1562,
+	1642, 1721, 1801, 1880, 1960, 2040, 2119, 2199, 2278, 2358,
+	2438, 2517, 2597, 2676, 2756, 2836, 2915, 2995, 3074, 3154,
+	3234, 3313, 3393, 3472, 3552, 3632, 3711, 3791, 3870, 3950,
+	4030, 4109, 4189, 4268, 4348, 4428, 4507, 4587, 4666, 4746,
+	4826, 4905, 4985, 5064, 5144, 5224, 5300
+};
+//------------------------------------------
+//   呼吸曲线 -- 白色
+//------------------------------------------
+const uint16_t white_breath[] = {
+    50,   51,   53,   56,   60,   65,   71,   78,   86,   95,
+    106,  117,  130,  144,  159,  175,  192,  210,  229,  249,
+    269,  291,  313,  336,  360,  384,  409,  434,  460,  486,
+    513,  540,  567,  595,  623,  651,  679,  707,  735,  763,
+    791,  819,  847,  874,  901,  927,  953,  978, 1002, 1026,
+    1049, 1071, 1092, 1112, 1131, 1149, 1166, 1181, 1195, 1200,
+    1201, 1202, 1203, 1204, 1205, 1206, 1207, 1208, 1209, 1210,
+    1211, 1212, 1213, 1214, 1215, 1216, 1217, 1218, 1219, 1220,
+    1221
+};
+const uint16_t *PWM_BREATH_MAP[2] = {red_breath, white_breath};
+
+//color_id 0--red
+uint16_t get_up_breath_value(uint8_t color_id,uint8_t count)
+{
+    uint16_t value = 0;
+    uint16_t up_len = PWM_BREATH_UP_COUNT[color_id];
+    uint16_t totel_len = PWM_BREATH_UP_COUNT[color_id] + PWM_BREATH_UP_WAIT_COUNT[color_id];
+    const uint16_t *p_breath_up = PWM_BREATH_MAP[color_id];
+    if(count == 0)
+        count = 1;
+    if(count > totel_len)
+    {
+        count = totel_len;
+    }
+    if(count <= up_len)
+    {
+        value = p_breath_up[count-1];
+    }
+    else if(count <= totel_len)
+    {
+        value = p_breath_up[up_len - 1];;
+    }
+    return value/PWM_BREATH_DIF[color_id];
+}
+
+uint16_t get_down_breath_value(uint8_t color_id,uint8_t count)
+{
+    uint16_t value = 0;
+    uint16_t down_len = PWM_BREATH_DOWN_COUNT[color_id];
+    uint16_t totel_len = PWM_BREATH_DOWN_COUNT[color_id] + PWM_BREATH_DOWN_WAIT_COUNT[color_id];
+    const uint16_t *p_breath_up = PWM_BREATH_MAP[color_id];
+    if (count == 0)
+        count = 1;
+    if(count > totel_len)
+    {
+        count = totel_len;
+    }
+    if(count <= down_len)
+    {
+        value = p_breath_up[down_len-count];
+    }
+    else if(count <= totel_len)
+    {
+        value = p_breath_up[0];
+    }
+    return value/PWM_BREATH_DIF[color_id];
+}
+
+
+#else
+
+
+#define red_breath_up_CNT      121
+#define red_breath_dowm_CNT    131
+#define white_breath_up_CNT    81
+#define white_breath_dowm_CNT  174
+
+const uint16_t red_breath_up[121] = {
+	50,   129,  209,  288,  368,  448,  527,  607,  686,  766,
+	846,  925,  1005, 1084, 1164, 1244, 1323, 1403, 1482, 1562,
+	1642, 1721, 1801, 1880, 1960, 2040, 2119, 2199, 2278, 2358,
+	2438, 2517, 2597, 2676, 2756, 2836, 2915, 2995, 3074, 3154,
+	3234, 3313, 3393, 3472, 3552, 3632, 3711, 3791, 3870, 3950,
+	4030, 4109, 4189, 4268, 4348, 4428, 4507, 4587, 4666, 4746,
+	4826, 4905, 4985, 5064, 5144, 5224,
+	5300, 5300, 5300, 5300, 5300, 5300, 5300, 5300, 5300, 5300,
+	5300, 5300, 5300, 5300, 5300, 5300, 5300, 5300, 5300, 5300,
+	5300, 5300, 5300, 5300, 5300, 5300, 5300, 5300, 5300, 5300,
+	5300, 5300, 5300, 5300, 5300, 5300, 5300, 5300, 5300, 5300,
+	5300, 5300, 5300, 5300, 5300, 5300, 5300, 5300, 5300, 5300,
+	5300, 5300, 5300, 5300, 5300
 };
 const uint16_t red_breath_dowm[200] = {
-    3000, 2980, 2950, 2920, 2890, 2859, 2828, 2797, 2765, 2733,
-    2701, 2668, 2635, 2602, 2569, 2535, 2501, 2467, 2433, 2399,
-    2365, 2331, 2297, 2263, 2228, 2194, 2160, 2125, 2091, 2056,
-    2022, 1987, 1952, 1917, 1882, 1847, 1812, 1777, 1742, 1707,
-    1672, 1637, 1602, 1567, 1532, 1497, 1462, 1427, 1392, 1357,
-    1322, 1287, 1253, 1218, 1184, 1150, 1116, 1083, 1050, 1017,
-    985,  954,  923,  892,  861,  831,  801,  771,  742,  714,
-    686,  658,  631,  604,  578,  552,  526,  501,  476,  452,
-    429,  406,  384,  362,  341,  320,  300,  281,  262,  244,
-    227,  210,  194,  179,  164,  150,  136,  123,  111,  100,
-	80 ,  60 ,  30 ,  10 ,  10 ,  10 ,  10 ,  10 ,  10 ,  10 ,
-	10 ,  10 ,  10 ,  10 ,  10 ,  10 ,  10 ,   10 ,  10 ,   10 ,
-	10 ,  10 ,  10 ,  10 ,  10 ,  10 ,  10 ,   10 ,  10 ,   10 ,
-	10 ,  10 ,  10 ,  10 ,  10 ,  10 ,  10 ,   10 ,  10 ,   10 ,
-	10 ,  10 ,  10 ,  10 ,  10 ,  10 ,  10 ,   10 ,  10 ,   10 ,
-	10 ,  10 ,  10 ,  10 ,  10 ,  10 ,  10 ,   10 ,  10 ,   10 ,
-	10 ,  10 ,  10 ,  10 ,  10 ,  10 ,  10 ,   10 ,  10 ,   10 ,
-	10 ,  10 ,  10 ,  10 ,  10 ,  10 ,  10 ,   10 ,  10 ,   10 ,
-	10 ,  10 ,  10 ,  10 ,  10 ,  10 ,  10 ,   10 ,  10 ,   10 ,
-	10 ,  10 ,  10 ,  10 ,  10 ,  10 ,  10 ,   10 ,  10 ,   10 
-};
+	5224, 5144, 5064, 4985, 4905, 4826, 4746, 4666, 4587, 4507,
+	4428, 4348, 4268, 4189, 4109, 4030, 3950, 3870, 3791, 3711,
+	3632, 3552, 3472, 3393, 3313, 3234, 3154, 3074, 2995, 2915,
+	2836, 2756, 2676, 2597, 2517, 2438, 2358, 2278, 2199, 2119,
+	2040, 1960, 1880, 1801, 1721, 1642, 1562, 1482, 1403, 1323,
+	1244, 1164, 1084, 1005, 925,  846,  766,  686,  607,  527,
+	448,  368,  288,  209,  129,  50,
+	30,  30,   30,   30,  30,   30,  30,   30,   30,  30, 
+	30,  30,   30,   30,  30,   30,  30,   30,   30,  30, 
+	30,  30,   30,   30,  30,   30,  30,   30,   30,  30, 
+	30,  30,   30,   30,  30,   30,  30,   30,   30,  30,
+	30,  30,   30,   30,  30,   30,  30,   30,   30,  30, 
+	30,  30,   30,   30,  30,   30,  30,   30,   30,  30,
+	30,  30,   30,   30,  30,   30,  30,   30,   30,  30, 
+	30,  30,   30,   30,  30,   30,  30,   30,   30,  30,
+	30,  30,   30,   30,  30,   30,  30,   30,   30,  30, 
+	30,  30,   30,   30,  30,   30,  30,   30,   30
 
+};
+#endif
 /**********************************************************************************************************************/
 /**********************************************************************************************************************/
 
 	
 /************************************白灯呼吸曲线***********************************************************************/	
 
-const uint16_t white_breath_up[100] = {100,  110,  121,  133,  146,  160,  175,  191,  208,  226,
-									   245,  265,  286,  308,  331,  355,  380,  406,  433,  461, 
-									   490,  520,  551,  583,  616,  650,  685,  721,  758,  796,
-									   835,  875,  916,  958,  1001, 1045, 1090, 1136, 1183, 1231,
-									   1280, 1330, 1381, 1433, 1486, 1540, 1595, 1651, 1708, 1766,
-									   1825, 1885, 1946, 2008, 2071, 2135, 2200, 2266, 2333, 2401, 
-									   2470, 2540, 2611, 2683, 2756, 2830, 2905, 2981, 3058, 3136,
-									   3215, 3295, 3376, 3458, 3541, 3625, 3710, 3796, 3883, 3971,
-									   4060
+const uint16_t white_breath_up[81] = {
+    50,   51,   53,   56,   60,   65,   71,   78,   86,   95,
+   106,  117,  130,  144,  159,  175,  192,  210,  229,  249,
+   269,  291,  313,  336,  360,  384,  409,  434,  460,  486,
+   513,  540,  567,  595,  623,  651,  679,  707,  735,  763,
+   791,  819,  847,  874,  901,  927,  953,  978, 1002, 1026,
+  1049, 1071, 1092, 1112, 1131, 1149, 1166, 1181, 1195, 1200,
+  1201, 1202, 1203, 1204, 1205, 1206, 1207, 1208, 1209, 1210,
+  1211, 1212, 1213, 1214, 1215, 1216, 1217, 1218, 1219, 1220,
+  1221
 };
 
 
-const uint16_t white_breath_dowm[200] = {3971,3883,3796,3710,3526,3541,3458,3376,3295,3215,
-										 3136,3058,2981,2905,2830,2756,2683,2611,2540,2470,
-										 2401,2333,2266,2200,2135,2071,2008,1946,1885,1825,
-										 1766,1708,1651,1595,1540,1486,1433,1381,1330,1280,
-										 1231,1183,1136,1090,1045,1001,958,916,875,835,
-										 796,758,721,685,650,616,583,551,520,490,
-										 461,433,406,380,355,331,308,286,265,245,
-										 226,208,171,175,160,146,133,121,110,
-	
-										 100 , 100 , 100 , 100 , 100 , 
-								         100 , 100 , 100 , 100 , 100 , 100 , 100 , 100 , 100 , 100 ,
-								         100 , 100 , 100 , 100 , 100 , 100 , 100 , 100 , 100 , 100 ,
-								         100 , 100 , 100 , 100 , 100 , 100 , 100 , 100 , 100 , 100 ,
-								         100 , 100 , 100 , 100 , 100 , 100 , 100 , 100 , 100 , 100 ,
-								         100 , 100 , 100 , 100 , 100 , 100 , 100 , 100 , 100 , 100 ,
-								         100 , 100 , 100 , 100 , 100 , 100 , 100 , 100 , 100 , 100 ,
-								         100 , 100 , 100 , 100 , 100 , 100 , 100 , 100 , 100 , 100 ,
-										 100 , 100 , 100 , 100 , 100 , 100 , 100 , 100 , 100 , 100 ,
-										 100 , 100 , 100 , 100 , 100 , 100 , 100 , 100 , 100 , 100 ,
-										  
+
+const uint16_t white_breath_dowm[200] = {    
+    1221, 1220, 1219, 1218, 1217, 1216, 1215, 1214, 1213, 1212, 
+    1211, 1210, 1209, 1208, 1207, 1206, 1205, 1204, 1203, 1202, 
+    1201, 1200, 1195, 1191, 1181, 1166, 1149, 1131, 1112, 1092, 
+    1071, 1049, 1026, 1002, 978,  953,  927,  901,  874,  847, 
+    819,  791,  763,  735,  707,  679,  651,  623,  595,  567, 
+    540,  513,  486,  460,  434,  409,  384,  360,  336,  313, 
+    291,  269,  249,  229,  210,  192,  175,  159,  144,  130, 
+    117,  106,  95,   86,   78,   71,   65,   60,   56,   53, 
+    51,   
+	 50,  50,   50,   50,  50,   50,  50,  50,   50,   50,  50, 
+	50,  50,   50,   50,  50,   50,  50,  50,   50,   50,  50, 
+	 50,  50,   50,   50,  50,   50,  50,  50,   50,   50,  50, 	
+		 50,  50,   50,   50,  50,   50,  50,  50,   50,   50,  50, 
+	 50,  50,   50,   50,  50,   50,  50,  50,   50,   50,  50, 
+	50,  50,   50,   50,  50,   50,  50,  50,   50,   50,  50, 
+	 50,  50,   50,   50,  50,   50,  50,  50,   50,   50,  50, 
+	 50,  50,   50,   50,  50,   50,  50,  50,   50,   50,  50, 
+	 50,  50,   50,   50,  50,   50,  50,  50,   50,   50,  50, 
+		 50,  50,   50,   50,  50,   50,  50,  50,   50,   50,  50, 
+	 50,  50,   50,   50,  50,   50,  50,  50,  
 
 };
 
@@ -115,24 +218,7 @@ const uint16_t white_breath_dowm[200] = {3971,3883,3796,3710,3526,3541,3458,3376
 
 /**********************************************************************************************************************/	
 /**********************************************************************************************************************/
-											   
-//uint8_t red_breath_up_CNT          =   (sizeof(red_breath_up)/sizeof(red_breath_up[0]));							
-//uint8_t red_breath_dowm_CNT        =   (sizeof(red_breath_dowm)/sizeof(red_breath_dowm[0])); 										
-//									
-//uint8_t white_breath_up_CNT        =   (sizeof(white_breath_up)/sizeof(white_breath_up[0]));
-//uint8_t white_breath_dowm_CNT      =   (sizeof(white_breath_dowm)/sizeof(white_breath_dowm[0]));		
-//										
-//
 
-// #define red_breath_up_CNT      58
-// #define red_breath_dowm_CNT    99
-// #define white_breath_up_CNT    81
-// #define white_breath_dowm_CNT  174
-
-#define red_breath_up_CNT      100
-#define red_breath_dowm_CNT    165
-#define white_breath_up_CNT    81
-#define white_breath_dowm_CNT  174
 
 
 void led_reset_rgb_ch_val(void)
@@ -419,7 +505,7 @@ void _debug_led_state(uint8_t _value)
         "LED_BREATH_UP",
         "LED_BREATH_DOWN",
     };
-    DEBUG_LOG("[led state: %s]", _s[_value]);
+    DEBUG_LOG("[led state: %15s]", _s[_value]);
 }
 #endif
 
@@ -686,19 +772,15 @@ void TIM5_IRQHandler(void)
 
         uint16_t pwm_tmp = get_rgb_ch_pwm(led_status.cur.ch);
         uint8_t breath_index = led_status.breath_type;
+        // uint8_t breath_run_again = 0;
 
 #if DEBUG_LED_DATA_DRIVER
-        const char *_s[] = {
-        "RGB_CH_NONE",
-        "RGB_CH_R",
-        "RGB_CH_G",
-        "RGB_CH_B",   
-        // "RGB_CH_RGB",
-        };
-        _debug_led_state(led_status.state);
-        DEBUG_LOG("[led -pwm:%d -cnt:%03d -cnt-up-dwn:%03d rgb:%s]\n", pwm_tmp,led_status.cnt,led_status.cnt_up_dowm,_s[led_status.cur.ch]);
+    uint16_t _cnt = led_status.cnt;
+    uint16_t _cnt_up_dowm = led_status.cnt_up_dowm;
+    led_state_1_t _state = led_status.state;
 #endif  
-                     
+
+// RE_RUN:             
         switch(led_status.state)
         {
             case LED_CLOSE:
@@ -806,28 +888,38 @@ void TIM5_IRQHandler(void)
 				switch(led_status.cur.ch)
 				{
 					case RGB_CH_R : 
-						if(led_status.cnt_up_dowm >= red_breath_up_CNT)
+						if(led_status.cnt_up_dowm <= red_breath_up_CNT)
+						{
+#if BREATH_MODE_2
+					        pwm_tmp = get_up_breath_value(0,led_status.cnt_up_dowm);
+#else
+					        pwm_tmp = red_breath_up[led_status.cnt_up_dowm-1]/LED_DIV;
+#endif
+                            // set_rgb_ch_pwm(led_status.cur.ch, red_breath_up[led_status.cnt_up_dowm]);
+						}
+                        if(led_status.cnt_up_dowm >= red_breath_up_CNT)
 						{
 							led_status.cnt_up_dowm = 0;
 							led_status.state = LED_BREATH_DOWN;
-						}
-						else if(led_status.cnt_up_dowm < red_breath_up_CNT)
-						{
-					        pwm_tmp = red_breath_up[led_status.cnt_up_dowm]/LED_DIV;
-							// set_rgb_ch_pwm(led_status.cur.ch, red_breath_up[led_status.cnt_up_dowm]);
+                            // breath_run_again = 1;
 						}
 						break;
 					
 					case RGB_CH_B :
-						if(led_status.cnt_up_dowm >= white_breath_up_CNT)
+						if(led_status.cnt_up_dowm < white_breath_up_CNT)
+						{
+#if BREATH_MODE_2
+					        pwm_tmp = get_up_breath_value(1,led_status.cnt_up_dowm);
+#else
+					        pwm_tmp = white_breath_up[led_status.cnt_up_dowm]/LED_DIV;
+#endif
+							// set_rgb_ch_pwm(led_status.cur.ch, white_breath_up[led_status.cnt_up_dowm]);
+						}
+                        if(led_status.cnt_up_dowm >= white_breath_up_CNT)
 						{
 							led_status.cnt_up_dowm = 0;
 							led_status.state = LED_BREATH_DOWN;
-						}
-						else if(led_status.cnt_up_dowm < white_breath_up_CNT)
-						{
-					        pwm_tmp = white_breath_up[led_status.cnt_up_dowm]/LED_DIV;
-							// set_rgb_ch_pwm(led_status.cur.ch, white_breath_up[led_status.cnt_up_dowm]);
+                            // breath_run_again = 1;
 						}
 						break;
 					
@@ -851,7 +943,17 @@ void TIM5_IRQHandler(void)
 				switch(led_status.cur.ch)
 				{
 					case RGB_CH_R : 
-						if(led_status.cnt_up_dowm >= red_breath_dowm_CNT)
+						
+						if(led_status.cnt_up_dowm <= red_breath_dowm_CNT)
+						{
+#if BREATH_MODE_2
+					        pwm_tmp = get_down_breath_value(0,led_status.cnt_up_dowm);
+#else
+					        pwm_tmp = red_breath_dowm[led_status.cnt_up_dowm-1]/LED_DIV;
+#endif
+							// set_rgb_ch_pwm(led_status.cur.ch, red_breath_dowm[led_status.cnt_up_dowm]);
+						}
+                        if(led_status.cnt_up_dowm >= red_breath_dowm_CNT)
 						{
 							led_status.cnt_up_dowm = 0;
 							led_status.state = LED_BREATH_DOWN;
@@ -859,6 +961,7 @@ void TIM5_IRQHandler(void)
                             {
 								led_status.cnt = 0;
 								led_status.state = LED_BREATH_UP;
+                                // breath_run_again = 1;
                                 break;
                             }
                             if(led_status.cnt >= led_status.cnt_trg)
@@ -867,17 +970,25 @@ void TIM5_IRQHandler(void)
 								led_timer_off();
 							}
 							else
+                            {
 								led_status.state = LED_BREATH_UP;
-						}
-						else if(led_status.cnt_up_dowm < red_breath_dowm_CNT)
-						{
-					        pwm_tmp = red_breath_dowm[led_status.cnt_up_dowm]/LED_DIV;
-							// set_rgb_ch_pwm(led_status.cur.ch, red_breath_dowm[led_status.cnt_up_dowm]);
+                                // breath_run_again = 1;
+                            }
 						}
 						break;
 					
 					case RGB_CH_B :
-						if(led_status.cnt_up_dowm >= white_breath_dowm_CNT)
+						
+						if(led_status.cnt_up_dowm < white_breath_dowm_CNT)
+						{
+#if BREATH_MODE_2
+                            pwm_tmp = get_down_breath_value(1, led_status.cnt_up_dowm);
+#else
+					        pwm_tmp = white_breath_dowm[led_status.cnt_up_dowm]/LED_DIV;
+#endif
+							// set_rgb_ch_pwm(led_status.cur.ch, white_breath_dowm[led_status.cnt_up_dowm]);
+						}
+                        if(led_status.cnt_up_dowm >= white_breath_dowm_CNT)
 						{
 							led_status.cnt_up_dowm = 0;
 							led_status.state = LED_BREATH_DOWN;
@@ -885,6 +996,7 @@ void TIM5_IRQHandler(void)
                             {
 								led_status.cnt = 0;
 								led_status.state = LED_BREATH_UP;
+                                // breath_run_again = 1;
                                 break;
                             }
 							if(led_status.cnt >= led_status.cnt_trg)
@@ -893,12 +1005,10 @@ void TIM5_IRQHandler(void)
 								led_timer_off();
 							}
 							else
-								led_status.state = LED_BREATH_UP;
-						}
-						else if(led_status.cnt_up_dowm < white_breath_dowm_CNT)
-						{
-					        pwm_tmp = white_breath_dowm[led_status.cnt_up_dowm]/LED_DIV;
-							// set_rgb_ch_pwm(led_status.cur.ch, white_breath_dowm[led_status.cnt_up_dowm]);
+                            {
+                                // breath_run_again = 1;
+                                led_status.state = LED_BREATH_UP;
+                            }
 						}
 						break;
 					
@@ -906,30 +1016,29 @@ void TIM5_IRQHandler(void)
 						break;
 				
 				}
-//                if(led_status.cnt_up_dowm >= PWM_BREATH_DOWN_WAIT_COUNT[breath_index])
-//                {
-//                    // pwm_tmp = 0;
-//                    led_status.cnt_up_dowm = 0;
-//                    if(led_status.cnt >= led_status.cnt_trg)
-//                    {
-//                        led_status.cnt = 0;
-//                        led_timer_off();
-//                    }
-//                    else
-//                        led_status.state = LED_BREATH_UP;
-//                }
-//                else if(led_status.cnt_up_dowm < PWM_BREATH_DOWN_COUNT[breath_index])
-//                {
-//                    if(pwm_tmp >= PWM_BREATH_DIF_COUNT[breath_index])
-//                        pwm_tmp -= PWM_BREATH_DIF_COUNT[breath_index];
-//                    else
-//                        pwm_tmp = 0;
-//                    //pwm_tmp -= PWM_BRIGHT_DIF;
-//                }
+
                 break;
             default:
                 break;
         }
+        // if(breath_run_again)
+        // {
+        //     breath_run_again = 0;
+        //     goto RE_RUN;
+        // }
+
+#if DEBUG_LED_DATA_DRIVER
+        const char *_s[] = {
+        "RGB_CH_NONE",
+        "RGB_CH_R",
+        "RGB_CH_G",
+        "RGB_CH_B",   
+        // "RGB_CH_RGB",
+        };
+        _debug_led_state(_state);
+        // DEBUG_LOG("[led -pwm:%d -cnt:%03d -cnt-up-dwn:%03d rgb:%s]\n", pwm_tmp,led_status.cnt,led_status.cnt_up_dowm,_s[led_status.cur.ch]);
+        DEBUG_LOG("[led -pwm:%4d -cnt:%03d -cnt-up-dwn:%03d rgb:%s]\n", pwm_tmp,_cnt,_cnt_up_dowm,_s[led_status.cur.ch]);
+#endif  
 
 //        if(pwm_tmp >= get_rgb_ch_pwmMAX(led_status.cur.ch))
 //            pwm_tmp = get_rgb_ch_pwmMAX(led_status.cur.ch);

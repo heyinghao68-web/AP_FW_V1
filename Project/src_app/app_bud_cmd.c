@@ -45,7 +45,11 @@ BUD_STR_T bud_str[2];
 
 #if SUPPORT_P2
 BUD_STR_2_T bud_str_2;
+#if SUPPORT_P2_USE_P1
 uint8_t _is_using_p2 = 0;
+#else
+uint8_t _is_using_p2 = 1;
+#endif
 uint8_t is_using_p2(void)
 {
     return _is_using_p2;

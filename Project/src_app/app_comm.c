@@ -993,7 +993,7 @@ void wait_chg_adc_5V()
     {
         uint8_t diff = 0;
         uint16_t chg_adc_old = 0;
-        uint8_t count = 10;
+        uint8_t count = 15;
         _is_waiting_5v = 1;
         adc_init(); // 800ua
         while (--count)
@@ -1001,9 +1001,9 @@ void wait_chg_adc_5V()
             lightning_cmd();
             factory_mode_handle();
             delay_ms(10);
-            if(chg_adc_old < chg_adc)
+            if(chg_adc_old < (chg_adc+10))
             {
-                chg_adc_old = (chg_adc+10);
+                chg_adc_old = chg_adc;
                 count = 10;
             }
             chg_adc = get_chg_adc_vol();
