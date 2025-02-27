@@ -86,6 +86,9 @@ typedef enum
 typedef enum
 {
     KEY_EVENT_NONE = 0,
+// #if KEY_FIRST_PRESS
+//     KEY_EVENT_PRESS,
+// #endif
     KEY_EVENT_SHORT_PRESS,
     KEY_EVENT_PAIRE_PREPARE, // 按下1秒左右，进入白灯
     KEY_EVENT_PAIRE,

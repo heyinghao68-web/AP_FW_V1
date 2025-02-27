@@ -218,7 +218,11 @@ void io_restore_after_send(void)
 // #define KEY_5S_LONG_TIME 20//250*4*5 5秒
 // #define KEY_15S_LONG_TIME 60//250*4*15 5秒
 
+#if KEY_FIRST_PRESS
 #define KEY_0p5S_LONG_TIME 1*6
+#else
+#define KEY_0p5S_LONG_TIME 1*6//太短容易-短按白灯
+#endif
 #define KEY_1S_LONG_TIME 1*BASE_TIME_1S
 #define KEY_2S_LONG_TIME 7*4//2*BASE_TIME_1S
 #define KEY_5S_LONG_TIME 5*BASE_TIME_1S
@@ -299,6 +303,13 @@ void key_handle(void)
         key._timer = 0;
         break;
     case KEY_STATE_PRESS:
+#if KEY_FIRST_PRESS
+        if (key._timer == 0)
+        {
+            DEBUG_LOG("\n--------------------\n[key press 0]\n--------------------\n");
+            event.key = KEY_EVENT_SHORT_PRESS;
+        }
+#endif
         key._timer++;
         if (key._timer == KEY_0p5S_LONG_TIME)
         {
@@ -323,6 +334,10 @@ void key_handle(void)
         break;
 
     case KEY_STATE_RELAESE:
+#if KEY_FIRST_PRESS
+        event.key = KEY_EVENT_RELEASE;
+        key.state = KEY_STATE_NONE;
+#else
         if( key._timer < KEY_SHORT_TIME)
         {
             DEBUG_LOG("\n--------------------\n[key short press]\n--------------------\n");
@@ -335,6 +350,7 @@ void key_handle(void)
             event.key = KEY_EVENT_RELEASE;
         }
         key.state = KEY_STATE_NONE;
+#endif
         break;
     default:
         break;
@@ -495,6 +511,19 @@ void con_int_handle(void)
     }
 }
 
+
+#if TEST_ACC_VOL
+void test_acc_vol(uint8_t count)
+{
+    acc1_en(); // ACC1_ID0_PORT
+    test_lightning_en_cmd(ACC1_ID0_PORT, ACC1_ID0_PIN, count);
+    acc1_dis();
+    acc2_en(); // ACC1_ID1_PORT
+    test_lightning_en_cmd(ACC2_ID1_PORT, ACC2_ID1_PIN, count);
+    acc2_dis();
+}
+#endif
+
 #if USE_GF_P1
 uint8_t is_running_acc = 0;
 #endif
@@ -557,6 +586,8 @@ void lightning_cmd(void)
     }
     else
     {
+#if TEST
+#else
         uart_debug_init();
         // DEBUG_LOG("\nB235 HW EVT FW ver 1.9.4 Application\n");
 #if USE_GF_P1
@@ -567,6 +598,7 @@ void lightning_cmd(void)
 
         DEBUG_LOG("[acc resp:%d]\n", get_acc_resp());
         // DEBUG_LOG("[acc --NONE DATA-USB]\n");
+#endif
     }
 
 #if USE_ACC_INPUT
@@ -983,6 +1015,8 @@ uint8_t is_waiting_5v()
     return _is_waiting_5v;
 }
 
+
+//注意：使用了adcDeint
 void wait_chg_adc_5V()
 {
 #if 1
@@ -994,22 +1028,31 @@ void wait_chg_adc_5V()
         uint8_t diff = 0;
         uint16_t chg_adc_old = 0;
         uint8_t count = 15;
+        uint8_t count_1 = 100;
         _is_waiting_5v = 1;
         adc_init(); // 800ua
         while (--count)
         {
+            if (--count_1 == 0)
+                break;
+
             lightning_cmd();
             factory_mode_handle();
             delay_ms(10);
-            if(chg_adc_old < (chg_adc+10))
+            if (chg_adc_old < chg_adc)
             {
-                chg_adc_old = chg_adc;
-                count = 10;
+                chg_adc_old = chg_adc + 10;
+                count = 10; // 有变化，重置次数
             }
             chg_adc = get_chg_adc_vol();
-            DEBUG_LOG("[chg-1=%d(%d)]\n", chg_adc,count);
-            if(chg_adc > 4500)
+            DEBUG_LOG("[chg-1=%d(%d)]\n", chg_adc, count);
+            if (chg_adc > 4500)
+            {
+#if TEST_ACC_VOL
+                test_acc_vol(2);
+#endif
                 break;
+            }
         }
         if(count == 0)
             reset_acc_check_done();

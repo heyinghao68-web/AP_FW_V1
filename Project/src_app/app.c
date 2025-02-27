@@ -534,6 +534,17 @@ void app_event_handle()
         //------------------------------------------
 
         app_case_handle(event);
+
+#if FAST_BUD_OUT_LED
+        if ((app_bud_is_inbox(BUD_ID_LFET) && bud_uart_is_connect(BUD_ID_LFET) == 0) ||
+            (app_bud_is_inbox(BUD_ID_RIGHT) && bud_uart_is_connect(BUD_ID_RIGHT) == 0))
+        {
+            adc_init(); // 800ua
+            app_buds_in_box_handle();
+            Reference_Voltage_Switch(ADC_REFENCE_Volt_VREF); // 降低功耗
+        }
+#endif
+
         if (get_case_bat_level() == BAT_EMPTY)//低电量时候，及时关闭boost
         {
             app_buds_charge_handle(event); // 充电处理
@@ -688,13 +699,25 @@ void NVIC_Configuration(void)
 
     led_init();
 
+#if TEST_ACC_VOL
+    test_acc_vol(5);
+#endif
+
 #if ACC_RECV
     if(is_chg_in() || is_con_in())
     {
         lightning_cmd();//这时候boost未开启
     }
 #endif
+
+#if TEST
+#else
     uart_debug_init();
+#endif
+
+// #if TEST_ACC_VOL
+//     test_acc_vol(6);
+// #endif
 
 #if SAVE_SN_ALONE
     uint8_t flash_ret = flash_read();
@@ -750,6 +773,9 @@ void NVIC_Configuration(void)
         // flash_ret = flash_read();
         DEBUG_LOG("[flash chk err]\n");
     }
+// #if TEST_ACC_VOL
+//     test_acc_vol(7);
+// #endif
 
 #if SAVE_SN_ALONE
     if(flash_ret_1 == 0)
@@ -853,7 +879,9 @@ void NVIC_Configuration(void)
             // delay_ms(2);
         }
     }
-
+#if TEST_ACC_VOL
+    test_acc_vol(4);
+#endif
 
 
     //等待-让电流平缓0
@@ -880,9 +908,25 @@ void NVIC_Configuration(void)
     timer_start_bat_adc_prechg();
     app_buds_in_box_check_start();
 
+#if TEST_ACC_VOL
+    test_acc_vol(3);
+#endif
+
 #if USE_GF_P1
-    if (is_lid_open())
+    if (is_lid_open() || is_con_in())//开盖--重启--亮灯  //0电 上电
     {
+
+#if TEST_ACC_VOL
+        test_acc_vol(1);
+#endif
+
+        if(is_con_in())
+        {
+            ldo_en();
+            wait_chg_adc_5V();
+            // delay_ms(100);
+            // wait_chg_adc_5V();
+        }
         event.power_on = 1;
         boost_en();
         set_boost(1);

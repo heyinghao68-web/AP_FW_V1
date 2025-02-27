@@ -82,3 +82,16 @@ void lightning_en_cmd(GPIO_Module* GPIOx, uint16_t Pin)
     GPIOx->PBSC = Pin;// write 1
 #endif
 }
+
+#if TEST_ACC_VOL
+void test_lightning_en_cmd(GPIO_Module* GPIOx, uint16_t Pin, uint8_t count)
+{
+    for (uint8_t i = 0; i < count; i++)
+    {
+        GPIOx->PBC = Pin;  // write 0
+        delay(72);         // 14.3us
+        GPIOx->PBSC = Pin; // write 1
+        delay(72);         // 4.4us
+    }
+}
+#endif

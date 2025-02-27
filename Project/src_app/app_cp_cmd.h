@@ -63,6 +63,11 @@ typedef enum
     _MSV,
     _TORCH,
     _DM_XX,
+#if SUPPORT_SELF_CP
+    _SELF_DUT_L_BFSN,
+    _SELF_DUT_R_BFSN,
+    _START,
+#endif
 #endif
 
 } cmd_id_t;

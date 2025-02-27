@@ -442,6 +442,9 @@ void app_buds_in_box_handle(void)
 
     if (is_boost_en_x_on(BUD_ID_LFET) == 0 || is_boost_en_x_on(BUD_ID_RIGHT) == 0)
     {
+#if FAST_BUD_OUT_LED
+        delay_ms(10); //
+#else
         if(is_cmd_state())
         {
             //延时对导致cp通讯断开，影响效果
@@ -452,7 +455,10 @@ void app_buds_in_box_handle(void)
             }
         }
         else
+        {
             delay_ms(200); //
+        }
+#endif
     }
 
     if (bud_uart_is_connect(BUD_ID_LFET) == 0)

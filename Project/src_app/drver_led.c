@@ -10,14 +10,23 @@ led_status_t led_status ;
 
 
 
+
 #if BREATH_MODE_2
 
 //------------------------------------------
-#define LED_BREATH_RED_UP_LEN 67//上升
-#define LED_BREATH_RED_UP_WAIT_LEN 64 //上升等待
+#define LED_BREATH_RED_UP_LEN 72//上升
+#define LED_BREATH_RED_UP_WAIT_LEN 50+2 //上升等待
 
-#define LED_BREATH_RED_DOWN_LEN 67//下降
-#define LED_BREATH_RED_DOWN_WAIT_LEN 67//下降等待
+#define LED_BREATH_RED_DOWN_LEN 72//下降
+#define LED_BREATH_RED_DOWN_WAIT_LEN 58//下降等待
+
+// #if TEST_BREATH_MAP
+// #define LED_BREATH_RED_UP_LEN 10//上升
+// #define LED_BREATH_RED_UP_WAIT_LEN 10-2 //上升等待
+
+// #define LED_BREATH_RED_DOWN_LEN 10//下降
+// #define LED_BREATH_RED_DOWN_WAIT_LEN 10-2//下降等待
+// #endif
 
 #define led_breath_red_min red_breath_up[0] //最小值
 #define led_breath_red_max red_breath_up[LED_BREATH_RED_UP_LEN-1] //最大值
@@ -27,11 +36,20 @@ led_status_t led_status ;
 
 #define LED_BREATH_RED_DIFF 1  //亮度整体调整
 //------------------------------------------
-#define LED_BREATH_WHITE_UP_LEN 81//上升
-#define LED_BREATH_WHITE_UP_WAIT_LEN 93 //上升等待
+//  +2 快--+3慢 252+2 
+#define LED_BREATH_WHITE_UP_LEN 72//上升
+#define LED_BREATH_WHITE_UP_WAIT_LEN 50+2 //上升等待
 
-#define LED_BREATH_WHITE_DOWN_LEN 81//下降
-#define LED_BREATH_WHITE_DOWN_WAIT_LEN 93//下降等待
+#define LED_BREATH_WHITE_DOWN_LEN 72//下降
+#define LED_BREATH_WHITE_DOWN_WAIT_LEN 58//下降等待
+
+// #if TEST_BREATH_MAP
+// #define LED_BREATH_WHITE_UP_LEN 10//上升
+// #define LED_BREATH_WHITE_UP_WAIT_LEN 10-2 //上升等待
+
+// #define LED_BREATH_WHITE_DOWN_LEN 10//下降
+// #define LED_BREATH_WHITE_DOWN_WAIT_LEN 10-2//下降等待
+// #endif
 
 #define led_breath_white_min white_breath[0] //最小值
 #define led_breath_white_max white_breath[LED_BREATH_WHITE_UP_LEN-1] //最大值
@@ -48,33 +66,95 @@ led_status_t led_status ;
  const uint8_t PWM_BREATH_DOWN_WAIT_COUNT[2]        = {LED_BREATH_RED_DOWN_WAIT_LEN,    LED_BREATH_WHITE_DOWN_WAIT_LEN};
  const uint8_t PWM_BREATH_DIF[2]                    = {LED_BREATH_RED_DIFF,             LED_BREATH_WHITE_DIFF};
 
-
+#if TEST_BREATH_MAP
+// const uint16_t red_breath[] = {
+//     1,2,3,4,5,6,7,8,9,10
+// };
+// const uint16_t white_breath[] = {
+//     1,2,3,4,5,6,7,8,9,10
+// };
+#else
 //------------------------------------------
 //   呼吸曲线 -- 红色
 //------------------------------------------
 const uint16_t red_breath[] = {
-    50,   129,  209,  288,  368,  448,  527,  607,  686,  766,
-	846,  925,  1005, 1084, 1164, 1244, 1323, 1403, 1482, 1562,
-	1642, 1721, 1801, 1880, 1960, 2040, 2119, 2199, 2278, 2358,
-	2438, 2517, 2597, 2676, 2756, 2836, 2915, 2995, 3074, 3154,
-	3234, 3313, 3393, 3472, 3552, 3632, 3711, 3791, 3870, 3950,
-	4030, 4109, 4189, 4268, 4348, 4428, 4507, 4587, 4666, 4746,
-	4826, 4905, 4985, 5064, 5144, 5224, 5300
+    // 50,   129,  209,  288,  368,  448,  527,  607,  686,  766,
+	// 846,  925,  1005, 1084, 1164, 1244, 1323, 1403, 1482, 1562,
+	// 1642, 1721, 1801, 1880, 1960, 2040, 2119, 2199, 2278, 2358,
+	// 2438, 2517, 2597, 2676, 2756, 2836, 2915, 2995, 3074, 3154,
+	// 3234, 3313, 3393, 3472, 3552, 3632, 3711, 3791, 3870, 3950,
+	// 4030, 4109, 4189, 4268, 4348, 4428, 4507, 4587, 4666, 4746,
+	// 4826, 4905, 4985, 5064, 5144, 5224, 
+    // 5300
+// 1,
+// 2,3,3,3,3,3,3,4,4,4,
+// 4,5,5,6,6,7,7,8,8,9,
+// 10,10,11,12,13,14,15,16,17,18,
+// 19,20,22,23,24,26,27,28,30,31,
+// 33,35,37,39,42,44,46,48,50,52,
+// 55,57,60,63,66,68,71,74,76,79,
+// 83,86,90,94,97,101,104,108,112,115,
+// 118,120,123,126,128,131,133,136,138,141,
+
+
+1,2,2,2,3,3,3,3,3,
+4,4,5,5,5,6,6,7,7,
+8,9,10,11,11,12,13,14,15,
+17,18,19,20,21,22,24,25,27,
+29,31,33,34,36,38,40,42,45,
+48,50,52,55,57,60,62,64,69,
+72,76,79,82,85,88,91,94,101,
+103,105,108,110,112,114,117,119,123,
+
+
 };
 //------------------------------------------
 //   呼吸曲线 -- 白色
 //------------------------------------------
 const uint16_t white_breath[] = {
-    50,   51,   53,   56,   60,   65,   71,   78,   86,   95,
-    106,  117,  130,  144,  159,  175,  192,  210,  229,  249,
-    269,  291,  313,  336,  360,  384,  409,  434,  460,  486,
-    513,  540,  567,  595,  623,  651,  679,  707,  735,  763,
-    791,  819,  847,  874,  901,  927,  953,  978, 1002, 1026,
-    1049, 1071, 1092, 1112, 1131, 1149, 1166, 1181, 1195, 1200,
-    1201, 1202, 1203, 1204, 1205, 1206, 1207, 1208, 1209, 1210,
-    1211, 1212, 1213, 1214, 1215, 1216, 1217, 1218, 1219, 1220,
-    1221
+    // 50,   72,   93,   115,  136,  158,  179,  201,  222,  244,
+    // 265,  287,  308,  330,  351,  373,  394,  416,  437,  459,
+    // 480,  502,  523,  545,  566,  588,  609,  631,  652,  674,
+    // 695,  717,  738,  760,  781,  803,  824,  846,  867,  889,
+    // 910,  932,  953,  975,  996,  1018, 1039, 1061, 1082, 1104,
+    // 1125, 1147, 1168, 1190, 1211, 1233, 1254, 1276, 1297, 1319,
+    // 1340, 1362, 1383, 1405, 1426, 1448, 1469
+
+    // 34,36,38,40,42,44,46,48,50,52,
+    // 54,60,66,72,78,84,90,96,102,108,
+    // 114,125,136,148,159,170,181,192,204,215,
+    // 226,243,260,277,294,311,328,345,362,379,
+    // 396,422,448,473,499,525,551,577,602,628,
+    // 654,688,722,757,791,825,859,893,928,962,
+    // 996,1041,1086,1131,1176,1222,1267,1312,1357,1402,
+    // 1447,1479,1511,1544,1576,1608,1640,1672,1705,1737,
+    // 1769,
+
+
+// 13,
+// 13,13,14,14,14,14,14,15,15,15,
+// 16,16,17,17,18,19,19,20,20,21,
+// 22,23,24,25,27,28,29,30,31,32,
+// 34,36,37,39,41,42,44,46,47,49,
+// 52,54,57,59,62,65,67,70,72,75,
+// 78,82,85,89,92,95,99,102,106,109,
+// 114,118,123,127,132,136,141,145,150,154,
+// 157,161,164,167,170,174,177,180,183,186,
+
+
+11,12,12,12,12,12,13,13,14,
+15,15,16,17,18,19,20,21,23,
+24,26,28,29,31,33,34,36,39,
+42,45,47,50,52,55,57,60,65,
+69,73,77,80,84,88,92,96,104,
+109,114,119,124,129,134,140,145,155,
+162,168,175,182,189,195,202,209,223,
+227,232,237,242,247,252,256,261,271,
+
+
+
 };
+#endif
 const uint16_t *PWM_BREATH_MAP[2] = {red_breath, white_breath};
 
 //color_id 0--red
@@ -90,6 +170,7 @@ uint16_t get_up_breath_value(uint8_t color_id,uint8_t count)
     {
         count = totel_len;
     }
+    //
     if(count <= up_len)
     {
         value = p_breath_up[count-1];
@@ -113,6 +194,7 @@ uint16_t get_down_breath_value(uint8_t color_id,uint8_t count)
     {
         count = totel_len;
     }
+    //
     if(count <= down_len)
     {
         value = p_breath_up[down_len-count];
@@ -699,6 +781,27 @@ void led_set_next_smooth(led_rgb_ch_t ch, uint16_t sec)
     led_set_common();
 }
 
+
+#if KEY_FIRST_PRESS
+void led_set_next_smooth_1(led_rgb_ch_t ch, uint16_t sec)
+{
+    DEBUG_LOG("[led set next smooth]\n");
+    led_status.next.en = 1;
+    led_status.next.ch = ch;
+    led_status.next.sec = sec;
+    led_status.next.is_smooth = 1;
+    led_status.next.is_breath = 0;
+    //
+    led_status.cur.is_breath = 0;
+    led_status.cur.is_smooth = 1;
+    led_status.cnt = 0;
+    led_status.cnt_up_dowm = LED_DOWN_WAIT_COUNT/2;
+    led_status.state = LED_CLOSE;
+    led_set_common();
+}
+#endif
+
+
 void led_set_up_down_max()
 {
     DEBUG_LOG("[led set up-down-count max]\n");
@@ -761,6 +864,37 @@ uint8_t check_if_cur_ch(led_rgb_ch_t ch)
 }
 #endif
     
+
+#if  BREATH_LED_ADJUST
+uint8_t _cur = 0;
+uint8_t _state = 0;
+uint16_t _count = 0;
+uint8_t led_breath_adjust(void)
+{
+    if(led_status.state == LED_BREATH_UP || led_status.state == LED_BREATH_DOWN)
+    {
+        if(led_status.state != _state)
+        {
+            if(led_status.state == LED_BREATH_UP)
+            {
+                _count ++;
+                if(_count > 10)
+                {
+                    _count = 0;
+                    return 1;
+                }
+            }
+        }
+    }
+    else 
+    {
+        _count = 0;
+    }
+    _state = led_status.state;
+    return 0;
+}
+#endif
+
 void TIM5_IRQHandler(void)
 {
     if (TIM_GetIntStatus(TIM5, TIM_INT_UPDATE) != RESET)
@@ -794,6 +928,9 @@ void TIM5_IRQHandler(void)
                 {
                     led_status.cnt_up_dowm = 0;
                     led_status.cnt = 0;
+#if KEY_FIRST_PRESS
+                    led_reset_rgb_ch_val();
+#endif
                     led_timer_off();
                     led_status.cur.en = 0;
 
@@ -959,7 +1096,13 @@ void TIM5_IRQHandler(void)
 							led_status.state = LED_BREATH_DOWN;
                             if (led_status.cnt_trg == LED_DISPLAY_TIME_ENDLESS)
                             {
-								led_status.cnt = 0;
+#if  BREATH_LED_ADJUST
+                                if(led_breath_adjust())
+                                {
+                                    break;
+                                }
+#endif
+                                led_status.cnt = 0;
 								led_status.state = LED_BREATH_UP;
                                 // breath_run_again = 1;
                                 break;

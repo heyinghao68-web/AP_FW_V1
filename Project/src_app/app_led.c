@@ -447,7 +447,12 @@ void led_state_handle(app_event_t _event)
     buds_match_t match = get_bud_mac_match();
     ver_compare_t ver = get_ver_compare();
     #define IS_LID_CLOSE()  (_event.lid_delay_close)
-
+#if KEY_FIRST_PRESS
+    if (_event.key == KEY_EVENT_RELEASE)
+    {
+        timer = LED_DISPLAY_TIME_2S;
+    }
+#endif
     if (_event.key == KEY_EVENT_SHORT_PRESS || _event.key == KEY_EVENT_PAIRE_PREPARE)
     {
         timer = LED_DISPLAY_TIME_2S;
@@ -789,43 +794,51 @@ void led_state_handle(app_event_t _event)
             //----------------------------
             // 短按
             //----------------------------
+
+
+#if KEY_FIRST_PRESS
             if (_event.key == KEY_EVENT_SHORT_PRESS)
             {
                 DEBUG_LOG("[led - press]\n");
-                
-                // if (is_chg_in())//插线
-                // {
-                //     //接入耳机
-                //     if (bud_uart_is_connect(BUD_ID_LFET) || (bud_uart_is_connect(BUD_ID_RIGHT)))
-                //     {
-                //         led_set_next_smooth(rgb, timer);
-                //     }
-                //     else
-                //     { 
-                //         //灯没亮
-                //         if (is_led_off())
-                //             led_set_next_smooth(rgb, timer);
-                //     }
-                // }
-                // else //没插线
+                if (bud_uart_is_connect(BUD_ID_LFET) || (bud_uart_is_connect(BUD_ID_RIGHT)))
                 {
-                    //灯没亮
+                    if (is_led_off() == 0)
+                    {
+                        // led_set_next_smooth(rgb, timer);
+                        // led_close_cur_smooth();
+                        led_set_next_smooth(RGB_CH_B, LED_DISPLAY_TIME_ENDLESS);
+                    }
+                }
+                else
+                {
                     if (is_led_off())
+                    {
+                        led_reset_timer();
+                    }
+                }
+            }
+#else
+            if (_event.key == KEY_EVENT_SHORT_PRESS)
+            {
+                DEBUG_LOG("[led - press]\n");
+
+                // 灯没亮
+                if (is_led_off())
+                {
+                    led_set_next_smooth(rgb, timer);
+                }
+                else
+                {
+                    // 接入耳机
+                    if (bud_uart_is_connect(BUD_ID_LFET) || (bud_uart_is_connect(BUD_ID_RIGHT)))
                     {
                         led_set_next_smooth(rgb, timer);
                     }
                     else
-                    {
-                        //接入耳机
-                        if (bud_uart_is_connect(BUD_ID_LFET) || (bud_uart_is_connect(BUD_ID_RIGHT)))
-                        {
-                            led_set_next_smooth(rgb, timer);
-                        }
-                        else
-                            led_reset_timer();
-                    }
+                        led_reset_timer();
                 }
             }
+#endif
 
             //非升级中
             if(is_in_dfu() == 0)
@@ -838,7 +851,11 @@ void led_state_handle(app_event_t _event)
                     if (_event.key == KEY_EVENT_PAIRE_PREPARE)
                     {
                         DEBUG_LOG("[led - pre-pres]\n");
+#if KEY_FIRST_PRESS
+                        //只有press
+#else
                         led_set_next_smooth(RGB_CH_B, LED_DISPLAY_TIME_ENDLESS);
+#endif
                     }
                     //----------------------------
                     // 松开
@@ -846,7 +863,20 @@ void led_state_handle(app_event_t _event)
                     else if (_event.key == KEY_EVENT_RELEASE)
                     {
                         DEBUG_LOG("[led - release]\n");
+#if KEY_FIRST_PRESS
+                        if (check_if_cur_ch(RGB_CH_B) == 0)
+                        {
+                            // led_display_off();
+                            led_set_next_smooth_1(rgb, timer);
+                        }
+                        else
+                        {
+                            led_set_next_smooth(rgb, timer);
+                        }
+#else
                         led_set_next_smooth(rgb, timer);
+                        // led_set_next(rgb, timer);
+#endif
                         // led_close_cur_smooth();
                     }
                     if (bud_uart_is_connect(BUD_ID_LFET) && (bud_uart_is_connect(BUD_ID_RIGHT)))
@@ -872,6 +902,16 @@ void led_state_handle(app_event_t _event)
                         else
                             led_reset_timer();
                     }
+#if KEY_FIRST_PRESS
+                    if (_event.key == KEY_EVENT_RELEASE)
+                    {
+                        DEBUG_LOG("[led - release]\n");
+                        if (is_led_off())
+                            led_set_next_smooth(rgb, timer);
+                        else
+                            led_reset_timer();
+                    }
+#endif
                 }
             }
             break;
@@ -1368,12 +1408,12 @@ void led_state_handle(app_event_t _event)
             if (_event.double_click)
             {
                 if (is_led_off())
-                    led_set_next_smooth(rgb, LED_DISPLAY_TIME_1S);
+                    led_set_next_smooth(rgb, LED_DISPLAY_TIME_2S);
                 else
                 {
-                    if(get_cur_timer() == LED_DISPLAY_TIME_1S)//时间长度不同时候，先显示完
+                    if(get_cur_timer() == LED_DISPLAY_TIME_2S)//时间长度不同时候，先显示完
                     {
-                        led_reset_timer(rgb, LED_DISPLAY_TIME_1S);
+                        led_reset_timer(rgb, LED_DISPLAY_TIME_2S);
                     }
                 }
                     // led_reset_timer();
@@ -1391,7 +1431,7 @@ void led_state_handle(app_event_t _event)
 
 #if TEST_SC7A20_CLICK
     if (_event.double_click)
-        led_set_next_smooth(rgb, LED_DISPLAY_TIME_1S);
+        led_set_next_smooth(rgb, LED_DISPLAY_TIME_2S);
 #endif
 
 

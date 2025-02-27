@@ -17,20 +17,32 @@
 #define USE_CHG_ADC 1                   //[默认：1] 1：使用CHG adc(也是input，分时复用)
 
 //----------------
-#define UID_ENCRYPT 0                   //[默认：1] 1：启用UID加密
+#define UID_ENCRYPT 1                   //[默认：1] 1：启用UID加密
 //----------------
-#define DEBUG_NO_CP_MODE 1              //[默认：0]cp mode，否则debug mode
+#define DEBUG_NO_CP_MODE 0              //[默认：0]cp mode，否则debug mode
 //----------------
 #define SUPPORT_P2 1                    //[默认：1] 1：使用P2协议（兼容P1）
 #define SUPPORT_P2_USE_P1 1             //[默认：0] 1：--测试P2协议--  
 #define SUPPORT_PRO1_CP_TEST 0          //[默认：0] 1：--测试P2协议  
-#define SUPPORT_P2_DFU 0                    //[默认：1] 1：使用P2协议--升级
+#define SUPPORT_P2_DFU 0                //[默认：1] 1：使用P2协议--升级
 
 
 #define TEST_FACTORY_MODE 0             //[默认：0] 1：开始就进入工厂模式
 #define NO_SEND_LIST_WHEN_OUT_BOX 1     //[默认：1] 1：不在盒的指令列表，只发送一次
 #define TEST_CP_MODE_PASS_UART 0        //[默认：0] 1：测试CP模式，使用uart (注意，开启串口会影响快速充电器适配)
 #define BREATH_MODE_2 1                 //[默认：1] 1：灯呼吸模式
+#define SUPPORT_SC7A20_FACTORY 1        //[默认：1] 1：测试SC7A20--产测
+#define SUPPORT_SELF_CP 1               //[默认：1] 1：量产-支持自己CP指令
+#define TEST_ACC_VOL 0                  //[默认：0] 1：利用acc测试（上电时候）
+#define TEST 0                          //[默认：0] 1：测试
+#define TEST_BREATH_MAP 0               //[默认：0] 1：测试breath_map
+#define BREATH_LED_ADJUST 1             //[默认：1] 1：breath led调节（定时增加一帧）
+#define KEY_FIRST_PRESS 1         //[默认：1] 1：按键按下事件
+
+//----------------
+#define FAST_BUD_OUT_LED 1              //[默认：1] 1：拿出耳机快速亮灯
+#define BUD_CHECK_LED_FAST 1            //[默认：1] 1：耳机拿出，快速闪灯
+//----------------
 
 //----------------//pro1
 // #if PRO1_VER
@@ -89,7 +101,6 @@
 #define KEEP_RADIO_ON_WHEN_BUD_IN 0     //[默认：0] 1：耳机进入后，保持蓝牙打开 --已有代码支持
 #define SAVE_PAIR_STATE 0               //[默认：1] 1：休眠-保存配对状态
 #define USE_ACC_CMD_1 0                 //[默认：0] 1：使用?苹果线协议
-#define BUD_CHECK_LED_FAST 1            //[默认：1] 1：耳机拿出，快速闪灯
 #define PAIR_ONLY_WHEN_KEY_RELEASE 0    //[默认：0] 1：按键释放后，才配对(长按重新配对时候，可能在中间会自动配对)
 
 #define FACTORY_MODE_LED 0              //[默认：0] 1：工厂模式LED，用于贴片组装测试，不能使用
@@ -218,7 +229,7 @@
 
 
     #define VERSION_SHOW()\
-        "XM-P1-GF V1.1.17 (" ##__DATE__ ##"-" ##__TIME__ ##")\n"           
+        "XM-P1-GF V1.1.19 (" ##__DATE__ ##"-" ##__TIME__ ##")\n"           
 #endif
 #endif
 
@@ -288,7 +299,7 @@
 #define TEST_BAT_AD_ON 0            //[默认：0] 1：电池的ad常开，用于测试ad值
 #define TEST_LED_BAT_FULL 0         //[默认：0] 测试，1:显示电池满电量
 #define DEBUG_LED_DATA 1            //[默认：1] 1：DEBUG灯数据
-#define DEBUG_LED_DATA_DRIVER 1     //[默认：0] 1：调试led的全部数据
+#define DEBUG_LED_DATA_DRIVER 0     //[默认：0] 1：调试led的全部数据
 
 #define DEBUG_BUD_ADC 1               // 调试，显示耳机adc
 #define KEEP_SEND_WITHOUT_BUD_CHECK 1 //[默认：1] 每次发送，不用检测耳机在盒

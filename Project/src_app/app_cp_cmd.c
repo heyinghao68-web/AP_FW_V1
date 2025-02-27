@@ -4,7 +4,11 @@
 #include <stdio.h>
 #include <string.h>
 
+#if SUPPORT_SELF_CP
+#define CMD_LIST_MAX 55+3
+#else
 #define CMD_LIST_MAX 55
+#endif
 
 #define CMD_THL
 
@@ -62,6 +66,11 @@ const cmd_list_t cmd_list[CMD_LIST_MAX] =
     {_MSV, sizeof("MSV") - 1, "MSV"},
     {_TORCH, sizeof("TORCH") - 1, "TORCH"},
     {_DM_XX, sizeof("DM-FFFFE2FF") - 1, "DM-FFFFE2FF"},
+#if SUPPORT_SELF_CP
+    {_SELF_DUT_L_BFSN, sizeof("SELF-L") - 1, "SELF-L"},
+    {_SELF_DUT_R_BFSN, sizeof("SELF-R") - 1, "SELF-R"},
+    {_START, sizeof("START") - 1, "START"},
+#endif
 #endif
 };
 
@@ -887,6 +896,9 @@ FV:%1x.%1x.%1x-FU:%1x.%1x.%1x-HV:%1d.%1d.%1d-CV:%1d.%1d.%1d\
 
         //[DUT-R-BFSN]<dut-R-BFSN-013-GKXYQXZ3JJNW>
     case _DUT_L_BFSN:
+#if SUPPORT_SELF_CP
+    case _SELF_DUT_L_BFSN:
+#endif
         sprintf((char *)buffer_uart_debug_tx,
             "<dut-L-BFSN-noresponse-er>\n\n");
         if (bud_uart_is_connect(BUD_ID_LFET))
@@ -902,6 +914,9 @@ FV:%1x.%1x.%1x-FU:%1x.%1x.%1x-HV:%1d.%1d.%1d-CV:%1d.%1d.%1d\
         break;
 
     case _DUT_R_BFSN:
+#if SUPPORT_SELF_CP
+    case _SELF_DUT_R_BFSN:
+#endif
         sprintf((char *)buffer_uart_debug_tx,
                 "<dut-R-BFSN-noresponse-er>\n\n");
         if (bud_uart_is_connect(BUD_ID_RIGHT))
@@ -1052,6 +1067,22 @@ FV:%1x.%1x.%1x-FU:%1x.%1x.%1x-HV:%1d.%1d.%1d-CV:%1d.%1d.%1d\
         sprintf((char *)buffer_uart_debug_tx,
                 "<torch-C-mlbNTC:%d-bmuNTC:%d-bmuDie:%d-mcuDie:264>\n", temp1, temp2, temp3);
         break;
+    case _START:
+        if (bytes_equal_num(cmd, "[start-", 7) == 7)
+        {
+            uint8_t sn[20];
+            if(cmd_len > 7)
+            {
+                uint8_t len = cmd_len - 7;
+                memset(sn, 0, 20);
+                bytes_copy(sn, cmd + 5, len);
+                last_remove(sn, &len);
+            }
+        }
+        sprintf((char *)buffer_uart_debug_tx,
+            "<start-00000000-ok>\n");
+        break;
+
 #endif
 
     default:

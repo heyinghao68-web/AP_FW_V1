@@ -164,8 +164,13 @@ typedef union
   struct
   {
     uint8_t bud_l_charge_state:2;                      
-    uint8_t bud_r_charge_state:2;                      
-    uint8_t reserve:4;                      
+    uint8_t bud_r_charge_state:2;
+#if SUPPORT_SC7A20_FACTORY
+    uint8_t double_click : 1;
+    uint8_t reserve : 3;
+#else
+    uint8_t reserve : 4;
+#endif
   } b;                                 
   uint8_t byt;                    
 } factory_bud_info_data_t;
@@ -236,6 +241,8 @@ uint8_t id = 0;
 #if TEST_AUTO_SEND
 uint8_t en_test_auto = 0;
 #endif
+
+
 
 void factory_mode_auto(void)
 {
@@ -364,6 +371,11 @@ void factory_mode_auto(void)
         factory_bud_info_data_t factory_bud_info_data;
         factory_bud_info_data.b.bud_l_charge_state = bud_info[BUD_ID_LFET][BUD_INFO_LEN - 1]; // 充电状态
         factory_bud_info_data.b.bud_r_charge_state = bud_info[BUD_ID_RIGHT][BUD_INFO_LEN - 1];
+#if SUPPORT_SC7A20_FACTORY
+        SC7A20_Init();
+        SC7A20_input_en();
+        factory_bud_info_data.b.double_click = get_SC7A20_input();
+#endif
         // 0: unknown, 1: discharging, 2: charging, 3: charged]
         buffer_uart_debug_tx[DEBUG_POS_DATA1 + 10] = factory_bud_info_data.byt;
         //------------------
