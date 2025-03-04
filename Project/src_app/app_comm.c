@@ -360,7 +360,7 @@ void key_handle(void)
 
 //---------------------------------------
 uint8_t lid_delay_close_timer = 0;
-uint8_t lid_delay_close_mode = 0;
+uint8_t lid_delay_close_mode = 0;//1计时，2时间到，0无动作
 
 void start_lid_delay_close_timer()
 {

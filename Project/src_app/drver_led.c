@@ -366,6 +366,7 @@ void led_light_up(void)
 
 void led_shut_down(void)
 {
+    led_status.next.en = 0;
     led_status.cnt_up_dowm = 0;
     led_status.cnt = 0;
     led_status.state = LED_CLOSE;

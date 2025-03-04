@@ -1244,6 +1244,32 @@ void set_bud_recv_time(uint8_t _timer)
 
 uint8_t budLR_cmd_rx(uint8_t bud)
 {
+// #if _TEST_2
+//     // delay_ms(30);
+//     // BUD_STR_T *p_bud_str_1;
+//     // // p_bud_str_1 = &bud_str[bud];
+//     // //                 bud_rx_cmd_handler(bud,(bud_cmd_t)0x5f);
+//     // // BUD_STR_T *p_bud_str_1;
+//     // p_bud_str_1 = &bud_str[bud];
+//     // uart_budLR_receive_timeout(&(p_bud_str_1->rx_buffer[p_bud_str_1->rx_buffer_counter]), BUD_RX_HEAD_BUFFER_LEN, recv_timer);
+//     // uart_budLR_rx_flush();
+
+//     uint32_t count = 30;
+//     uint32_t real_len = 0;
+//     uint32_t real_len_temp;
+//     uint8_t p_buff[100];
+//     while (count--)
+//     {
+//         if (NRF_SUCCESS == app_fifo_read(&fifo_uart_budLR_rx, p_buff, &real_len_temp))
+//         {
+//         }
+//         else
+//             delay_ms(1);
+//     }
+
+//     return 1;
+// #endif
+
     uint16_t rx_len;
     uint16_t i;
     uint16_t temp;

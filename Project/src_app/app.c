@@ -200,7 +200,7 @@ void app_event_handle()
     factory_mode_handle();
     factory_mode_bud_reset();
 
-    update_lid_close_delay_led();
+    // update_lid_close_delay_led();
 
     //-----------------------
     // 低功耗处理
@@ -468,8 +468,12 @@ void app_event_handle()
 #if CHECK_KEY_IN_50MS
     if (event.timer_50ms)
     {
+        update_lid_close_delay_led();//实现了
         key_handle();
-        led_state_handle(event);
+        if(event.key > 0)
+        {
+            led_state_handle(event);
+        }
         event.timer_50ms = 0;
     }
 #endif
@@ -924,6 +928,7 @@ void NVIC_Configuration(void)
         {
             ldo_en();
             wait_chg_adc_5V();
+            set_led_power_on();
             // delay_ms(100);
             // wait_chg_adc_5V();
         }

@@ -39,6 +39,12 @@ void led_power_on_done(void)
 }
 
 
+void set_led_power_on(void)
+{
+    is_led_power_on = 1;
+}
+
+
 
 bat_level_t bat_level = BAT_NONE;//显示的红绿灯
 bat_level_t level_l = BAT_NONE;
@@ -1250,17 +1256,17 @@ void led_state_handle(app_event_t _event)
                 {
                     if (is_led_off())
                     {
-                        led_set_next_smooth(rgb, LED_DISPLAY_TIME_3S);
+                        led_set_next_smooth(rgb, LED_DISPLAY_TIME_2p47S);
                     }
                     else
                     {
                         if(check_if_cur_ch(rgb))
                         {
-                            led_reset_timer_1(LED_DISPLAY_TIME_3S);
+                            led_reset_timer_1(LED_DISPLAY_TIME_2p47S);
                         }
                         else
                         {
-                            led_set_next(rgb, LED_DISPLAY_TIME_3S);
+                            led_set_next(rgb, LED_DISPLAY_TIME_2p47S);
                         }
                     }
                 }
@@ -1272,6 +1278,13 @@ void led_state_handle(app_event_t _event)
                 //     led_set_next_smooth(rgb, LED_DISPLAY_TIME_3S);
             }
         }
+        // if (_event.lid == LID_EVENT_CLOSE) //会导致开盖较慢
+        // {
+        //     if (led.state == LED_STATE_MAC_ERR || led.state == LED_STATE_PAIR)
+        //     {
+        //         led_display_off();
+        //     }
+        // }
 
         if (led.state != LED_STATE_VER_ERR && led.state != LED_STATE_MAC_ERR && led.state != LED_STATE_PAIR)
         {

@@ -133,6 +133,12 @@ uint16_t uart_budLR_receive_timeout(uint8_t *p_buff, uint16_t rx_length, uint16_
         {
             i++;
             delay_ms(1);
+// #if _TEST_2
+//             if (i%10 == 1)
+//             {
+//                 factory_mode_handle();
+//             }
+// #endif
         }
     }
     while(i < timeout_ms);
@@ -152,14 +158,14 @@ void USART_budLR_APBxClkCmd_IRQHandler(void)
 {
     static uint8_t count = 0;
     uint8_t rx_data;
-		uint8_t recv = 0;
+		// uint8_t recv = 0;
     if (USART_GetIntStatus(USART_budLR, USART_INT_RXDNE) != RESET)
     {
         /* Read one byte from the receive data register */
         rx_data = USART_ReceiveData(USART_budLR);
         app_fifo_put(&fifo_uart_budLR_rx,rx_data);
-        count = 0;
-				recv = 1;
+        // count = 0;
+				// recv = 1;
     }
     
 		if (USART_GetIntStatus(USART_budLR, USART_INT_PEF) != RESET
@@ -178,8 +184,8 @@ void USART_budLR_APBxClkCmd_IRQHandler(void)
 			 (void)USART_budLR->STS;
 			 (void)USART_budLR->DAT;
 			
-        if (recv == 0)
-            count++;
+        // if (recv == 0)
+        //     count++;
     }
 
 //  USART_ClrIntPendingBit(USART_budLR,USART_IT_CTS);

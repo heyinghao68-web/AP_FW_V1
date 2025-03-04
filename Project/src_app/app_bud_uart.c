@@ -112,6 +112,9 @@ uint8_t bud_uart_tx_retry(uint8_t bud_id, bud_cmd_t cmd, uint8_t try)
             ret = budLR_cmd_rx(bud_id);
             if(ret == 0)
                 bud_uart[bud_id].is_connect = 1;
+// #if _TEST_2
+//             factory_mode_handle();
+// #endif
         }
         else
         {
@@ -1423,8 +1426,8 @@ void app_uart_couple(void)
     is_run_couple = 0;
 }
 
-#define budR_cmd_tx_retry(cmd,try) if( app_uart_send_one_cmd(BUD_ID_RIGHT, cmd) != 0 ){goto start;}
-#define budL_cmd_tx_retry(cmd,try) if( app_uart_send_one_cmd(BUD_ID_LFET, cmd) != 0 ){goto start;}
+#define budR_cmd_tx_retry(cmd,try) if( app_uart_send_one_cmd(BUD_ID_RIGHT, cmd) != 0 || event.intr.lid == LID_INT_EVENT_CLOSE){goto start;}
+#define budL_cmd_tx_retry(cmd,try) if( app_uart_send_one_cmd(BUD_ID_LFET, cmd) != 0 || event.intr.lid == LID_INT_EVENT_CLOSE){goto start;}
 
 void send_long2_key_event_to_buds(void)
 {

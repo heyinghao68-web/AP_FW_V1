@@ -658,6 +658,7 @@ REPEAT_DFU:
              dfu_run_mode = DFU_MODE_CLOSE;
          }
 
+            //  factory_mode_handle();
          if (event.intr.recv_debug_uart)
          {
              // event.intr.recv_debug_uart = 0;

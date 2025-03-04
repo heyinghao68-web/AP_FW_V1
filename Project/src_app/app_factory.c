@@ -791,6 +791,7 @@ void factory_mode_handle(void)
         return;
     }
     event.intr.recv_debug_uart = 0;
+    // delay_ms(1);
 
     // if (is_cmd_running )
     //     rx_len = uart_debug_receive_timeout(buffer_uart_debug_rx, sizeof(buffer_uart_debug_rx), 8);//延时影响主程序速度 ，注意接线自发自收的情况
@@ -825,13 +826,17 @@ void factory_mode_handle(void)
                 // stop_cmd_recv_timer();
                 if(recv_cmd_mode == 0)
                 {
-                    recv_cmd_mode = 1;
+                    recv_cmd_mode = 1; //情况：buffer_uart_debug_rx=[BSYS-L] rx_len=8
                 }
                 else if (recv_cmd_mode == 2)
                 {
                     cmd_handler(buffer_uart_debug_rx, rx_len);
                 }
                 cmd_handler(buffer_uart_debug_rx_slow, uart_debug_rx_slow_index + 1);
+#if CLEAR_CMD_UART
+                memset(buffer_uart_debug_rx, 0, sizeof(buffer_uart_debug_rx));
+                memset(buffer_uart_debug_rx_slow, 0, sizeof(buffer_uart_debug_rx_slow));
+#endif
                 // bytes_copy(buffer_uart_debug_rx, buffer_uart_debug_rx_slow, uart_debug_rx_slow_index+1);
                 // rx_len = uart_debug_rx_slow_index+1;
                 // cmd_handler(buffer_uart_debug_rx, rx_len);
@@ -839,10 +844,13 @@ void factory_mode_handle(void)
                 recv_cmd_mode = 0;
             }
             else
-            {
+            {//收到一半：如"[LI"
                 // start_cmd_recv_timer();
                 recv_cmd_mode = 2;
                 cmd_handler(buffer_uart_debug_rx, rx_len);
+#if CLEAR_CMD_UART
+                memset(buffer_uart_debug_rx, 0, sizeof(buffer_uart_debug_rx));
+#endif
             }
         }
 #else

@@ -17,10 +17,13 @@
 #define USE_CHG_ADC 1                   //[默认：1] 1：使用CHG adc(也是input，分时复用)
 
 //----------------
-#define UID_ENCRYPT 1                   //[默认：1] 1：启用UID加密
+#define UID_ENCRYPT 0                   //[默认：1] 1：启用UID加密
 //----------------
 #define DEBUG_NO_CP_MODE 0              //[默认：0]cp mode，否则debug mode
+#define _TEST_1 1                       //[默认：0]1:测试jtag--方便调试cmd
+#define _TEST_2 1                       //[默认：0]1:测试!!!!
 //----------------
+
 #define SUPPORT_P2 1                    //[默认：1] 1：使用P2协议（兼容P1）
 #define SUPPORT_P2_USE_P1 1             //[默认：0] 1：--测试P2协议--  
 #define SUPPORT_PRO1_CP_TEST 0          //[默认：0] 1：--测试P2协议  
@@ -37,7 +40,9 @@
 #define TEST 0                          //[默认：0] 1：测试
 #define TEST_BREATH_MAP 0               //[默认：0] 1：测试breath_map
 #define BREATH_LED_ADJUST 1             //[默认：1] 1：breath led调节（定时增加一帧）
-#define KEY_FIRST_PRESS 1         //[默认：1] 1：按键按下事件
+#define KEY_FIRST_PRESS 1               //[默认：1] 1：按键按下事件
+
+#define CLEAR_CMD_UART 1                //[默认：0] 1：清除cmd的uart-便于调试
 
 //----------------
 #define FAST_BUD_OUT_LED 1              //[默认：1] 1：拿出耳机快速亮灯
@@ -271,6 +276,10 @@
     // #define DEBUG_UART_WHEN_CON_OUT 0     //[默认：0] 1：串口输出，CON没接时候，可以输出串口数据
 #endif
 // #define DEBUG_NO_ACC_CHECK 1         //[默认：0] 1：不检查ACC,使能串口
+#if _TEST_1
+    // #define USE_DEBUG_UART_921600 0     //230400
+    #define DEBUG_FORBIT_JTAG 0        //[默认：1] 
+#endif
     // #define DEBUG_FORBIT_JTAG 0        //[默认：1] 
 
 
