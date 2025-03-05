@@ -350,6 +350,7 @@ uint16_t uart_debug_receive_timeout(uint8_t *p_buff, uint16_t rx_length, uint16_
 
     do
     {
+    // USART_Enable(USART_budLR, DISABLE);
         real_len_temp = rx_length - real_len;
         if(NRF_SUCCESS == app_fifo_read(&fifo_uart_debug_rx, p_buff + real_len, &real_len_temp))
         {
@@ -359,9 +360,11 @@ uint16_t uart_debug_receive_timeout(uint8_t *p_buff, uint16_t rx_length, uint16_
             {
                 break;
             }
+    // USART_Enable(USART_budLR, ENABLE);
         }
         else
         {
+    // USART_Enable(USART_budLR, ENABLE);
             i++;
             // if (timeout_ms != 0)//不能增加，会有接收bug？？
                 delay_ms(1);
@@ -382,6 +385,9 @@ void uart_debug_rx_flush(void)
  */
 void USART_debug_APBxClkCmd_IRQHandler(void)
 {
+#if NO_LR_UART_INT_WHEN_CP
+    USART_Enable(USART_budLR, DISABLE);
+#endif
     uint8_t rx_data;
     if (USART_GetIntStatus(USART_debug, USART_INT_RXDNE) != RESET)
     {
@@ -415,6 +421,9 @@ void USART_debug_APBxClkCmd_IRQHandler(void)
         (void)USART_debug->STS;
         (void)USART_debug->DAT;
     }
+#if NO_LR_UART_INT_WHEN_CP
+    USART_Enable(USART_budLR, ENABLE);
+#endif
 }
 
 

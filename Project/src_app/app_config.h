@@ -17,11 +17,15 @@
 #define USE_CHG_ADC 1                   //[默认：1] 1：使用CHG adc(也是input，分时复用)
 
 //----------------
-#define UID_ENCRYPT 0                   //[默认：1] 1：启用UID加密
+#define UID_ENCRYPT 1                   //[默认：1] 1：启用UID加密
 //----------------
 #define DEBUG_NO_CP_MODE 0              //[默认：0]cp mode，否则debug mode
-#define _TEST_1 1                       //[默认：0]1:测试jtag--方便调试cmd
-#define _TEST_2 1                       //[默认：0]1:测试!!!!
+//----------------
+#define _TEST_1 0                       //[默认：0]1:测试jtag--方便调试cmd
+#define _TEST_2 0                       //[默认：0]1:测试!!!!
+#define DELAY_WHEN_CP_DFU 0             //[默认：0] 1：升级时候，cp下，延时-防止cp串口接收漏(不用)
+#define CORRECT_WHEN_CP_DFU 0           //[默认：0] 1：升级时候，cp下，修改cp的<errer>（暂时无效）
+#define NO_LR_UART_INT_WHEN_CP 1        //[默认：1] 1：cp接收时候，禁止LR中断（适用于921600的）
 //----------------
 
 #define SUPPORT_P2 1                    //[默认：1] 1：使用P2协议（兼容P1）
@@ -108,7 +112,10 @@
 #define USE_ACC_CMD_1 0                 //[默认：0] 1：使用?苹果线协议
 #define PAIR_ONLY_WHEN_KEY_RELEASE 0    //[默认：0] 1：按键释放后，才配对(长按重新配对时候，可能在中间会自动配对)
 
+//----------------------
+//  贴片使用
 #define FACTORY_MODE_LED 0              //[默认：0] 1：工厂模式LED，用于贴片组装测试，不能使用
+//----------------------
 #define SAVE_SN_ALONE 1                 //[默认：1] 1：保存SN到独立flash
 #define UPDATE_PAIR_STATE 1             //[默认：1] 1：开盖时候，根据reset更新pair状态
 #define SEND_WHEN_BUD_SLEEP 1           //[默认：1] 1：耳机休眠时候，发送数据唤醒
@@ -234,7 +241,7 @@
 
 
     #define VERSION_SHOW()\
-        "XM-P1-GF V1.1.19 (" ##__DATE__ ##"-" ##__TIME__ ##")\n"           
+        "XM-P1-GF V1.1.20 (" ##__DATE__ ##"-" ##__TIME__ ##")\n"           
 #endif
 #endif
 

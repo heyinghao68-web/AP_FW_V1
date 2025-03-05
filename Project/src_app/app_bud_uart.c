@@ -154,6 +154,12 @@ uint8_t bud_uart_tx_retry(uint8_t bud_id, bud_cmd_t cmd, uint8_t try)
     // {
     //     bud_uart[bud_id].is_connect_count = 0;
     // }
+// #if _TEST_2
+//     if(ret > 0)
+//     {
+//         ret = 1;
+//     }
+// #endif
     return ret;
 #else
     // uint8_t ret = 1;//0--OK
@@ -282,6 +288,9 @@ uint8_t is_important_cmd(uint8_t cmd)
 {
     if (cmd == cmd_D8 || cmd == cmd_D9 || cmd == cmd_DA)
     {
+// #if _TEST_2
+//         return 0;
+// #endif
         return 2;  
     }
     for(uint8_t i = 0; i < sizeof(important_cmd); i++)

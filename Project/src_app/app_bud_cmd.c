@@ -1247,8 +1247,8 @@ uint8_t budLR_cmd_rx(uint8_t bud)
 // #if _TEST_2
 //     // delay_ms(30);
 //     // BUD_STR_T *p_bud_str_1;
-//     // // p_bud_str_1 = &bud_str[bud];
-//     // //                 bud_rx_cmd_handler(bud,(bud_cmd_t)0x5f);
+//     // p_bud_str_1 = &bud_str[bud];
+//     // bud_rx_cmd_handler(bud, (bud_cmd_t)0x5f);
 //     // // BUD_STR_T *p_bud_str_1;
 //     // p_bud_str_1 = &bud_str[bud];
 //     // uart_budLR_receive_timeout(&(p_bud_str_1->rx_buffer[p_bud_str_1->rx_buffer_counter]), BUD_RX_HEAD_BUFFER_LEN, recv_timer);
@@ -1266,6 +1266,10 @@ uint8_t budLR_cmd_rx(uint8_t bud)
 //         else
 //             delay_ms(1);
 //     }
+
+//     BUD_STR_T *p_bud_str_1;
+//     p_bud_str_1 = &bud_str[bud];
+//     bud_rx_cmd_handler(bud, (bud_cmd_t)0xD9);
 
 //     return 1;
 // #endif

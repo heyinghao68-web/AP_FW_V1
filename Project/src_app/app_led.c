@@ -487,6 +487,7 @@ void led_state_handle(app_event_t _event)
     {
         if(_event.power_on)
         {
+            timer =  LED_DISPLAY_TIME_10S ;
             led_set_next(rgb, timer);
 
             if (ver != FW_VER_SAME && ver != VER_NONE)

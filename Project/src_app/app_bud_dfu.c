@@ -459,6 +459,19 @@ REPEAT_DFU:
 #else
         app_uart_send_one_cmd_LR(cmd_D8);
 #endif
+// #if DELAY_WHEN_CP_DFU
+//         if (is_cmd_state())
+//         {
+//             if (is_lid_open())
+//             {
+//                 delay_ms(50);
+//             }
+//             else
+//             {
+//                 delay_ms(20);
+//             }
+//         }
+// #endif
 
         if (event.dfu_get_vaild)
         {

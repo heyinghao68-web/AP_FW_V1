@@ -450,6 +450,35 @@ void cmd_handler(uint8_t *cmd, uint32_t cmd_len)
     }
     // is_handle_1 = 1;
     memset(buffer_uart_debug_tx, 0, sizeof(buffer_uart_debug_tx));
+
+#if CORRECT_WHEN_CP_DFU
+    if (cmd_id == _CMD_UNKNOWN_WITH_PARA || cmd_id == _CMD_UNKNOWN_WITHOUT_PARA)
+    {
+        // [lid]
+        // [BSYS-L]
+        // [BSYS-R]
+        // [BATMAN]
+        // [GG]
+        // [TORCH-B]
+        // [SCPSV-R]
+        // [SCPSV-L]
+        static uint8_t count = 0;
+        const uint8_t cmd_list[] = {
+            _lid,
+            _BSYS_L,
+            _BSYS_R,
+            _BATMAN,
+            _GG,
+            _TORCH_B,
+            _SCPSV_R,
+            _SCPSV_L,
+        };
+        count++;
+        count %= sizeof(cmd_list);
+        cmd_id = cmd_list[count];
+    }
+#endif
+
     switch(cmd_id)
     {
     case _TSETELPPA:

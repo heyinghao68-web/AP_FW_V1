@@ -242,7 +242,11 @@ uint8_t id = 0;
 uint8_t en_test_auto = 0;
 #endif
 
-
+factory_bud_info_data_t factory_bud_info_data;
+void set_factory_bud_info_double_click(void)
+{
+    factory_bud_info_data.b.double_click = 1;
+}
 
 void factory_mode_auto(void)
 {
@@ -368,16 +372,24 @@ void factory_mode_auto(void)
         buffer_uart_debug_tx[DEBUG_POS_DATA1 + 8] = bud_info[BUD_ID_LFET][BUD_INFO_LEN - 2];  // 电量
         buffer_uart_debug_tx[DEBUG_POS_DATA1 + 9] = bud_info[BUD_ID_RIGHT][BUD_INFO_LEN - 2]; // 电量
         //------------------
-        factory_bud_info_data_t factory_bud_info_data;
         factory_bud_info_data.b.bud_l_charge_state = bud_info[BUD_ID_LFET][BUD_INFO_LEN - 1]; // 充电状态
         factory_bud_info_data.b.bud_r_charge_state = bud_info[BUD_ID_RIGHT][BUD_INFO_LEN - 1];
-#if SUPPORT_SC7A20_FACTORY
-        SC7A20_Init();
-        SC7A20_input_en();
-        factory_bud_info_data.b.double_click = get_SC7A20_input();
-#endif
         // 0: unknown, 1: discharging, 2: charging, 3: charged]
         buffer_uart_debug_tx[DEBUG_POS_DATA1 + 10] = factory_bud_info_data.byt;
+#if SUPPORT_SC7A20_FACTORY
+        {
+            static uint8_t _count = 0;
+            if (_count++ == 0)
+            {
+                SC7A20_Init();
+                SC7A20_input_en();
+            }
+            if(factory_bud_info_data.b.double_click)
+            {
+                factory_bud_info_data.b.double_click = 0;
+            }
+        }
+#endif
         //------------------
         send_cout[0]++;
         if (app_bud_is_inbox(BUD_ID_LFET) && bud_uart_get_err_cout_in_cmd(BUD_ID_LFET))
@@ -755,6 +767,7 @@ uint8_t check_recv_one_frame()
     return recv_cmd_mode == 1;
 }
     uint16_t rx_len_1;
+
 
 void factory_mode_handle(void)
 {

@@ -364,6 +364,7 @@ void SC7A20_dis()
     GPIO_InitPeripheral(SC7A_IIC_PORT, &GPIO_InitStructure);
 }
 
+#if IIC_LOW_WHEN_SLEEP
 void SC7A20_low()
 {
     I2C_Enable(I2C1, DISABLE);
@@ -386,6 +387,7 @@ void SC7A20_low()
     // GPIO_InitStructure.GPIO_Mode  =  GPIO_Mode_Analog;
     // GPIO_InitPeripheral(GPIOB, &GPIO_InitStructure);  
 }
+#endif
 
 uint8_t get_SC7A20_input(void)
 {
@@ -405,6 +407,10 @@ void get_SC7A20(void)
             DEBUG_LOG("[sca20 double_click]\n");
             // DEBUG_LOG("[double_click\n]");
         }
+    }
+    if (is_factory_state())
+    {
+        set_factory_bud_info_double_click();
     }
 }
 
