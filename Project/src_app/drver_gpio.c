@@ -1023,7 +1023,11 @@ void set_boost(uint8_t on_off)
 
 // #if LOW_BAT_VOL_NO_BOOST
     //电量低，不通讯，不亮灯，避免复位
+#if WIRELESS_CHG_0POWER //无线充0电启动
+    if(is_chg_in() == 0 && get_charger_gp1()==0)//没有插线，也没有无线充电中
+#else
     if(is_chg_in() == 0)
+#endif
     {
         if(is_case_org_vol_low())
         {
@@ -1122,6 +1126,34 @@ void set_ad_battery_div_en( uint8_t on_off)
 
 
 
+#if USE_3V_BOOST
+
+void set_io_cricket_dir(uint8_t on_off)
+{
+    io_cricket_en();
+    _set_gpio(IO_CRICKET_PORT, IO_CRICKET_PIN, on_off);
+}
+
+void set_io_cricket(uint8_t on_off)
+{
+// #if USE_NEW_BORAD
+//     // on_off = !on_off;
+//     _set_gpio(IO_CRICKET_PORT, IO_CRICKET_PIN, on_off);
+// #else
+// #endif
+
+    if (on_off)
+    {
+        io_cricket_en();
+        _set_gpio(IO_CRICKET_PORT, IO_CRICKET_PIN, 1);
+    }
+    else
+    {
+        io_cricket_dis();
+    }
+}
+#else
+
 void set_io_cricket(uint8_t on_off)
 {
 #if USE_NEW_BORAD
@@ -1130,7 +1162,89 @@ void set_io_cricket(uint8_t on_off)
 #else
 #endif
 }
+#endif
 
+
+#if USE_3V_BOOST
+void left_det_div_en()
+{
+    GPIO_InitType GPIO_InitStructure;
+
+    GPIO_InitStruct(&GPIO_InitStructure);
+    GPIO_InitStructure.Pin        = AD_LEFT_DET_DIV_PIN;
+    // GPIO_InitStructure.GPIO_Pull    = GPIO_Pull_Up;
+    GPIO_InitStructure.GPIO_Current = GPIO_DC_12mA;
+    GPIO_InitStructure.GPIO_Mode  = GPIO_Mode_Out_PP;
+    GPIO_InitPeripheral(AD_LEFT_DET_DIV_PORT, &GPIO_InitStructure);
+}
+
+void left_det_div_dis()
+{
+    GPIO_InitType GPIO_InitStructure;
+    
+    GPIO_InitStruct(&GPIO_InitStructure);
+    GPIO_InitStructure.Pin          = AD_LEFT_DET_DIV_PIN;
+    GPIO_InitStructure.GPIO_Mode    = GPIO_Mode_Analog;
+    GPIO_InitPeripheral(AD_LEFT_DET_DIV_PORT, &GPIO_InitStructure);
+}
+
+void set_left_det_div( uint8_t on_off)
+{
+    _set_gpio(AD_LEFT_DET_DIV_PORT, AD_LEFT_DET_DIV_PIN, on_off);
+}
+
+void right_det_div_en()
+{
+    GPIO_InitType GPIO_InitStructure;
+
+    GPIO_InitStruct(&GPIO_InitStructure);
+    GPIO_InitStructure.Pin        = AD_RIGHT_DET_DIV_PIN;
+    // GPIO_InitStructure.GPIO_Pull    = GPIO_Pull_Up;
+    GPIO_InitStructure.GPIO_Current = GPIO_DC_12mA;
+    GPIO_InitStructure.GPIO_Mode  = GPIO_Mode_Out_PP;
+    GPIO_InitPeripheral(AD_RIGHT_DET_DIV_PORT, &GPIO_InitStructure);
+}
+
+void right_det_div_dis()
+{
+    GPIO_InitType GPIO_InitStructure;
+    
+    GPIO_InitStruct(&GPIO_InitStructure);
+    GPIO_InitStructure.Pin          = AD_RIGHT_DET_DIV_PIN;
+    GPIO_InitStructure.GPIO_Mode    = GPIO_Mode_Analog;
+    GPIO_InitPeripheral(AD_RIGHT_DET_DIV_PORT, &GPIO_InitStructure);
+}
+
+void set_right_det_div( uint8_t on_off)
+{
+    _set_gpio(AD_RIGHT_DET_DIV_PORT, AD_RIGHT_DET_DIV_PIN, on_off);
+}
+
+
+void set_bud_comm_power(uint8_t bud_id, uint8_t on_off)
+{
+    if(bud_id == BUD_ID_LFET)
+    {
+        left_det_div_en();
+        set_left_det_div(on_off);
+// #if _TEST_3
+// #else
+        if (on_off == 0)
+            left_det_div_dis();
+// #endif
+    }
+    else
+    {
+        right_det_div_en();
+        set_right_det_div(on_off);
+// #if _TEST_3
+// #else
+        if (on_off == 0)
+            right_det_div_dis();
+// #endif
+    }
+}
+#endif
 
 
 void bud_boost_left_en(void)

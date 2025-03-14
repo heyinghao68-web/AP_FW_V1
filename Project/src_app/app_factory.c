@@ -427,7 +427,7 @@ void factory_mode_auto(void)
         factory_info_data_2_t factory_info_data_2;
         ver_compare_t ver = get_ver_compare();
 
-        factory_info_data_2.b.fw_same = ver ==  FW_VER_SAME;//is_ver_left_new();
+        factory_info_data_2.b.fw_same = ChipUIDAlgo_Check();//ver ==  FW_VER_SAME;//is_ver_left_new();
  #if UID_ENCRYPT
         factory_info_data_2.b.encrypt = 1;
 #else
@@ -845,7 +845,7 @@ void factory_mode_handle(void)
                 {
                     cmd_handler(buffer_uart_debug_rx, rx_len);
                 }
-                cmd_handler(buffer_uart_debug_rx_slow, uart_debug_rx_slow_index + 1);
+                cmd_handler(buffer_uart_debug_rx_slow, uart_debug_rx_slow_index );//这个长度-有问题，+1 会出错
 #if CLEAR_CMD_UART
                 memset(buffer_uart_debug_rx, 0, sizeof(buffer_uart_debug_rx));
                 memset(buffer_uart_debug_rx_slow, 0, sizeof(buffer_uart_debug_rx_slow));

@@ -128,7 +128,7 @@ int i2c_master_send(uint8_t addr,int len ,uint8_t data)
         TIMEOUT_CHECK
     }
 
-	I2C_SendData(I2C1, 0x19<<1);
+	I2C_SendData(I2C1, 0x19<<1);//0x32
     I2CTimeout = I2CT_LONG_TIMEOUT;
     while (!I2C_CheckEvent(I2C1, I2C_EVT_MASTER_TXMODE_FLAG)) // EV6
     {
@@ -327,7 +327,13 @@ void SC7A20_Init(void)
 	SC7A20_run_Init();
 }
 
-
+#if TEST_SC7A20
+void test_update_sc7a20()
+{
+	i2c_master_init();
+	SC7A20_run_Init();
+}
+#endif
 
 void SC7A20_input_en(void)
 {

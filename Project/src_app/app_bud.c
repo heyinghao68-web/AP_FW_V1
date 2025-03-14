@@ -621,6 +621,22 @@ void app_bud_mac_handle()
     }
 }
 
+
+#if USE_3V_BOOST 
+void bud_3v_boost(uint8_t bud_id, uint8_t on_off)
+{
+// #if _TEST_3
+//     set_io_cricket_dir(0);
+// #else
+    io_cricket_dis();
+// #endif
+    set_boost_en(bud_id, 0);
+
+    set_bud_comm_power(bud_id, on_off);
+    // set_bud_en_left_right(bud_id==0);
+}
+#endif
+
 // void app_bud_close_LR_boost()
 // {
 //     set_boost(0);
@@ -642,7 +658,13 @@ void app_buds_charge_handle(app_event_t _event)
     {
         // app_bud_close_LR_boost();
         bud[BUD_ID_LFET].en_charge = 0;
-        bud[BUD_ID_RIGHT].en_charge = 0;  
+        bud[BUD_ID_RIGHT].en_charge = 0;
+
+
+#if USE_3V_BOOST
+        bud_3v_boost(BUD_ID_LFET, 0);
+        bud_3v_boost(BUD_ID_RIGHT, 0);
+#endif
     }
 #endif
 
@@ -671,9 +693,17 @@ void app_buds_charge_handle(app_event_t _event)
         bat_level_t level = get_case_bat_level();
         if (level == BAT_EMPTY)
         {
+#if USE_3V_BOOST
+            if(app_bud_is_inbox(BUD_ID_LFET) || app_bud_is_inbox(BUD_ID_RIGHT))
+            {
+                bud_3v_boost(BUD_ID_LFET, 1);
+                bud_3v_boost(BUD_ID_RIGHT, 1);
+            }
+#endif
             // app_bud_close_LR_boost();
             bud[BUD_ID_LFET].en_charge = 0;
             bud[BUD_ID_RIGHT].en_charge = 0;
+
         }
     }
     if(bud[BUD_ID_LFET].en_charge == 1 || bud[BUD_ID_RIGHT].en_charge == 1)
@@ -685,6 +715,11 @@ void app_buds_charge_handle(app_event_t _event)
         // 一个开，一起开
         set_boost_en(BUD_ID_LFET, 1);
         set_boost_en(BUD_ID_RIGHT, 1);
+#endif
+
+#if USE_3V_BOOST
+        bud_3v_boost(BUD_ID_LFET, 0);
+        bud_3v_boost(BUD_ID_RIGHT, 0);
 #endif
     }
     else

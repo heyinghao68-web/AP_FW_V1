@@ -1188,6 +1188,9 @@ void app_case_handle(app_event_t _event)
                 break;
 #else
 
+                //--------------------------------
+                //   cp 时候
+                //--------------------------------
                 if(is_cmd_state())
                 {
 #if BUD_SLEEP_LONG
@@ -1250,11 +1253,22 @@ void app_case_handle(app_event_t _event)
                             _send_count = 200; // 重复发送sleep
                         }
                     }
+#if FAST_UPDATE_IN_CP
+                    if (is_bud_sleep == 0)
+                    {
+                        if (_send_count >= BUD_SLEEP_COUNT + 20) //
+                        {
+                            _send_count = 3; //
+                        }
+                    }
+#endif
                     break;
                 }//cmd
                 //----------------------------------------------
 
-
+                //--------------------------------
+                //   非cp --充电时候
+                //--------------------------------
                 // static uint8_t is_bud_sleep_when_case_low;
                 if (_send_count == 3)
                 {

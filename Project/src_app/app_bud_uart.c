@@ -397,6 +397,14 @@ void _app_uart_send_cmds_LR(uint8_t bud_type, const uint8_t *p_cmd, uint8_t len)
     }
 }
 
+#if INORGE_BOOST_WHEN_CMD_SEND
+uint8_t no_boost_when_cmd_send = 0;
+void set_no_boost_once()
+{
+    no_boost_when_cmd_send = 1;
+}
+#endif
+
 #if SEND_WITHOUT_BOOST
 uint8_t no_boost = 0;
 void send_uart_no_boost()
@@ -483,6 +491,10 @@ uint8_t app_uart_send_one_cmd(uint8_t bud_id, uint8_t cmd)
         COM_GPIO_Configuration(); //比较器
 
         bud_uart[bud_id].test_once = 0;
+#if INORGE_BOOST_WHEN_CMD_SEND
+        if(no_boost_when_cmd_send == 0)
+        {
+#endif
         set_boost(1);
 #if USE_DELAY_SEND_WHEN_5V_OFF
 
@@ -524,6 +536,10 @@ uint8_t app_uart_send_one_cmd(uint8_t bud_id, uint8_t cmd)
         no_boost = 0;
 #else
         set_boost_en(bud_id, 1); // 开启
+#endif
+#if INORGE_BOOST_WHEN_CMD_SEND
+        }
+        no_boost_when_cmd_send = 0;
 #endif
         // set_boost_en(bud_id==BUD_ID_LFET?BUD_ID_RIGHT:BUD_ID_LFET, 0); // 开启
         // set_bud_en(bud_id, 1);

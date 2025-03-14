@@ -658,6 +658,17 @@ FV:%1x.%1x.%1x-FU:%1x.%1x.%1x-HV:%1d.%1d.%1d-CV:%1d.%1d.%1d\
         gg.soc = get_case_bat_soc();
         gg.h = 2;
         gg.hv = 2;
+
+#if SUPPORT_SH366
+        if(is_sh366_valid())
+        {
+            gg.temp = get_sh366_temp();
+            gg.current = get_sh366_current();
+            gg.vol = get_sh366_vol();
+            gg.soc = get_sh366_soc();
+        }
+#endif
+
 #if SUPPORT_PRO1_CP
         sprintf((char *)buffer_uart_debug_tx,
                 "<gg-v=%d, i=%d, t=%d, SOC=%d, rawSOC=%d>\n",

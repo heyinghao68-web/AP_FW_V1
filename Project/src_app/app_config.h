@@ -23,6 +23,22 @@
 //----------------
 #define _TEST_1 0                       //[默认：0]1:测试jtag--方便调试cmd
 #define _TEST_2 0                       //[默认：0]1:测试!!!!
+#define FAST_UPDATE_IN_CP 1             //[默认：1] 1：充电中，未满时，加速更新cp的电量（关盖时候，原来的要2分钟）
+//----------------
+#define TEST_SC7A20 0                   //[默认：0]1:测试!!!!
+#define TEST_SH366 0                    //[默认：0]1:测试!!!!
+#define WIRELESS_CHG_0POWER 1           //[默认：1]1:无线充-0电亮灯
+#define SUPPORT_SH366 1                  
+
+
+
+#if DEBUG_NO_CP_MODE
+#define TEST_GET_TEMP_CIRCLE 0          //[默认：0] 1：测试,获取温度 (测试用，只在cp模式下)
+#endif
+#define USE_3V_BOOST 0                  //[默认：0] 1：使用3v boost（在低电量时候使用，减小最后的消耗）
+#define INORGE_BOOST_WHEN_CMD_SEND 0    //[默认：1] 1：发送指令，忽略boost（用于3v通讯）-（限制在gen1，处理耳机唤醒充电0电流问题）
+
+//--------cp串口接收卡顿--------
 #define DELAY_WHEN_CP_DFU 0             //[默认：0] 1：升级时候，cp下，延时-防止cp串口接收漏(不用)
 #define CORRECT_WHEN_CP_DFU 0           //[默认：0] 1：升级时候，cp下，修改cp的<errer>（暂时无效）
 #define NO_LR_UART_INT_WHEN_CP 1        //[默认：1] 1：cp接收时候，禁止LR中断（适用于921600的）
@@ -46,7 +62,7 @@
 #define BREATH_LED_ADJUST 1             //[默认：1] 1：breath led调节（定时增加一帧）
 #define KEY_FIRST_PRESS 1               //[默认：1] 1：按键按下事件
 
-#define CLEAR_CMD_UART 1                //[默认：0] 1：清除cmd的uart-便于调试
+#define CLEAR_CMD_UART 0                //[默认：0] 1：清除cmd的uart-便于调试
 
 //----------------
 #define FAST_BUD_OUT_LED 1              //[默认：1] 1：拿出耳机快速亮灯
@@ -145,7 +161,7 @@
 
 #define DISSCHARGE_400MAH_4350_MODE_1 1 //[默认：1] 1：放电曲线
 
-#define TODO_TEST 1 //!!
+#define TODO_TEST 1 //!! （灯逻辑相关）
 //-----------
 //以下 -- 二选一
 #define CON_IN_ACC 0                    //[默认：1] 1：插入电线，立即发送acc（解决原装线的问题，需要配合延时启动充电器）
@@ -241,7 +257,7 @@
 
 
     #define VERSION_SHOW()\
-        "XM-P1-GF V1.1.20 (" ##__DATE__ ##"-" ##__TIME__ ##")\n"           
+        "XM-P1-GF V1.1.22 (" ##__DATE__ ##"-" ##__TIME__ ##")\n"           
 #endif
 #endif
 

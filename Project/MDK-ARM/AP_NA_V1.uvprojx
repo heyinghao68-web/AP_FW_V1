@@ -803,6 +803,11 @@
               <FileType>1</FileType>
               <FilePath>..\src_app\SC7A20.c</FilePath>
             </File>
+            <File>
+              <FileName>SH366102.c</FileName>
+              <FileType>1</FileType>
+              <FilePath>..\src_app\SH366102.c</FilePath>
+            </File>
           </Files>
         </Group>
       </Groups>

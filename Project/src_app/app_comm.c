@@ -776,22 +776,19 @@ uint8_t is_chg_in(void)
 //---------------------------
 void update_temp()
 {
+#if TEST_GET_TEMP_CIRCLE
     static uint8_t count = 0;
+    if (count++ > 10)
+    {
+        count = 0;
+        adc_temp();
+    }
+#else
     if (is_cmd_state())
     {
-        // if (count == 0)
-        // {
-            adc_temp();
-        // }
-        // else if (count > 3)
-        // {
-        //     count = 0;
-        // }
+        adc_temp();
     }
-    // else
-    // {
-    //     count = 0;
-    // }
+#endif
 }
 
 //---------------------------

@@ -537,6 +537,10 @@ void app_event_handle()
         adc_deinit();
         //------------------------------------------
 
+#if SUPPORT_SH366
+        sh366_run();
+#endif
+
         app_case_handle(event);
 
 #if FAST_BUD_OUT_LED
@@ -617,7 +621,7 @@ void app_event_handle()
     {
 #if UID_ENCRYPT
         static uint8_t count = 0;
-        if(count++ > 100)
+        if(count++ >= 100)
         {
             if(uid_state == false)
             {
@@ -641,6 +645,8 @@ void app_event_handle()
         auto_send_pair(event);
         update_temp();
         update_soc_to_99_timer();
+
+
 
         // led_power_on_done();
 #if DFU_NO_LIMIT
@@ -695,6 +701,15 @@ void NVIC_Configuration(void)
  void app_main(void)
 {
 
+#if TEST_SC7A20
+    test_update_sc7a20();
+    while(1);
+#endif
+
+#if TEST_SH366
+    test_update_sh366();
+    while(1);
+#endif
 // #if TWO_IWDG_TIMER
 //     IWDG_Init_1();
 // #else
@@ -917,7 +932,11 @@ void NVIC_Configuration(void)
 #endif
 
 #if USE_GF_P1
-    if (is_lid_open() || is_con_in())//开盖--重启--亮灯  //0电 上电
+#if WIRELESS_CHG_0POWER //无线充0电启动
+    if (is_lid_open() || is_con_in() || get_charger_gp1()) // 开盖--重启--亮灯  //0电 上电
+#else
+    if (is_lid_open() || is_con_in()) // 开盖--重启--亮灯  //0电 上电
+#endif
     {
 
 #if TEST_ACC_VOL
@@ -932,6 +951,12 @@ void NVIC_Configuration(void)
             // delay_ms(100);
             // wait_chg_adc_5V();
         }
+#if WIRELESS_CHG_0POWER //无线充0电启动
+        if(get_charger_gp1())
+        {
+            set_led_power_on();
+        }
+#endif
         event.power_on = 1;
         boost_en();
         set_boost(1);
@@ -943,6 +968,7 @@ void NVIC_Configuration(void)
         // check_bud_connect_when_power_on();
         led_state_handle(event);
         event.power_on = 0;
+
     }
 #else
     event.power_on = 1;
