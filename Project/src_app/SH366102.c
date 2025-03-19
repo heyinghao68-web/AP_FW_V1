@@ -391,13 +391,15 @@ void sh366_run(void)//SUPPORT_SH366
     uint8_t data[2];
     uint8_t ret = 0;
     app_sh366_data.err_count ++;
+#if _TEST_7
+#else
     if(app_sh366_data.err_count > 4*5)
     {
         app_sh366_data.err_count = 100;
         app_sh366_data.enable = 0;
         return; //退出不执行
     }
-
+#endif
 	i2c_master_init_1();
 
     //---------

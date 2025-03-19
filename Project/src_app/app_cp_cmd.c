@@ -519,7 +519,7 @@ void cmd_handler(uint8_t *cmd, uint32_t cmd_len)
         }
         sprintf((char *)buffer_uart_debug_tx,
                 "<bsys-L-BA:%02X%02X%02X%02X%02X%02X-CA:%02X%02X%02X%02X%02X%02X-\
-FV:%1x.%1x.%1x-FU:%1x.%1x.%1x-HV:%1d.%1d.%1d-CV:%1d.%1d.%1d\
+FV:%1X.%1X.%1X-FU:%1X.%1X.%1X-HV:%1d.%1d.%1d-CV:%1d.%1d.%1d\
 -P%1d-R%1d-%s-S0:0x%02X-S1:0x%02X-S2:0x%02X-L:%02d-T:%05d-%1d>\n",
                 bsys->ba[0], bsys->ba[1], bsys->ba[2], bsys->ba[3], bsys->ba[4], bsys->ba[5],
                 bsys->ca[0], bsys->ca[1], bsys->ca[2], bsys->ca[3], bsys->ca[4], bsys->ca[5],
@@ -564,7 +564,7 @@ FV:%1x.%1x.%1x-FU:%1x.%1x.%1x-HV:%1d.%1d.%1d-CV:%1d.%1d.%1d\
         }
         sprintf((char *)buffer_uart_debug_tx, 
                 "<bsys-R-BA:%02X%02X%02X%02X%02X%02X-CA:%02X%02X%02X%02X%02X%02X-\
-FV:%1x.%1x.%1x-FU:%1x.%1x.%1x-HV:%1d.%1d.%1d-CV:%1d.%1d.%1d\
+FV:%1X.%1X.%1X-FU:%1X.%1X.%1X-HV:%1d.%1d.%1d-CV:%1d.%1d.%1d\
 -P%1d-R%1d-%s-S0:0x%02X-S1:0x%02X-S2:0x%02X-L:%02d-T:%05d-%1d>\n",
                 bsys->ba[0], bsys->ba[1], bsys->ba[2], bsys->ba[3], bsys->ba[4], bsys->ba[5],
                 bsys->ca[0], bsys->ca[1], bsys->ca[2], bsys->ca[3], bsys->ca[4], bsys->ca[5],
@@ -711,7 +711,7 @@ FV:%1x.%1x.%1x-FU:%1x.%1x.%1x-HV:%1d.%1d.%1d-CV:%1d.%1d.%1d\
         //         bsys_r.scp_fw[0],bsys_r.scp_fw[1],bsys_r.scp_fw[2],
         // bsys_r.scp_arch[0],bsys_r.scp_arch[1],bsys_r.scp_arch[2]);
         sprintf((char *)buffer_uart_debug_tx,
-                "<scpsv-%x.%x.%x-%x-%x-%x-R>\n",
+                "<scpsv-%X.%X.%X-%X-%X-%X-R>\n",
                 bsys->scp_fw[0], bsys->scp_fw[1], bsys->scp_fw[2],
                 bsys->scp_arch[0], bsys->scp_arch[1], bsys->scp_arch[2]);
         break;
@@ -730,7 +730,7 @@ FV:%1x.%1x.%1x-FU:%1x.%1x.%1x-HV:%1d.%1d.%1d-CV:%1d.%1d.%1d\
         //         bsys_l.scp_fw[0],bsys_l.scp_fw[1],bsys_l.scp_fw[2],
         // bsys_l.scp_arch[0],bsys_l.scp_arch[1],bsys_l.scp_arch[2]);
         sprintf((char *)buffer_uart_debug_tx,
-                "<scpsv-%x.%x.%x-%x-%x-%x-L>\n",
+                "<scpsv-%X.%X.%X-%X-%X-%X-L>\n",
                 bsys->scp_fw[0], bsys->scp_fw[1], bsys->scp_fw[2],
                 bsys->scp_arch[0], bsys->scp_arch[1], bsys->scp_arch[2]);
         break;

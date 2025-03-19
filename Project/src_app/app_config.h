@@ -28,11 +28,11 @@
 #define TEST_SC7A20 0                   //[默认：0]1:测试!!!!
 #define TEST_SH366 0                    //[默认：0]1:测试!!!!
 #define WIRELESS_CHG_0POWER 1           //[默认：1]1:无线充-0电亮灯（0电上电，双击亮灯--adc_init会重置io中断，需要恢复）
-#define SUPPORT_SH366 1                 //[默认：?]1:支持电量计
+#define SUPPORT_SH366 0                 //[默认：?]1:支持电量计
 #define CLOSE_IIC_EACH_TIME 1           //[默认：1]1:每次设置完后，关闭iic       
-#define _TEST_5 1                       //使用，双击中断位置，避免休眠唤醒后出现中断 
+#define _TEST_5 1                       //[默认：1]使用，双击中断位置，避免休眠唤醒后出现中断 
 #define _TEST_6 0       //con in 
-
+#define _TEST_7 0       //测试连续发送iic
 
 #if DEBUG_NO_CP_MODE
 #define TEST_GET_TEMP_CIRCLE 0          //[默认：0] 1：测试,获取温度 (测试用，只在cp模式下)
