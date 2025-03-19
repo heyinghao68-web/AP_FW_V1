@@ -590,11 +590,11 @@ uint8_t is_lid_event(void)
 #if SC7A20_READ_IN_INTR
 void EXTI0_IRQHandler(void)
 {
-	if (EXTI_GetITStatus(EXTI_LINE0) != RESET)
-   {
-		EXTI_ClrITPendBit(EXTI_LINE0);
+    if (EXTI_GetITStatus(EXTI_LINE0) != RESET)
+    {
+        EXTI_ClrITPendBit(EXTI_LINE0);
         get_SC7A20();
-   }
+    }
 }
 #endif
 

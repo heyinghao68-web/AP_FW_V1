@@ -488,13 +488,6 @@ void update_case_soc(void)
     uint16_t bat_vol ;
 
 
-#if SUPPORT_SH366
-    if(is_sh366_valid())
-    {
-        bat_vol_org = get_sh366_soc();
-    }
-#endif
-
     bat_vol = bat_vol_org;
     #define BAT_VOL_MAX 5500
     if(bat_vol > BAT_VOL_MAX)//出错时候是7739-（7739/1.89=4095）

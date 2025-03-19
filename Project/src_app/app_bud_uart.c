@@ -442,6 +442,18 @@ uint8_t app_uart_send_one_cmd(uint8_t bud_id, uint8_t cmd)
 #endif
 
 
+#if WIRELESS_CHG_0POWER //无线充0电启动
+    if (get_charger_gp1() == 1 && is_con_in()==0) // 没有插线，也没有无线充电中 - （低电量）无线充电时候，可以开boost，不能通讯
+    {
+        if (is_case_org_vol_low_when_wireless_chg())
+        {
+            set_boost_en(BUD_ID_LFET, 0);
+            set_boost_en(BUD_ID_RIGHT, 0);
+            return 3;
+        }
+    }
+#endif
+
 #if BUD_CHECK_BY_ADC 
     if(app_bud_is_inbox(bud_id) == 0)
     {

@@ -337,103 +337,6 @@ int i2c_master_recv_1(uint8_t* data, int len)
     return 0;
 }
 
-// uint8_t addres;
-// int i2c_master_recv_2(uint8_t addr, int len, uint8_t* data)
-// {
-//      uint8_t* recvBufferPtr = data;
-// #ifdef NON_REENTRANT
-//     if (Mutex_Flag)
-//         return -1;
-//     else
-//         Mutex_Flag = 1;
-// #endif
-// 	I2C_ConfigAck(I2C1, ENABLE);
-//     I2CTimeout             = I2CT_LONG_TIMEOUT;
-//     while (I2C_GetFlag(I2C1, I2C_FLAG_BUSY))
-//     {
-//         TIMEOUT_CHECK
-
-//     }	
-//     // send start
-//     if (Comm_Flag == C_READY)
-//     {
-//         Comm_Flag = C_START_BIT;
-//         I2C_GenerateStart(I2C1, ENABLE);
-//     }
-    
-//     I2CTimeout = I2CT_LONG_TIMEOUT;
-//     while (!I2C_CheckEvent(I2C1, I2C_EVT_MASTER_MODE_FLAG)) // EV5
-//     {
-//         TIMEOUT_CHECK
-//     }
-
-// 	I2C_SendData(I2C1,0xAB);
-// 	Comm_Flag = C_READY;
-//     I2CTimeout = I2CT_LONG_TIMEOUT;
-//     while (!I2C_CheckEvent(I2C1, I2C_EVT_MASTER_RXMODE_FLAG)) // EV6
-//     {
-//         TIMEOUT_CHECK
-
-//     }
-// 	I2C_SendData(I2C1,addr);
-
-// 	Comm_Flag = C_READY;
-// 	I2C_GenerateStart(I2C1, ENABLE);
-// 	I2CTimeout = I2CT_LONG_TIMEOUT;
-//     while (!I2C_CheckEvent(I2C1, I2C_EVT_MASTER_MODE_FLAG)) // EV5
-//     {
-//         TIMEOUT_CHECK
-
-//     }
-// 	I2C_SendData(I2C1,0x33);
-
-// 	I2CTimeout = I2CT_LONG_TIMEOUT;
-//     while (!I2C_CheckEvent(I2C1, I2C_EVT_MASTER_RXMODE_FLAG)) // EV6
-//     {
-//         TIMEOUT_CHECK
-
-//     }
-// 	I2C_ConfigAck(I2C1, DISABLE);
-//     if(len == 1)
-// 	  { 		
-
-// 		I2CTimeout = I2CT_LONG_TIMEOUT;
-// 		(void)(I2C1->STS1); /// clear ADDR
-//         (void)(I2C1->STS2);
-// 		I2CTimeout = I2CT_LONG_TIMEOUT;
-//         while (!I2C_GetFlag(I2Cx, I2C_FLAG_RXDATNE))
-//         {
-//         TIMEOUT_CHECK
-
-//         }
-
-//         *recvBufferPtr++ = I2C_RecvData(I2C1);
-// 		len--;
-// 	  }
-
-//    if (Comm_Flag == C_READY)
-//   {
-//      Comm_Flag = C_STOP_BIT;                          
-//      I2C_GenerateStop(I2C1, ENABLE);
-//   }
-  
-//     I2CTimeout = I2CT_LONG_TIMEOUT;
-//     while (I2C_GetFlag(I2C1, I2C_FLAG_BUSY))
-//     {
-//         TIMEOUT_CHECK
-
-//     }
-// 	Comm_Flag = C_READY;
-    
-// #ifdef NON_REENTRANT
-//     if (Mutex_Flag)
-//         Mutex_Flag = 0;
-//     else
-//         return -2;
-// #endif
-
-//     return 0;
-// }
 
 typedef struct
 {
@@ -494,6 +397,9 @@ void sh366_run(void)//SUPPORT_SH366
         app_sh366_data.enable = 0;
         return; //退出不执行
     }
+
+	i2c_master_init_1();
+
     //---------
     i2c_master_send_1(0x1C, 0, 0x00);
     ret = i2c_master_recv_1(data, 2);
@@ -502,7 +408,7 @@ void sh366_run(void)//SUPPORT_SH366
         app_sh366_data.soc = data[0] + (data[1] << 8);
     }
     else
-        return;
+        goto Err;
     //---------
     i2c_master_send_1(0x1E, 0, 0x00);
     ret = i2c_master_recv_1(data, 2);
@@ -514,10 +420,10 @@ void sh366_run(void)//SUPPORT_SH366
             app_sh366_data.temp -= 2731;
         }
         else
-            return;
+            goto Err;
     }
     else
-        return;
+        goto Err;
     //---------
     i2c_master_send_1(0x10, 0, 0x00);
     ret = i2c_master_recv_1(data, 2);
@@ -526,7 +432,7 @@ void sh366_run(void)//SUPPORT_SH366
         app_sh366_data.current = data[0] + (data[1] << 8);
     }
     else
-        return;
+        goto Err;
     //---------
     i2c_master_send_1(0x04, 0, 0x00);
     ret = i2c_master_recv_1(data,2); 
@@ -536,12 +442,19 @@ void sh366_run(void)//SUPPORT_SH366
     }
     app_sh366_data.enable = 1;
     app_sh366_data.err_count = 0;
+Err:
+#if CLOSE_IIC_EACH_TIME
+    I2C_Enable(I2C1, DISABLE);
+    I2C_DeInit(I2C1);
+    SC7A20_dis();
+#endif
+
 }
 
 #if TEST_SH366
 void test_update_sh366()
 {
-	i2c_master_init_1();
+	// i2c_master_init_1();
     while(1)
     {
         sh366_run();

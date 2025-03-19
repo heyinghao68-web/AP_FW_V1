@@ -21,15 +21,17 @@
 //----------------
 #define DEBUG_NO_CP_MODE 0              //[默认：0]cp mode，否则debug mode
 //----------------
-#define _TEST_1 0                       //[默认：0]1:测试jtag--方便调试cmd
+#define _TEST_1 1                       //[默认：0]1:测试jtag--方便调试cmd
 #define _TEST_2 0                       //[默认：0]1:测试!!!!
 #define FAST_UPDATE_IN_CP 1             //[默认：1] 1：充电中，未满时，加速更新cp的电量（关盖时候，原来的要2分钟）
 //----------------
 #define TEST_SC7A20 0                   //[默认：0]1:测试!!!!
 #define TEST_SH366 0                    //[默认：0]1:测试!!!!
-#define WIRELESS_CHG_0POWER 1           //[默认：1]1:无线充-0电亮灯
-#define SUPPORT_SH366 1                  
-
+#define WIRELESS_CHG_0POWER 1           //[默认：1]1:无线充-0电亮灯（0电上电，双击亮灯--adc_init会重置io中断，需要恢复）
+#define SUPPORT_SH366 1                 //[默认：?]1:支持电量计
+#define CLOSE_IIC_EACH_TIME 1           //[默认：1]1:每次设置完后，关闭iic       
+#define _TEST_5 1                       //使用，双击中断位置，避免休眠唤醒后出现中断 
+#define _TEST_6 0       //con in 
 
 
 #if DEBUG_NO_CP_MODE

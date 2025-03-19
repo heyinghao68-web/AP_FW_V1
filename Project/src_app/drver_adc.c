@@ -286,6 +286,13 @@ uint16_t get_case_boost_voltage(void)
 
 uint16_t get_case_bat_vol(void)
 {
+#if SUPPORT_SH366
+    if(is_sh366_valid())
+    {
+        return get_sh366_vol();
+    }
+#endif
+
     uint16_t adc_vol=0;
     uint16_t bat_vol=0;
     __IO uint16_t ADCConvertedValue;

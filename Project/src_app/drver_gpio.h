@@ -106,8 +106,10 @@ extern "C" {
 // #define AD_BATTERY_DIV_EN_PORT  GPIOB
 // #define AD_BATTERY_DIV_EN_PIN   GPIO_PIN_7
 
+#if USE_AD_BAT_DIV_EN
 #define AD_BATTERY_DIV_EN_PORT  GPIOD
 #define AD_BATTERY_DIV_EN_PIN   GPIO_PIN_0
+#endif
 
 #define COMP_OUT_PORT           GPIOB
 #define COMP_OUT_PIN            GPIO_PIN_8

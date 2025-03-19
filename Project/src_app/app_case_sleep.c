@@ -202,6 +202,11 @@ void case_sleep(uint8_t is_short)
     SC7A20_dis();
 #endif
 
+
+#if _TEST_5
+    adc_deinit();
+#endif
+
     //禁止全部中断
     EXTI_DeInit();
     //开启有唤醒中断
@@ -234,8 +239,10 @@ void case_sleep(uint8_t is_short)
 
     DEBUG_LOG("\n[enter sleep !]\n");
 //----------------------------
-
+#if _TEST_5
+#else
     adc_deinit();
+#endif
 
     // USART_DeInit(USART_budLR);
     uart_debug_close();

@@ -108,6 +108,17 @@ uint8_t is_case_org_vol_low()
     return 0;
 }
 
+#if WIRELESS_CHG_0POWER //无线充0电启动
+uint8_t is_case_org_vol_low_when_wireless_chg()
+{
+    if( case_obj.vol_org < 4000)
+    {
+        return 1;
+    }
+    return 0;
+}
+#endif
+
 uint16_t get_case_org_vol(void)//可能为0
 {
     return case_obj.vol_org ;
@@ -149,6 +160,12 @@ bat_level_t get_case_bat_level(void)
 
 uint8_t get_case_bat_soc(void)
 {
+#if SUPPORT_SH366
+    if (is_sh366_valid())
+    {
+        case_obj.soc = get_sh366_soc();
+    }
+#endif
     return case_obj.soc;
 }
 

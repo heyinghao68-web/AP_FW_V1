@@ -375,14 +375,14 @@ void app_event_handle()
     //-----------------------
     update_SC7A20();
 
-#if TEST_SC7A20_CLICK
-    if (get_wire_less_charge_mode() == 0) // 无线充时才能触发
-    {
-        SC7A20_Init();
-        SC7A20_input_en();
-        set_wire_less_charge_mode(1);
-    }
-#endif
+// #if TEST_SC7A20_CLICK
+//     if (get_wire_less_charge_mode() == 0) // 无线充时才能触发
+//     {
+//         SC7A20_Init();
+//         SC7A20_input_en();
+//         set_wire_less_charge_mode(1);
+//     }
+// #endif
 
 
 
@@ -550,6 +550,7 @@ void app_event_handle()
             adc_init(); // 800ua
             app_buds_in_box_handle();
             Reference_Voltage_Switch(ADC_REFENCE_Volt_VREF); // 降低功耗
+            adc_deinit();//
         }
 #endif
 
@@ -647,7 +648,6 @@ void app_event_handle()
         update_soc_to_99_timer();
 
 
-
         // led_power_on_done();
 #if DFU_NO_LIMIT
         app_dfu_run();
@@ -707,6 +707,12 @@ void NVIC_Configuration(void)
 #endif
 
 #if TEST_SH366
+	// i2c_master_init();
+	// SC7A20_run_Init();
+
+    // I2C_Enable(I2C1, DISABLE);
+    // I2C_DeInit(I2C1);
+
     test_update_sh366();
     while(1);
 #endif
@@ -933,7 +939,7 @@ void NVIC_Configuration(void)
 
 #if USE_GF_P1
 #if WIRELESS_CHG_0POWER //无线充0电启动
-    if (is_lid_open() || is_con_in() || get_charger_gp1()) // 开盖--重启--亮灯  //0电 上电
+    if (is_lid_open() || is_con_in() || (get_charger_gp1() && is_con_in()==0)) // 开盖--重启--亮灯  //0电 上电
 #else
     if (is_lid_open() || is_con_in()) // 开盖--重启--亮灯  //0电 上电
 #endif
@@ -952,9 +958,18 @@ void NVIC_Configuration(void)
             // wait_chg_adc_5V();
         }
 #if WIRELESS_CHG_0POWER //无线充0电启动
-        if(get_charger_gp1())
+        if(get_charger_gp1() && is_con_in()==0)
         {
             set_led_power_on();
+            ldo_en();
+
+            // if (get_wire_less_charge_mode() == 0)//无线充时才能触发
+            // {
+            //     set_wire_less_charge_mode(1);
+            //     event.con_in_timer = 0;
+            //     SC7A20_Init();
+            //     SC7A20_input_en();
+            // }
         }
 #endif
         event.power_on = 1;

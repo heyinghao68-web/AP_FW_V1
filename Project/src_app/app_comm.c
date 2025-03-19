@@ -763,6 +763,9 @@ uint8_t is_lid_open(void)
 
 uint8_t is_con_in(void)
 {
+#if _TEST_6
+    return 0;
+#endif
     return get_con_0v();
 }
 
@@ -1129,34 +1132,34 @@ uint16_t get_chg_adc()
 
 
 
-void test_io(void)
-{
-    set_ad_battery_div_en(1);
-    
+//void test_io(void)
+//{
+//    set_ad_battery_div_en(1);
+//    
 
-    TEST_OUT_IO(AD_BATTERY_DIV_EN)
-    //uint8_t io = gpio_read(AD_BATTERY_DIV_EN_PORT, AD_BATTERY_DIV_EN_PIN);
-    TEST_OUT_IO(BOOST_EN_LEFT)
-    TEST_OUT_IO(BOOST_EN_RIGHT)
-    TEST_OUT_IO(BOOST_EN)
-    TEST_OUT_IO(BUD_EN_LEFT_RIGHT)
-    TEST_OUT_IO(DEAD_CASE_L)
-    TEST_OUT_IO(IO_CRICKET)
-    
-    // set_ad_battery_div_en(0);
-    // set_boost_en(BUD_ID_LFET,1);
-    // set_boost_en(BUD_ID_LFET,0);
-    // set_boost_en(BUD_ID_RIGHT,1);
-    // set_boost_en(BUD_ID_RIGHT,0);
-    // set_boost(1);
-    // set_boost(0);
-    // set_bud_en_left_right(1);
-    // set_bud_en_left_right(0);
-    // set_ldo(1);
-    // set_ldo(0);
-    // set_io_cricket(1);
-    // set_io_cricket(0);
-}
+//    TEST_OUT_IO(AD_BATTERY_DIV_EN)
+//    //uint8_t io = gpio_read(AD_BATTERY_DIV_EN_PORT, AD_BATTERY_DIV_EN_PIN);
+//    TEST_OUT_IO(BOOST_EN_LEFT)
+//    TEST_OUT_IO(BOOST_EN_RIGHT)
+//    TEST_OUT_IO(BOOST_EN)
+//    TEST_OUT_IO(BUD_EN_LEFT_RIGHT)
+//    TEST_OUT_IO(DEAD_CASE_L)
+//    TEST_OUT_IO(IO_CRICKET)
+//    
+//    // set_ad_battery_div_en(0);
+//    // set_boost_en(BUD_ID_LFET,1);
+//    // set_boost_en(BUD_ID_LFET,0);
+//    // set_boost_en(BUD_ID_RIGHT,1);
+//    // set_boost_en(BUD_ID_RIGHT,0);
+//    // set_boost(1);
+//    // set_boost(0);
+//    // set_bud_en_left_right(1);
+//    // set_bud_en_left_right(0);
+//    // set_ldo(1);
+//    // set_ldo(0);
+//    // set_io_cricket(1);
+//    // set_io_cricket(0);
+//}
 
 
 // void update_soc_change()

@@ -664,8 +664,8 @@ FV:%1x.%1x.%1x-FU:%1x.%1x.%1x-HV:%1d.%1d.%1d-CV:%1d.%1d.%1d\
         {
             gg.temp = get_sh366_temp();
             gg.current = get_sh366_current();
-            gg.vol = get_sh366_vol();
-            gg.soc = get_sh366_soc();
+            // gg.vol = get_sh366_vol();
+            // gg.soc = get_sh366_soc();
         }
 #endif
 
@@ -943,6 +943,7 @@ FV:%1x.%1x.%1x-FU:%1x.%1x.%1x-HV:%1d.%1d.%1d-CV:%1d.%1d.%1d\
             "<dut-L-BFSN-noresponse-er>\n\n");
         if (bud_uart_is_connect(BUD_ID_LFET))
         {
+						set_cmd_state();
             memset(&(bsys_l.sn[0]), 0, 20);
             app_uart_send_one_cmd_1(BUD_ID_LFET, cmd_70_bud_sn);
             if(is_sn_valid(&(bsys_l.sn[0]), 20))
@@ -961,6 +962,7 @@ FV:%1x.%1x.%1x-FU:%1x.%1x.%1x-HV:%1d.%1d.%1d-CV:%1d.%1d.%1d\
                 "<dut-R-BFSN-noresponse-er>\n\n");
         if (bud_uart_is_connect(BUD_ID_RIGHT))
         {
+						set_cmd_state();
             memset(&(bsys_r.sn[0]), 0, 20);
             app_uart_send_one_cmd_1(BUD_ID_RIGHT, cmd_70_bud_sn);
             if(is_sn_valid(&(bsys_r.sn[0]), 20))

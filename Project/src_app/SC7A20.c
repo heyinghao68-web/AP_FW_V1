@@ -93,6 +93,7 @@ uint8_t is_sc7a20_ok = 0;
 #define  TIMEOUT_CHECK\
         if ((I2CTimeout--) == 0)\
         {\
+            set_wire_less_charge_mode(0);\
             DEBUG_LOG("[sca20 err]\n");\
             return -1;\
         }
@@ -279,6 +280,9 @@ int i2c_master_recv(uint8_t addr, int len, uint8_t* data)
 }
 
 #define HI_POWER_MODE 1
+
+void SC7A20_dis();
+
 void SC7A20_run_Init(void)
 {
 #if HI_POWER_MODE
@@ -310,6 +314,12 @@ void SC7A20_run_Init(void)
 	i2c_master_send(0x3c,1,0x04);	//满足敲击事件前数据平静条件后，允许数据大于数据噪声阈值的最大时长：10LSB
 	i2c_master_send(0x3d,1,0x32);	//单击检测的最大允许时长： （3*64+20）/ODR = 1.06S   最大敲击次数为2
 #endif
+
+#if CLOSE_IIC_EACH_TIME
+    I2C_Enable(I2C1, DISABLE);
+    I2C_DeInit(I2C1);
+    SC7A20_dis();
+#endif
 }
 #if SC7A20_EN_CLOSE_DOULBLE_CLICK
 void SCA20_stop()
@@ -317,6 +327,11 @@ void SCA20_stop()
     DEBUG_LOG("[sca20 stop]\n");
 	i2c_master_init();
 	i2c_master_send(0x20,1,0);   //控制寄存器，200HZ工作模式，三轴使能
+#if CLOSE_IIC_EACH_TIME
+    I2C_Enable(I2C1, DISABLE);
+    I2C_DeInit(I2C1);
+    SC7A20_dis();
+#endif
 }
 #endif
 
@@ -348,6 +363,11 @@ void SC7A20_input_en(void)
     GPIO_InitStructure.GPIO_Pull  = GPIO_Pull_Down;
     GPIO_InitStructure.GPIO_Mode  =  GPIO_Mode_Input;
     GPIO_InitPeripheral(DOUBLE_CLICK_PORT, &GPIO_InitStructure);
+
+#if SC7A20_READ_IN_INTR
+    DoubleClickExtiInit(DOUBLE_CLICK_PORT, DOUBLE_CLICK_PIN);
+    DEBUG_LOG("[sca20 click-intr]\n");
+#endif
 	
 	// GPIO_InitStruct(&GPIO_InitStructure);
     // GPIO_InitStructure.Pin        = GPIO_PIN_13;
@@ -360,6 +380,7 @@ void SC7A20_input_en(void)
 
 void SC7A20_dis()
 {
+    DEBUG_LOG("[sca20 dis]\n");
     I2C_Enable(I2C1, DISABLE);
     I2C_DeInit(I2C1);
 
@@ -405,6 +426,7 @@ uint8_t senser_old = 0;
 
 void get_SC7A20(void)
 {
+            DEBUG_LOG("[sca20 double_click %d-%d]\n",get_wire_less_charge_mode(),event.con_in_timer);
     if (get_wire_less_charge_mode())
     {
         if(event.con_in_timer > 2*4*4)
