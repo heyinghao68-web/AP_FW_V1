@@ -378,10 +378,9 @@ void _app_uart_send_cmds_LR(uint8_t bud_type, const uint8_t *p_cmd, uint8_t len)
     {
 #if DEBUG_SHOW_LAST_CMD
         DEBUG_LOG("[right:%s(%d)][%2X]\n", _s[ret_r],bud_uart[BUD_ID_RIGHT].err_count,p_cmd[len - 1]);
-        DEBUG_LOG("[right:%s(%d)]\n", _s[ret_r],bud_uart[BUD_ID_RIGHT].err_count);
 #else
-#endif
         DEBUG_LOG("[right:%s(%d)]\n", _s[ret_r],bud_uart[BUD_ID_RIGHT].err_count);
+#endif
     }
     else
     {

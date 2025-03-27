@@ -51,6 +51,99 @@ static CommCtrl_t Comm_Flag = C_READY;
 //     }
 // }
 
+void IIC_RestoreSlaveByClock(void)
+{
+    uint8_t i;
+    GPIO_InitType i2cx_gpio;
+    
+    RCC_EnableAPB2PeriphClk(RCC_APB2_PERIPH_GPIOB, ENABLE);
+    GPIO_AFIOInitDefault();
+    GPIO_DeInit(GPIOx);
+    
+    GPIO_InitStruct(&i2cx_gpio);
+    i2cx_gpio.Pin               = I2Cx_SCL_PIN;
+    i2cx_gpio.GPIO_Slew_Rate    = GPIO_Slew_Rate_High;
+    i2cx_gpio.GPIO_Mode         = GPIO_Mode_Out_PP;
+    i2cx_gpio.GPIO_Alternate    = GPIO_NO_AF;
+    i2cx_gpio.GPIO_Pull         = GPIO_No_Pull;	  
+    GPIO_InitPeripheral(GPIOx, &i2cx_gpio);
+    
+    for (i = 0; i < 9; i++)
+    {
+        GPIO_SetBits(GPIOx, I2Cx_SCL_PIN);
+        delay_us(5);
+        GPIO_ResetBits(GPIOx, I2Cx_SCL_PIN);
+        delay_us(5);
+    }
+}
+    
+
+void IIC_RCCReset(void)
+{
+    // if (RCC_RESET_Flag >= 3)
+    // {
+    //     SystemNVICReset();
+    // }
+    // else
+    {
+        // RCC_RESET_Flag++;
+        
+        RCC_EnableAPB1PeriphReset(RCC_APB1_PERIPH_I2C1, ENABLE);
+        RCC_EnableAPB1PeriphReset(RCC_APB1_PERIPH_I2C1, DISABLE);
+        
+        RCC_EnableAPB1PeriphClk(RCC_APB1_PERIPH_I2C1, DISABLE );
+        GPIOB->PMODE |= 0x000F0000;
+        RCC_EnableAPB2PeriphClk( RCC_APB2_PERIPH_AFIO, DISABLE);
+        RCC_EnableAPB2PeriphClk (RCC_APB2_PERIPH_GPIOB, DISABLE );
+        
+        RCC_EnableAPB1PeriphReset(RCC_APB1_PERIPH_I2C1, ENABLE);
+        RCC_EnableAPB1PeriphReset(RCC_APB1_PERIPH_I2C1, DISABLE);
+        
+        IIC_RestoreSlaveByClock();
+        
+        // log_info("***** IIC module by RCC reset! *****\r\n");
+        // i2c_master_init_1();
+    }
+}
+
+void IIC_SWReset(void)
+{
+    GPIO_InitType i2cx_gpio;
+    
+    GPIO_InitStruct(&i2cx_gpio);
+    i2cx_gpio.Pin               = I2Cx_SCL_PIN | I2Cx_SDA_PIN;
+    i2cx_gpio.GPIO_Slew_Rate    = GPIO_Slew_Rate_High;
+    i2cx_gpio.GPIO_Mode         = GPIO_Mode_Input;
+    i2cx_gpio.GPIO_Alternate    = GPIO_NO_AF;
+    i2cx_gpio.GPIO_Pull         = GPIO_No_Pull;	  
+    GPIO_InitPeripheral(GPIOx, &i2cx_gpio);
+    
+    I2CTimeout = I2CT_LONG_TIMEOUT;
+    for (;;)
+    {
+        if ((I2Cx_SCL_PIN | I2Cx_SDA_PIN) == (GPIOx->PID & (I2Cx_SCL_PIN | I2Cx_SDA_PIN)))
+        {
+            I2Cx->CTRL1 |= 0x8000;
+            __NOP();
+            __NOP();
+            __NOP();
+            __NOP();
+            __NOP();
+            I2Cx->CTRL1 &= ~0x8000;
+            
+            // log_info("***** IIC module self reset! *****\r\n");
+            break;
+        }
+        else
+        {
+            if ((I2CTimeout--) == 0)
+            {
+                // IIC_RCCReset();
+                break;
+            }
+        }
+    }
+}
 
 
 int i2c_master_init_1(void)
@@ -61,18 +154,36 @@ int i2c_master_init_1(void)
     RCC_EnableAPB2PeriphClk(RCC_APB2_PERIPH_AFIO, ENABLE);
     RCC_EnableAPB2PeriphClk(RCC_APB2_PERIPH_GPIOB, ENABLE);
 
+#if _TEST_9
+    GPIO_InitStruct(&i2c1_gpio);
+    i2c1_gpio.Pin               = I2Cx_SCL_PIN;
+    i2c1_gpio.GPIO_Slew_Rate    = GPIO_Slew_Rate_High;
+    i2c1_gpio.GPIO_Mode         = GPIO_Mode_Out_PP;
+    i2c1_gpio.GPIO_Alternate    = GPIO_NO_AF;
+    i2c1_gpio.GPIO_Pull         = GPIO_No_Pull;	  
+    GPIO_InitPeripheral(SC7A_IIC_PORT, &i2c1_gpio);
+    uint8_t i;
+    for (i = 0; i < 9; i++)
+    {
+        GPIO_SetBits(SC7A_IIC_PORT, SC7A_IIC_SCL_PIN);
+        delay_us(5);
+        GPIO_ResetBits(SC7A_IIC_PORT, SC7A_IIC_SCL_PIN);
+        delay_us(5);
+    }
+#endif
     /*PB6 -- SCL; PB7 -- SDA*/
     GPIO_InitStruct(&i2c1_gpio);
     i2c1_gpio.Pin               = SC7A_IIC_SCL_PIN | SC7A_IIC_SDA_PIN;
     i2c1_gpio.GPIO_Slew_Rate    = GPIO_Slew_Rate_High;
-#if USE_SC7A20_IIC_PUSH_UP
+#if USE_SH366_IIC_PUSH_UP
     i2c1_gpio.GPIO_Mode         = GPIO_Mode_AF_PP;
 #else
     i2c1_gpio.GPIO_Mode         = GPIO_Mode_AF_OD;
 #endif
+
     i2c1_gpio.GPIO_Alternate    = GPIO_AF1_I2C1;
     i2c1_gpio.GPIO_Pull         = GPIO_Pull_Up;	  
-    // i2c1_gpio.GPIO_Current      = GPIO_DC_12mA;
+    // i2c1_gpio.GPIO_Current      = GPIO_DC_2mA;
     GPIO_InitPeripheral(SC7A_IIC_PORT, &i2c1_gpio);
 
     I2C_DeInit(I2C1);
@@ -81,7 +192,7 @@ int i2c_master_init_1(void)
     i2c1_master.OwnAddr1    = 0xff;
     i2c1_master.AckEnable   = I2C_ACKEN;
     i2c1_master.AddrMode    = I2C_ADDR_MODE_7BIT;
-    i2c1_master.ClkSpeed    = 10000; // 100K
+    i2c1_master.ClkSpeed    = 50000; // 100K
 
     I2C_Init(I2C1, &i2c1_master);
     I2C_Enable(I2C1, ENABLE);
@@ -92,11 +203,23 @@ int i2c_master_init_1(void)
 
 #define USE_TIMEOUT 1
 #if USE_TIMEOUT
-#define  TIMEOUT_CHECK\
-        if ((I2CTimeout--) == 0)\
-        {\
-            return -1;\
-        }
+
+#if USE_IIC_RESET
+#define TIMEOUT_CHECK              \
+    if ((I2CTimeout--) == 0)       \
+    {                              \
+        IIC_SWReset();             \
+        delay_ms(5);              \
+        return -1;                 \
+    }
+#else
+#define TIMEOUT_CHECK        \
+    if ((I2CTimeout--) == 0) \
+    {                        \
+        return -1;           \
+    }
+#endif
+
 #else
 #define TIMEOUT_CHECK
 #endif
@@ -346,6 +469,27 @@ typedef struct
     uint8_t soc;
     //
     uint8_t err_count;
+    uint8_t ____________;
+    int16_t current_1;
+    uint16_t temp_1;
+    uint16_t vol_1;
+    uint8_t soc_1;
+    uint8_t ____________0;
+    uint8_t recv_count_1;
+    uint8_t recv_count_2;
+    uint8_t recv_count_3;
+    uint8_t recv_count_4;
+    uint8_t ____________1;
+    uint8_t ok_count_1;
+    uint8_t ok_count_2;
+    uint8_t ok_count_3;
+    uint8_t ok_count_4;
+    uint8_t ____________2;
+    uint8_t err_count_1;
+    uint8_t err_count_2;
+    uint8_t err_count_3;
+    uint8_t err_count_4;
+    uint8_t ____________3;
     uint8_t enable;
 } sh366_data;
 
@@ -385,70 +529,152 @@ uint16_t get_sh366_vol()
     return app_sh366_data.vol;
 }
 
-
+#define _WAIT() delay_ms(30)
 void sh366_run(void)//SUPPORT_SH366
 {
     uint8_t data[2];
     uint8_t ret = 0;
+    uint8_t ret_err = 0;
     app_sh366_data.err_count ++;
 #if _TEST_7
 #else
-    if(app_sh366_data.err_count > 4*5)
+    if(app_sh366_data.err_count > 4*3)
     {
-        app_sh366_data.err_count = 100;
+        // app_sh366_data.err_count = 100;
+        app_sh366_data.err_count = 0;
         app_sh366_data.enable = 0;
+        // IIC_SWReset();
+        // IIC_RCCReset();
+        // adc_deinit();
+        I2C_Enable(I2C1, DISABLE);
+        I2C_DeInit(I2C1);
+        SC7A20_dis();
+        // NVIC_SystemReset();
         return; //退出不执行
     }
 #endif
-	i2c_master_init_1();
+    // IIC_SWReset();
+    // IIC_RCCReset();
+    
+#if IIC_INIT_ONCE
+    static uint8_t once = 1;
+    if(once == 1)
+    {
+        once = 0;
+        i2c_master_init_1();
+        delay_ms(5);
+    }
+#else
+    i2c_master_init_1();
+    delay_ms(5);
+#endif
 
     //---------
     i2c_master_send_1(0x1C, 0, 0x00);
+    // delay_ms(5);
+
+        // IIC_SWReset();
+	// i2c_master_init_1();
     ret = i2c_master_recv_1(data, 2);
     if(ret == 0)
     {
-        app_sh366_data.soc = data[0] + (data[1] << 8);
+        uint16_t _dat = data[0] + (data[1] << 8);
+        app_sh366_data.soc_1 = _dat;
+        app_sh366_data.recv_count_1++;
+        if(_dat <= 100 && _dat >=0)
+        {
+            app_sh366_data.soc = _dat;
+            app_sh366_data.ok_count_1 ++;
+        }
+        _WAIT();	
     }
     else
-        goto Err;
+    {
+        app_sh366_data.err_count_1++;
+        ret_err++;
+    }
     //---------
     i2c_master_send_1(0x1E, 0, 0x00);
+	// i2c_master_init_1();
     ret = i2c_master_recv_1(data, 2);
     if (ret == 0)
     {
-        app_sh366_data.temp = data[0] + (data[1] << 8);
-        if(app_sh366_data.temp > 2731)
+        uint16_t _dat = data[0] + (data[1] << 8);
+        app_sh366_data.temp_1 = _dat;
+        app_sh366_data.recv_count_2++;
+        if(_dat < (2731+2000) && _dat >2731)
         {
+            app_sh366_data.temp = _dat;
+            // if(app_sh366_data.temp > 2731)
+            // {
             app_sh366_data.temp -= 2731;
+            app_sh366_data.ok_count_2 ++;
+            // }
         }
-        else
-            goto Err;
+        _WAIT();
     }
     else
-        goto Err;
+    {
+        app_sh366_data.err_count_2++;
+        ret_err++;
+    }
     //---------
     i2c_master_send_1(0x10, 0, 0x00);
+	// i2c_master_init_1();
     ret = i2c_master_recv_1(data, 2);
     if (ret == 0)
     {
-        app_sh366_data.current = data[0] + (data[1] << 8);
+        int16_t _dat = data[0] + (data[1] << 8);
+        app_sh366_data.current_1 = _dat;
+        app_sh366_data.recv_count_3++;
+        if(_dat < 0  && _dat > -300)
+        {
+            _dat = 0;
+        }
+        if(_dat > -300)
+        {
+            app_sh366_data.current = _dat;
+            app_sh366_data.ok_count_3 ++;
+        }
+        _WAIT();
     }
     else
-        goto Err;
+    {
+        app_sh366_data.err_count_3++;
+        ret_err++;
+    }
     //---------
     i2c_master_send_1(0x04, 0, 0x00);
+	// i2c_master_init_1();
     ret = i2c_master_recv_1(data,2); 
     if(ret == 0)
     {
-        app_sh366_data.vol = data[0] + (data[1]<<8);
+        uint16_t _dat = data[0] + (data[1] << 8);
+        app_sh366_data.vol_1 = _dat;
+        app_sh366_data.recv_count_4++;
+        if(_dat <= 6000)
+        {
+            app_sh366_data.ok_count_4 ++;
+            app_sh366_data.vol = _dat;
+        }
     }
-    app_sh366_data.enable = 1;
-    app_sh366_data.err_count = 0;
+    else
+    {
+        app_sh366_data.err_count_4++;
+        ret_err++;
+    }
+
+    //------------
+    if(ret_err < 4)
+    {
+        app_sh366_data.enable = 1;
+        app_sh366_data.err_count = 0;
+    }
 Err:
 #if CLOSE_IIC_EACH_TIME
-    I2C_Enable(I2C1, DISABLE);
-    I2C_DeInit(I2C1);
-    SC7A20_dis();
+    // I2C_Enable(I2C1, DISABLE);
+    // I2C_DeInit(I2C1);
+    // SC7A20_dis();
 #endif
 
 }

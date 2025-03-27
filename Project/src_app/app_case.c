@@ -847,6 +847,126 @@ void app_case_reset_count_when_key_press()
     }
 }
 
+#if BUD_CHG_CUTDOWN
+uint8_t is_bud_power_cut = 0;
+uint8_t bud_power_cut_count = 0;
+uint8_t is_bud_power_cut()
+{
+    return is_bud_power_cut;
+}
+
+void set_bud_power_cut(uint8_t _is_cut)
+{
+    is_bud_power_cut = _is_cut;
+}
+
+void update_bud_power_cut()
+{
+    if(is_bud_power_cut)
+    {
+        if (bud_power_cut_count++ > 5)
+        {
+            bud_power_cut_count = 0;
+            is_bud_power_cut = 0;
+        }
+    }
+    else
+    {
+        if (bud_power_cut_count++ > 5)
+        {
+            bud_power_cut_count = 0;
+            is_bud_power_cut = 1;
+        }
+    }
+}
+#endif
+
+#if BUD_SLEEP_SUCESS
+// uint8_t bud_sleep_send_done[2] = {0,0};
+// void bud_sleep_send_done_clear(uint8_t bud_id)
+// {
+//     bud_sleep_send_done[bud_id] = 0;
+// }
+
+void bud_send_until_sucess(uint8_t bud_id, uint8_t cmd)
+{
+    uint8_t count = 10;
+    DEBUG_LOG("[bud 0x%x %s]\n", cmd, bud_id == BUD_ID_LFET ? "left" : "right")
+    app_uart_send_one_cmd_1(bud_id, cmd);
+    while (count--)
+    {
+        if (app_bud_is_inbox(bud_id) && bud_uart_is_connect(bud_id) == 0)
+        {
+            IWDG_ReloadKey();
+            set_boost_en(bud_id, 0);
+            delay_ms(500);
+            set_boost_en(bud_id, 1);
+            delay_ms(200);
+            app_uart_send_one_cmd_1(bud_id, cmd);
+        }
+        else
+            break;
+    }
+    // if (app_bud_is_inbox(bud_id) && bud_uart_is_connect(bud_id))
+    // {
+    //     bud_sleep_send_done[bud_id] = 1;
+    // }
+}
+
+// uint8_t is_bud_sleep_send_done(uint8_t bud_id)
+// {
+//     return bud_sleep_send_done[bud_id];
+// }
+
+// void bud_sleep_send_check_and_wakeup(uint8_t bud_id)
+// {
+//     if (is_bud_sleep_send_done(bud_id))
+//     {
+//         bud_sleep_send_done[bud_id] = 0;
+//         DEBUG_LOG("[bud sleep-wakeup %s]\n",bud_id==BUD_ID_LFET?"left":"right")
+//         uint8_t count = 10;
+//         app_uart_send_one_cmd_1(bud_id, cmd_52_wakeupble);
+//         while (count--)
+//         {
+//             if (app_bud_is_inbox(bud_id) && bud_uart_is_connect(bud_id) == 0)
+//             {
+//                 IWDG_ReloadKey();
+//                 set_boost_en(bud_id, 0);
+//                 delay_ms(500);
+//                 set_boost_en(bud_id, 1);
+//                 delay_ms(200);
+//                 app_uart_send_one_cmd_1(bud_id, cmd_52_wakeupble);
+//             }
+//             else
+//                 break;
+//         }
+//     }
+// }
+
+void buds_sleep_until_sucess()
+{
+    bud_send_until_sucess(BUD_ID_LFET, cmd_7C);
+    bud_send_until_sucess(BUD_ID_RIGHT, cmd_7C);
+}
+
+void buds_wakeup_until_sucess()
+{
+    bud_send_until_sucess(BUD_ID_LFET, cmd_52_wakeupble);
+    bud_send_until_sucess(BUD_ID_RIGHT, cmd_52_wakeupble);
+}
+#endif
+
+void app_uart_update_bt_1()
+{
+#if BUD_SLEEP_SUCESS
+    buds_wakeup_until_sucess();
+#else
+    app_uart_update_bt();
+#endif
+}
+
+
+
 void app_case_handle(app_event_t _event)
 {
     static uint8_t _timer_1s = 0;
@@ -1146,6 +1266,18 @@ void app_case_handle(app_event_t _event)
 
         if (_event.timer_500ms) // 500ms
         {
+
+#if RESET_WHEN_CHARGE_AND_CLOSE
+            static charger_t _charger_old = CHARGE_IDLE;
+            charger_t _charger = case_obj.charger;
+            if((_charger == CHARGE_IDLE && _charger_old != CHARGE_IDLE)||
+            (_charger_old == CHARGE_IDLE && _charger != CHARGE_IDLE))//充电器状态切换（放电--其他状态）
+            {
+                _send_count = 0;
+            }
+            _charger_old = _charger;
+#endif
+
 #if DFU_NO_LIMIT
             if (_send_count > 3)
                 dfu_close_done();
@@ -1160,7 +1292,11 @@ void app_case_handle(app_event_t _event)
                 
             // }
             // else if (get_case_bat_level() == BAT_EMPTY || is_case_charging() || is_case_charge_full()) // 低电量时候，及时关闭boost, 充电时候-也要及时关闭 --低电量时候会休眠
+#if INCLUDE_CHARGE_ERR
+            else if (is_case_charging() || is_case_charge_full() || is_case_charging_err()) // 充电时候-也要及时关闭 --低电量时候会休眠
+#else
             else if (is_case_charging() || is_case_charge_full()) // 充电时候-也要及时关闭 --低电量时候会休眠
+#endif
             {
                 if (_send_count < 1)
                 {
@@ -1174,7 +1310,7 @@ void app_case_handle(app_event_t _event)
 //                     if (is_in_pairing == 0)
 //                         app_uart_update_bt();
 // #else
-                    app_uart_update_bt();
+                    app_uart_update_bt_1();
                     app_uart_update();//刷新配对状态
                     app_uart_update();
                     // factory_mode_auto();
@@ -1194,7 +1330,13 @@ void app_case_handle(app_event_t _event)
 // #endif
 
                     if(is_bud_ver_diff() == 0 && is_in_ble_dfu_LR() == 0)
+                    {
+#if BUD_SLEEP_SUCESS
+                        buds_sleep_until_sucess();
+#else
                         app_uart_buds_sleep();
+#endif
+                    }
                 }
                 _send_count ++;//重复
                 if (_send_count >= 240)//48~20s 68~34s 240~120s
@@ -1259,7 +1401,13 @@ void app_case_handle(app_event_t _event)
                         if (is_bud_sleep)
                         {
                             if (is_bud_ver_diff() == 0 && is_in_ble_dfu_LR() == 0)
+                            {
+#if BUD_SLEEP_SUCESS
+                                buds_sleep_until_sucess();
+#else
                                 app_uart_buds_sleep();
+#endif
+                            }
                         }
                     }
                     _send_count++;
@@ -1308,6 +1456,12 @@ void app_case_handle(app_event_t _event)
                         is_bud_sleep = 1;
                     }
 
+#if NO_SLEEP_IN_WIRELESS_CHG
+                    if(is_con_in() == 0)
+                    {
+                        is_bud_sleep = 0;
+                    }
+#endif
                     if(is_bud_ver_diff() )
                         is_bud_sleep = 0;
 
@@ -1317,7 +1471,13 @@ void app_case_handle(app_event_t _event)
                     if (is_bud_sleep)
                     {
                         if(is_bud_ver_diff() == 0 && is_in_ble_dfu_LR() == 0)
+                        {
+#if BUD_SLEEP_SUCESS
+                            buds_sleep_until_sucess();
+#else
                             app_uart_buds_sleep();
+#endif
+                        }
                     }
                     else
                     {
@@ -1345,13 +1505,38 @@ void app_case_handle(app_event_t _event)
                     }
                 }
                 _send_count ++;//重复
-                
+
+#if BUD_CHG_CUTDOWN
+                set_bud_power_cut(0);
+                if (is_bud_ver_diff() == 0 && is_in_ble_dfu_LR() == 0)
+                {
+                    if(is_bud_sleep == 0)
+                    {
+                        update_bud_power_cut();
+                    }
+                }
+#endif
                 if (is_bud_sleep == 1)
                 {
+// #if BUD_SLEEP_SUCESS
+//                     //确保发送正常，不用重复发送sleep
+//                     if (_send_count >= 240)
+//                     {
+//                         _send_count = 240; //
+//                     }
+// #else
+#if _TEST_8
+                    if (_send_count >= 20)//48~20s 68~34s 240~120s
+                    {
+                        _send_count = 3;//重复发送sleep
+                    }
+#else
                     if (_send_count >= 240)//48~20s 68~34s 240~120s
                     {
                         _send_count = 3;//重复发送sleep
                     }
+#endif
+// #endif
                 }
                 else
                 {
@@ -1363,7 +1548,11 @@ void app_case_handle(app_event_t _event)
                 break;
 #endif
             }//充电时候的
-            
+
+
+            //------------------------------------
+            //  不充电--静置
+            //------------------------------------
             if (_send_count < 1)
             {
                 app_uart_lid_close();
@@ -1380,9 +1569,9 @@ void app_case_handle(app_event_t _event)
             {
 #if DELAY_CLOSE_BT_WHEN_PAIRING
                 if (is_in_pairing == 0)
-                    app_uart_update_bt();
+                    app_uart_update_bt_1();
 #else
-                app_uart_update_bt();
+                app_uart_update_bt_1();
 #endif
             }
             else if (_send_count < 15)
@@ -1391,7 +1580,7 @@ void app_case_handle(app_event_t _event)
                 if (_send_count == 10)
                 {
                     if (is_in_pairing == 1)
-                        app_uart_update_bt();
+                        app_uart_update_bt_1();
                 }
 #endif
                 app_uart_update();

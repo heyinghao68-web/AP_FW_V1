@@ -537,7 +537,11 @@ void bud_rx_cmd_handler(uint8_t bud,bud_cmd_t cmd)
             DEBUG_LOG("[bud %s level:%d charge:%d]\n", bud == BUD_ID_LFET ? "LFET" : "RIGHT", bud_str[bud].rx_buffer[9],bud_str[bud].rx_buffer[8]);
             
             // app_bud_set_bat_state(bud, bud_info[bud][BUD_INFO_LEN-2] == 100 );
+#if BUD_FULL_JUDGE
+            app_bud_set_bat_state(bud, bud_info[bud][BUD_INFO_LEN - 1] == 3 && (bud_info[bud][BUD_INFO_LEN - 2] == 100 || bud_info[bud][BUD_INFO_LEN - 2] == 255));
+#else
             app_bud_set_bat_state(bud, bud_info[bud][BUD_INFO_LEN-1] == 3 || bud_info[bud][BUD_INFO_LEN-2] == 100|| bud_info[bud][BUD_INFO_LEN-2] == 255);
+#endif
 
             //FF BC 00 21 2E 55 00 1B 02 62 10 C7 00 06 01 2B 01 98 10 CA 11 6F 13 6A 13 7A 01 2B FF FB 76 F1 35 
             //FF B2 24 00 43 55 00 00 03 64 10 23 00 04 00 E0 02 CF 10 1F 10 B0 13 78 13 F7 00 FE FF FD 26 B8 2D CE AE 55 6D 85 27

@@ -721,6 +721,16 @@ void app_buds_charge_handle(app_event_t _event)
         bud_3v_boost(BUD_ID_LFET, 0);
         bud_3v_boost(BUD_ID_RIGHT, 0);
 #endif
+
+#if BUD_CHG_CUTDOWN
+    if(is_bud_power_cut())
+    {
+        set_boost_en(BUD_ID_LFET, 0);
+        set_boost_en(BUD_ID_RIGHT, 0);
+        bud_3v_boost(BUD_ID_LFET, 1);
+        bud_3v_boost(BUD_ID_RIGHT, 1);
+    }
+#endif
     }
     else
     {

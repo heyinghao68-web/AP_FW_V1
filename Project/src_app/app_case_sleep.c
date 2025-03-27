@@ -452,8 +452,11 @@ void app_sleep_mode_handle(void)
         break;
 
     case POWER_MODE_SLEEP:
+#if USE_GP0
         DEBUG_LOG("[key:%d,lid:%d,con:%d,chg:%d,gp0:%d --]\n", is_key_press(), is_lid_open(), is_con_in(), is_chg_in(), get_gp0_inir());
-
+#else
+        DEBUG_LOG("[key:%d,lid:%d,con:%d,chg:%d,gp0:%d --]\n", is_key_press(), is_lid_open(), is_con_in(), is_chg_in(), get_gp1_inir());
+#endif
         if (//is_case_power_supply() == 1 || // 有线插入
         is_chg_in() == 1 ||// 有线插入
         is_case_charging() == 1 ||     // 无线充电
@@ -505,7 +508,11 @@ void app_sleep_mode_handle(void)
 
         factory_mode_auto();
 
+#if BUD_SLEEP_SUCESS
+        buds_sleep_until_sucess();
+#else
         app_uart_buds_sleep();
+#endif
 
         uint8_t is_short = 0;
 
@@ -541,9 +548,14 @@ REAPEAT_SLEPP:
             
         // }
         // if(is_key_press() || is_lid_open() || is_case_power_supply() || is_case_charging() || get_gp0_inir())
-        if(key_is_press || is_lid_open()  || is_chg_in()  || event.intr.con == CON_INT_EVENT_IN || is_case_charging() || get_gp0_inir())
+#if USE_GP0
+        uint8_t gp_state = get_gp0_inir();
+#else
+        uint8_t gp_state = get_gp1_inir();
+#endif
+        if(key_is_press || is_lid_open()  || is_chg_in()  || event.intr.con == CON_INT_EVENT_IN || is_case_charging() || gp_state)
         {
-            DEBUG_LOG ("[key:%d,lid:%d,con:%d,chg:%d gp0:%d]\n",key_is_press, is_lid_open(), is_con_in(), is_chg_in(), get_gp0_inir());
+            DEBUG_LOG ("[key:%d,lid:%d,con:%d,chg:%d gp0:%d]\n",key_is_press, is_lid_open(), is_con_in(), is_chg_in(), gp_state);
             DEBUG_LOG("\n[wakeup]\n");
             set_power_mode(POWER_MODE_NORAL);                
         }

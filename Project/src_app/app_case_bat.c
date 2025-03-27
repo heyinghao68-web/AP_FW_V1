@@ -433,7 +433,7 @@ void bat_soc_update(void)
                 break;
             }
             set_case_bat_soc(soc_cur);
-            DEBUG_LOG("[bat (update) soc:%d%%(->%d)]\n", soc_cur, soc_des);
+            DEBUG_LOG("[bat (update) soc:%d(->%d)]\n", soc_cur, soc_des);
             _debug_bat_charge(bat_charge_state);
         }
     }

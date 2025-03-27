@@ -20,6 +20,9 @@
 #define UID_ENCRYPT 1                   //[默认：1] 1：启用UID加密
 //----------------
 #define DEBUG_NO_CP_MODE 0              //[默认：0]cp mode，否则debug mode
+#if DEBUG_NO_CP_MODE
+    #define DEBUG_UART_WHEN_CON_OUT 1     //[默认：0] 1：串口输出，CON没接时候，可以输出串口数据
+#endif
 //----------------
 #define _TEST_1 1                       //[默认：0]1:测试jtag--方便调试cmd
 #define _TEST_2 0                       //[默认：0]1:测试!!!!
@@ -29,15 +32,34 @@
 #define TEST_SH366 0                    //[默认：0]1:测试!!!!
 #define WIRELESS_CHG_0POWER 1           //[默认：1]1:无线充-0电亮灯（0电上电，双击亮灯--adc_init会重置io中断，需要恢复）
 #define SUPPORT_SH366 0                 //[默认：?]1:支持电量计
-#define CLOSE_IIC_EACH_TIME 1           //[默认：1]1:每次设置完后，关闭iic       
+#define CLOSE_IIC_EACH_TIME 1           //[默认：1]1:每次设置完后，关闭iic    
+#define BUD_FULL_JUDGE 1                //[默认：1] 1：bud满电判断  （充满状态3和100%） 
 #define _TEST_5 1                       //[默认：1]使用，双击中断位置，避免休眠唤醒后出现中断 
 #define _TEST_6 0       //con in 
-#define _TEST_7 0       //测试连续发送iic
+#define _TEST_7 0       //测试连续发送iic (SUPPORT_SH366:1)
+#define IIC_INIT_ONCE 0                 //[默认：?] 1：iic初始化一次 (SUPPORT_SH366:1)
+#define USE_IIC_RESET 1                  //[默认：1] 1：使用iic复位 (SUPPORT_SH366:1)
+#define USE_SH366_IIC_PUSH_UP 0        //[默认：?] 1：
+#define _TEST_9 0                        //[默认：0] 1：测试!!!!    
+
+//------------------
+#define BUD_CHG_CUTDOWN 0               //[默认：1] 1：bud充电，减少 (USE_3V_BOOST = 0)
+//------------------
+#define BUD_SLEEP_SUCESS 1              //[默认：1] 1：休眠发送确保成功
+#define _TEST_8 0                       //[默认：0] 1：测试!!!! --加速测试
+#define INCLUDE_CHARGE_ERR 1            //[默认：1] 1：充电状态判断-包含充电错误--解决低电流充电--导致充电器状态出错
+#define NO_SLEEP_IN_WIRELESS_CHG 1      //[默认：1] 1：无线充--耳机不休眠
+#define RESET_WHEN_CHARGE_AND_CLOSE 0   //[默认：0] 1：关盖时候，充电状态变化，重置发送（未验证）
 
 #if DEBUG_NO_CP_MODE
 #define TEST_GET_TEMP_CIRCLE 0          //[默认：0] 1：测试,获取温度 (测试用，只在cp模式下)
 #endif
+
 #define USE_3V_BOOST 0                  //[默认：0] 1：使用3v boost（在低电量时候使用，减小最后的消耗）
+#if BUD_CHG_CUTDOWN
+#define USE_3V_BOOST 1                  //[默认：0] 1：使用3v boost（在低电量时候使用，减小最后的消耗）
+#endif
+
 #define INORGE_BOOST_WHEN_CMD_SEND 0    //[默认：1] 1：发送指令，忽略boost（用于3v通讯）-（限制在gen1，处理耳机唤醒充电0电流问题）
 
 //--------cp串口接收卡顿--------
@@ -158,7 +180,8 @@
 #define SC7A20_EN_CLOSE_DOULBLE_CLICK 1 //[默认：1] 1：双击关闭 ??
 #define SC7A20_EN_CLOSE_IN_SLEEP 0      //[默认：0] 1：休眠-关闭SC7A20 --可以不用，因为ldo会关闭
 #define TEST_SC7A20_CLICK 0             //[默认：0] 1：测试SC7A20的充电时候就可以触发
-#define USE_SC7A20_IIC_PUSH_UP 1        //[默认：1] 1：使用SC7A20的iic内部上拉--(用于去除外部上拉，解决外部上拉耗电问题)
+#define USE_SC7A20_IIC_PUSH_UP 1        //[默认：1] 1：使用SC7A20的iic内部上拉--(用于去除外部上拉，解决外部上拉耗电问题)(和SH366共用)
+                                        //（不用有时也能使用IIC，但是休眠唤醒后，可能IIC初始化失败）
 
 
 #define DISSCHARGE_400MAH_4350_MODE_1 1 //[默认：1] 1：放电曲线
@@ -259,7 +282,7 @@
 
 
     #define VERSION_SHOW()\
-        "XM-P1-GF V1.1.22 (" ##__DATE__ ##"-" ##__TIME__ ##")\n"           
+        "XM-P1-GF V1.1.23 (" ##__DATE__ ##"-" ##__TIME__ ##")\n"           
 #endif
 #endif
 

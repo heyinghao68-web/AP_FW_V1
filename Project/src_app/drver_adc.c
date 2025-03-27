@@ -112,8 +112,8 @@ void adc_deinit(void)
         ConDetMcuExtiInit(CON_DET_MCU_PORT, CON_DET_MCU_PIN);
 
 #if USE_GF_P1
-        Gp0ExtiInit(GP0_PORT, GP0_PIN);
 #if USE_GP0
+        Gp0ExtiInit(GP0_PORT, GP0_PIN);
 #else
         Gp1ExtiInit(GP1_PORT, GP1_PIN);
 #endif
