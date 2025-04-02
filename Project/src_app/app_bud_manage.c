@@ -534,7 +534,6 @@ void bud_rx_cmd_handler(uint8_t bud,bud_cmd_t cmd)
             bud_info[bud][BUD_INFO_LEN-1] = bud_str[bud].rx_buffer[8];//bud charge state 02 充电 03 充满
             bud_state[bud]++;
 
-            DEBUG_LOG("[bud %s level:%d charge:%d]\n", bud == BUD_ID_LFET ? "LFET" : "RIGHT", bud_str[bud].rx_buffer[9],bud_str[bud].rx_buffer[8]);
             
             // app_bud_set_bat_state(bud, bud_info[bud][BUD_INFO_LEN-2] == 100 );
 #if BUD_FULL_JUDGE
@@ -661,7 +660,12 @@ void bud_rx_cmd_handler(uint8_t bud,bud_cmd_t cmd)
             }
             //  buds_status[BUD_ID_LEFT].bat.soc = bud_str[BUD_ID_LEFT].rx_buffer[9];
             //buds_status[BUD_ID_LEFT].bat.level = get_bud_bat_level(buds_status[BUD_ID_LEFT].bat.soc);
-
+           
+#if RECORD_CURRENT
+            DEBUG_LOG("[bud %s level:%d cur:%d charge:%d]\n", bud == BUD_ID_LFET ? "LFET" : "RIGHT", bud_str[bud].rx_buffer[9], batman.lcurrent, bud_str[bud].rx_buffer[8]);
+#else
+            DEBUG_LOG("[bud %s level:%d charge:%d]\n", bud == BUD_ID_LFET ? "LFET" : "RIGHT", bud_str[bud].rx_buffer[9],bud_str[bud].rx_buffer[8]);
+#endif
             break;          
         case cmd_57:
 //            extern bsys_t bsys_l ;

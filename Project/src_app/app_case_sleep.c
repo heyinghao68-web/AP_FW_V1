@@ -555,6 +555,7 @@ REAPEAT_SLEPP:
 #endif
         if(key_is_press || is_lid_open()  || is_chg_in()  || event.intr.con == CON_INT_EVENT_IN || is_case_charging() || gp_state)
         {
+            event.intr.gp1 = 0;
             DEBUG_LOG ("[key:%d,lid:%d,con:%d,chg:%d gp0:%d]\n",key_is_press, is_lid_open(), is_con_in(), is_chg_in(), gp_state);
             DEBUG_LOG("\n[wakeup]\n");
             set_power_mode(POWER_MODE_NORAL);                

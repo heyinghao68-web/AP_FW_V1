@@ -111,7 +111,11 @@ uint8_t is_case_org_vol_low()
 #if WIRELESS_CHG_0POWER //无线充0电启动
 uint8_t is_case_org_vol_low_when_wireless_chg()
 {
-    if( case_obj.vol_org < 4000)
+#if _TEST_10
+    if (case_obj.soc < 5 && case_obj.vol_org < 4000)
+#else
+    if (case_obj.vol_org < 4000)
+#endif
     {
         return 1;
     }
@@ -848,26 +852,26 @@ void app_case_reset_count_when_key_press()
 }
 
 #if BUD_CHG_CUTDOWN
-uint8_t is_bud_power_cut = 0;
+uint8_t _is_bud_power_cut = 0;
 uint8_t bud_power_cut_count = 0;
 uint8_t is_bud_power_cut()
 {
-    return is_bud_power_cut;
+    return _is_bud_power_cut;
 }
 
 void set_bud_power_cut(uint8_t _is_cut)
 {
-    is_bud_power_cut = _is_cut;
+    _is_bud_power_cut = _is_cut;
 }
 
 void update_bud_power_cut()
 {
-    if(is_bud_power_cut)
+    if(_is_bud_power_cut)
     {
         if (bud_power_cut_count++ > 5)
         {
             bud_power_cut_count = 0;
-            is_bud_power_cut = 0;
+            _is_bud_power_cut = 0;
         }
     }
     else
@@ -875,7 +879,7 @@ void update_bud_power_cut()
         if (bud_power_cut_count++ > 5)
         {
             bud_power_cut_count = 0;
-            is_bud_power_cut = 1;
+            _is_bud_power_cut = 1;
         }
     }
 }
@@ -1274,6 +1278,7 @@ void app_case_handle(app_event_t _event)
             (_charger_old == CHARGE_IDLE && _charger != CHARGE_IDLE))//充电器状态切换（放电--其他状态）
             {
                 _send_count = 0;
+                DEBUG_LOG("[charge (close) :%d]\n", _charger!=CHARGE_IDLE);
             }
             _charger_old = _charger;
 #endif
@@ -1506,8 +1511,21 @@ void app_case_handle(app_event_t _event)
                 }
                 _send_count ++;//重复
 
+// #if NO_SLEEP_IN_WIRELESS_CHG
+//                 if (is_con_in() == 0)
+//                 {
+//                     is_bud_sleep = 0;
+//                     if (_send_count % 10 == 0)
+//                     {
+//                         app_uart_update();
+//                         app_keep_radio_off(BUD_ID_LFET);
+//                         app_keep_radio_off(BUD_ID_RIGHT);
+//                     }
+//                 }
+// #endif
+
 #if BUD_CHG_CUTDOWN
-                set_bud_power_cut(0);
+                // set_bud_power_cut(0);
                 if (is_bud_ver_diff() == 0 && is_in_ble_dfu_LR() == 0)
                 {
                     if(is_bud_sleep == 0)

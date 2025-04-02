@@ -556,6 +556,7 @@ void sh366_run(void)//SUPPORT_SH366
     // IIC_SWReset();
     // IIC_RCCReset();
     
+    Comm_Flag = C_READY;
 #if IIC_INIT_ONCE
     static uint8_t once = 1;
     if(once == 1)

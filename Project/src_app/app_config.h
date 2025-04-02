@@ -35,21 +35,26 @@
 #define CLOSE_IIC_EACH_TIME 1           //[默认：1]1:每次设置完后，关闭iic    
 #define BUD_FULL_JUDGE 1                //[默认：1] 1：bud满电判断  （充满状态3和100%） 
 #define _TEST_5 1                       //[默认：1]使用，双击中断位置，避免休眠唤醒后出现中断 
-#define _TEST_6 0       //con in 
-#define _TEST_7 0       //测试连续发送iic (SUPPORT_SH366:1)
+#define _TEST_7 0                       //测试连续发送iic (SUPPORT_SH366:1)
 #define IIC_INIT_ONCE 0                 //[默认：?] 1：iic初始化一次 (SUPPORT_SH366:1)
-#define USE_IIC_RESET 1                  //[默认：1] 1：使用iic复位 (SUPPORT_SH366:1)
-#define USE_SH366_IIC_PUSH_UP 0        //[默认：?] 1：
-#define _TEST_9 0                        //[默认：0] 1：测试!!!!    
+#define USE_IIC_RESET 1                 //[默认：1] 1：使用iic复位 (SUPPORT_SH366:1)
+#define USE_SH366_IIC_PUSH_UP 0         //[默认：?] 1：
+#define _TEST_9 0                       //[默认：0] 1：测试!!!!    
 
+#define RECORD_CURRENT 1                //[默认：1] 1：记录耳机电量，用于判断是否满电
 //------------------
-#define BUD_CHG_CUTDOWN 0               //[默认：1] 1：bud充电，减少 (USE_3V_BOOST = 0)
+#define BUD_CHG_CUTDOWN 0               //[默认：0] 1：bud充电，减少 (USE_3V_BOOST = 0)
 //------------------
 #define BUD_SLEEP_SUCESS 1              //[默认：1] 1：休眠发送确保成功
 #define _TEST_8 0                       //[默认：0] 1：测试!!!! --加速测试
 #define INCLUDE_CHARGE_ERR 1            //[默认：1] 1：充电状态判断-包含充电错误--解决低电流充电--导致充电器状态出错
 #define NO_SLEEP_IN_WIRELESS_CHG 1      //[默认：1] 1：无线充--耳机不休眠
-#define RESET_WHEN_CHARGE_AND_CLOSE 0   //[默认：0] 1：关盖时候，充电状态变化，重置发送（未验证）
+#define RESET_WHEN_CHARGE_AND_CLOSE 1   //[默认：0] 1：关盖时候，充电状态变化，重置发送（未验证）（解决无线充时候，弹窗）
+#define _TEST_6 0       //con in =0
+#define _TEST_10 1                        //[默认：1] 1:无线充，放开限制--uart无法发送
+
+
+#define TEST_SLEEP 0                    //[默认：0] 1：休眠测试！！！！
 
 #if DEBUG_NO_CP_MODE
 #define TEST_GET_TEMP_CIRCLE 0          //[默认：0] 1：测试,获取温度 (测试用，只在cp模式下)
@@ -184,7 +189,7 @@
                                         //（不用有时也能使用IIC，但是休眠唤醒后，可能IIC初始化失败）
 
 
-#define DISSCHARGE_400MAH_4350_MODE_1 1 //[默认：1] 1：放电曲线
+#define DISSCHARGE_400MAH_4350_MODE_1 1 //[默认：1/2] 1：放电曲线 2:平滑曲线
 
 #define TODO_TEST 1 //!! （灯逻辑相关）
 //-----------
