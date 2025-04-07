@@ -1124,6 +1124,10 @@ void app_case_handle(app_event_t _event)
         //------------------------------
         if (_event.timer_500ms) // 500ms
         {
+#if BUD_CHG_CUTDOWN
+            set_bud_power_cut(0);
+#endif
+
             if(is_bud_sleep == 1)
             {
                 is_bud_sleep = 0;
@@ -1432,6 +1436,21 @@ void app_case_handle(app_event_t _event)
                         }
                     }
 #endif
+
+#if BUD_CHG_CUTDOWN
+                    //set_bud_power_cut(0);
+                    if (is_bud_ver_diff() == 0 && is_in_ble_dfu_LR() == 0)
+                    {
+                        if (is_bud_sleep == 0)
+                        {
+                            update_bud_power_cut();
+                        }
+                    }
+                    if (is_bud_sleep == 1)
+                    {
+                        set_bud_power_cut(1);
+                    }
+#endif
                     break;
                 }//cmd
                 //----------------------------------------------
@@ -1525,13 +1544,17 @@ void app_case_handle(app_event_t _event)
 // #endif
 
 #if BUD_CHG_CUTDOWN
-                // set_bud_power_cut(0);
+                //set_bud_power_cut(0);
                 if (is_bud_ver_diff() == 0 && is_in_ble_dfu_LR() == 0)
                 {
                     if(is_bud_sleep == 0)
                     {
                         update_bud_power_cut();
                     }
+                }
+                if (is_bud_sleep == 1)
+                {
+                    set_bud_power_cut(1);
                 }
 #endif
                 if (is_bud_sleep == 1)

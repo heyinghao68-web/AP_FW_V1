@@ -1070,6 +1070,15 @@ uint8_t get_chg_disable_en( void )
 
 void set_boost_en(uint8_t bud_id, uint8_t on_off)
 {
+
+#if TEST_BOOST_EN
+    if(on_off == 0)
+    {
+        on_off ++;
+        on_off = 0;
+    }
+#endif
+
 #if LOW_BAT_VOL_NO_BOOST
     // 接线
     if (is_vol_low_in_charge())

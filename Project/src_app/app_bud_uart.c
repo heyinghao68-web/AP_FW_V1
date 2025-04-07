@@ -502,6 +502,22 @@ uint8_t app_uart_send_one_cmd(uint8_t bud_id, uint8_t cmd)
         COM_GPIO_Configuration(); //比较器
 
         bud_uart[bud_id].test_once = 0;
+#if USE_3V_BOOST_SEND_CMD
+        if(is_3v_on(bud_id) == 0)
+        {
+            set_boost(1);
+            if (is_boost_en_x_on(bud_id) == 0)
+            {
+                set_boost_en(bud_id, 1);
+                delay_ms(100);
+            }
+        }
+        else
+        {
+            bud_3v_boost(bud_id, 1);
+        }
+#else
+
 #if INORGE_BOOST_WHEN_CMD_SEND
         if(no_boost_when_cmd_send == 0)
         {
@@ -552,6 +568,9 @@ uint8_t app_uart_send_one_cmd(uint8_t bud_id, uint8_t cmd)
         }
         no_boost_when_cmd_send = 0;
 #endif
+
+#endif//USE_3V_BOOST_SEND_CMD
+
         // set_boost_en(bud_id==BUD_ID_LFET?BUD_ID_RIGHT:BUD_ID_LFET, 0); // 开启
         // set_bud_en(bud_id, 1);
         //delay_us(10);

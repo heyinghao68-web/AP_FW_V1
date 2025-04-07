@@ -538,6 +538,14 @@ void bud_rx_cmd_handler(uint8_t bud,bud_cmd_t cmd)
             // app_bud_set_bat_state(bud, bud_info[bud][BUD_INFO_LEN-2] == 100 );
 #if BUD_FULL_JUDGE
             app_bud_set_bat_state(bud, bud_info[bud][BUD_INFO_LEN - 1] == 3 && (bud_info[bud][BUD_INFO_LEN - 2] == 100 || bud_info[bud][BUD_INFO_LEN - 2] == 255));
+
+#if BUD_FULL_JUDGE_WAKEUP
+            power_mode_t mode = get_power_mode();
+            if(mode == POWER_MODE_TIMER_WAKEUP)
+            {
+                app_bud_set_bat_state(bud, bud_info[bud][BUD_INFO_LEN-1] == 3 || bud_info[bud][BUD_INFO_LEN-2] == 100|| bud_info[bud][BUD_INFO_LEN-2] == 255);
+            }
+#endif
 #else
             app_bud_set_bat_state(bud, bud_info[bud][BUD_INFO_LEN-1] == 3 || bud_info[bud][BUD_INFO_LEN-2] == 100|| bud_info[bud][BUD_INFO_LEN-2] == 255);
 #endif
@@ -662,7 +670,7 @@ void bud_rx_cmd_handler(uint8_t bud,bud_cmd_t cmd)
             //buds_status[BUD_ID_LEFT].bat.level = get_bud_bat_level(buds_status[BUD_ID_LEFT].bat.soc);
            
 #if RECORD_CURRENT
-            DEBUG_LOG("[bud %s level:%d cur:%d charge:%d]\n", bud == BUD_ID_LFET ? "LFET" : "RIGHT", bud_str[bud].rx_buffer[9], batman.lcurrent, bud_str[bud].rx_buffer[8]);
+            DEBUG_LOG("[bud %s level:%d cur:%d charge:%d]\n", bud == BUD_ID_LFET ? "LFET" : "RIGHT", bud_str[bud].rx_buffer[9], ((bud==BUD_ID_LFET)?batman.lcurrent:batman.rcurrent), bud_str[bud].rx_buffer[8]);
 #else
             DEBUG_LOG("[bud %s level:%d charge:%d]\n", bud == BUD_ID_LFET ? "LFET" : "RIGHT", bud_str[bud].rx_buffer[9],bud_str[bud].rx_buffer[8]);
 #endif

@@ -296,6 +296,10 @@ void factory_mode_auto(void)
 
         factory_mode_ver_auto();
         delay_ms(100);
+#if FACTORY_SEND_ID
+        factory_mode_id_auto();
+        delay_ms(100);
+#endif
         // factory_mode_id_auto();
         // delay_ms(10);
     }
@@ -617,6 +621,35 @@ void factory_mode_ver_auto(void)
     }
 }
 
+
+#if FACTORY_SEND_ID
+void factory_mode_id_auto(void)
+{
+    if(is_factory_running)
+    {
+        uint8_t chip[12];
+        GetUID(chip);
+        uint16_t rx_len;
+        uint8_t _len = 12;
+        buffer_uart_debug_tx[DEBUG_POS_HEAD1] = DEBUG_CMD_HEAD1;
+        buffer_uart_debug_tx[DEBUG_POS_HEAD2] = DEBUG_CMD_HEAD2;
+        
+        buffer_uart_debug_tx[DEBUG_POS_ID1] = id;
+        buffer_uart_debug_tx[DEBUG_POS_ID2] = crc;
+        
+        buffer_uart_debug_tx[DEBUG_POS_CMD] = 0x31;
+
+        bytes_copy(&(buffer_uart_debug_tx[DEBUG_POS_DATA0]), chip, _len);
+
+        rx_len = 7+_len+1;
+        buffer_uart_debug_tx[DEBUG_POS_LEN_H] = rx_len>>8;
+        buffer_uart_debug_tx[DEBUG_POS_LEN_L] = rx_len;
+
+        buffer_uart_debug_tx[rx_len-1]=0x55;
+        uart_debug_send(buffer_uart_debug_tx,rx_len);
+    }
+}
+#endif
 
 // uint8_t is_factory_running_bud_left = 0;
 // uint8_t is_factory_running_bud_right = 0;

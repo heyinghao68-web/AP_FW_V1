@@ -64,6 +64,39 @@ int main(void)
     gpio_init();
 
     Set_System();
+
+#if TEST_SLEEP
+    IWDG_Init_1();
+    while (1)
+    {
+        /* code */
+        delay_ms(1000);
+        delay_ms(1000);
+        rtc_init_30s();
+
+        GPIO_InitType GPIO_InitStructure; // SWD要设置好
+        GPIO_InitStruct(&GPIO_InitStructure);
+        GPIO_InitStructure.GPIO_Mode = GPIO_Mode_Analog;
+        uint16_t Pin = GPIO_InitStructure.Pin;
+        // #if DEBUG_IN_SLEEP
+        //     GPIO_InitStructure.Pin &= ~SWD_DATA_MCU_PIN; //排除 JLINK
+        //     GPIO_InitStructure.Pin &= ~SWD_CLOCK_MCU_PIN; //排除
+        // #endif
+        GPIO_InitPeripheral(GPIOA, &GPIO_InitStructure);
+        //-------------------------------------------------
+        GPIO_InitStructure.Pin = Pin;
+        GPIO_InitPeripheral(GPIOB, &GPIO_InitStructure);
+        //-------------------------------------------------
+        GPIO_InitStructure.Pin = Pin;
+        GPIO_InitPeripheral(GPIOC, &GPIO_InitStructure);
+        //-------------------------------------------------
+        GPIO_InitStructure.Pin = Pin;
+        GPIO_InitPeripheral(GPIOD, &GPIO_InitStructure);
+        //-------------------------------------------------
+        PWR_EnterSTOP2Mode(PWR_STOPENTRY_WFI, PWR_CTRL3_RAM1RET | PWR_CTRL3_RAM2RET); // STOP2 自动关闭休眠模块
+    }
+    
+#endif
     // #if (XTALLESS == 1)
     //     USB_XtallessIni(RCC_UCDR300M_SRC_OSC300M);
     // #endif

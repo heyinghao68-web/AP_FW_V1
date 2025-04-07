@@ -34,6 +34,8 @@
 #define SUPPORT_SH366 0                 //[默认：?]1:支持电量计
 #define CLOSE_IIC_EACH_TIME 1           //[默认：1]1:每次设置完后，关闭iic    
 #define BUD_FULL_JUDGE 1                //[默认：1] 1：bud满电判断  （充满状态3和100%） 
+#define BUD_FULL_JUDGE_WAKEUP 0         //[默认：1] 1：唤醒重新判断（只要100%就行）
+
 #define _TEST_5 1                       //[默认：1]使用，双击中断位置，避免休眠唤醒后出现中断 
 #define _TEST_7 0                       //测试连续发送iic (SUPPORT_SH366:1)
 #define IIC_INIT_ONCE 0                 //[默认：?] 1：iic初始化一次 (SUPPORT_SH366:1)
@@ -44,6 +46,7 @@
 #define RECORD_CURRENT 1                //[默认：1] 1：记录耳机电量，用于判断是否满电
 //------------------
 #define BUD_CHG_CUTDOWN 0               //[默认：0] 1：bud充电，减少 (USE_3V_BOOST = 0)
+#define TEST_BOOST_EN 0                 //[默认：0] 1: 调试boost_en = 0
 //------------------
 #define BUD_SLEEP_SUCESS 1              //[默认：1] 1：休眠发送确保成功
 #define _TEST_8 0                       //[默认：0] 1：测试!!!! --加速测试
@@ -51,7 +54,7 @@
 #define NO_SLEEP_IN_WIRELESS_CHG 1      //[默认：1] 1：无线充--耳机不休眠
 #define RESET_WHEN_CHARGE_AND_CLOSE 1   //[默认：0] 1：关盖时候，充电状态变化，重置发送（未验证）（解决无线充时候，弹窗）
 #define _TEST_6 0       //con in =0
-#define _TEST_10 1                        //[默认：1] 1:无线充，放开限制--uart无法发送
+#define _TEST_10 1                      //[默认：1] 1:无线充，放开限制--uart无法发送
 
 
 #define TEST_SLEEP 0                    //[默认：0] 1：休眠测试！！！！
@@ -62,10 +65,13 @@
 
 #define USE_3V_BOOST 0                  //[默认：0] 1：使用3v boost（在低电量时候使用，减小最后的消耗）
 #if BUD_CHG_CUTDOWN
-#define USE_3V_BOOST 1                  //[默认：0] 1：使用3v boost（在低电量时候使用，减小最后的消耗）
+    #define USE_3V_BOOST 1                  //[默认：0] 1：使用3v boost（在低电量时候使用，减小最后的消耗）
+    #define USE_3V_BOOST_SAVE 1             //[默认：0] 1：adc初始化-导致3v的io变0，需要做恢复动作
+    #define USE_3V_BOOST_SEND_CMD 1         //[默认：0] 1：只用3V通讯（USE_3V_BOOST：1）
 #endif
 
 #define INORGE_BOOST_WHEN_CMD_SEND 0    //[默认：1] 1：发送指令，忽略boost（用于3v通讯）-（限制在gen1，处理耳机唤醒充电0电流问题）
+#define FACTORY_SEND_ID 0               //[默认：1] 1：发送ID
 
 //--------cp串口接收卡顿--------
 #define DELAY_WHEN_CP_DFU 0             //[默认：0] 1：升级时候，cp下，延时-防止cp串口接收漏(不用)
@@ -287,7 +293,7 @@
 
 
     #define VERSION_SHOW()\
-        "XM-P1-GF V1.1.23 (" ##__DATE__ ##"-" ##__TIME__ ##")\n"           
+        "XM-P1-GF V1.1.24 (" ##__DATE__ ##"-" ##__TIME__ ##")\n"           
 #endif
 #endif
 

@@ -622,6 +622,8 @@ void app_bud_mac_handle()
 }
 
 
+
+
 #if USE_3V_BOOST 
 void bud_3v_boost(uint8_t bud_id, uint8_t on_off)
 {
@@ -630,10 +632,46 @@ void bud_3v_boost(uint8_t bud_id, uint8_t on_off)
 // #else
     io_cricket_dis();
 // #endif
-    set_boost_en(bud_id, 0);
+    // set_boost_en(bud_id, 0);
 
     set_bud_comm_power(bud_id, on_off);
     // set_bud_en_left_right(bud_id==0);
+}
+
+uint8_t is_3v_on(uint8_t bud_id)
+{
+    if(bud_id == BUD_ID_LFET)
+    {
+        return GPIO_ReadInputDataBit(AD_LEFT_DET_DIV_PORT,AD_LEFT_DET_DIV_PIN);
+    }
+    else
+    {
+        return GPIO_ReadInputDataBit(AD_RIGHT_DET_DIV_PORT,AD_RIGHT_DET_DIV_PIN);
+    }
+}
+#endif
+
+
+#if USE_3V_BOOST || USE_3V_BOOST_SAVE
+uint8_t state_3v[2] ;
+void bud_3v_state_save()
+{
+    uint8_t state = is_3v_on(BUD_ID_LFET);
+    state_3v[BUD_ID_LFET] = state;
+    state = is_3v_on(BUD_ID_RIGHT);
+    state_3v[BUD_ID_RIGHT] = state;
+}
+
+void  bud_3v_state_restore()
+{
+    if(state_3v[BUD_ID_LFET])
+    {
+        bud_3v_boost(BUD_ID_LFET,1);
+    }
+    if(state_3v[BUD_ID_RIGHT])
+    {
+        bud_3v_boost(BUD_ID_RIGHT,1);
+    }
 }
 #endif
 
@@ -723,13 +761,13 @@ void app_buds_charge_handle(app_event_t _event)
 #endif
 
 #if BUD_CHG_CUTDOWN
-    if(is_bud_power_cut())
-    {
-        set_boost_en(BUD_ID_LFET, 0);
-        set_boost_en(BUD_ID_RIGHT, 0);
-        bud_3v_boost(BUD_ID_LFET, 1);
-        bud_3v_boost(BUD_ID_RIGHT, 1);
-    }
+        if (is_bud_power_cut())
+        {
+            bud_3v_boost(BUD_ID_LFET, 1);
+            bud_3v_boost(BUD_ID_RIGHT, 1);
+            set_boost_en(BUD_ID_LFET, 0);
+            set_boost_en(BUD_ID_RIGHT, 0);
+        }
 #endif
     }
     else

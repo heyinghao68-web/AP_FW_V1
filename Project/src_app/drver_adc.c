@@ -89,6 +89,9 @@ void GPIO_Configuration(void)
 
 void adc_deinit(void)
 {
+#if USE_3V_BOOST || USE_3V_BOOST_SAVE
+    bud_3v_state_restore();
+#endif
     ADC_DeInit(ADC);
 
 #if USE_CHG_ADC
@@ -137,6 +140,9 @@ void adc_deinit(void)
 
 void adc_init(void)
 {
+#if USE_3V_BOOST || USE_3V_BOOST_SAVE
+    bud_3v_state_save();
+#endif
     RCC_Configuration();
     GPIO_Configuration();
     Reference_Voltage_Switch(ADC_REFENCE_Volt_VREFBUFF);//VREFBUFF(2.048V)
