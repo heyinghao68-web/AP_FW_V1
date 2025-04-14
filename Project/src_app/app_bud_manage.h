@@ -6,7 +6,11 @@ extern "C" {
 #endif
 
 #include "app_includes.h"
+#include "app_config.h"
 
+#if SUPPORT_P2
+#define BUD_INFO_LEN_P2             66
+#endif
 #define BUD_INFO_LEN                29
 #define BUD_TX_RETRY                3//must not 0,原则同一序列号，最多连发3次
 
@@ -53,7 +57,11 @@ typedef enum
 
 extern bud_state_t bud_state[2];
 extern uint32_t bud_flag[2];
+#if SUPPORT_P2
+extern uint8_t bud_info[2][BUD_INFO_LEN_P2];
+#else
 extern uint8_t bud_info[2][BUD_INFO_LEN];
+#endif
 extern uint8_t bud_update[200];
 extern uint8_t bud_addr_last[20];
 

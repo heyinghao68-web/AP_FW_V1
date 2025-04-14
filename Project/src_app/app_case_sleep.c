@@ -567,6 +567,20 @@ REAPEAT_SLEPP:
 
 #else
 
+#if CASE_SLEEP_LONG
+            if(get_case_bat_level() == BAT_EMPTY)
+            {
+                enter_deep_sleep_count_max = 250;
+            }
+            else if(get_case_bat_level() == BAT_LOW)
+            {
+                enter_deep_sleep_count_max = 200;
+            }
+            else
+            {
+                enter_deep_sleep_count_max = 150;//23s*150=57min
+            }
+#else
             if(get_case_bat_level() == BAT_EMPTY)
             {
                 enter_deep_sleep_count_max = 200;
@@ -577,8 +591,9 @@ REAPEAT_SLEPP:
             }
             else
             {
-                enter_deep_sleep_count_max = 30;
+                enter_deep_sleep_count_max = 30;//23s*30=11min
             }
+#endif
 
 #if GEN1_SLEEP_SUPPORT
             if(is_gen1_before_sleep)

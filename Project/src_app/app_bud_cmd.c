@@ -636,13 +636,23 @@ void set_lid_close_once()
 
 void budLR_cmd_tx(uint8_t bud,bud_cmd_t cmd)
 {
+#if SUPPORT_P2_TEST
+    // FE FE FE FE FE FE FE
+    uint8_t cmd_s[] = {0xFE, 0xFE, 0xFE, 0xFE, 0xFE, 0xFE, 0xFE};
+    uart_buds_async_send(bud, (uint8_t *)&(cmd_s[0]), 7);
+#endif
+
     bud_str[bud].head1 = BUD_CMD_HEAD1;
     bud_str[bud].head2 = BUD_CMD_HEAD2;
     bud_str[bud].seq += 1;
     if(bud_str[bud].seq == 0x81)
         bud_str[bud].seq = 1;
-#if SUPPORT_PRO1_CP_TEST
-    if(cmd == cmd_56_case_lid)
+#if SUPPORT_P2_TEST
+    if(cmd == cmd_56_case_lid || cmd == cmd_5E_ping)
+    {
+        cmd = cmd_6A;
+    }
+    if(bud_uart_is_connect(bud) == 0 )
     {
         cmd = cmd_6A;
     }
@@ -775,10 +785,38 @@ void budLR_cmd_tx(uint8_t bud,bud_cmd_t cmd)
             bud_str[bud].load[2] = 0;
             bud_str[bud].load_len= bud_str_load_len_base+3;
             break;
+
+            // FF B2 0C 00 3D 6A 00 01 54 FC 53 B0 
+            // FF B2 4C 00 3D 6B 00 00 14 28 76 91 AB 22 14 28 76 95 6C 5F 74 05 D0 00 00 00 03 24 20 88 A1 28 00 00 00 4A 00 82 13 67 42 E9 03 08 00 2F 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 02 00 00 00 00 3F D2 41 7E 
+            // -----------------------|-----------------|-----------------|
+            //   
+            // FF B2 4C 00 3D 6B 00 00 14 28 76 91 AB 22 14 28 76 95 6C 5F 74 05 D0 00 00 00 03 24 20 88 A1 28 00 00 00 4A 00 82 13 67 42 E9 03 08 00 2F 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 02 00 00 00 00 3F D2 41 7E 
+            // -----------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+            //                                                                          66个
+ #if SUPPORT_P2           
         case cmd_6A:
-            bud_str[bud].load[0] = 1;
-            bud_str[bud].load_len= bud_str_load_len_base+1;
+            bud_str[bud].load[0] = get_lid(); ///1---开，0---关
+ #if SUPPORT_P2_TEST           
+            if (bud_uart_is_connect(bud) == 0)
+            {
+                bud_str[bud].load_len = bud_str_load_len_base + 1;
+                break;
+            }
+    
+#endif
+            if (bud_flag[get_op_bud_ID(bud)] & BUD_FLAG_GET_BUD_INFO && bud_uart_is_connect(get_op_bud_ID(bud)))
+            {
+                bud_str[bud].load_len = bud_str_load_len_base + 1 + BUD_INFO_LEN_P2;
+                bytes_copy(&(bud_str[bud].load[1]), &(bud_info[get_op_bud_ID(bud)][0]), BUD_INFO_LEN_P2); // 发送对方的
+                bud_str[bud].load[65] = (get_op_bud_ID(bud)==BUD_ID_LFET)?batman.lsoc:batman.rsoc;
+                bud_str[bud].load[66] = get_bud_charge_status(bud);
+            }
+            else
+            {
+                bud_str[bud].load_len = bud_str_load_len_base + 1;
+            }
             break;
+#endif
 
         case cmd_5A_set_role:
             if (bud_uart_is_connect(BUD_ID_LFET) && bud_uart_is_connect(BUD_ID_RIGHT))
@@ -817,8 +855,17 @@ void budLR_cmd_tx(uint8_t bud,bud_cmd_t cmd)
             bud_str[bud].load_len = bud_str_load_len_base + 1;
             break;
         case cmd_96_sn:
+
+            // FF B2 18 00 16 96 00 56 36 54 54 47 44 4B 36 33 31 00 00 00 1A ED 79 26 
+            // FF B2 0D 00 16 97 00 00 01 D3 0B 5B 6C 
+            // FF B2 1F 00 21 96 00 48 36 52 46 51 4A 43 32 30 43 36 4C 00 00 00 00 00 00 00 00 D2_08_24_E0_
+#if CMD_96_P2
+            bud_str[bud].load_len= bud_str_load_len_base + 13;
+            bytes_copy(&(bud_str[bud].load[0]), &case_sn[0], CASE_SN_LEN);
+#else
             bud_str[bud].load_len= bud_str_load_len_base + 20;
             bytes_copy(&(bud_str[bud].load[0]), &case_sn[0], CASE_SN_LEN);
+#endif
             break;
 
         case cmd_D0:

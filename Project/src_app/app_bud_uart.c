@@ -124,6 +124,16 @@ uint8_t bud_uart_tx_retry(uint8_t bud_id, bud_cmd_t cmd, uint8_t try)
             break;
         }
     }
+
+#if SUPPORT_P2_TEST
+    if (try == 1)
+    {
+        if (ret == 0)
+        {
+            bud_uart[bud_id].is_connect = 1;
+        }
+    }
+#endif
     // USART_ConfigInt(USART_budLR, USART_INT_RXDNE, DISABLE);
 
     
@@ -286,7 +296,12 @@ const uint8_t important_cmd[] = {
 
 uint8_t is_important_cmd(uint8_t cmd)
 {
+#if SUPPORT_P2
+    if (cmd == cmd_D8 || cmd == cmd_D9 || cmd == cmd_DA || 
+    cmd == cmd_12 || cmd == cmd_DA)
+#else
     if (cmd == cmd_D8 || cmd == cmd_D9 || cmd == cmd_DA)
+#endif
     {
 // #if _TEST_2
 //         return 0;
@@ -333,7 +348,10 @@ void _app_uart_send_cmds_LR(uint8_t bud_type, const uint8_t *p_cmd, uint8_t len)
     {
         if(is_lid_event())//
             return;
+// #if SUPPORT_P2 && (SUPPORT_P2_USE_P1==0)
+// #else
         if(is_bud_gen1())
+// #endif
         {
             if(p_cmd[i] == cmd_96_sn)
             {
@@ -350,6 +368,12 @@ void _app_uart_send_cmds_LR(uint8_t bud_type, const uint8_t *p_cmd, uint8_t len)
         {
             if (bud_type == BUD_ID_LFET || bud_type == 10)
                 ret_l = app_uart_send_one_cmd(BUD_ID_LFET, p_cmd[i]);
+#if KEEP_SEND_WHEN_ERR == 0
+            if (app_bud_is_inbox(BUD_ID_LFET) == 0 && ret_l == 1 )
+            {
+                DEBUG_LOG("[left:%s(%d)][%2X]\n", _s[ret_l], bud_uart[BUD_ID_LFET].err_count, p_cmd[len - 1]);
+            }
+#endif
 #if NO_SEND_LIST_WHEN_OUT_BOX
             if (app_bud_is_inbox(bud_type) == 0 && ret_l == 1 && send_when_in_box)
             {
@@ -364,6 +388,12 @@ void _app_uart_send_cmds_LR(uint8_t bud_type, const uint8_t *p_cmd, uint8_t len)
         {
             if (bud_type == BUD_ID_RIGHT || bud_type == 10)
                 ret_r = app_uart_send_one_cmd(BUD_ID_RIGHT, p_cmd[i]);
+#if KEEP_SEND_WHEN_ERR == 0
+            if (app_bud_is_inbox(BUD_ID_RIGHT) == 0 && ret_r == 1 )
+            {
+                DEBUG_LOG("[right:%s(%d)][%2X]\n", _s[ret_r], bud_uart[BUD_ID_RIGHT].err_count, p_cmd[len - 1]);
+            }
+#endif
         }
     }
     if (bud_type == BUD_ID_LFET)
@@ -612,10 +642,16 @@ uint8_t app_uart_send_one_cmd(uint8_t bud_id, uint8_t cmd)
         }
 #endif
 
+
+// #if SUPPORT_P2_TEST
+//             retry = 1;
+// #endif
         ret = bud_uart_tx_retry(bud_id, cmd, retry);
         // factory_mode_auto_1();
 
-
+#if SUPPORT_P2_TEST
+        delay_ms(100); //
+#endif
         // fault = get_fault(bud_id);
         // if(fault)
         // {
@@ -714,7 +750,9 @@ void app_uart_lid_open(void)
     DEBUG_LOG("---------------------\n");
     DEBUG_LOG("[app_uart_lid_open]\n");
     DEBUG_LOG("---------------------\n");
+#if NO_SEND_LIST_WHEN_OUT_BOX
     send_once_when_out_box();
+#endif
     app_uart_send_cmds_LR(lid_open_cmd_list);
 }
 
@@ -723,7 +761,9 @@ void app_uart_lid_close(void)
     DEBUG_LOG("---------------------\n");
     DEBUG_LOG("[app_uart_lid_close]\n");
     DEBUG_LOG("---------------------\n");
+#if NO_SEND_LIST_WHEN_OUT_BOX
     send_once_when_out_box();
+#endif
     app_uart_send_cmds_LR(lid_close_cmd_list);
 }
 

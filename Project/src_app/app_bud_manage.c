@@ -3,7 +3,11 @@
 
 bud_state_t bud_state[2];
 uint32_t bud_flag[2];
+#if SUPPORT_P2
+uint8_t bud_info[2][BUD_INFO_LEN_P2];//get left ,store to left,send to right
+#else
 uint8_t bud_info[2][BUD_INFO_LEN];//get left ,store to left,send to right
+#endif
 uint8_t bud_tx_retry_cnt[2];
 
 uint8_t bud_update[200];
@@ -554,6 +558,11 @@ void bud_rx_cmd_handler(uint8_t bud,bud_cmd_t cmd)
             //FF B2 24 00 43 55 00 00 03 64 10 23 00 04 00 E0 02 CF 10 1F 10 B0 13 78 13 F7 00 FE FF FD 26 B8 2D CE AE 55 6D 85 27
             //-------------------------|
 
+
+            // FF B2 0E 00 86 54 00 52 01 01 7E 5B A5 30 
+            // FF B2 24 00 86 55 00 00 02 4B 0F 91 00 34 01 19 02 A0 0F A2 0F F2 13 2E 13 4B 01 3C 00 82 59 E1 19 DB 9A 2B 
+            //------------------------|--|--|
+                     
 // #define TEST_55_RECV_ERR 1
 // #if TEST_55_RECV_ERR
 //             for (uint8_t i = 0; i < 7; i++)
@@ -908,9 +917,12 @@ void bud_rx_cmd_handler(uint8_t bud,bud_cmd_t cmd)
         //协议2
         //FF B2 4C 00 05 6B 00 00 AC 90 85 82 7D 8E D8 A2 5E 11 97 AC 65 01 50 00 00 00 02 0E 20 88 21 68 01 04 01 41 00 40 57 8D 5A FA A2 06 00 34 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 62 1D 41 FA
 
+        //协议2
         //FF BC 00 49 20 6B 00 43 AC 90 85 82 7D 8E D8 A2 5E 11 97 AC 65 01 50 00 00 00 02 0E 20 9A 21 00 00 00 00 41 00 40 57 8D 5A FA A2 06 00 34 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 D1
         //--------------|--------|-----------------|-----------------|--------|--------|--------|--------|--------|
         //---------------------------------------------------------------act-----pend-----hv------状态----case_pend
+
+#if SUPPORT_P2
         case cmd_6B:
             if((is_mac_data_avilable(bsys_l.ba) && bud == BUD_ID_LFET)
             || (is_mac_data_avilable(bsys_r.ba) && bud == BUD_ID_RIGHT))
@@ -946,9 +958,9 @@ void bud_rx_cmd_handler(uint8_t bud,bud_cmd_t cmd)
                 }
 
                 uint8_t bud_info_len = bud_str[bud].rx_load_len - 3;
-                if (bud_info_len > 29)
+                if (bud_info_len > BUD_INFO_LEN_P2)
                 {
-                    bud_info_len = 29;
+                    bud_info_len = BUD_INFO_LEN_P2;
                 }
                 bytes_copy(&(bud_info[bud][0]), &(bud_str[bud].rx_buffer[8]), bud_info_len);
 
@@ -990,11 +1002,13 @@ void bud_rx_cmd_handler(uint8_t bud,bud_cmd_t cmd)
             }
             DEBUG_LOG("]\n");
 #endif
-
-// FF BC 00 24 5D 57 00 1E 90 62 3F 29 8B A4 90 62 3F 36 18 DA 65 01 50 00 00 00 02 0F 20 9A 21 68 02 00 06 26
-// FF BC 00 24 5E 57 00 1E 90 62 3F 36 18 DA 90 62 3F 29 8B A4 65 01 50 00 00 00 02 0F 20 88 21 48 02 00 06 0B 
-//-----------------------|-----------------------------------------------------------------|
-//-----------------------------------------------------------------------------------------A:bit1:1 master 8:bit1:0 slave
+        //FF BC 00 49 20 6B 00 43 AC 90 85 82 7D 8E D8 A2 5E 11 97 AC 65 01 50 00 00 00 02 0E 20 9A 21 00 00 00 00 41 00 40 57 8D 5A FA A2 06 00 34 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 D1
+        //--------------|--------|-----------------|-----------------|--------|--------|--------|--------|--------|
+        //---------------------------------------------------------------act-----pend-----hv------状态----case_pend
+        
+        //FF BC 00 24 5E 57 00 1E 90 62 3F 36 18 DA 90 62 3F 29 8B A4 65 01 50 00 00 00 02 0F 20 88 21 48 02 00 06 0B （协议1，57）
+        //--------------|--------|-----------------|-----------------|----------------------------|
+        //----------------------------------------------------------------------------------------A:bit1:1 master 8:bit1:0 slave
 
             if (bud_uart_is_connect(BUD_ID_LFET) && bud_uart_is_connect(BUD_ID_RIGHT))
             {
@@ -1014,6 +1028,7 @@ void bud_rx_cmd_handler(uint8_t bud,bud_cmd_t cmd)
                 }
             }
             break;
+#endif
 
         case cmd_53:
             bud_state[bud]=bud_state_64_version;;
@@ -1059,12 +1074,17 @@ void bud_rx_cmd_handler(uint8_t bud,bud_cmd_t cmd)
 
 #if SUPPORT_P2
         case cmd_13:
-            if(bud_str[bud].rx_load_len > 5)
+            if(bud_str[bud].rx_load_len > 3)
             {
                 // FF B2 18 00 75 13 00 00 01 01 7E 00 06 80 01 00 00 00 3C 3D 46 99 D7 8E
                 //-----------------------|------------------------------------------------
                 //-----------------------|--|--|---------------------------
                 // len = 0x18-10-3
+
+
+                //FF B2 0F 00 09 13 00 00 01 01 90 95 F6 4F AA (情况2--只有一个有效数据 90)
+                //-----------------------|------------------------------------------------
+                //-----------------------|--|--|---------------------------
                 uint8_t len = bud_str[bud].rx_load_len - 3; // 2字节长度和1字节校验和固定 02 01
                 bud_update_set_len(0, len);
 
@@ -1116,7 +1136,10 @@ void bud_rx_cmd_handler(uint8_t bud,bud_cmd_t cmd)
             }
             else
             {
-                // FF BC 00 0B 10 D9 00 05 02 01 37
+                // FF B2 0E 00 0A 13 00 00 01 01 79 A7 B7 B5 （无数据）
+                //-----------------------|--|--|---------------------------
+
+                // FF BC 00 0B 10 D9 00 05 02 01 37（满）
                 bud_update_set_flag(bud, 0);
                 if(bud_str[bud].rx_buffer[8+1] == 2)
                 {

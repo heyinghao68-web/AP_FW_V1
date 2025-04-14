@@ -24,7 +24,7 @@
     #define DEBUG_UART_WHEN_CON_OUT 1     //[默认：0] 1：串口输出，CON没接时候，可以输出串口数据
 #endif
 //----------------
-#define _TEST_1 1                       //[默认：0]1:测试jtag--方便调试cmd
+#define _TEST_1 0                       //[默认：0]1:测试jtag--方便调试cmd
 #define _TEST_2 0                       //[默认：0]1:测试!!!!
 #define FAST_UPDATE_IN_CP 1             //[默认：1] 1：充电中，未满时，加速更新cp的电量（关盖时候，原来的要2分钟）
 //----------------
@@ -34,7 +34,10 @@
 #define SUPPORT_SH366 0                 //[默认：?]1:支持电量计
 #define CLOSE_IIC_EACH_TIME 1           //[默认：1]1:每次设置完后，关闭iic    
 #define BUD_FULL_JUDGE 1                //[默认：1] 1：bud满电判断  （充满状态3和100%） 
-#define BUD_FULL_JUDGE_WAKEUP 0         //[默认：1] 1：唤醒重新判断（只要100%就行）
+//-----减低待机功耗-----------
+#define BUD_FULL_JUDGE_WAKEUP 1         //[默认：1] 1：唤醒重新判断（只要100%就行）（BUD_FULL_JUDGE：1）
+#define CASE_SLEEP_LONG 1                //[默认：1] 1：仓休眠时间延长（减低功耗）
+//----------------
 
 #define _TEST_5 1                       //[默认：1]使用，双击中断位置，避免休眠唤醒后出现中断 
 #define _TEST_7 0                       //测试连续发送iic (SUPPORT_SH366:1)
@@ -79,14 +82,23 @@
 #define NO_LR_UART_INT_WHEN_CP 1        //[默认：1] 1：cp接收时候，禁止LR中断（适用于921600的）
 //----------------
 
+//----------------
 #define SUPPORT_P2 1                    //[默认：1] 1：使用P2协议（兼容P1）
-#define SUPPORT_P2_USE_P1 1             //[默认：0] 1：--测试P2协议--  
-#define SUPPORT_PRO1_CP_TEST 0          //[默认：0] 1：--测试P2协议  
-#define SUPPORT_P2_DFU 0                //[默认：1] 1：使用P2协议--升级
+#define SUPPORT_P2_USE_P1 1             //[默认：1] 1：--使用1代协议 
+#define SUPPORT_P2_TEST 0               //[默认：0] 1：--测试P2协议
+#if SUPPORT_P2_USE_P1
+    #define SUPPORT_P2_DFU 0 
+#else
+    #define SUPPORT_P2_DFU 1            //[默认：1] 1：使用P2协议--升级（SUPPORT_P2_USE_P1：0）
+#endif
+//----------------
+#define NO_SEND_LIST_WHEN_OUT_BOX 1     //[默认：1] 1：不在盒的指令列表，只发送一次
+#define KEEP_SEND_WHEN_ERR 1            //[默认：0] 1：就算发送失败，仍继续发送
+//----------------
+#define CMD_96_P2 0                     //[默认：1] 1：使用P2协议--96指令
 
 
 #define TEST_FACTORY_MODE 0             //[默认：0] 1：开始就进入工厂模式
-#define NO_SEND_LIST_WHEN_OUT_BOX 1     //[默认：1] 1：不在盒的指令列表，只发送一次
 #define TEST_CP_MODE_PASS_UART 0        //[默认：0] 1：测试CP模式，使用uart (注意，开启串口会影响快速充电器适配)
 #define BREATH_MODE_2 1                 //[默认：1] 1：灯呼吸模式
 #define SUPPORT_SC7A20_FACTORY 1        //[默认：1] 1：测试SC7A20--产测
@@ -104,32 +116,6 @@
 #define BUD_CHECK_LED_FAST 1            //[默认：1] 1：耳机拿出，快速闪灯
 //----------------
 
-//----------------//pro1
-// #if PRO1_VER
-//     #define NO_COMMU_WHEN_WAKEUP 1       //[默认：1] 1：唤醒后，不发送指令
-//     #define OCP_6280 1          //1:新的ocp 6280，高电平使能  //0：旧的8024
-//     #define USE_400MAH_HI 0     //1:高压 0：低压-
-//     //--------- //pro1-高压
-//     #if USE_400MAH_HI
-//         #define STR_SN "H04CGQP1G20A"
-//         #define VERSION_SHOW()\
-//             "XM-D1P1-G-CP V1.0.20 (" ##__DATE__ ##"-" ##__TIME__ ##")\n"
-//     #else
-//     //---------//pro1-低压
-//         #define STR_SN "H04CGQP1N20A"
-//         #define VERSION_SHOW()\
-//             "XM-D1P1-CP V1.0.20 (" ##__DATE__ ##"-" ##__TIME__ ##")\n"
-//     #endif
-    
-// //----------------//X3
-// #elif V3_VER
-//     #define OCP_6280 1          //1:新的ovp 6280，高电平使能  //0：旧的8024
-//     #define USE_400MAH_HI 0     //1:高压
-//     #define STR_SN "H04CGQX3N20A"
-//     #define VERSION_SHOW()\
-//         "XM-D1X3-CP V1.0.20 (" ##__DATE__ ##"-" ##__TIME__ ##")\n"   
-//     // #define LID_LOW_OPEN 1
-// #elif D1_GF
 
 #if D1_GF
 
@@ -221,54 +207,7 @@
 #define FIRST_CONN_CMD 1                 //[默认：1] 1：首次连接，发送cmd
 
 #if D1_GF_V1
-//     //----------------
-//     //   高仿 1代 （首版）    
-//     //----------------
-//     #define USE_USB 1                   //[默认：1] 1：使用USB
-//     #define LR_REVERSE 1                //[默认：1] 1：左右灯反转
-//     #define LOW_USB_VOL_NO_BOOST 1      //[默认：1] 1：USB低电压不启动boost(比如ACC失败时候，供电不够)  
-//                                             //插线时候，只有usb供电。用3v供电调试的话，需要设置为0 
-                                          
-//     #define LOW_POWER_CONTROLL 1        //[默认：1] 1：低电量控制（5%以下）
-//     #define LOW_BAT_VOL_NO_BOOST 1      //[默认：1] 1：电池低电量不启动boost（3.1V以下）
-//     #define USE_BOOST_ADC 1             //[默认：1] 测试，使用BOOST-ADC
-    
-// //----------------
-//     #define OCP_6280 1
-//     #define USE_400MAH_HI 1
-//     #define STR_SN "H04CGQEVLX2Y"
-//     #define STR_USB_SN \
-//         'H', 0, '0', 0, '4', 0, 'C', 0, 'G', 0, 'Q', 0, 'E', 0, 'V', 0, 'L', 0, 'X', 0, '2', 0, 'Y', 0    \
-//         , 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
 
-//     #define VERSION_SHOW()\
-//         "XM-G-D1-GF1 V1.0.21 (" ##__DATE__ ##"-" ##__TIME__ ##")\n"   
-
-
-// #elif D1_GF_V3
-//     //----------------
-//     //   高仿 小3     
-//     //---------------- 
-//     #define USE_USB 1                   //[默认：1] 1：使用USB
-//     #define LR_REVERSE 0                //[默认：0] 1：左右灯反转
-//     #define LOW_USB_VOL_NO_BOOST 1      //[默认：1] 1：USB低电压不启动boost(比如ACC失败时候，供电不够)  
-//                                             //插线时候，只有usb供电。用3v供电调试的话，需要设置为0 
-                                          
-//     #define LOW_POWER_CONTROLL 0        //[默认：0] 1：低电量控制（5%以下）
-//     #define LOW_BAT_VOL_NO_BOOST 0      //[默认：0] 1：电池低电量不启动boost（3.1V以下）
-//     #define USE_BOOST_ADC 1             //[默认：1] 测试，使用BOOST-ADC
-    
-// //----------------
-//     #define OCP_6280 1
-//     #define USE_400MAH_HI 1
-//     #define STR_SN "H04CGQEVLX2Y"
-//     #define STR_USB_SN \
-//         'H', 0, '0', 0, '4', 0, 'C', 0, 'G', 0, 'Q', 0, 'E', 0, 'V', 0, 'L', 0, 'X', 0, '2', 0, 'Y', 0    \
-//         , 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
-
-
-//     #define VERSION_SHOW()\
-//         "XM-G-X3-GF V1.0.21 (" ##__DATE__ ##"-" ##__TIME__ ##")\n" 
 #else
     //----------------
     //   高仿 1代    
@@ -382,7 +321,6 @@
 #define DEBUG_FULL_BAT 0     //[默认：0] 测试，电池满电量
 #define DEBUG_LOW_BAT 0      //[默认：0] 测试，电池low电量
 #define USE_48MHZ_SYSCLK 1   //[默认：1] 1：使用48Mhz 0:64Mhz
-#define KEEP_SEND_WHEN_ERR 1 //[默认：0] 1：就算发送失败，仍继续发送
 #define USE_LPUART 0         //[默认：0] 使用lpuasrt
 #define DEBUG_54_CMD 1       //[默认：0] 显示54命令
 #define DEBUG_MAC 0          //[默认：0] 显示mac
