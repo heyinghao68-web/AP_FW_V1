@@ -1109,10 +1109,10 @@ void bud_rx_cmd_handler(uint8_t bud,bud_cmd_t cmd)
                 {
                     set_dfu_trans_num((bud_update[4] << 16) + (bud_update[5] << 8) + bud_update[6]);
                 }
-                else
-                {
-                    set_dfu_trans_num(-1);
-                }
+                // else
+                // {
+                //     set_dfu_trans_num(-1);
+                // }
 
 
                 // if (bud_str[bud].rx_load_len > 100)
@@ -1212,6 +1212,7 @@ void bud_rx_cmd_handler(uint8_t bud,bud_cmd_t cmd)
             {
                 // FF BC 00 0B 10 D9 00 05 02 01 37
                 bud_update_set_flag(bud, 0);
+                // FF BC 00 0B 10 D9 00 05 02 02 xx
                 if(bud_str[bud].rx_buffer[8+1] == 2)
                 {
                     event.dfu_done = 1;

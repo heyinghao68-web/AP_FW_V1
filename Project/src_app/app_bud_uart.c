@@ -55,6 +55,54 @@ void set_bud_disconn(uint8_t bud_id)
     bud_uart[bud_id].is_connect = 0;
 }
 
+
+#if CMD_DISCONN_TIMEOUT
+uint8_t cmd_timeout[2] = {0,0};
+#define _CMD_DISCOON_COUNT_MAX 5
+void cmd_disconn_factory_mode_handle()
+{
+    uint8_t last[2];
+    last[BUD_ID_LFET] = bud_uart[BUD_ID_LFET].is_connect;
+    last[BUD_ID_RIGHT] = bud_uart[BUD_ID_RIGHT].is_connect;
+    if (cmd_timeout[BUD_ID_LFET] < _CMD_DISCOON_COUNT_MAX)
+    {
+        bud_uart[BUD_ID_LFET].is_connect = 1;
+    }
+    if (cmd_timeout[BUD_ID_RIGHT] < _CMD_DISCOON_COUNT_MAX)
+    {
+        bud_uart[BUD_ID_RIGHT].is_connect = 1;
+    }
+    factory_mode_handle();
+    bud_uart[BUD_ID_LFET].is_connect = last[BUD_ID_LFET];
+    bud_uart[BUD_ID_RIGHT].is_connect = last[BUD_ID_RIGHT];
+}
+
+void cmd_disconn_update(uint8_t bud_id)
+{
+    if (is_cmd_state())
+    {
+        if (bud_uart[bud_id].is_connect)
+        {
+            cmd_timeout[bud_id] = 0;
+        }
+        else
+        {
+            cmd_timeout[bud_id]++;
+        }
+        if (cmd_timeout[bud_id] > _CMD_DISCOON_COUNT_MAX)
+        {
+            cmd_timeout[bud_id] = _CMD_DISCOON_COUNT_MAX;
+        }
+    }
+}
+void cmd_disconn_update_all()
+{
+    cmd_disconn_update(BUD_ID_LFET);
+    cmd_disconn_update(BUD_ID_RIGHT);
+}
+#endif
+
+
 // budR_cmd_tx_retry 
 uint8_t bud_uart_tx_retry(uint8_t bud_id, bud_cmd_t cmd, uint8_t try)
 {
@@ -103,6 +151,14 @@ uint8_t bud_uart_tx_retry(uint8_t bud_id, bud_cmd_t cmd, uint8_t try)
             {
                 delay_ms(2);
             }
+
+// #if _FIX_BUG_1
+//             if (is_in_dfu())
+//             {
+//                 delay_ms(10); //
+//             }
+// #endif
+
             bud_cmd_tx_retry(bud_id);
 #if MCO_MODE_1
             delay_us(2);
@@ -115,6 +171,12 @@ uint8_t bud_uart_tx_retry(uint8_t bud_id, bud_cmd_t cmd, uint8_t try)
 // #if _TEST_2
 //             factory_mode_handle();
 // #endif
+#if CMD_DISCONN_TIMEOUT
+            if (is_cmd_state() && is_in_dfu())
+            {
+                cmd_disconn_factory_mode_handle();
+            }
+#endif
         }
         else
         {
@@ -456,7 +518,9 @@ uint8_t app_uart_send_one_cmd(uint8_t bud_id, uint8_t cmd)
     //     level_old = level;
     //     return 3;
     // }
-
+#if CMD_DISCONN_TIMEOUT
+    cmd_disconn_update(bud_id);
+#endif
     // if( bud_uart[bud_id].is_fault == 1)
     // {
     //     return 4;
@@ -620,7 +684,11 @@ uint8_t app_uart_send_one_cmd(uint8_t bud_id, uint8_t cmd)
         uint8_t cmd_level = is_important_cmd(cmd);
         if(cmd_level == 2)
         {
+// #if _FIX_BUG_1
+//             retry = 250;//要配合CMD_DISCONN_TIMEOUT，否则卡顿
+// #else
             retry = 30;
+// #endif
         }
         else if(cmd_level == 1)
         {
@@ -649,9 +717,9 @@ uint8_t app_uart_send_one_cmd(uint8_t bud_id, uint8_t cmd)
         ret = bud_uart_tx_retry(bud_id, cmd, retry);
         // factory_mode_auto_1();
 
-#if SUPPORT_P2_TEST
-        delay_ms(100); //
-#endif
+// #if SUPPORT_P2_TEST
+//         delay_ms(100); //
+// #endif
         // fault = get_fault(bud_id);
         // if(fault)
         // {
@@ -688,6 +756,12 @@ uint8_t app_uart_send_one_cmd(uint8_t bud_id, uint8_t cmd)
             delay_ms(2); //
         }
         
+// #if TEST_DFU_TIMER
+//         if (is_in_dfu())
+//         {
+//             delay_ms(2); //
+//         }
+// #endif
         // if(is_bud_gen1())
         // {
         //     delay_ms(2); //

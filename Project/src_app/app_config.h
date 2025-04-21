@@ -17,9 +17,9 @@
 #define USE_CHG_ADC 1                   //[默认：1] 1：使用CHG adc(也是input，分时复用)
 
 //----------------
-#define UID_ENCRYPT 1                   //[默认：1] 1：启用UID加密
+#define UID_ENCRYPT 0                   //[默认：1] 1：启用UID加密
 //----------------
-#define DEBUG_NO_CP_MODE 0              //[默认：0]cp mode，否则debug mode
+#define DEBUG_NO_CP_MODE 1              //[默认：0]cp mode，否则debug mode
 #if DEBUG_NO_CP_MODE
     #define DEBUG_UART_WHEN_CON_OUT 1     //[默认：0] 1：串口输出，CON没接时候，可以输出串口数据
 #endif
@@ -38,6 +38,9 @@
 #define BUD_FULL_JUDGE_WAKEUP 1         //[默认：1] 1：唤醒重新判断（只要100%就行）（BUD_FULL_JUDGE：1）
 #define CASE_SLEEP_LONG 1                //[默认：1] 1：仓休眠时间延长（减低功耗）
 //----------------
+
+// #define _FIX_BUG_1 1                    //[默认：1] 1： 40升级60卡死问题
+#define CMD_DISCONN_TIMEOUT 1           //[默认：1] 1：cp指令断开延时判断（升级时候 cp的显示效果）
 
 #define _TEST_5 1                       //[默认：1]使用，双击中断位置，避免休眠唤醒后出现中断 
 #define _TEST_7 0                       //测试连续发送iic (SUPPORT_SH366:1)
@@ -84,8 +87,8 @@
 
 //----------------
 #define SUPPORT_P2 1                    //[默认：1] 1：使用P2协议（兼容P1）
-#define SUPPORT_P2_USE_P1 1             //[默认：1] 1：--使用1代协议 
-#define SUPPORT_P2_TEST 0               //[默认：0] 1：--测试P2协议
+#define SUPPORT_P2_USE_P1 0             //[默认：1] 1：--使用1代协议 
+#define SUPPORT_P2_TEST 1               //[默认：0] 1：--测试P2协议
 #if SUPPORT_P2_USE_P1
     #define SUPPORT_P2_DFU 0 
 #else
@@ -255,12 +258,13 @@
 //----------------
 // 数据显示
 //----------------
-#define DEBUG_UART_DATA 0               //[默认：0] 1: 串口数据字符串格式
+#define DEBUG_UART_DATA 1               //[默认：0] 1: 串口数据字符串格式
 #define DEBUG_UART_CMD_FILTER 0         //[默认：0] 1：过滤串口数据，只显示CP的串口数据
 
 #define DEBUG_UART_FULL 1               //[默认：1] 1：通讯debug数据 --
 #define DEBUG_MASTER 1                  //[默认：0] 显示耳机主从
 #define DEBUG_SHOW_LAST_CMD 1           //[默认：0] 1：显示指令号（多个指令一起，只显示最后一个），方便调试
+//----------------
 
 
 #if DEBUG_NO_CP_MODE

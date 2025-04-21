@@ -668,7 +668,11 @@ void budLR_cmd_tx(uint8_t bud,bud_cmd_t cmd)
             bud_str[bud].load_len= bud_str_load_len_base + 1;
             break;
         case cmd_52_wakeupble:
+#if SUPPORT_P2_TEST
+            bud_str[bud].load[0] = is_case_open();
+#else
             bud_str[bud].load[0] = get_lid();
+#endif
 #if TEST_SEND_CLOSE
             if (is_set_lid)
             {

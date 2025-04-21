@@ -554,6 +554,10 @@ REPEAT_DFU:
             }
         }
 
+// #if _FIX_BUG_1
+//         count = 800;
+//         delay_ms(5);
+// #endif
         if(is_bud_gen1())
         {
             count = 800;
@@ -682,7 +686,12 @@ REPEAT_DFU:
              // {
              //     dfu_run_mode = DFU_MODE_CP_CT;
              // }
+#if CMD_DISCONN_TIMEOUT
+             //  cmd_disconn_update_all();
+             cmd_disconn_factory_mode_handle();
+#else
              factory_mode_handle();
+#endif
              // reset_cmd_state();
              // }
 
