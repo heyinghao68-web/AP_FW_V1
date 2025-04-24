@@ -184,8 +184,12 @@ uint8_t is_case_open(void)
 // 如果通讯失败，发送一次resest
 void app_case_bud_err_check(void)
 {
+#if SUPPORT_P2_USE_P1==0 && SUPPORT_P2_TEST
+    //P2耳机，休眠唤醒后不稳定，需要reset
+#else
     if (is_cmd_state()) // cp模式下不做处理
         return;
+#endif
 
     if(get_case_bat_level() == BAT_EMPTY)
         return;
@@ -197,7 +201,20 @@ void app_case_bud_err_check(void)
         DEBUG_LOG("==========================\n");
         DEBUG_LOG(" boost reset left\n");
         DEBUG_LOG("==========================\n");
+#if SUPPORT_P2_TEST
+        if (is_cmd_state())
+        {
+            for (uint8_t j = 0; j < 6; j++)
+            {
+                factory_mode_handle();
+                delay_ms(50); //
+            }
+        }
+        else
+            delay_ms(300);
+#else
         delay_ms(200);
+#endif
     }
     if (bud_uart_is_connect(BUD_ID_RIGHT) == 0 && app_bud_is_inbox(BUD_ID_RIGHT))
     {
@@ -206,7 +223,20 @@ void app_case_bud_err_check(void)
         DEBUG_LOG("==========================\n");
         DEBUG_LOG(" boost reset right\n");
         DEBUG_LOG("==========================\n");
+#if SUPPORT_P2_TEST
+        if (is_cmd_state())
+        {
+            for (uint8_t j = 0; j < 6; j++)
+            {
+                factory_mode_handle();
+                delay_ms(50); //
+            }
+        }
+        else
+            delay_ms(300);
+#else
         delay_ms(200);
+#endif
     }
 
     // if (is_reset)
@@ -997,6 +1027,32 @@ void app_case_handle(app_event_t _event)
     //     return;
     // }
     
+// #if SUPPORT_P2_TEST
+//     send_6A();//test
+//     send_6A();//test
+//     send_6A();//test
+//     send_6A();//test
+//     send_6A();//test
+//     send_6A();//test
+//     send_6A();//test
+//     // app_uart_send_one_cmd_LR(cmd_54_bat);
+//     send_6A();//test
+//     send_6A();//test
+//     if (_event.lid == LID_EVENT_OPEN )
+//     {
+//         case_obj.state = CASE_STATE_OPEN;
+//         app_uart_lid_close();
+//         app_uart_send_one_cmd_LR(cmd_52_wakeupble);
+//     }
+//     if (_event.lid == LID_EVENT_CLOSE)
+//     {
+//         case_obj.state = CASE_STATE_CLOSE;
+//         app_uart_lid_close();
+//         app_uart_send_one_cmd_LR(cmd_52_wakeupble);
+//     }
+//     return;
+// #endif
+
 
     if (is_cmd_state())
     {
@@ -1122,7 +1178,10 @@ void app_case_handle(app_event_t _event)
         // 然后发送25秒的54/56
         // 然发送9次5E一次54/56
         //------------------------------
+// #if SUPPORT_P2_TEST
+// #else
         if (_event.timer_500ms) // 500ms
+// #endif
         {
 #if BUD_CHG_CUTDOWN
             set_bud_power_cut(0);

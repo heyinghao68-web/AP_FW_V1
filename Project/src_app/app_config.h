@@ -23,6 +23,7 @@
 #if DEBUG_NO_CP_MODE
     #define DEBUG_UART_WHEN_CON_OUT 1     //[默认：0] 1：串口输出，CON没接时候，可以输出串口数据
 #endif
+#define TEST_DEBUG_UART_921600 1        //[默认：0] 1：测试921600波特率，方便调试cp串口数据
 //----------------
 #define _TEST_1 0                       //[默认：0]1:测试jtag--方便调试cmd
 #define _TEST_2 0                       //[默认：0]1:测试!!!!
@@ -86,20 +87,24 @@
 //----------------
 
 //----------------
-#define SUPPORT_P2 1                    //[默认：1] 1：使用P2协议（兼容P1）
-#define SUPPORT_P2_USE_P1 0             //[默认：1] 1：--使用1代协议 
+#define SUPPORT_P2 1                    //[默认：1] 1：使用P2协议（同时兼容P1）
+#define SUPPORT_P2_USE_P1 0             //[默认：1] 1：使用1代协议 
 #define SUPPORT_P2_TEST 1               //[默认：0] 1：--测试P2协议
+#define SUPPORT_P2_USE_100ms 0          //[默认：0] 1：测试，100ms发送一次
+#define SUPPORT_P2_SEND_ONCE 0       //[默认：0] 1：测试。发送一次
 #if SUPPORT_P2_USE_P1
     #define SUPPORT_P2_DFU 0 
+    #define SUPPORT_P2_CMD_TEST 0       //[默认：0] 1：改为P2指令
 #else
+    #define SUPPORT_P2_CMD_TEST 1       //[默认：0] 1：改为P2指令
     #define SUPPORT_P2_DFU 1            //[默认：1] 1：使用P2协议--升级（SUPPORT_P2_USE_P1：0）
 #endif
 //----------------
-#define NO_SEND_LIST_WHEN_OUT_BOX 1     //[默认：1] 1：不在盒的指令列表，只发送一次
+#define NO_SEND_LIST_WHEN_DISCONN 0     //[默认：1] 1：连接失败时候，指令集只发送首个
+#define NO_SEND_LIST_WHEN_OUT_BOX 0     //[默认：1] 1：不在盒的指令列表，只发送一次 （有bug）
 #define KEEP_SEND_WHEN_ERR 1            //[默认：0] 1：就算发送失败，仍继续发送
 //----------------
 #define CMD_96_P2 0                     //[默认：1] 1：使用P2协议--96指令
-
 
 #define TEST_FACTORY_MODE 0             //[默认：0] 1：开始就进入工厂模式
 #define TEST_CP_MODE_PASS_UART 0        //[默认：0] 1：测试CP模式，使用uart (注意，开启串口会影响快速充电器适配)

@@ -169,6 +169,9 @@ typedef struct
 #if SUPPORT_PRO1_CP
     uint32_t main_timer_cp;
 #endif
+#if SUPPORT_P2_USE_100ms
+    uint32_t timer_100ms;
+#endif
     uint8_t timer_500ms;     // TIMER2 --
     uint8_t timer_1s;       // TIMER2 --
     uint8_t sleep_wakeup_timer;       // 

@@ -1333,8 +1333,8 @@ void TIM2_IRQHandler(void)
                 event.con_in_timer = 50;
             }
             
-#if SUPPORT_PRO1_CP
-            event.main_timer_cp++;
+#if SUPPORT_P2_USE_100ms
+            event.timer_100ms = 1;
 #endif
 
             if (_count_2++ >= 4) // 50ms - 250ma

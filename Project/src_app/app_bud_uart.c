@@ -279,6 +279,12 @@ uint8_t bud_uart_is_connect(uint8_t bud_id)
 //-------------------------------------------------
 
 const uint8_t lid_open_cmd_list[] = {
+#if SUPPORT_P2_CMD_TEST
+    cmd_6A, 
+    cmd_52_wakeupble, 
+    cmd_54_bat, //P2发送这个会有断开风险
+    cmd_96_sn,
+#else
     // cmd_5E_ping, 
     cmd_64_case_ver, 
     cmd_54_bat, 
@@ -288,9 +294,15 @@ const uint8_t lid_open_cmd_list[] = {
     cmd_96_sn,
     cmd_56_case_lid, 
     // cmd_96_sn,
+#endif
     };
 
 const uint8_t lid_close_cmd_list[] = {
+#if SUPPORT_P2_CMD_TEST
+    cmd_6A, 
+    cmd_54_bat, 
+    cmd_96_sn,
+#else
     // cmd_5E_ping, 
     // cmd_52_wakeupble, 
     cmd_64_case_ver, 
@@ -302,6 +314,7 @@ const uint8_t lid_close_cmd_list[] = {
     cmd_96_sn,
     cmd_56_case_lid, 
     // cmd_52_wakeupble, 
+#endif
     };
 
 const uint8_t update_bt_list[] = {
@@ -312,8 +325,13 @@ const uint8_t update_bt_list[] = {
 
 
 const uint8_t update_info_list[] = {
+#if SUPPORT_P2_CMD_TEST
+    cmd_6A, 
+    cmd_54_bat, //?
+#else
     cmd_54_bat, //?
     cmd_56_case_lid, //?
+#endif
     };
 
 const uint8_t pair_cmd_list[] = {
@@ -328,7 +346,11 @@ const uint8_t pair_cmd_list[] = {
 
 
 const uint8_t ping_cmd_list[] = {
+#if SUPPORT_P2_CMD_TEST
+    cmd_6A, 
+#else
     cmd_5E_ping, 
+#endif
     };
 
 const uint8_t wakeup_cmd_list[] = {
@@ -443,6 +465,14 @@ void _app_uart_send_cmds_LR(uint8_t bud_type, const uint8_t *p_cmd, uint8_t len)
                 return;
             }
 #endif
+
+#if NO_SEND_LIST_WHEN_DISCONN
+            if (bud_uart_is_connect(BUD_ID_LFET) == 0 && ret_l == 1)
+            {
+                continue;
+            }
+#endif
+
         }
 #if KEEP_SEND_WHEN_ERR == 0
         if (ret_r == 0)
@@ -454,6 +484,13 @@ void _app_uart_send_cmds_LR(uint8_t bud_type, const uint8_t *p_cmd, uint8_t len)
             if (app_bud_is_inbox(BUD_ID_RIGHT) == 0 && ret_r == 1 )
             {
                 DEBUG_LOG("[right:%s(%d)][%2X]\n", _s[ret_r], bud_uart[BUD_ID_RIGHT].err_count, p_cmd[len - 1]);
+            }
+#endif
+
+#if NO_SEND_LIST_WHEN_DISCONN
+            if (bud_uart_is_connect(BUD_ID_RIGHT) == 0 && ret_r == 1)
+            {
+                continue;
             }
 #endif
         }
@@ -711,9 +748,9 @@ uint8_t app_uart_send_one_cmd(uint8_t bud_id, uint8_t cmd)
 #endif
 
 
-// #if SUPPORT_P2_TEST
-//             retry = 1;
-// #endif
+#if SUPPORT_P2_SEND_ONCE
+            retry = 1;
+#endif
         ret = bud_uart_tx_retry(bud_id, cmd, retry);
         // factory_mode_auto_1();
 
@@ -886,7 +923,11 @@ void app_uart_update(void)
     DEBUG_LOG("[update]");
 
     app_uart_send_cmds_LR(update_info_list);
-    // DEBUG_LOG_EN(1);
+    // // DEBUG_LOG_EN(1);
+    // if (app_bud_is_inbox(BUD_ID_LFET) && bud_uart_is_connect(BUD_ID_LFET))
+    // {
+    //     app_uart_send_one_cmd_LR(cmd_54_bat);
+    // }
 }
 
 
@@ -1608,6 +1649,10 @@ void send_long2_key_event_to_buds(void)
     uint8_t cout = 0;;
 
 start:  //出错3次则退出
+#if SUPPORT_P2_TEST
+    app_case_bud_err_check();
+#endif
+
     if(cout++ > 3)
     {
         DEBUG_LOG("[Factory Err]\n");
@@ -1623,6 +1668,8 @@ start:  //出错3次则退出
         app_uart_couple();
         return;
     }
+
+
 
     set_boost_en(BUD_ID_LFET, 1); //开启
     set_boost_en(BUD_ID_RIGHT, 1); //开启

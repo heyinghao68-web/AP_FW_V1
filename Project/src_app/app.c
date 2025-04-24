@@ -245,6 +245,15 @@ void app_event_handle()
         event.lid = 0;
     }
 
+
+#if SUPPORT_P2_USE_100ms
+    if (event.timer_100ms) //
+    {
+        event.timer_100ms = 0;
+        app_case_handle(event);
+    }
+#endif
+
     //-----------------------
     // 尾插
     //-----------------------

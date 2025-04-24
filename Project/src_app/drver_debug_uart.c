@@ -269,6 +269,9 @@ void uart_debug_init(void)
     {
         USART_InitStructure.BaudRate = 750000;
     }
+#if TEST_DEBUG_UART_921600
+        USART_InitStructure.BaudRate = 921600;
+#endif
 
     USART_InitStructure.WordLength          = USART_WL_8B;
     USART_InitStructure.StopBits            = USART_STPB_1;
