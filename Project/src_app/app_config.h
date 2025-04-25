@@ -17,13 +17,13 @@
 #define USE_CHG_ADC 1                   //[默认：1] 1：使用CHG adc(也是input，分时复用)
 
 //----------------
-#define UID_ENCRYPT 0                   //[默认：1] 1：启用UID加密
+#define UID_ENCRYPT 1                   //[默认：1] 1：启用UID加密
 //----------------
-#define DEBUG_NO_CP_MODE 1              //[默认：0]cp mode，否则debug mode
+#define DEBUG_NO_CP_MODE 0              //[默认：0]cp mode，否则debug mode
 #if DEBUG_NO_CP_MODE
     #define DEBUG_UART_WHEN_CON_OUT 1     //[默认：0] 1：串口输出，CON没接时候，可以输出串口数据
 #endif
-#define TEST_DEBUG_UART_921600 1        //[默认：0] 1：测试921600波特率，方便调试cp串口数据
+#define TEST_DEBUG_UART_921600 0        //[默认：0] 1：测试921600波特率，方便调试cp串口数据
 //----------------
 #define _TEST_1 0                       //[默认：0]1:测试jtag--方便调试cmd
 #define _TEST_2 0                       //[默认：0]1:测试!!!!
@@ -60,7 +60,7 @@
 #define INCLUDE_CHARGE_ERR 1            //[默认：1] 1：充电状态判断-包含充电错误--解决低电流充电--导致充电器状态出错
 #define NO_SLEEP_IN_WIRELESS_CHG 1      //[默认：1] 1：无线充--耳机不休眠
 #define RESET_WHEN_CHARGE_AND_CLOSE 1   //[默认：0] 1：关盖时候，充电状态变化，重置发送（未验证）（解决无线充时候，弹窗）
-#define _TEST_6 0       //con in =0
+#define _TEST_6 0                       //con in =0
 #define _TEST_10 1                      //[默认：1] 1:无线充，放开限制--uart无法发送
 
 
@@ -88,8 +88,8 @@
 
 //----------------
 #define SUPPORT_P2 1                    //[默认：1] 1：使用P2协议（同时兼容P1）
-#define SUPPORT_P2_USE_P1 0             //[默认：1] 1：使用1代协议 
-#define SUPPORT_P2_TEST 1               //[默认：0] 1：--测试P2协议
+#define SUPPORT_P2_USE_P1 1             //[默认：1] 1：使用1代协议 
+#define SUPPORT_P2_TEST 0               //[默认：0] 1：--测试P2协议
 #define SUPPORT_P2_USE_100ms 0          //[默认：0] 1：测试，100ms发送一次
 #define SUPPORT_P2_SEND_ONCE 0       //[默认：0] 1：测试。发送一次
 #if SUPPORT_P2_USE_P1
