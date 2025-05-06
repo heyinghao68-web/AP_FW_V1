@@ -508,10 +508,159 @@ void app_sleep_mode_handle(void)
 
         factory_mode_auto();
 
+#if TEST_NO_SLEEP_SEND
+#else
 #if BUD_SLEEP_SUCESS
         buds_sleep_until_sucess();
 #else
         app_uart_buds_sleep();
+#endif
+#endif
+
+#if BUD_SLEEP_SUCESS_2//发送失败--不能进入休眠
+    if (app_bud_is_inbox(BUD_ID_LFET) && bud_uart_is_connect(BUD_ID_LFET) == 0)
+    {
+        set_power_mode(POWER_MODE_NORAL);
+        break;
+    }
+    if (app_bud_is_inbox(BUD_ID_RIGHT) && bud_uart_is_connect(BUD_ID_RIGHT) == 0)
+    {
+        set_power_mode(POWER_MODE_NORAL);
+        break;
+    }
+#endif
+
+#if SLEEP_DET_BUDS_WAIT
+    if (app_bud_is_inbox(BUD_ID_LFET) || app_bud_is_inbox(BUD_ID_RIGHT))
+    {
+        set_boost_en(BUD_ID_LFET, 0);
+        set_boost_en(BUD_ID_RIGHT, 0);
+        set_boost(0);
+        uint16_t count_1 = 3000 / 10;
+        uint16_t count_2 = 0;
+        uint8_t is_wake = 0;
+
+#if SLEEP_DET_BUDS_WAIT_ADC
+        count_1 = 3000 / 100;
+        uint16_t low_vol[2] = {4096, 4096};
+        uint8_t is_zero = 0;
+
+#if SLEEP_DET_BUDS_WAIT_ADC_LONG
+        count_1 = 15000 / 100;
+#endif
+
+        adc_init_det_buds();
+
+#if DELAY_CP
+        delay_with_cp_1(600);
+#else
+        delay_ms(600);
+#endif
+
+        while (count_1)
+        {
+            if(event.intr.lid || event.intr.key || event.intr.con)
+            {
+                is_wake = 1;
+                break;
+            }
+            count_1--;
+            IWDG_ReloadKey();
+            __IO uint16_t left_adc = get_bud_det_adc_value(BUD_ID_LFET);
+            __IO uint16_t right_adc = get_bud_det_adc_value(BUD_ID_RIGHT);
+            DEBUG_LOG("[bud sleep left_adc:%d,right_adc:%d]\r\n", left_adc, right_adc);
+            delay_ms(100);
+            // if(low_vol[0] > left_adc)
+            // {
+            //     low_vol[0] = left_adc;
+            // }
+            // else if(left_adc > (low_vol[0]+200))
+            // {
+            //     is_wake = 1;
+            //     break;
+            // }
+
+            // if(low_vol[1] > right_adc)
+            // {
+            //     low_vol[1] = right_adc;
+            // }
+            // else if(right_adc > (low_vol[0]+200))
+            // {
+            //     is_wake = 1;
+            //     break;
+            // }
+#if SLEEP_DET_BUDS_WAIT_ADC_LONG
+            if (right_adc == 0 && left_adc == 0) // 为0后
+            {
+                is_zero = 1;
+            }
+            if (is_zero == 1)
+            {
+                if (right_adc > 50 || left_adc > 50)
+                {
+                    is_wake = 1;
+                    break;
+                }
+            }
+            if (count_1 == 1) // 最后一个，应该为0（可能一直不为0）
+            {
+                if (right_adc > 50 || left_adc > 50)
+                {
+                    is_wake = 1;
+                    break;
+                }
+            }
+#else
+            if (right_adc == 0 && left_adc == 0)
+            {
+                break;
+            }
+
+            if (count_2++ > 20)
+            {
+                is_wake = 1;
+                break;
+            }
+#endif
+        }
+        DEBUG_LOG("[bud sleep count:%d]\r\n", count_2);
+        Reference_Voltage_Switch(ADC_REFENCE_Volt_VREF); // 降低功耗
+        adc_deinit_det_buds();
+#else
+        left_det_input();
+        right_det_input();
+        while (count_1)
+        {
+#if DELAY_CP
+            delay_with_cp_1(100);
+#else
+            delay_ms(100);
+#endif
+            IWDG_ReloadKey();
+            count_1--;
+            volatile uint8_t left = gpio_read(AD_LEFT_DET_DIV_PORT, AD_LEFT_DET_DIV_PIN);
+            volatile uint8_t right = gpio_read(AD_RIGHT_DET_DIV_PORT, AD_RIGHT_DET_DIV_PIN);
+
+            if (app_bud_is_inbox(BUD_ID_LFET) && left)
+            {
+                is_wake = 1;
+                break;
+            }
+            if (app_bud_is_inbox(BUD_ID_RIGHT) && right)
+            {
+                is_wake = 1;
+                break;
+            }
+            delay_ms(10);
+        }
+#endif
+        if (is_wake)
+        {
+            DEBUG_LOG("[bud sleep wakeup]\r\n");
+            set_power_mode(POWER_MODE_NORAL);
+            break;
+        }
+    }
 #endif
 
         uint8_t is_short = 0;

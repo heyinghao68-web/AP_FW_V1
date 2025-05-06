@@ -413,11 +413,15 @@ void app_event_handle()
             timer_start_bat_adc_prechg();
 
 #if USE_GF_P1
+#if WIRE_SC7A20_CLICK
+            if (get_wire_less_charge_mode() == 0)//充电时候，可以触发
+#else
 // #if TEST_SC7A20_CLICK
 //             if (get_wire_less_charge_mode() == 0)//充电时候，可以触发
 // #else
             if (get_wire_less_charge_mode() == 0 && is_con_in() == 0)//无线充时才能触发
 // #endif
+#endif
             {
                 set_wire_less_charge_mode(1);
                 event.con_in_timer = 0;

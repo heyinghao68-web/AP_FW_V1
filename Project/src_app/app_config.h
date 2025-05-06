@@ -13,7 +13,6 @@
 #define PRO1_VER 1                      //1:修改灯 R->B B->R
 // #define V3_VER 0                     //1:修改灯 R->B B->R
 
-#define NO_COMMU_WHEN_WAKEUP 0          //[默认：0] 1：唤醒后，不发送指令，解决唤醒问题
 #define USE_CHG_ADC 1                   //[默认：1] 1：使用CHG adc(也是input，分时复用)
 
 //----------------
@@ -40,6 +39,9 @@
 #define CASE_SLEEP_LONG 1                //[默认：1] 1：仓休眠时间延长（减低功耗）
 //----------------
 
+//--------温度 比较器电压--------
+#define COMP_ADC 1                        //[默认：0] 1：使用COMP+ adc(也是input，分时复用) (仓/耳机温度)
+
 // #define _FIX_BUG_1 1                    //[默认：1] 1： 40升级60卡死问题
 #define CMD_DISCONN_TIMEOUT 1           //[默认：1] 1：cp指令断开延时判断（升级时候 cp的显示效果）
 
@@ -63,6 +65,16 @@
 #define _TEST_6 0                       //con in =0
 #define _TEST_10 1                      //[默认：1] 1:无线充，放开限制--uart无法发送
 
+
+//------------休眠时间----------------
+#define TEST_NO_SLEEP_SEND 0            //[默认：0] 1：测试 ！！！！ 不发送耳机休眠
+#define SLEEP_DET_BUDS_WAIT 1           //[默认：1] 1：耳机休眠检测(死等模式)
+#define SLEEP_DET_BUDS_WAIT_ADC 1       //[默认：1] 1：耳机休眠检测(死等模式-adc模式) 0：（io模式）(SLEEP_DET_BUDS_WAIT:1)
+#define SLEEP_DET_BUDS_WAIT_ADC_LONG 1  //[默认：1] 1：耳机休眠检测(死等模式-adc模式) 0：(SLEEP_DET_BUDS_WAIT:1)(长时间)
+#define NO_COMMU_WHEN_WAKEUP 1          //[默认：0] 1：唤醒后，不发送指令，解决唤醒问题
+//------------------
+
+#define COMP_ADC 1                        //[默认：0] 1：使用COMP+ adc(也是input，分时复用) 
 
 #define TEST_SLEEP 0                    //[默认：0] 1：休眠测试！！！！
 
@@ -185,8 +197,12 @@
 #define SC7A20_EN_CLOSE_DOULBLE_CLICK 1 //[默认：1] 1：双击关闭 ??
 #define SC7A20_EN_CLOSE_IN_SLEEP 0      //[默认：0] 1：休眠-关闭SC7A20 --可以不用，因为ldo会关闭
 #define TEST_SC7A20_CLICK 0             //[默认：0] 1：测试SC7A20的充电时候就可以触发
+#define WIRE_SC7A20_CLICK 1             //[默认：1] 1：有线双击亮灯
 #define USE_SC7A20_IIC_PUSH_UP 1        //[默认：1] 1：使用SC7A20的iic内部上拉--(用于去除外部上拉，解决外部上拉耗电问题)(和SH366共用)
                                         //（不用有时也能使用IIC，但是休眠唤醒后，可能IIC初始化失败）
+#define SINGLE_CLICK_SC7A20 1           //[默认：1] 1：单击
+
+#define COUPLE_WDG 1                    //[默认：1] 1：重置开启Watchdog
 
 
 #define DISSCHARGE_400MAH_4350_MODE_1 1 //[默认：1/2] 1：放电曲线 2:平滑曲线
@@ -263,7 +279,7 @@
 //----------------
 // 数据显示
 //----------------
-#define DEBUG_UART_DATA 1               //[默认：0] 1: 串口数据字符串格式
+#define DEBUG_UART_DATA 0               //[默认：0] 1: 串口数据字符串格式
 #define DEBUG_UART_CMD_FILTER 0         //[默认：0] 1：过滤串口数据，只显示CP的串口数据
 
 #define DEBUG_UART_FULL 1               //[默认：1] 1：通讯debug数据 --

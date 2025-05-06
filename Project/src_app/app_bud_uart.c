@@ -1655,6 +1655,9 @@ start:  //出错3次则退出
 
     if(cout++ > 3)
     {
+#if COUPLE_WDG
+        IWDG_ReloadKey();
+#endif
         DEBUG_LOG("[Factory Err]\n");
 #if RUN_CMD_WHEN_COUPLE
         for (j = 0; j < 2; j++)

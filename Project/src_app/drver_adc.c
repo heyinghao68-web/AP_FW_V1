@@ -138,6 +138,46 @@ void adc_deinit(void)
     }
 }
 
+#if SLEEP_DET_BUDS_WAIT_ADC_LONG
+void GPIO_Configuration_det_buds(void)
+{
+    GPIO_InitType GPIO_InitStructure;
+    GPIO_InitStructure.Pin       = AD_RIGHT_DET_DIV_PIN;    //
+    GPIO_InitStructure.GPIO_Mode = GPIO_Mode_Analog;
+    GPIO_InitPeripheral(AD_RIGHT_DET_DIV_PORT, &GPIO_InitStructure);
+    
+    GPIO_InitStructure.Pin       = AD_LEFT_DET_DIV_PIN;    //
+    GPIO_InitStructure.GPIO_Mode = GPIO_Mode_Analog;
+    GPIO_InitPeripheral(AD_LEFT_DET_DIV_PORT, &GPIO_InitStructure);
+}
+void adc_init_det_buds(void)
+{
+    RCC_Configuration();
+    GPIO_Configuration_det_buds();
+    Reference_Voltage_Switch(ADC_REFENCE_Volt_VREFBUFF);//VREFBUFF(2.048V)
+    ADC_Initial();
+}
+
+void adc_deinit_det_buds(void)
+{
+    ADC_DeInit(ADC);
+
+#if USE_CHG_ADC
+    if(1)
+#else
+    if (is_factory_state())
+#endif
+    {
+
+        //开启有唤醒中断
+        KeyInputExtiInit(BUTTON_PORT,BUTTON_PIN);
+        Lid_detect_ExtiInit(LID_DETECT_PORT, LID_DETECT_PIN);
+        ChargePlugExtiInit(CHG_PG_L_PORT, CHG_PG_L_PIN);//test
+        ConDetMcuExtiInit(CON_DET_MCU_PORT, CON_DET_MCU_PIN);
+    }
+}
+#endif
+
 void adc_init(void)
 {
 #if USE_3V_BOOST || USE_3V_BOOST_SAVE
@@ -173,6 +213,65 @@ uint16_t get_adc_voltage(void)
     bat_voltage = ((ADCConvertedValue*2048)/0xfff);//ref=VREFBUF_OUT 2.048
     return bat_voltage;
 }
+
+
+#if COMP_ADC
+void GPIO_Configuration_comp(void)
+{
+    GPIO_InitType GPIO_InitStructure;
+    GPIO_InitStruct(&GPIO_InitStructure);
+    GPIO_InitStructure.Pin       = COMP_INP_PIN;
+    GPIO_InitStructure.GPIO_Mode = GPIO_Mode_Analog;
+    GPIO_InitPeripheral(COMP_INP_PORT, &GPIO_InitStructure);
+}
+#define USE_VREFBUFF_COMP_ADC 0
+void adc_init_comp(void)
+{
+    RCC_Configuration();
+    GPIO_Configuration_comp();
+#if USE_VREFBUFF_COMP_ADC
+    Reference_Voltage_Switch(ADC_REFENCE_Volt_VREFBUFF);//VREFBUFF(2.048V)
+#else
+    Reference_Voltage_Switch(ADC_REFENCE_Volt_VREF);//VREFBUFF(2.048V)
+#endif
+    ADC_Initial();
+}
+
+void adc_deinit_comp(void)
+{
+    ADC_DeInit(ADC);
+}
+
+uint16_t get_adc_voltage_comp(void)
+{
+    __IO uint16_t ADCConvertedValue;
+    uint16_t bat_voltage;
+    ADCConvertedValue = ADC_GetData(ADC_CH_AD_COMP_PLUS);
+    
+#if USE_VREFBUFF_COMP_ADC
+    bat_voltage = ((ADCConvertedValue*2048)/0xfff);//ref=VREFBUF_OUT 2.048
+#else
+    bat_voltage = ADCConvertedValue*3000/4096;
+#endif
+    return bat_voltage;
+}
+
+
+
+uint16_t get_adc_comp(void)
+{
+    ldo_en();
+    delay_ms(10);
+    adc_init_comp();
+    // get_adc_voltage_comp();
+    // delay_ms(10);
+    __IO uint16_t comp_adc = get_adc_voltage_comp();
+    Reference_Voltage_Switch(ADC_REFENCE_Volt_VREF); // 降低功耗
+    adc_deinit_comp();
+    DEBUG_LOG("[comp-adc:%d]", comp_adc);
+    return comp_adc;
+}
+#endif
 
 #if 0
 //获取soc，主流程中不使用

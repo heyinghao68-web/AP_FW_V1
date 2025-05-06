@@ -39,7 +39,9 @@ extern "C" {
 #define ADC_CH_AD_BOOST_DIV         ADC_CH_3_PA2
 #define ADC_CH_AD_CHG_DIV           ADC_CH_6_PA5
 
-
+#if COMP_ADC
+#define ADC_CH_AD_COMP_PLUS         ADC_CH_1_PA0
+#endif
 
 #define USED_VOLT_VREFBUFF 1
 

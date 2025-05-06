@@ -313,7 +313,11 @@ void factory_mode_auto(void)
         buffer_uart_debug_tx[DEBUG_POS_ID1] = id;
         buffer_uart_debug_tx[DEBUG_POS_ID2] = crc;
 
+#if COMP_ADC
+        rx_len = 17+7+3+7+2+2+2+2;
+#else
         rx_len = 17+7+3+7+2;
+#endif
         buffer_uart_debug_tx[DEBUG_POS_LEN_H] = rx_len>>8;
         buffer_uart_debug_tx[DEBUG_POS_LEN_L] = rx_len;
         buffer_uart_debug_tx[DEBUG_POS_CMD] = 0x20;
@@ -447,7 +451,17 @@ void factory_mode_auto(void)
         
         buffer_uart_debug_tx[DEBUG_POS_DATA1 + 25] = get_case_org_vol()>>8;
         buffer_uart_debug_tx[DEBUG_POS_DATA1 + 26] = get_case_org_vol();
-               
+
+#if COMP_ADC
+        uint16_t adc = get_adc_comp();
+        buffer_uart_debug_tx[DEBUG_POS_DATA1 + 27] = adc>>8;
+        buffer_uart_debug_tx[DEBUG_POS_DATA1 + 28] = adc;
+        adc_temp();
+        buffer_uart_debug_tx[DEBUG_POS_DATA1 + 29] = get_adc_temp()>>8;
+        buffer_uart_debug_tx[DEBUG_POS_DATA1 + 30] = get_adc_temp();
+        buffer_uart_debug_tx[DEBUG_POS_DATA1 + 31] = torch.ltemp/10;
+        buffer_uart_debug_tx[DEBUG_POS_DATA1 + 32] = torch.rtemp/10;
+#endif              
         buffer_uart_debug_tx[rx_len-1]=0x55;
 
         if(get_power_mode() == POWER_MODE_SLEEP)
@@ -656,7 +670,7 @@ void factory_mode_id_auto(void)
 
 
 
-uint8_t mac_send_count = -1;
+uint8_t mac_send_count = 0;
 // uint8_t dismatch_old = 0;
 uint8_t bud_is_in[2] = {0,0};
 void factory_mode_bud_auto(void)

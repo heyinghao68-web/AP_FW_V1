@@ -286,6 +286,20 @@ void SC7A20_dis();
 void SC7A20_run_Init(void)
 {
 #if HI_POWER_MODE
+#if SINGLE_CLICK_SC7A20
+    i2c_master_send(0x1F, 1, 0x00); //数据更新速率控制位 ODR/0;工作模式:低功耗/正常模式使能
+    i2c_master_send(0x20, 1, 0x7F); //全工作模式(400Hz)；低功耗模式 ;XYZ轴使能
+    i2c_master_send(0x21, 1, 0x78); //经过内部ADC后的原始数据；高通滤波器截止频率0.5hz；；内部高通滤波以后的数据输出到数据寄存器
+    i2c_master_send(0x22, 1, 0x80); //CLICK中断在INT1上
+    i2c_master_send(0x23, 1, 0x00); //输出数据寄存器连续更新，量程+/-2G
+    i2c_master_send(0x24, 1, 0x00); //不锁存中断信号
+    i2c_master_send(0x25, 1, 0x00); //
+    i2c_master_send(0x38, 1, 0x17); //：输出中断必须满足设置的敲击阈值个数才能输出中断，否则无中断输出
+    i2c_master_send(0x3A, 1, 0x7F); //ODR计数阈值为8、16、32；敲击前数据稳定阈值：24LSB；敲击时识别有效时的数据阈值1：30LSB；
+    i2c_master_send(0x3B, 1, 0xd2); //敲击前必须保证数据平稳的最小时间：16；敲击时识别有效时的数据阈值2设置：16LSB；敲击过程中数据大于SCTH1阈值的时间上限设置：8
+    i2c_master_send(0x3C, 1, 0x06); //满足敲击事件前数据平静条件后，允许数据大于数据噪声阈值的最大时长:5;敲击事件后所允许的最大恢复平静时长设置：160
+    i2c_master_send(0x3D, 1, 0x01); 
+#else
     i2c_master_send(0x1f,1,0x00);   //模式控制寄存器，低功耗设置
 	i2c_master_send(0x20,1,0x7f);   //控制寄存器，200HZ工作模式，三轴使能
 	i2c_master_send(0x21,1,0x78);	//高通滤波器截止频率1hz,内部高通滤波器以后的数据输入到数据寄存器
@@ -299,6 +313,7 @@ void SC7A20_run_Init(void)
 	i2c_master_send(0x3b,1,0x8a);	//ODR 计数阈值设置为 8（ODR=200Hz）；敲击时识别有效时的数据阈值 8LSB; 敲击过程中数据大于 SCTH1 阈值的时间上限设置：8 ----  1LSB=1/ODR，此阈值保证敲击过程数据脉冲的宽度上限；
 	i2c_master_send(0x3c,1,0x04);	//满足敲击事件前数据平静条件后，允许数据大于数据噪声阈值的最大时长：10LSB
 	i2c_master_send(0x3d,1,0x32);	//单击检测的最大允许时长： （3*64+20）/ODR = 1.06S   最大敲击次数为2
+#endif
 #else
     i2c_master_send(0x1f,1,0x00);   //模式控制寄存器，低功耗设置
 	i2c_master_send(0x20,1,0x7f);   //控制寄存器，200HZ工作模式，三轴使能
