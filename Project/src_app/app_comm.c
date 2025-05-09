@@ -792,6 +792,14 @@ void update_temp()
         adc_temp();
     }
 #endif
+
+
+#if COMP_ADC
+    if (is_factory_state())
+    {
+        adc_temp();
+    }
+#endif
 }
 
 //---------------------------

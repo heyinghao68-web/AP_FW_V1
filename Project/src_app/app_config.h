@@ -58,6 +58,7 @@
 #define TEST_BOOST_EN 0                 //[默认：0] 1: 调试boost_en = 0
 //------------------
 #define BUD_SLEEP_SUCESS 1              //[默认：1] 1：休眠发送确保成功
+#define BUD_SLEEP_SUCESS_2 1            //[默认：1] 1：耳机休眠失败，不休眠
 #define _TEST_8 0                       //[默认：0] 1：测试!!!! --加速测试
 #define INCLUDE_CHARGE_ERR 1            //[默认：1] 1：充电状态判断-包含充电错误--解决低电流充电--导致充电器状态出错
 #define NO_SLEEP_IN_WIRELESS_CHG 1      //[默认：1] 1：无线充--耳机不休眠
@@ -71,10 +72,11 @@
 #define SLEEP_DET_BUDS_WAIT 1           //[默认：1] 1：耳机休眠检测(死等模式)
 #define SLEEP_DET_BUDS_WAIT_ADC 1       //[默认：1] 1：耳机休眠检测(死等模式-adc模式) 0：（io模式）(SLEEP_DET_BUDS_WAIT:1)
 #define SLEEP_DET_BUDS_WAIT_ADC_LONG 1  //[默认：1] 1：耳机休眠检测(死等模式-adc模式) 0：(SLEEP_DET_BUDS_WAIT:1)(长时间)
+#define SLEEP_DET_BUDS_WAIT_ADC_LONG_P1 1  //[默认：1] 1：适配P1耳机反馈波形
 #define NO_COMMU_WHEN_WAKEUP 1          //[默认：0] 1：唤醒后，不发送指令，解决唤醒问题
 //------------------
 
-#define COMP_ADC 1                        //[默认：0] 1：使用COMP+ adc(也是input，分时复用) 
+// #define COMP_ADC 1                        //[默认：0] 1：使用COMP+ adc(也是input，分时复用) 
 
 #define TEST_SLEEP 0                    //[默认：0] 1：休眠测试！！！！
 

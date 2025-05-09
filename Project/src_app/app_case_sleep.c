@@ -539,6 +539,9 @@ void app_sleep_mode_handle(void)
         uint16_t count_1 = 3000 / 10;
         uint16_t count_2 = 0;
         uint8_t is_wake = 0;
+#if SLEEP_DET_BUDS_WAIT_ADC_LONG_P1
+        uint16_t count_3[2] = {0,0};
+#endif
 
 #if SLEEP_DET_BUDS_WAIT_ADC
         count_1 = 3000 / 100;
@@ -590,6 +593,31 @@ void app_sleep_mode_handle(void)
             //     break;
             // }
 #if SLEEP_DET_BUDS_WAIT_ADC_LONG
+#if SLEEP_DET_BUDS_WAIT_ADC_LONG_P1
+            if ((right_adc == 0 || app_bud_is_inbox(BUD_ID_RIGHT)==0) && (left_adc == 0 || app_bud_is_inbox(BUD_ID_LFET)==0)) //  --不在盒..可能大于0
+            {
+                is_zero = 1;
+                count_3[0]=0;
+                count_3[1]=0;
+            }
+            if (is_zero == 1)
+            {
+                if (left_adc > 10)
+                {
+                    count_3[0]++;
+                }
+                if (right_adc > 10)
+                {
+                    count_3[1]++;
+                }
+                if(count_3[0]>=2 ||  count_3[1]>=2)
+                {
+                    is_wake = 1;
+                    break;
+                }
+            }
+
+#else
             if (right_adc == 0 && left_adc == 0) // 为0后
             {
                 is_zero = 1;
@@ -610,6 +638,7 @@ void app_sleep_mode_handle(void)
                     break;
                 }
             }
+#endif
 #else
             if (right_adc == 0 && left_adc == 0)
             {
