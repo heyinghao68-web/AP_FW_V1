@@ -39,8 +39,14 @@
 #define CASE_SLEEP_LONG 1                //[默认：1] 1：仓休眠时间延长（减低功耗）
 //----------------
 
+//-------- CP显示优化 soc 温度 灯--------
+#define TEMP_RANGE 1                      //[默认：1] 1：温度范围
+#define CP_DATA_SHOW 1                  //[默认：1] 1: 优化cp数据显示
+
+
 //--------温度 比较器电压--------
 #define COMP_ADC 1                        //[默认：0] 1：使用COMP+ adc(也是input，分时复用) (仓/耳机温度)
+#define FLASH_TEMP_OFF 1                         //[默认：1] 1：使用flash保存温度
 
 // #define _FIX_BUG_1 1                    //[默认：1] 1： 40升级60卡死问题
 #define CMD_DISCONN_TIMEOUT 1           //[默认：1] 1：cp指令断开延时判断（升级时候 cp的显示效果）
@@ -65,6 +71,7 @@
 #define RESET_WHEN_CHARGE_AND_CLOSE 1   //[默认：0] 1：关盖时候，充电状态变化，重置发送（未验证）（解决无线充时候，弹窗）
 #define _TEST_6 0                       //con in =0
 #define _TEST_10 1                      //[默认：1] 1:无线充，放开限制--uart无法发送
+#define BUD_ERR_CHG_IN 1                 //[默认：1] 1：耳机充电--错误，重新发送
 
 
 //------------休眠时间----------------

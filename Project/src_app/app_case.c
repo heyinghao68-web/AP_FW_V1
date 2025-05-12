@@ -1404,6 +1404,17 @@ void app_case_handle(app_event_t _event)
 #else
                         app_uart_buds_sleep();
 #endif
+
+// #if BUD_SLEEP_SUCESS_3
+//                         if (app_bud_is_inbox(BUD_ID_LFET) && bud_uart_is_connect(BUD_ID_LFET) == 0)
+//                         {
+//                             _send_count = 2;
+//                         }
+//                         if (app_bud_is_inbox(BUD_ID_RIGHT) && bud_uart_is_connect(BUD_ID_RIGHT) == 0)
+//                         {
+//                             _send_count = 2;
+//                         }
+// #endif
                     }
                 }
                 _send_count ++;//重复
@@ -1644,6 +1655,19 @@ void app_case_handle(app_event_t _event)
                     {
                         _send_count = 3;//重复发送sleep
                     }
+
+
+#if BUD_ERR_CHG_IN
+                    if (app_bud_is_inbox(BUD_ID_LFET) && bud_uart_is_connect(BUD_ID_LFET) == 0)
+                    {
+                        _send_count = 2;
+                    }
+                    if (app_bud_is_inbox(BUD_ID_RIGHT) && bud_uart_is_connect(BUD_ID_RIGHT) == 0)
+                    {
+                        _send_count = 2;
+                    }
+#endif
+
                 }
                 break;
 #endif

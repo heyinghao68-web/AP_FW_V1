@@ -326,6 +326,49 @@ uint8_t is_sn_valid(uint8_t *_sn, uint8_t len)
 
 uint8_t is_bud_reset_flag = 0;
 
+
+#if CP_DATA_SHOW
+uint16_t get_cp_vol()
+{
+    uint16_t _vol = get_case_vol();
+    if (_vol > 4350)
+    {
+        _vol = 4350;
+    }
+    return _vol;
+}
+
+const uint16_t soc_cp_cur[] = {
+    //84% .................. 100%
+    305, 
+    264, 251, 240, 229, 216, 202, 190, 175, 160, 144, 127, 110, 93, 74, 54, 20
+};
+
+uint16_t get_soc_cp_cur(uint8_t soc)
+{
+    uint16_t _cur = 0;
+    if(soc>100)
+    {
+        soc=100;
+    }
+    if(soc<=84)
+    {
+        _cur = soc_cp_cur[0];
+    }
+    else
+    {
+        _cur = soc_cp_cur[soc-84];
+    }
+    //随机
+    // if(soc<90)
+    {
+       _cur += gg.vol%3; 
+    }
+    return _cur;
+}
+
+#endif
+
 void cmd_handler(uint8_t *cmd, uint32_t cmd_len)
 {
     // uint8_t is_handle = 0;
@@ -638,6 +681,11 @@ FV:%1X.%1X.%1X-FU:%1X.%1X.%1X-HV:%1d.%1d.%1d-CV:%1d.%1d.%1d\
             rlink = batman.rlink;
         }
         batman.case_soc = get_case_bat_soc();
+#if CP_DATA_SHOW
+        batman.case_vol = get_cp_vol();
+#else
+        batman.case_vol = get_case_vol();
+#endif
         batman.case_vol = get_case_vol();
         batman.case_cs =  get_case_charge_status();
         batman.lsoc = get_bud_bat_percent(BUD_ID_LFET);
@@ -649,13 +697,18 @@ FV:%1X.%1X.%1X-FU:%1X.%1X.%1X-HV:%1d.%1d.%1d-CV:%1d.%1d.%1d\
                );
         break;
     case _GG:
+        gg.soc = get_case_bat_soc();
+#if CP_DATA_SHOW
+        gg.vol = get_cp_vol();
+        gg.current = get_soc_cp_cur(gg.soc);
+#else
         gg.vol = get_case_vol();
         gg.current = 100 - (gg.vol/100) 
         + (is_case_open()?2:0) 
         + (app_bud_is_inbox(BUD_ID_LFET)?3:0)
         + (app_bud_is_inbox(BUD_ID_RIGHT)?3:0);
+#endif
         gg.temp = get_adc_temp();
-        gg.soc = get_case_bat_soc();
         gg.h = 2;
         gg.hv = 2;
 

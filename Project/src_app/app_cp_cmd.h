@@ -123,7 +123,11 @@ typedef struct
 {
     uint16_t            vol;//Case battery voltage in mV
     uint16_t            current;//charging current in mA
+#if TEMP_RANGE
+    int16_t             temp;//temparturen
+#else
     uint16_t            temp;//temparturen
+#endif
     uint8_t             soc;//
     uint8_t             h;//unknow fix 02
     uint8_t             hv;//unknow fix 0

@@ -658,6 +658,17 @@ void bud_rx_cmd_handler(uint8_t bud,bud_cmd_t cmd)
                     {
                         torch.rtemp = 0;
                     }
+
+#if CP_DATA_SHOW
+                    if(batman.lcurrent > 5000)
+                    {
+                        batman.lcurrent = 0;
+                    }
+                    if (batman.rcurrent > 5000)
+                    {
+                        batman.rcurrent = 0;
+                    }
+#endif
                 }
 
                 // if (bud_update_get_ver_flag(bud))

@@ -663,7 +663,14 @@ uint8_t app_uart_send_one_cmd(uint8_t bud_id, uint8_t cmd)
             if (is_boost_en_x_on(bud_id) == 0)
             {
                 set_boost_en(bud_id, 1);
+#if CP_DATA_SHOW
+                factory_mode_handle();
+                delay_ms(50); //
+                factory_mode_handle();
+                delay_ms(50); //
+#else
                 delay_ms(100);
+#endif
             }
         }
 #endif

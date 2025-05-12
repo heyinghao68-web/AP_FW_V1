@@ -248,6 +248,11 @@ void set_factory_bud_info_double_click(void)
     factory_bud_info_data.b.double_click = 1;
 }
 
+#if FLASH_TEMP_OFF
+void factory_temp_off(void);
+void factory_temp_off_reset_send();
+#endif
+
 void factory_mode_auto(void)
 {
 #if TEST_AUTO_SEND
