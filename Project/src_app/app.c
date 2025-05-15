@@ -686,6 +686,9 @@ void app_event_handle()
 
         bat_adc_check();//电池定时检测（长时间）
         // app_case_bud_err_check_update(); // 查询耳机出错
+#if SUPPORT_P2_TEST
+        app_case_bud_err_check();
+#endif
 
         _debug_all_boost_io();
         event.timer_1s = 0;

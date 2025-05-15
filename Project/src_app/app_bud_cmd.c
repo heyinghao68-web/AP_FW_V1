@@ -836,6 +836,16 @@ void budLR_cmd_tx(uint8_t bud,bud_cmd_t cmd)
                         bud_str[bud].load[0] = 0;//0 role sec
                     }
                 }
+#if PAIR_BUG_1
+                else if (bud_info[bud][BUD_FLAG_B1_POS] & BUD_FLAG_B1_MASTER)
+                {
+                    bud_str[bud].load[0] = 1;
+                }
+                else
+                {
+                    bud_str[bud].load[0] = 0;
+                }
+#endif
             }
             else if (bud_uart_is_connect(bud))//单个耳机
             {

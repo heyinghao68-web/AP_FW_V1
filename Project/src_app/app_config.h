@@ -75,11 +75,14 @@
 
 
 //------------休眠时间----------------
+#define TEST_BUD_FULL_JUDGE 0           //[默认：0] 1:测试直接让耳机满
 #define TEST_NO_SLEEP_SEND 0            //[默认：0] 1：测试 ！！！！ 不发送耳机休眠
 #define SLEEP_DET_BUDS_WAIT 1           //[默认：1] 1：耳机休眠检测(死等模式)
 #define SLEEP_DET_BUDS_WAIT_ADC 1       //[默认：1] 1：耳机休眠检测(死等模式-adc模式) 0：（io模式）(SLEEP_DET_BUDS_WAIT:1)
 #define SLEEP_DET_BUDS_WAIT_ADC_LONG 1  //[默认：1] 1：耳机休眠检测(死等模式-adc模式) 0：(SLEEP_DET_BUDS_WAIT:1)(长时间)
-#define SLEEP_DET_BUDS_WAIT_ADC_LONG_P1 1  //[默认：1] 1：适配P1耳机反馈波形
+#define SLEEP_DET_BUDS_WAIT_ADC_LONG_P1 1               //[默认：1] 1：适配P1耳机反馈波形
+#define SLEEP_DET_BUDS_WAIT_ADC_LONG_PULL_UP 0          //[默认：1] 1：上拉方式
+#define TEST_SLEEP_DET_BUDS_WAIT_ADC_LONG_NO_WAKE 0     //[默认：0] 1：测试--不响应耳机的方波
 #define NO_COMMU_WHEN_WAKEUP 1          //[默认：0] 1：唤醒后，不发送指令，解决唤醒问题
 //------------------
 
@@ -295,7 +298,9 @@
 #define DEBUG_MASTER 1                  //[默认：0] 显示耳机主从
 #define DEBUG_SHOW_LAST_CMD 1           //[默认：0] 1：显示指令号（多个指令一起，只显示最后一个），方便调试
 //----------------
-
+#define PAIR_BUG_1 1                    //[默认：1] 配对时候耳机主从
+#define COUPLE_BUG 0                    //[默认：1] 重置只用新的
+#define SNED_SUCESS_BUG_1 1             //[默认：1] 确保发送成功部分--修复
 
 #if DEBUG_NO_CP_MODE
     #define DEBUG_NO_ACC_CHECK 1         //[默认：0] 1：不检查ACC,使能串口

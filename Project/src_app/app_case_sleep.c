@@ -557,9 +557,12 @@ void app_sleep_mode_handle(void)
 #if DELAY_CP
         delay_with_cp_1(600);
 #else
-        delay_ms(600);
+        delay_ms(600);//过了前面的下降波形
 #endif
 
+#if SLEEP_DET_BUDS_WAIT_ADC_LONG_PULL_UP
+        io_cricket_pull();
+#endif
         while (count_1)
         {
             if(event.intr.lid || event.intr.key || event.intr.con)
@@ -571,7 +574,18 @@ void app_sleep_mode_handle(void)
             IWDG_ReloadKey();
             __IO uint16_t left_adc = get_bud_det_adc_value(BUD_ID_LFET);
             __IO uint16_t right_adc = get_bud_det_adc_value(BUD_ID_RIGHT);
-            DEBUG_LOG("[bud sleep left_adc:%d,right_adc:%d]\r\n", left_adc, right_adc);
+#if SLEEP_DET_BUDS_WAIT_ADC_LONG_PULL_UP
+            #define _LOW_ADC_MIN 500 //有效低电位
+            #define _LOW_ADC_MAX 3000
+            if(is_cp_mode() == 0)
+            {
+                uint8_t is_over_l = left_adc>_LOW_ADC_MAX && left_adc<4000;
+                uint8_t is_over_r = right_adc>_LOW_ADC_MAX && right_adc<4000;
+                DEBUG_LOG("[bud sleep adc L:%04d,R:%04d] %s %s\r\n", left_adc, right_adc,is_over_l?"*":"",is_over_r?"*":"");
+            }
+#else
+            DEBUG_LOG("[bud sleep adc L:%04d,R:%04d]\r\n", left_adc, right_adc);
+#endif
             delay_ms(100);
             // if(low_vol[0] > left_adc)
             // {
@@ -594,6 +608,35 @@ void app_sleep_mode_handle(void)
             // }
 #if SLEEP_DET_BUDS_WAIT_ADC_LONG
 #if SLEEP_DET_BUDS_WAIT_ADC_LONG_P1
+#if SLEEP_DET_BUDS_WAIT_ADC_LONG_PULL_UP
+            if (((right_adc > _LOW_ADC_MIN && right_adc<_LOW_ADC_MAX) || app_bud_is_inbox(BUD_ID_RIGHT)==0)
+             && ((left_adc > _LOW_ADC_MIN && left_adc<_LOW_ADC_MAX) || app_bud_is_inbox(BUD_ID_LFET)==0)) //  --不在盒..可能大于0
+            {
+                is_zero = 1;
+                count_3[0]=0;
+                count_3[1]=0;
+            }
+            if (is_zero == 1)
+            {
+                if (left_adc > _LOW_ADC_MAX && app_bud_is_inbox(BUD_ID_LFET))
+                {
+                    count_3[0]++;
+                }
+                if (right_adc > _LOW_ADC_MAX && app_bud_is_inbox(BUD_ID_RIGHT))
+                {
+                    count_3[1]++;
+                }
+#if TEST_SLEEP_DET_BUDS_WAIT_ADC_LONG_NO_WAKE
+#else
+                if(count_3[0]>=2 ||  count_3[1]>=2)
+                {
+                    DEBUG_LOG("[bud sleep detect hi !!]\n");
+                    is_wake = 1;
+                    break;
+                }
+#endif
+            }
+#else
             if ((right_adc == 0 || app_bud_is_inbox(BUD_ID_RIGHT)==0) && (left_adc == 0 || app_bud_is_inbox(BUD_ID_LFET)==0)) //  --不在盒..可能大于0
             {
                 is_zero = 1;
@@ -616,6 +659,7 @@ void app_sleep_mode_handle(void)
                     break;
                 }
             }
+#endif
 
 #else
             if (right_adc == 0 && left_adc == 0) // 为0后
@@ -652,6 +696,9 @@ void app_sleep_mode_handle(void)
             }
 #endif
         }
+#if SLEEP_DET_BUDS_WAIT_ADC_LONG_PULL_UP
+        io_cricket_dis();
+#endif
         DEBUG_LOG("[bud sleep count:%d]\r\n", count_2);
         Reference_Voltage_Switch(ADC_REFENCE_Volt_VREF); // 降低功耗
         adc_deinit_det_buds();

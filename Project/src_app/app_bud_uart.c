@@ -172,7 +172,7 @@ uint8_t bud_uart_tx_retry(uint8_t bud_id, bud_cmd_t cmd, uint8_t try)
 //             factory_mode_handle();
 // #endif
 #if CMD_DISCONN_TIMEOUT
-            if (is_cmd_state() && is_in_dfu())
+            if (is_cmd_state() )
             {
                 cmd_disconn_factory_mode_handle();
             }
@@ -890,7 +890,15 @@ void app_uart_lid_close(void)
 void app_uart_pair(void)
 {
     set_roles_in_dfu();
+
+#if PAIR_BUG_1
+    if ((bud_info[BUD_ID_LFET][BUD_FLAG_B1_POS] & BUD_FLAG_B1_MASTER) == (bud_info[BUD_ID_RIGHT][BUD_FLAG_B1_POS] & BUD_FLAG_B1_MASTER)) // 主从一样，修改主从
+    {
+        app_uart_send_one_cmd_LR(cmd_5A_set_role); // 会导致配对时候，切换master，pair消失
+    }
+#else
     app_uart_send_one_cmd_LR(cmd_5A_set_role);//会导致配对时候，切换master，pair消失
+#endif
 
     app_uart_send_one_cmd_LR(cmd_56_case_lid);
 
@@ -913,7 +921,7 @@ void app_uart_pair(void)
             }
             if (master_r)
             {
-                DEBUG_LOG("[app_uart_pair]\n -R");
+                DEBUG_LOG("[app_uart_pair -R]\n");
                 app_uart_send_one_cmd(BUD_ID_RIGHT, cmd_50_key);
             }
         }
@@ -927,7 +935,7 @@ void app_uart_pair(void)
 //关闭--蓝牙（前提关闭盖子）
 void app_uart_update(void)
 {
-    DEBUG_LOG("[update]");
+    DEBUG_LOG("[update]\n");
 
     app_uart_send_cmds_LR(update_info_list);
     // // DEBUG_LOG_EN(1);
@@ -954,7 +962,7 @@ void app_uart_update_bt(void)
 
 void app_uart_ping(void)
 {
-    DEBUG_LOG("[ping]");
+    DEBUG_LOG("[ping]\n");
     // DEBUG_LOG_EN(0);
     app_uart_send_one_cmd_LR(cmd_5E_ping);
     // DEBUG_LOG_EN(1);
@@ -1553,7 +1561,7 @@ void app_uart_couple_2()
 #endif
         if(get_bud_info_58_9_feedback(BUD_ID_LFET) && get_bud_info_58_9_feedback(BUD_ID_RIGHT))
         {
-            // DEBUG_LOG("[couple 1 done]\n");
+            DEBUG_LOG("[couple 1 done]\n");
             break;
         }
     }
@@ -1872,8 +1880,12 @@ start:  //出错3次则退出
 
 
 void app_uart_reset(void)
-{ 
+{
+#if COUPLE_BUG
+    app_uart_couple();
+#else
     send_long2_key_event_to_buds();
+#endif
 }
 
 

@@ -931,12 +931,42 @@ void bud_send_until_sucess(uint8_t bud_id, uint8_t cmd)
     {
         if (app_bud_is_inbox(bud_id) && bud_uart_is_connect(bud_id) == 0)
         {
+#if SNED_SUCESS_BUG_1
+            //增加中断
+            if(is_lid_event())//
+                break;
+            IWDG_ReloadKey();
+            set_boost_en(bud_id, 0);
+            if (is_cmd_state())
+            {
+                for (uint8_t j = 0; j < 10; j++)
+                {
+                    factory_mode_handle();
+                    delay_ms(50); //
+                }
+            }
+            else
+                delay_ms(500);
+            set_boost_en(bud_id, 1);
+            if (is_cmd_state())
+            {
+                for (uint8_t j = 0; j < 4; j++)
+                {
+                    factory_mode_handle();
+                    delay_ms(50); //
+                }
+            }
+            else
+                delay_ms(200);
+            app_uart_send_one_cmd_1(bud_id, cmd);
+#else
             IWDG_ReloadKey();
             set_boost_en(bud_id, 0);
             delay_ms(500);
             set_boost_en(bud_id, 1);
             delay_ms(200);
             app_uart_send_one_cmd_1(bud_id, cmd);
+#endif
         }
         else
             break;

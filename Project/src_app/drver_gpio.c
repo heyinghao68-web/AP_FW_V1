@@ -1763,6 +1763,18 @@ void acc2_dis(void)
     // GPIO_InitPeripheral(ACC2_ID1_PORT, &GPIO_InitStructure);   
 }
 
+#if SLEEP_DET_BUDS_WAIT_ADC_LONG_PULL_UP
+void io_cricket_pull(void)
+{
+    GPIO_InitType GPIO_InitStructure;
+    GPIO_InitStructure.Pin        = IO_CRICKET_PIN;//IO_CRICKET
+    // GPIO_InitStructure.GPIO_Current = GPIO_DC_2mA;
+    GPIO_InitStructure.GPIO_Pull    = GPIO_Pull_Up;
+    GPIO_InitStructure.GPIO_Mode  = GPIO_Mode_Input;
+    GPIO_InitPeripheral(IO_CRICKET_PORT, &GPIO_InitStructure);
+    gpio_off(IO_CRICKET_PORT,IO_CRICKET_PIN);
+}
+#endif
 
 void io_cricket_en(void)
 {
