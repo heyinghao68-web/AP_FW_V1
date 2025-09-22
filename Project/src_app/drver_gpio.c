@@ -619,6 +619,187 @@ void RCC_MCO_output_init(void)
 }
 
 
+
+//0--27 -- 1.4
+//1--28 -- 1.5
+//2--30 -- 1.6
+//3--32 -- 1.7
+//4--34 -- 1.8
+//4--36 -- 1.9
+//4--38 -- 2.0
+//4--40 -- 2.1
+//4--42 -- 2.2
+//实测是 2.7~2.4（加热）
+
+
+#if USE_COMP_DAC_6bit
+
+//0--27 -- 1.4
+//1--28 -- 1.5
+//2--30 -- 1.6
+//3--32 -- 1.7
+//4--34 -- 1.8
+//4--36 -- 1.9
+//4--38 -- 2.0
+//4--40 -- 2.1
+//4--42 -- 2.2
+//4--44 -- 2.3
+//4--46 -- 2.4
+//4--48 -- 2.5
+//4--50 -- 2.6
+//4--52 -- 2.7
+
+uint8_t comp_6b_dac = 48;
+void COMP_set_vol(uint16_t vol)
+{
+    if (vol > 2900) 
+    {
+        comp_6b_dac = 52;
+    }
+    else if (vol > 2800)
+    {
+        comp_6b_dac = 50;
+    }
+    else if (vol > 2700)// 2.5
+    {
+        comp_6b_dac = 48;
+    }
+    else if (vol > 2600)
+    {
+        comp_6b_dac = 46;
+    }
+    else if (vol > 2500)
+    {
+        comp_6b_dac = 44;
+    }
+    else if (vol > 2400)
+    {
+        comp_6b_dac = 42;
+    }
+    else if (vol > 2300)
+    {
+        comp_6b_dac = 40;
+    }
+    else if (vol > 2200)
+    {
+        comp_6b_dac = 38;
+    }
+    else if (vol > 2100)
+    {
+        comp_6b_dac = 36;
+    }
+    else if (vol > 2000)
+    {
+        comp_6b_dac = 34;
+    }
+    else if (vol > 1900)
+    {
+        comp_6b_dac = 32;
+    }
+    else if (vol > 1800)
+    {
+        comp_6b_dac = 30;
+    }
+    else if (vol > 1700)
+    {
+        comp_6b_dac = 28;
+    }
+    else if (vol > 1500)
+    {
+        comp_6b_dac = 26;
+    }
+    else if (vol > 1400)
+    {
+        comp_6b_dac = 24;
+    }
+    else if (vol > 1300)
+    {
+        comp_6b_dac = 22;
+    }
+    else if (vol > 1200)
+    {
+        comp_6b_dac = 20;
+    }
+
+    // const uint8_t _vol_map[] = {40, 42, 44, 46, 48};
+    // if (vol_item > sizeof(_vol_map)-1)
+    // {
+    //     vol_item = sizeof(_vol_map)-1;
+    // }
+    // // COMP_SetRefScl(16, true, _vol_map[vol_item], true);
+    // comp_6b_dac = _vol_map[vol_item];
+}
+
+void COM_GPIO_Configuration(void)
+{
+    GPIO_InitType GPIO_InitStructure;
+
+    /* Enable COMPE clocks */
+    RCC_EnableAPB1PeriphClk(RCC_APB1_PERIPH_COMP | RCC_APB1_PERIPH_COMP_FILT, ENABLE);
+
+    GPIO_InitStruct(&GPIO_InitStructure);
+    // INP
+    GPIO_InitStructure.GPIO_Mode    = GPIO_Mode_Analog;
+    GPIO_InitStructure.GPIO_Current = GPIO_DC_12mA;///GPIO_DC_4mA;
+
+    GPIO_InitStructure.Pin          = COMP_INP_PIN;     
+    GPIO_InitPeripheral(COMP_INP_PORT, &GPIO_InitStructure); 
+
+    //comp1 out PB8
+    GPIO_InitStructure.GPIO_Mode = GPIO_Mode_AF_PP;
+    GPIO_InitStructure.Pin       = COMP_OUT_PIN;
+    GPIO_InitStructure.GPIO_Alternate = GPIO_AF7_COMP1;
+    GPIO_InitPeripheral(COMP_OUT_PORT, &GPIO_InitStructure);
+
+
+    COMP_InitType COMP_Initial;
+
+    /*Set dac2,dac1. because dac1/PA4 is share pin line,so only PB0 puls 0/1, can find out puls*/
+    if (comp_6b_dac > 52)
+        comp_6b_dac = 52;
+    else if (comp_6b_dac < 20)
+        comp_6b_dac = 20;
+    COMP_SetRefScl(16, true, comp_6b_dac, true);//34--1.8V
+
+#if DEBUG_COMP_ADC
+    static uint8_t comp_6b_dac_old = 0;
+    static uint8_t count = 0;
+    if (comp_6b_dac_old != comp_6b_dac || count++ > 20)
+    {
+        count = 0;
+        comp_6b_dac_old = comp_6b_dac;
+        DEBUG_LOG("[comp-set comp-:%d]\n", comp_6b_dac);
+    }
+#endif
+    /*Initial comp*/
+    COMP_StructInit(&COMP_Initial);
+    COMP_Initial.InpSel     = COMP1_CTRL_INPSEL_PA0;
+    COMP_Initial.InmSel     = COMP1_CTRL_INMSEL_VREF_VC1;
+    COMP_Initial.SampWindow = 18;       //(0~31)
+    COMP_Initial.Thresh     = 12;       //Thresh should be greater than half of SampWindow and should be less than SampWindow at the same time.
+    COMP_Init(COMP1, &COMP_Initial);
+    COMP_Enable(COMP1, ENABLE);
+}
+
+//4--42 -- 2.2
+//4--44 -- 2.3
+//4--46 -- 2.4
+//4--48 -- 2.5
+
+uint16_t comp_adc;
+void comp_6b_dac_adc_update(void)
+{
+    static u8 count = 9;
+    if(count++ > 10)
+    {
+        count = 0;
+        comp_adc = get_adc_comp();
+        COMP_set_vol(comp_adc);
+    }
+}
+
+#else
+
 void COM_GPIO_Configuration(void)
 {
     GPIO_InitType GPIO_InitStructure;
@@ -655,7 +836,7 @@ void COM_GPIO_Configuration(void)
 
     COMP_InitType COMP_Initial;
     /*Set dac2,dac1. because dac1/PA4 is share pin line,so only PB0 puls 0/1, can find out puls*/
-    COMP_SetRefScl(16, true, 32, true);
+    COMP_SetRefScl(16, true, 30, true);
     /*Initial comp*/
     COMP_StructInit(&COMP_Initial);
     COMP_Initial.InpSel     = COMP1_CTRL_INPSEL_PA2;
@@ -666,6 +847,7 @@ void COM_GPIO_Configuration(void)
     COMP_Init(COMP1, &COMP_Initial);
     COMP_Enable(COMP1, ENABLE);
 }
+#endif
 
 
 #endif

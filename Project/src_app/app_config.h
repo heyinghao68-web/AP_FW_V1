@@ -3,6 +3,10 @@
 #define __APP_CONFIG_H__
 
 
+#define USE_COMP_DAC_6bit 1//[默认：1] 1:使用内部比较器
+#define CASE_SLEEP_VERY_LONG_UPDATE_ADC 0//[默认：1] 1:长时间休眠，定时刷新电量 (有问题，读不出)
+#define NO_WAKE_WHEN_FIRST_SLEEP 1//[默认：1] 1:解决bug-首次会唤醒
+#define DEBUG_COMP_ADC 1
 //----------------
 // 硬件版本选择
 //----------------
@@ -274,7 +278,7 @@
 
 
     #define VERSION_SHOW()\
-        "XM-P1-GF V1.1.24 (" ##__DATE__ ##"-" ##__TIME__ ##")\n"           
+        "XM-P1-GF V1.1.25 (" ##__DATE__ ##"-" ##__TIME__ ##")\n"           
 #endif
 #endif
 

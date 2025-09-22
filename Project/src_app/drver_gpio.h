@@ -188,7 +188,14 @@ extern "C" {
 
 
 
-
+#if USE_COMP_DAC_6bit
+//0--27 -- 1.4
+//1--28 -- 1.5
+//2--30 -- 1.6
+//3--32 -- 1.7
+//4--34 -- 1.8
+void COMP_set_vol(uint16_t vol);
+#endif
 
 void gpio_init(void);
 void gpio_test(void);

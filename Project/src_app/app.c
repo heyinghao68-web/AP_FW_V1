@@ -546,6 +546,9 @@ void app_event_handle()
 #if USE_BOOST_ADC
         get_case_boost_voltage();
 #endif
+#if USE_COMP_DAC_6bit
+        comp_6b_dac_adc_update();
+#endif
         Reference_Voltage_Switch(ADC_REFENCE_Volt_VREF);//降低功耗
         adc_deinit();
         //------------------------------------------

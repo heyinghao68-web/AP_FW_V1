@@ -770,6 +770,9 @@ void app_sleep_mode_handle(void)
         }
 #endif
 
+#if NO_WAKE_WHEN_FIRST_SLEEP
+        u8 no_run_first_wakeup = 1;
+#endif
         //--------------------------
         //  休眠
         //--------------------------
@@ -866,9 +869,25 @@ REAPEAT_SLEPP:
             if (enter_deep_sleep_count == 0 || enter_deep_sleep_count > enter_deep_sleep_count_max)
             {
                 enter_deep_sleep_count = enter_deep_sleep_count_max;
+#if NO_WAKE_WHEN_FIRST_SLEEP
+                if (no_run_first_wakeup)
+                {
+                    no_run_first_wakeup = 0;
+                    goto REAPEAT_SLEPP;
+                }
+#endif
             }
             else
             {
+
+#if CASE_SLEEP_VERY_LONG_UPDATE_ADC
+                if (enter_deep_sleep_count_max > 1000 )
+                {
+                    read_bat_adc_step1();
+                    delay_ms(50);
+                    read_bat_adc_step2();
+                }
+#endif
                 DEBUG_LOG("[sleep count:%d]\n", enter_deep_sleep_count);
                 enter_deep_sleep_count--;
                 goto REAPEAT_SLEPP;
