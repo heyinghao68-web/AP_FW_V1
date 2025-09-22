@@ -379,8 +379,13 @@ void led_restore_after_sleep()
 //---------------------------------------
 // 深度睡眠计时
 // uint8_t enter_deep_sleep_timer = 0;
+#if CASE_SLEEP_VERY_LONG
+uint32_t enter_deep_sleep_count = 0;
+uint32_t enter_deep_sleep_count_max = 20;
+#else
 uint16_t enter_deep_sleep_count = 0;
 uint16_t enter_deep_sleep_count_max = 20;
+#endif
 //------------------------------------------
 //定时-唤醒 --检测耳机在盒
 //按键-唤醒 --回到关机模式（延时进入sleep）
@@ -643,13 +648,23 @@ void app_sleep_mode_handle(void)
                 count_3[0]=0;
                 count_3[1]=0;
             }
+
+            uint8_t adc_min = 10;
+#if SLEEP_DET_BUDS_WAIT_ADC_WHEN_LOW_BAT
+            bat_level_t level = get_case_bat_level();
+            if (level == BAT_EMPTY || level == BAT_LOW) // 低电量
+            {
+                adc_min = 5;
+            }
+#endif
+
             if (is_zero == 1)
             {
-                if (left_adc > 10)
+                if (left_adc > adc_min)
                 {
                     count_3[0]++;
                 }
-                if (right_adc > 10)
+                if (right_adc > adc_min)
                 {
                     count_3[1]++;
                 }
@@ -787,12 +802,24 @@ REAPEAT_SLEPP:
         }
         else if (event.rtc_timer_event == 1)
         {
+
+#if KEEP_SLEEP_WHEN_BAT_EMPTY_AND_TIMEOUT_WAKEUP
+            if(get_case_bat_level() == BAT_EMPTY || get_case_bat_level() == BAT_LOW)
+            {
+                DEBUG_LOG("\n[low power -sleep]\n");
+                goto REAPEAT_SLEPP;
+            }
+#endif
             // event.rtc_timer_event = 0;
 #if TEST_NO_SLEEP_DELAY
 
 #else
 
-#if CASE_SLEEP_LONG
+#if CASE_SLEEP_VERY_LONG
+            //5*24*3600/24.2 = 1785
+            enter_deep_sleep_count_max = 17850;//23s*150=57min  //实测每次应该是 24.2s
+            
+#elif CASE_SLEEP_LONG
             if(get_case_bat_level() == BAT_EMPTY)
             {
                 enter_deep_sleep_count_max = 250;

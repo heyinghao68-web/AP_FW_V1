@@ -83,7 +83,13 @@
 #define SLEEP_DET_BUDS_WAIT_ADC_LONG_P1 1               //[默认：1] 1：适配P1耳机反馈波形
 #define SLEEP_DET_BUDS_WAIT_ADC_LONG_PULL_UP 0          //[默认：1] 1：上拉方式
 #define TEST_SLEEP_DET_BUDS_WAIT_ADC_LONG_NO_WAKE 0     //[默认：0] 1：测试--不响应耳机的方波
-#define NO_COMMU_WHEN_WAKEUP 1          //[默认：0] 1：唤醒后，不发送指令，解决唤醒问题
+#define NO_COMMU_WHEN_WAKEUP 0          //[默认：0] 1：唤醒后，不发送指令，解决唤醒问题（永久不唤醒，需要更新电量，未测）
+
+
+#define SLEEP_DET_BUDS_WAIT_ADC_WHEN_LOW_BAT 1//[默认：1] 1：低电时使用adc检测
+#define KEEP_SLEEP_WHEN_BAT_EMPTY_AND_TIMEOUT_WAKEUP 1//[默认：1] 1：低电时--定时唤醒-保持休眠
+#define CASE_SLEEP_VERY_LONG 1//[默认：1] 1：长休眠 (覆盖CASE_SLEEP_LONG)
+
 //------------------
 
 // #define COMP_ADC 1                        //[默认：0] 1：使用COMP+ adc(也是input，分时复用) 
