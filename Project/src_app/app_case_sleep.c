@@ -376,6 +376,11 @@ void led_restore_after_sleep()
     led_set_next(rgb, timer);
 }
 
+
+#if SUPPORT_P2_TEST
+extern u8 last_cmd_sleep[];
+#endif
+
 //---------------------------------------
 // 深度睡眠计时
 // uint8_t enter_deep_sleep_timer = 0;
@@ -512,6 +517,11 @@ void app_sleep_mode_handle(void)
         }
 
         factory_mode_auto();
+#if SUPPORT_P2_SLEEP_WAKEUP
+        app_keep_radio_off(BUD_ID_LFET);
+        app_keep_radio_off(BUD_ID_RIGHT);
+#endif
+
 
 #if TEST_NO_SLEEP_SEND
 #else
@@ -520,6 +530,11 @@ void app_sleep_mode_handle(void)
 #else
         app_uart_buds_sleep();
 #endif
+#endif
+
+#if SUPPORT_P2_TEST
+        last_cmd_sleep[BUD_ID_LFET] = 2;
+        last_cmd_sleep[BUD_ID_RIGHT] = 2;
 #endif
 
 #if BUD_SLEEP_SUCESS_2//发送失败--不能进入休眠

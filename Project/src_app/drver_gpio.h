@@ -31,7 +31,7 @@ extern "C" {
 #define AD_CHG_PG_L_PORT        GPIOA
 #define AD_CHG_PG_L_PIN         GPIO_PIN_5  //测试模式用
 
-#if LR_REVERSE
+#if LR_REVERSE || SUPPORT_P2_TEST_3V_BUG
 #define AD_RIGHT_DET_DIV_PORT   GPIOA
 #define AD_RIGHT_DET_DIV_PIN    GPIO_PIN_7
 #define AD_LEFT_DET_DIV_PORT    GPIOA

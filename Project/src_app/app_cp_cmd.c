@@ -71,6 +71,11 @@ const cmd_list_t cmd_list[CMD_LIST_MAX] =
     {_SELF_DUT_R_BFSN, sizeof("SELF-R") - 1, "SELF-R"},
     {_START, sizeof("START") - 1, "START"},
 #endif
+
+#if SUPPORT_P2_CP_CMD
+    {_CP_ON, sizeof("CP-O") - 1, "CP-O"},
+    {_CP_OFF, sizeof("CP-F") - 1, "CP-F"},
+#endif
 #endif
 };
 
@@ -369,6 +374,8 @@ uint16_t get_soc_cp_cur(uint8_t soc)
 
 #endif
 
+
+
 void cmd_handler(uint8_t *cmd, uint32_t cmd_len)
 {
     // uint8_t is_handle = 0;
@@ -560,6 +567,20 @@ void cmd_handler(uint8_t *cmd, uint32_t cmd_len)
             // memcpy(&bsys, &bsys_l, sizeof(bsys_l));
             // bytes_copy(&(bsys),&(bsys_l),sizeof(bsys_l));
         }
+#if SUPPORT_P2_TEST
+        sprintf((char *)buffer_uart_debug_tx,
+                "<bsys-L-BA:%02X%02X%02X%02X%02X%02X-CA:%02X%02X%02X%02X%02X%02X-\
+FV:%1X.%1X.%1X-FU:%1X.%1X.%1X-HV:%1x.%1x.%1x-CV:%1d.%1d.%1d\
+-P%1d-R%1d-%s-S0:0x%02X-S1:0x%02X-S2:0x%02X-L:%02d-T:%05d-%1d>\n",
+                bsys->ba[0], bsys->ba[1], bsys->ba[2], bsys->ba[3], bsys->ba[4], bsys->ba[5],
+                bsys->ca[0], bsys->ca[1], bsys->ca[2], bsys->ca[3], bsys->ca[4], bsys->ca[5],
+                bsys->fv[0], bsys->fv[1], bsys->fv[2],
+                bsys->fu[0], bsys->fu[1], bsys->fu[2],
+                bsys->hv[0], bsys->hv[1], bsys->hv[2],
+                bsys->cv[0], bsys->cv[1], bsys->cv[2],
+                bsys->pair, bsys->radio, bsys->role, bsys->s0, bsys->s1, bsys->s2, bsys->len, bsys->time, bsys->link
+               );
+#else
         sprintf((char *)buffer_uart_debug_tx,
                 "<bsys-L-BA:%02X%02X%02X%02X%02X%02X-CA:%02X%02X%02X%02X%02X%02X-\
 FV:%1X.%1X.%1X-FU:%1X.%1X.%1X-HV:%1d.%1d.%1d-CV:%1d.%1d.%1d\
@@ -572,6 +593,7 @@ FV:%1X.%1X.%1X-FU:%1X.%1X.%1X-HV:%1d.%1d.%1d-CV:%1d.%1d.%1d\
                 bsys->cv[0], bsys->cv[1], bsys->cv[2],
                 bsys->pair, bsys->radio, bsys->role, bsys->s0, bsys->s1, bsys->s2, bsys->len, bsys->time, bsys->link
                );
+#endif
         break;
     case _BSYS_R:
         // bsys_t bsys;
@@ -605,6 +627,20 @@ FV:%1X.%1X.%1X-FU:%1X.%1X.%1X-HV:%1d.%1d.%1d-CV:%1d.%1d.%1d\
             // memcpy(&bsys, &bsys_r, sizeof(bsys_r));
             // bytes_copy(&(bsys),&(bsys_l),sizeof(bsys_l));
         }
+#if SUPPORT_P2_TEST
+        sprintf((char *)buffer_uart_debug_tx, 
+                "<bsys-R-BA:%02X%02X%02X%02X%02X%02X-CA:%02X%02X%02X%02X%02X%02X-\
+FV:%1X.%1X.%1X-FU:%1X.%1X.%1X-HV:%1x.%1x.%1x-CV:%1d.%1d.%1d\
+-P%1d-R%1d-%s-S0:0x%02X-S1:0x%02X-S2:0x%02X-L:%02d-T:%05d-%1d>\n",
+                bsys->ba[0], bsys->ba[1], bsys->ba[2], bsys->ba[3], bsys->ba[4], bsys->ba[5],
+                bsys->ca[0], bsys->ca[1], bsys->ca[2], bsys->ca[3], bsys->ca[4], bsys->ca[5],
+                bsys->fv[0], bsys->fv[1], bsys->fv[2],
+                bsys->fu[0], bsys->fu[1], bsys->fu[2],
+                bsys->hv[0], bsys->hv[1], bsys->hv[2],
+                bsys->cv[0], bsys->cv[1], bsys->cv[2],
+                bsys->pair, bsys->radio, bsys->role, bsys->s0, bsys->s1, bsys->s2, bsys->len, bsys->time, bsys->link
+               );
+#else
         sprintf((char *)buffer_uart_debug_tx, 
                 "<bsys-R-BA:%02X%02X%02X%02X%02X%02X-CA:%02X%02X%02X%02X%02X%02X-\
 FV:%1X.%1X.%1X-FU:%1X.%1X.%1X-HV:%1d.%1d.%1d-CV:%1d.%1d.%1d\
@@ -617,6 +653,7 @@ FV:%1X.%1X.%1X-FU:%1X.%1X.%1X-HV:%1d.%1d.%1d-CV:%1d.%1d.%1d\
                 bsys->cv[0], bsys->cv[1], bsys->cv[2],
                 bsys->pair, bsys->radio, bsys->role, bsys->s0, bsys->s1, bsys->s2, bsys->len, bsys->time, bsys->link
                );
+#endif
         break;
     case  _lid:
 #if SUPPORT_PRO1_CP
@@ -831,8 +868,25 @@ FV:%1X.%1X.%1X-FU:%1X.%1X.%1X-HV:%1d.%1d.%1d-CV:%1d.%1d.%1d\
         sprintf((char *)buffer_uart_debug_tx,
                 "<cclr-B>\n\n");
         clear_bud_mac();
+#if SUPPORT_P2_UPDATE_WHEN_CLEAR
+        delay_ms(100);
+        app_uart_send_one_cmd_LR(cmd_00);
+        app_uart_send_one_cmd_LR(cmd_00);
+        // app_uart_first(BUD_ID_LFET);
+        // app_uart_first(BUD_ID_RIGHT);
+        app_uart_send_one_cmd_LR(cmd_6A);
+        app_uart_send_one_cmd_LR(cmd_6A);
+        app_uart_send_one_cmd_LR(cmd_6A);
+        app_uart_send_one_cmd_LR(cmd_6A);
+        // bud_send_until_sucess(BUD_ID_LFET, cmd_6A);
+        // bud_send_until_sucess(BUD_ID_RIGHT, cmd_6A);
+        led_state_handle(event);//等待到连接时候
+#endif
+#if SUPPORT_P2_DELAY_COUPLE_WHEN_CLEAR 
+        event.delay_couple_timer = 0; 
+#endif
         break;
-    case _BHR_L:
+    case _BHR_L:    
         sprintf((char *)buffer_uart_debug_tx,
                 "<bhr-l>\n\n");
         // app_reset_bud(BUD_ID_LFET);
@@ -1031,6 +1085,20 @@ FV:%1X.%1X.%1X-FU:%1X.%1X.%1X-HV:%1d.%1d.%1d-CV:%1d.%1d.%1d\
         sprintf((char *)buffer_uart_debug_tx,
                         "<test-dfu>\n\n");
         break;
+#if SUPPORT_P2_CP_CMD
+    case _CP_ON:
+        sprintf((char *)buffer_uart_debug_tx,
+                        "<cp-on>\n\n");
+        set_cp_mode(1);
+        flash_save_cp_mode(1);//复位起效
+        break;
+    case _CP_OFF:
+        sprintf((char *)buffer_uart_debug_tx,
+                        "<cp-off>\n\n");
+        set_cp_mode(0);
+        flash_save_cp_mode(0);//复位起效
+        break;
+#endif
 
 #if SUPPORT_PRO1_CP
     case _BSV_L:

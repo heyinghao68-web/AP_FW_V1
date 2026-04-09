@@ -703,11 +703,18 @@ bat_level_t convert_case_bat_level(uint8_t soc)
 // uint8_t is_get_first_bat_done = 0;//
 
 
-// void app_reset_bud(uint8_t bud)
-// {
-//     set_boost_en(bud, 0);
-//     delay_ms(1000);
-// }
+#if P2_CHECK_COUPLE_DONE
+void app_reset_bud(uint8_t bud)
+{
+    set_boost_en(bud, 0);
+    for (u8 i = 0; (i < 12); i++)
+    {
+        IWDG_ReloadKey();
+        factory_mode_handle();
+        delay_ms(25);
+    }
+}
+#endif
 //---------------------------
 
 static uint8_t count = 0;
@@ -927,13 +934,14 @@ void cp_mode_handle(app_event_t _event)
             //-----------------
             // 切换 单步调试
             //-----------------
+#if DEBUG_MODE_KEEP
+#else
             _mode = 1;
             if(_mode == 0 || _mode == 1)
             {
                 flash_save_cp_mode(_mode);//复位起效
                 DEBUG_LOG("[cp mode:%d(reset-active)-]\n", _mode); 
             }
-
             if(_mode == 2)
             {
                 clear_bud_mac();
@@ -942,7 +950,7 @@ void cp_mode_handle(app_event_t _event)
             {
                 app_uart_couple();
             }
-
+#endif
         }
     }
 }

@@ -14,19 +14,45 @@ extern "C" {
 #endif
 #define BUD_CMD_HEAD2           0xBC
 
+#if SUPPORT_P2
+#define BUD_RX_BUFFER_SIZE      220
+#define BUD_TX_LOAD_SIZE        220
+#else
 #define BUD_RX_BUFFER_SIZE      200
 #define BUD_TX_LOAD_SIZE        200
+#endif
 #define BUD_RX_HEAD_BUFFER_LEN  8   //4~(tota_len-1) 实测自收发不丢数据，其他丢失
 #define CASE_SN_LEN             20+1
 
 
 typedef enum
 {
+#if SUPPORT_P2_TEST
+    cmd_00             = 0x00,//??
+    cmd_01             = 0x01,
+    cmd_02             = 0x02,//??
+    cmd_03             = 0x03,
+    cmd_0C             = 0x0C,
+    cmd_0D             = 0x0D,
+#endif
     cmd_10             = 0x10,
     cmd_11             = 0x11,
     cmd_12             = 0x12,
     cmd_13             = 0x13,
-
+#if SUPPORT_P2_TEST
+    cmd_16             = 0x16,
+    cmd_17             = 0x17,
+    cmd_1C             = 0x1C,//??
+    cmd_1D             = 0x1D,
+    cmd_1E             = 0x1E,
+    cmd_1F             = 0x1F,
+    cmd_28             = 0x28,
+    cmd_29             = 0x29,
+    cmd_30             = 0x30,
+    cmd_31             = 0x31,
+    cmd_32             = 0x32,
+    cmd_33             = 0x33,
+#endif
     cmd_50_key         = 0x50,
     cmd_51             = 0x51,
     cmd_52_wakeupble   = 0x52,
@@ -57,10 +83,17 @@ typedef enum
     cmd_7C             = 0x7C,
     cmd_7E             = 0x7E,
     cmd_7F             = 0x7F,
+#if SUPPORT_P2_TEST
+    cmd_92             = 0x92,
+    cmd_93             = 0x93,
+#endif
 
     cmd_96_sn          = 0x96,
     cmd_97             = 0x97,
-
+#if SUPPORT_P2_TEST
+    cmd_98             = 0x98,
+    cmd_99             = 0x99,
+#endif
     cmd_D0             = 0xD0,
     cmd_D1             = 0xD1,
     cmd_D8             = 0xD8,

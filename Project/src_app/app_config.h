@@ -20,9 +20,10 @@
 #define USE_CHG_ADC 1                   //[默认：1] 1：使用CHG adc(也是input，分时复用)
 
 //----------------
-#define UID_ENCRYPT 1                   //[默认：1] 1：启用UID加密
+#define UID_ENCRYPT 0                   //[默认：1] 1：启用UID加密
 //----------------
-#define DEBUG_NO_CP_MODE 0              //[默认：0]cp mode，否则debug mode
+#define DEBUG_NO_CP_MODE 1              //[默认：0]cp mode，否则debug mode
+#define DEBUG_MODE_KEEP 1//             //长按复位不会修改调试模式
 #if DEBUG_NO_CP_MODE
     #define DEBUG_UART_WHEN_CON_OUT 1     //[默认：0] 1：串口输出，CON没接时候，可以输出串口数据
 #endif
@@ -64,7 +65,7 @@
 
 #define RECORD_CURRENT 1                //[默认：1] 1：记录耳机电量，用于判断是否满电
 //------------------
-#define BUD_CHG_CUTDOWN 0               //[默认：0] 1：bud充电，减少 (USE_3V_BOOST = 0)
+#define BUD_CHG_CUTDOWN 1               //[默认：0] 1：bud充电，减少 (USE_3V_BOOST = 0)
 #define TEST_BOOST_EN 0                 //[默认：0] 1: 调试boost_en = 0
 //------------------
 #define BUD_SLEEP_SUCESS 1              //[默认：1] 1：休眠发送确保成功
@@ -104,7 +105,7 @@
 #define TEST_GET_TEMP_CIRCLE 0          //[默认：0] 1：测试,获取温度 (测试用，只在cp模式下)
 #endif
 
-#define USE_3V_BOOST 0                  //[默认：0] 1：使用3v boost（在低电量时候使用，减小最后的消耗）
+#define USE_3V_BOOST 1                  //[默认：0] 1：使用3v boost（在低电量时候使用，减小最后的消耗）
 #if BUD_CHG_CUTDOWN
     #define USE_3V_BOOST 1                  //[默认：0] 1：使用3v boost（在低电量时候使用，减小最后的消耗）
     #define USE_3V_BOOST_SAVE 1             //[默认：0] 1：adc初始化-导致3v的io变0，需要做恢复动作
@@ -120,12 +121,71 @@
 #define NO_LR_UART_INT_WHEN_CP 1        //[默认：1] 1：cp接收时候，禁止LR中断（适用于921600的）
 //----------------
 
+
+#define CMD_DISCONN_TIMEOUT_BUG  1//[默认：1] 1：上电时候CP会变成通的bug    //显示cp缓存问题
 //----------------
 #define SUPPORT_P2 1                    //[默认：1] 1：使用P2协议（同时兼容P1）
-#define SUPPORT_P2_USE_P1 1             //[默认：1] 1：使用1代协议 
-#define SUPPORT_P2_TEST 0               //[默认：0] 1：--测试P2协议
+#define SUPPORT_P2_USE_P1 0             //[默认：1] 1：使用1代协议
+#define SUPPORT_P2_TEST 1               //[默认：0] 1：--测试P2协议
 #define SUPPORT_P2_USE_100ms 0          //[默认：0] 1：测试，100ms发送一次
-#define SUPPORT_P2_SEND_ONCE 0       //[默认：0] 1：测试。发送一次
+#define SUPPORT_P2_SEND_ONCE 0          //[默认：0] 1：测试。发送一次
+#define SHOW_P2_STATE 1                 //[默认：0] 显示状态未知
+#define SUPPORT_P2_TEST_1 1             // 测试
+#define SUPPORT_P2_SLEEP_WAKEUP 1       // 测试休眠唤醒
+#define SUPPORT_P2_6A_FIRST 1           // 增加6A初始化时候的处理
+#define SUPPORT_P2_CMD12 1              // 绑定
+#define  SUPPORT_P2_TEST_3V_BUG 1       //3V左右启动相反？
+
+#define SUPPORT_P2_USE_3V_COUPLE 0 // couple时候用3V ？
+
+#define SUPPORT_P2_58_FIRST_0 1 // 配对时候 ，58 03 后面的数据是0
+#define P2_FIRST_CONN 1         // 等待接收
+#define P2_FIRST_CONN_250MS 0    // 250ms(出错时候，复位后，加速刷新)(耗时太长，会导致500ms触发，并被清除！！！)
+#define P2_FIRST_CONN_00 1      // 未连接时候，只发送00
+//--------
+#define P2_READ_64 0      // 使用64指令，会导致后面的收发失败？？？？？ ，首次读取一次
+#define TEST_P2_READ_64 0 // 测试接收64指令（出错后补救）（P2_READ_64=1）
+// #define TEST_P2_READ_64_3V 0    // 测试3V（和TEST_P2_READ_64 冲突，影响复位）
+// #define TEST_P2_READ_64_3V_1 1    // 测试3V（替换复位操作）
+
+#define TEST_P2_CMD12_RECV 0           //[默认：0] 1：测试：P2指令12接收13
+#define SUPPORT_P2_58_03_COUPLE 1      // 未配对的耳机，原来上电时候发送，这里配对时候发送
+#define DEBUG_BUD_STATE 1              // 调试耳机状态
+#define SUPPORT_P2_UPDATE_WHEN_CLEAR 0 // 清除mac时候，更新5led(效果不好)
+#define SUPPORT_P2_NO_WAIT_58_FLAG 1   // 不用等58标志---等待无效
+
+#define SUPPORT_P2_DELAY_COUPLE_WHEN_CLEAR 1 // 清除mac后，延时配对,以便刷新led状态
+
+#define SUPPORT_P2_CP_CMD 1 // 支持CP指令
+#define P2_ERR_CHECK_COUPLE 1 // 配对时候，检查错误
+#define P2_NO_COUPLE_WHEN_DISCONNECT 1 // 配对时候，需要两个耳机都通讯(出现一个耳机连续出错-部分指令正常？，暂不考虑单个耳机的配对)
+#define P2_NO_COUPLE_WHEN_DISCONNECT_1 1//加强条件--需要1D接到41
+#define P2_CLEAR_FLAG_WHEN_SEND_DONE 1//每次发送完，清空90
+#define P2_CMD12_CHECK 1//检查cmd12是否成功--退出循环
+
+#define P2_CHECK_COUPLE_DONE 1//检查couple结束
+#define BUG_BOOST_CHECK 1//检测不到boost为低压？？？？
+// #define TEST_P2_FIRST_3V 1    // 
+#define SUPPORT_3V_SINGLE 1 //控制单个3V，不控制boost总开关
+
+#define P2_FIRST_RECV_1D 1//通讯出错时候
+#define DEBUG_P2_FIRST_RECV_1D 1
+#define P2_NO_SEND_UNTILL_FIRST_OK 1//通讯出错时候，不发送指令
+#define P2_CMD00_ONLY_ONE 1//只发送一次00指令
+#define TEST_BUD_BOOST_BUG 0//boost_en控制有问题（低电压导致boost_en不起作用？）
+#define P2_ERR_CHAECK 1//检查错误--加快
+#define P2_DELAY_CP 1//延时--兼容cp指令
+#define P2_RESET_200MS 1//200ms后，恢复5V（P2_RESET_200MS_WAY_2=0时候有效）
+#define P2_RESET_DELAY_TIME 220 //时间
+#define P2_UPDATE_5V_WHEN_CONNECT 1//连接时候，更新5V(防止90指令成功，但是00失败，导致无法更新en_charge)
+#define DEBUG_SHOW_P2_STATE 1//
+#define P2_RESET_200MS_WAY_2 1//200ms后，恢复5V （方式2）（使用250ms的计时周期，使下次的指令更加及时（5V上升后可以立即发送））（使P2_RESET_200MS无效）
+
+#define P2_RESET_IN_BLOCK 1//阻塞中--重启
+
+//-----------------------------
+
+// #define SUPPORT_P2_PRE 1
 #if SUPPORT_P2_USE_P1
     #define SUPPORT_P2_DFU 0 
     #define SUPPORT_P2_CMD_TEST 0       //[默认：0] 1：改为P2指令
@@ -138,7 +198,7 @@
 #define NO_SEND_LIST_WHEN_OUT_BOX 0     //[默认：1] 1：不在盒的指令列表，只发送一次 （有bug）
 #define KEEP_SEND_WHEN_ERR 1            //[默认：0] 1：就算发送失败，仍继续发送
 //----------------
-#define CMD_96_P2 0                     //[默认：1] 1：使用P2协议--96指令
+#define CMD_96_P2 1                     //[默认：1] 1：使用P2协议--96指令
 
 #define TEST_FACTORY_MODE 0             //[默认：0] 1：开始就进入工厂模式
 #define TEST_CP_MODE_PASS_UART 0        //[默认：0] 1：测试CP模式，使用uart (注意，开启串口会影响快速充电器适配)
@@ -219,7 +279,7 @@
 #define SC7A20_EN_CLOSE_DOULBLE_CLICK 1 //[默认：1] 1：双击关闭 ??
 #define SC7A20_EN_CLOSE_IN_SLEEP 0      //[默认：0] 1：休眠-关闭SC7A20 --可以不用，因为ldo会关闭
 #define TEST_SC7A20_CLICK 0             //[默认：0] 1：测试SC7A20的充电时候就可以触发
-#define WIRE_SC7A20_CLICK 1             //[默认：1] 1：有线双击亮灯
+#define WIRE_SC7A20_CLICK 1             //[默认：1] 1：有线双击亮灯 （实测pro1有线线双击灯无反应--延续旧的产品做法，需要时候再修改）
 #define USE_SC7A20_IIC_PUSH_UP 1        //[默认：1] 1：使用SC7A20的iic内部上拉--(用于去除外部上拉，解决外部上拉耗电问题)(和SH366共用)
                                         //（不用有时也能使用IIC，但是休眠唤醒后，可能IIC初始化失败）
 #define SINGLE_CLICK_SC7A20 1           //[默认：1] 1：单击
@@ -249,8 +309,9 @@
 #endif
 // #define USE_DEBUG_UART_921600 0         //[默认：1] 1：使用debug uart 921600
 
-#define SUPPORT_AUTO_CHANGE_CP_FACTORY 0     //[默认：1] 1：支持自动切换CP和量产波特率
+#define SUPPORT_AUTO_CHANGE_CP_FACTORY 0 //[默认：1] 1：支持自动切换CP和量产波特率
 #define FIRST_CONN_CMD 1                 //[默认：1] 1：首次连接，发送cmd
+#define TEST_NO_DFU 0                    // 跳开DFU 测试
 
 #if D1_GF_V1
 
@@ -271,14 +332,14 @@
     #define OCP_6280 1
     #define USE_400MAH_HI 1
     // #define STR_SN "H0GFGD1N21A"
-    #define STR_SN "H6RFQJC20C6L"
+    #define STR_SN "F99VTYCQG7"
     #define STR_USB_SN \
         'H', 0, '6', 0, 'R', 0, 'F', 0, 'Q', 0, 'J', 0, 'C', 0, '2', 0, '0', 0, 'C', 0, '6', 0, 'L', 0    \
         , 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0
 
 
     #define VERSION_SHOW()\
-        "XM-P1-GF V1.1.25 (" ##__DATE__ ##"-" ##__TIME__ ##")\n"           
+        "XM-P1-GF V1.1.26 (" ##__DATE__ ##"-" ##__TIME__ ##")\n"           
 #endif
 #endif
 
@@ -301,10 +362,10 @@
 //----------------
 // 数据显示
 //----------------
-#define DEBUG_UART_DATA 0               //[默认：0] 1: 串口数据字符串格式
+#define DEBUG_UART_DATA 1               //[默认：0] 1: 串口数据字符串格式
 #define DEBUG_UART_CMD_FILTER 0         //[默认：0] 1：过滤串口数据，只显示CP的串口数据
 
-#define DEBUG_UART_FULL 1               //[默认：1] 1：通讯debug数据 --
+#define DEBUG_UART_FULL 0               //[默认：1] 1：通讯debug数据 --
 #define DEBUG_MASTER 1                  //[默认：0] 显示耳机主从
 #define DEBUG_SHOW_LAST_CMD 1           //[默认：0] 1：显示指令号（多个指令一起，只显示最后一个），方便调试
 //----------------

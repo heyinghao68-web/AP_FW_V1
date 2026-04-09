@@ -1252,7 +1252,6 @@ uint8_t get_chg_disable_en( void )
 
 void set_boost_en(uint8_t bud_id, uint8_t on_off)
 {
-
 #if TEST_BOOST_EN
     if(on_off == 0)
     {

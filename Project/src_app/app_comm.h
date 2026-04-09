@@ -180,6 +180,9 @@ typedef struct
     uint8_t dfu_cp_timeout;       //升级中间断开，超时时间 
     // uint8_t cp_run_timer;    
 
+#if SUPPORT_P2_DELAY_COUPLE_WHEN_CLEAR 
+    uint8_t delay_couple_timer;       // 
+#endif
 
     //闭盖-超时
     uint8_t lid_close_timeout;
@@ -201,6 +204,15 @@ typedef struct
     uint8_t con_in_timer;       // 
     // uint8_t bud_in_timer[2];
     // uint8_t power_on_bud_led;
+ #if P2_FIRST_RECV_1D
+    uint8_t first_recv_1d[2];
+#endif
+#if P2_NO_SEND_UNTILL_FIRST_OK 
+    uint8_t en_send[2];
+#endif
+#if P2_FIRST_CONN
+    uint8_t connect_step[2];
+#endif
 
 #if TEST_DFU
     uint8_t test;

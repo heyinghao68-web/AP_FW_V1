@@ -201,20 +201,27 @@ void app_case_bud_err_check(void)
         DEBUG_LOG("==========================\n");
         DEBUG_LOG(" boost reset left\n");
         DEBUG_LOG("==========================\n");
+#if P2_RESET_200MS_WAY_2
+#else//P2_RESET_200MS_WAY_2
 #if SUPPORT_P2_TEST
         if (is_cmd_state())
         {
-            for (uint8_t j = 0; j < 6; j++)
+            for (uint8_t j = 0; j < 4; j++)
             {
                 factory_mode_handle();
                 delay_ms(50); //
             }
         }
         else
-            delay_ms(300);
+            delay_ms(P2_RESET_DELAY_TIME);
 #else
         delay_ms(200);
 #endif
+
+#if P2_RESET_200MS
+        set_boost_en(BUD_ID_LFET, 1);
+#endif
+#endif//P2_RESET_200MS_WAY_2
     }
     if (bud_uart_is_connect(BUD_ID_RIGHT) == 0 && app_bud_is_inbox(BUD_ID_RIGHT))
     {
@@ -223,20 +230,26 @@ void app_case_bud_err_check(void)
         DEBUG_LOG("==========================\n");
         DEBUG_LOG(" boost reset right\n");
         DEBUG_LOG("==========================\n");
+#if P2_RESET_200MS_WAY_2
+#else//P2_RESET_200MS_WAY_2
 #if SUPPORT_P2_TEST
         if (is_cmd_state())
         {
-            for (uint8_t j = 0; j < 6; j++)
+            for (uint8_t j = 0; j < 4; j++)
             {
                 factory_mode_handle();
                 delay_ms(50); //
             }
         }
         else
-            delay_ms(300);
+            delay_ms(P2_RESET_DELAY_TIME);
 #else
         delay_ms(200);
 #endif
+#if P2_RESET_200MS
+        set_boost_en(BUD_ID_RIGHT, 1);
+#endif  
+#endif//P2_RESET_200MS_WAY_2
     }
 
     // if (is_reset)
@@ -773,7 +786,30 @@ void app_case_deep_wakeup_delay()
     delay_ms(20);
     set_boost_en(BUD_ID_LFET, 1);
     set_boost_en(BUD_ID_RIGHT, 1);
+#if SUPPORT_P2_SLEEP_WAKEUP
+
+    app_uart_send_one_cmd_LR(cmd_00);
+    // if (app_bud_is_inbox(BUD_ID_LFET) && bud_uart_is_connect(BUD_ID_LFET) == 0)
+    // {
+    //     app_uart_send_one_cmd_1(BUD_ID_LFET, cmd_00);
+    // }
+    // if (app_bud_is_inbox(BUD_ID_RIGHT) && bud_uart_is_connect(BUD_ID_RIGHT) == 0)
+    // {
+    //     app_uart_send_one_cmd_1(BUD_ID_RIGHT, cmd_00);
+    // }
+    app_case_bud_err_check();
+    // app_uart_send_one_cmd_LR(cmd_00);
+    // app_case_bud_err_check();
+
+    set_cmd_1e_step(1);
+    set_cmd_6a_step(1);
+    reset_p2_seq();
+    app_uart_first(BUD_ID_LFET);
+    app_uart_first(BUD_ID_RIGHT);
+    app_case_bud_err_check();
+#else
     app_uart_update();
+#endif
     app_get_connect();
     DEBUG_LOG("[deep wakeup delay]\n");
 }
@@ -851,9 +887,13 @@ void app_keep_radio_off(uint8_t bud)
             {
                 if ((bud_info[bud][BUD_FLAG_B1_POS] & BUD_FLAG_B1_BLE_DFU) == 0) // 升级
                 {
+#if SUPPORT_P2_SLEEP_WAKEUP
+                    app_uart_send_one_cmd_1(bud, cmd_52_wakeupble);
+#else
                     app_uart_send_one_cmd_1(bud, cmd_54_bat);
                     app_uart_send_one_cmd_1(bud, cmd_56_case_lid);
                     app_uart_send_one_cmd_1(bud, cmd_52_wakeupble);
+#endif     
                 }
             }
         }
@@ -1011,6 +1051,11 @@ void buds_sleep_until_sucess()
 {
     bud_send_until_sucess(BUD_ID_LFET, cmd_7C);
     bud_send_until_sucess(BUD_ID_RIGHT, cmd_7C);
+#if SUPPORT_P2_TEST
+    app_uart_send_one_cmd_LR(cmd_00);
+    set_cmd_1c_step(5);
+    app_uart_send_one_cmd_LR(cmd_1C);
+#endif
 }
 
 void buds_wakeup_until_sucess()
@@ -1029,7 +1074,163 @@ void app_uart_update_bt_1()
 #endif
 }
 
+#if SUPPORT_P2_TEST
+extern u8 last_cmd_sleep[];
+#endif
 
+#if SUPPORT_3V_SINGLE
+void set_3v(u8 bud_id, u8 en)
+{
+    if(en)
+    {
+        set_boost_en(bud_id, 0);
+        bud_3v_boost(bud_id, 1);
+    }
+    else
+    {
+        bud_3v_boost(bud_id, 0);
+        set_boost_en(bud_id, 1);
+    }
+}
+#endif
+
+#if P2_DELAY_CP
+void delay_cp(uint8_t _50ms)
+{
+    for (u8 j = 0; j < _50ms; j++)
+    {
+        IWDG_ReloadKey();
+        factory_mode_handle();
+        delay_ms(50); 
+    }
+}
+#endif
+
+
+#if P2_FIRST_CONN
+void app_case_first_handle(u8 bud_id)
+{
+#if P2_NO_SEND_UNTILL_FIRST_OK
+    event.en_send[bud_id] = 1;
+#endif
+    if (bud_uart_is_connect(bud_id) == 0)
+    {
+        reset_p2_seq();
+        app_uart_send_one_cmd_1(bud_id, cmd_00); // 90
+        event.connect_step[bud_id] = 1;
+    }
+    if (bud_uart_is_connect(bud_id))
+    {
+        if (event.connect_step[bud_id] == 1)
+        {
+            DEBUG_LOG("first connect--start\n");
+
+            //首次90流程
+            reset_p2_seq();
+            app_uart_first(bud_id);
+
+            if( event.first_recv_1d[bud_id] == 0x01)
+            {                
+                //10次正常00
+                for (u8 i = 0; i < 11; i++)
+                {
+#if P2_DELAY_CP
+                    delay_cp(4);
+#else
+                    for (u8 j = 0; j < 4; j++)
+                    {
+                        IWDG_ReloadKey();
+                        factory_mode_handle();
+                        delay_ms(50); //
+                    }
+#endif
+
+                    //
+                    reset_p2_seq();
+                    set_cmd_00_step(2);//正常的00
+                    app_uart_send_one_cmd_1(bud_id, cmd_00);//
+                    set_cmd_00_step(1);
+                    if (bud_uart_is_connect(bud_id))
+                    {
+                        event.connect_step[bud_id] = 2;
+                        DEBUG_LOG("first connect--end\n");
+                        break;
+                    }
+                }
+#if P2_DELAY_CP
+                delay_cp(4);//尾部等待了（90-ok-00-err 恢复调试，按波形，后期可以去掉）
+#endif
+            }
+            else if( event.first_recv_1d[bud_id] == 0x41)
+            {
+                event.connect_step[bud_id] = 2;
+                DEBUG_LOG("first connect--end 11 \n");
+            }
+
+#if P2_RESET_IN_BLOCK
+            // 出错--重启
+            if (bud_uart_is_connect(bud_id) == 0) // 这个重启可以不用？？  外部有重启
+            {
+#if TEST_BUD_BOOST_BUG
+                bud_boost_left_en();
+                bud_boost_right_en();
+#endif
+                set_boost_en(bud_id, 0);
+                DEBUG_LOG("first connect-- !! reset %s\n", bud_id == BUD_ID_LFET ? "L" : "R");
+#if SUPPORT_P2_TEST
+                if (is_cmd_state())
+                {
+                    for (uint8_t j = 0; j < 6; j++)
+                    {
+                        factory_mode_handle();
+                        delay_ms(50); //
+                    }
+                }
+                else
+                    delay_ms(300);
+#endif
+                set_boost_en(bud_id, 1);
+            }
+#endif
+
+            // app_case_bud_err_check();
+
+            // #if TEST_P2_READ_64_3V
+            //             set_boost_en(BUD_ID_LFET, 0);
+            //             set_boost_en(BUD_ID_RIGHT, 0);
+            //             bud_3v_boost(BUD_ID_LFET, 1);
+            //             bud_3v_boost(BUD_ID_RIGHT, 1);
+            // #endif
+
+            //后续90
+            if (event.connect_step[bud_id] == 2)
+            {
+                reset_p2_seq();
+                app_uart_first_1(bud_id);
+                event.connect_step[bud_id] == 3;
+            }
+
+            // #if TEST_P2_READ_64_3V
+            //             bud_3v_boost(BUD_ID_LFET, 0);
+            //             bud_3v_boost(BUD_ID_RIGHT, 0);
+            //             set_boost_en(BUD_ID_LFET, 1);
+            //             set_boost_en(BUD_ID_RIGHT, 1);
+            // #endif
+            // event.connect_step[bud_id] = 1;
+        }
+    }
+#if P2_NO_SEND_UNTILL_FIRST_OK
+    if (event.connect_step[bud_id] != 1)
+    {
+        event.en_send[bud_id] = 1;
+    }
+    else
+    { 
+        event.en_send[bud_id] = 0;
+    }
+#endif
+}
+#endif
 
 void app_case_handle(app_event_t _event)
 {
@@ -1145,6 +1346,53 @@ void app_case_handle(app_event_t _event)
         _timer_500ms = 0;
         case_obj.state = CASE_STATE_OPEN;
         //  app_uart_send_cmd_LR_1(cmd_5D);
+
+#if SUPPORT_P2_SLEEP_WAKEUP
+        if (last_cmd_sleep[BUD_ID_LFET]  || last_cmd_sleep[BUD_ID_RIGHT] )
+        {
+            if(last_cmd_sleep[BUD_ID_LFET] == 1 || last_cmd_sleep[BUD_ID_RIGHT] == 1)
+            {
+                set_boost_en(BUD_ID_LFET, 0);
+                set_boost_en(BUD_ID_RIGHT, 0);
+                delay_ms(500);
+                set_boost_en(BUD_ID_LFET, 1);
+                set_boost_en(BUD_ID_RIGHT, 1);
+            }
+            DEBUG_LOG("last_cmd_sleep:%d--%d\n", last_cmd_sleep[BUD_ID_LFET] ,last_cmd_sleep[BUD_ID_RIGHT] );
+            last_cmd_sleep[BUD_ID_LFET] = 0;
+            last_cmd_sleep[BUD_ID_RIGHT] = 0;
+            // delay_ms(1000);
+            // set_cmd_1e_step(1);
+
+            // bud_send_until_sucess(BUD_ID_LFET, cmd_00);
+            // bud_send_until_sucess(BUD_ID_RIGHT, cmd_00);
+            // bud_send_until_sucess(BUD_ID_LFET, cmd_64_case_ver);
+            // bud_send_until_sucess(BUD_ID_RIGHT, cmd_64_case_ver);
+
+            // bud_send_until_sucess(BUD_ID_LFET, cmd_00);
+            // bud_send_until_sucess(BUD_ID_RIGHT, cmd_00);
+
+            if (app_bud_is_inbox(BUD_ID_LFET) && bud_uart_is_connect(BUD_ID_LFET) == 0)
+            {
+                app_uart_send_one_cmd_1(BUD_ID_LFET, cmd_00);
+            }
+            if (app_bud_is_inbox(BUD_ID_RIGHT) && bud_uart_is_connect(BUD_ID_RIGHT) == 0)
+            {
+                app_uart_send_one_cmd_1(BUD_ID_RIGHT, cmd_00);
+            }
+            app_case_bud_err_check();
+            // app_uart_send_one_cmd_LR(cmd_00);
+            // app_case_bud_err_check();
+            
+            set_cmd_1e_step(1);
+            set_cmd_6a_step(1);
+            reset_p2_seq();
+            app_uart_first(BUD_ID_LFET);
+            app_uart_first(BUD_ID_RIGHT);
+            app_case_bud_err_check();
+        }
+#endif
+
         app_uart_update();
         app_uart_lid_open();
         app_case_bud_err_check();
@@ -1208,6 +1456,14 @@ void app_case_handle(app_event_t _event)
         // 然后发送25秒的54/56
         // 然发送9次5E一次54/56
         //------------------------------
+#if P2_FIRST_CONN_250MS
+        if (_event.main_timer) //
+        {
+            app_case_first_handle(BUD_ID_LFET);
+            app_case_first_handle(BUD_ID_RIGHT);  
+        }
+#endif
+
 // #if SUPPORT_P2_TEST
 // #else
         if (_event.timer_500ms) // 500ms
@@ -1215,6 +1471,28 @@ void app_case_handle(app_event_t _event)
         {
 #if BUD_CHG_CUTDOWN
             set_bud_power_cut(0);
+#endif
+
+#if P2_FIRST_CONN
+#if P2_FIRST_CONN_250MS
+#else
+            app_case_first_handle(BUD_ID_LFET);
+            app_case_first_handle(BUD_ID_RIGHT);    
+#endif
+            //连接
+#if SUPPORT_P2_DELAY_COUPLE_WHEN_CLEAR
+            if (bud_uart_is_connect(BUD_ID_LFET) && bud_uart_is_connect(BUD_ID_RIGHT) && event.delay_couple_timer > 10)
+#else
+            if (bud_uart_is_connect(BUD_ID_LFET) && bud_uart_is_connect(BUD_ID_RIGHT))
+#endif
+            {
+                // 未配对mac(bsys_l.fu)为空或不是匹配的
+                if (is_ver_data_avilable(bsys_l.ca) == 0 || is_ver_data_avilable(bsys_r.ca) == 0)
+                {
+                    DEBUG_LOG("[auto_couple]\n");
+                    app_uart_couple_2();
+                }
+            }
 #endif
 
             if(is_bud_sleep == 1)
@@ -1435,6 +1713,12 @@ void app_case_handle(app_event_t _event)
                         app_uart_buds_sleep();
 #endif
 
+
+#if SUPPORT_P2_TEST
+                        last_cmd_sleep[BUD_ID_LFET] = 1;
+                        last_cmd_sleep[BUD_ID_RIGHT] = 1;
+#endif
+
 // #if BUD_SLEEP_SUCESS_3
 //                         if (app_bud_is_inbox(BUD_ID_LFET) && bud_uart_is_connect(BUD_ID_LFET) == 0)
 //                         {
@@ -1515,6 +1799,10 @@ void app_case_handle(app_event_t _event)
                                 buds_sleep_until_sucess();
 #else
                                 app_uart_buds_sleep();
+#endif
+#if SUPPORT_P2_TEST
+                                last_cmd_sleep[BUD_ID_LFET] = 1;
+                                last_cmd_sleep[BUD_ID_RIGHT] = 1;
 #endif
                             }
                         }
@@ -1600,6 +1888,11 @@ void app_case_handle(app_event_t _event)
                             buds_sleep_until_sucess();
 #else
                             app_uart_buds_sleep();
+#endif
+
+#if SUPPORT_P2_TEST
+                            last_cmd_sleep[BUD_ID_LFET] = 1;
+                            last_cmd_sleep[BUD_ID_RIGHT] = 1;
 #endif
                         }
                     }

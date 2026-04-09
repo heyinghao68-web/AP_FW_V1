@@ -68,6 +68,10 @@ typedef enum
     _SELF_DUT_R_BFSN,
     _START,
 #endif
+#if SUPPORT_P2_CP_CMD
+    _CP_ON,
+    _CP_OFF,
+#endif
 #endif
 
 } cmd_id_t;

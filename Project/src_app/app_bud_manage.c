@@ -5,6 +5,13 @@ bud_state_t bud_state[2];
 uint32_t bud_flag[2];
 #if SUPPORT_P2
 uint8_t bud_info[2][BUD_INFO_LEN_P2];//get left ,store to left,send to right
+#if SUPPORT_P2_CMD12
+uint8_t bud_info_cmd13_recv[200]; 
+uint16_t bud_info_cmd13_len; 
+u8 couple_info_exchange_step[2] = {0,0};
+#endif
+
+
 #else
 uint8_t bud_info[2][BUD_INFO_LEN];//get left ,store to left,send to right
 #endif
@@ -390,7 +397,16 @@ void clear_bud_info_flag(uint8_t bud)
     bud_flag[bud] &= ~BUD_FLAG_GET_BUD_INFO;
 }
 
-
+// #if SUPPORT_P2_TEST
+// uint8_t get_bud_info_58_l28_p2_feedback(uint8_t bud)
+// {
+//     if ((bud_info[bud][BUD_FLAG_B2_POS] & BUD_FLAG_B2_58_L28_FEEDBACK))
+//     {
+//         return 1;
+//     }
+//     return 0;
+// }
+// #endif
 uint8_t get_bud_info_58_9_feedback(uint8_t bud)
 {
     if ((bud_info[bud][BUD_FLAG_B2_POS] & BUD_FLAG_58_FEEDBACK_MASK_1) == 0x04)
@@ -534,11 +550,19 @@ void bud_rx_cmd_handler(uint8_t bud,bud_cmd_t cmd)
     switch(cmd)
     {
         case cmd_55: 
+            //P2
+            // FF B2 0E 00 12 54 00 28 01 01 1C DA 4F 12 
+            // FF B2 24 00 12 55 00 00 01 60 0F BD FF FC 01 31 F0 29 03 31 31 FE 02 61 00 20 06 00 00 00 00 04 C3 10 5B 48  
+            //--------------------------|
+
             bud_info[bud][BUD_INFO_LEN-2] = bud_str[bud].rx_buffer[9];//bat level
             bud_info[bud][BUD_INFO_LEN-1] = bud_str[bud].rx_buffer[8];//bud charge state 02 充电 03 充满
             bud_state[bud]++;
 
-            
+// #if SUPPORT_P2_TEST
+//             break;       //TEST   
+
+// #endif
             // app_bud_set_bat_state(bud, bud_info[bud][BUD_INFO_LEN-2] == 100 );
 #if BUD_FULL_JUDGE
             app_bud_set_bat_state(bud, bud_info[bud][BUD_INFO_LEN - 1] == 3 && (bud_info[bud][BUD_INFO_LEN - 2] == 100 || bud_info[bud][BUD_INFO_LEN - 2] == 255));
@@ -564,9 +588,9 @@ void bud_rx_cmd_handler(uint8_t bud,bud_cmd_t cmd)
                 }
             }
 #endif
-            //FF BC 00 21 2E 55 00 1B 02 62 10 C7 00 06 01 2B 01 98 10 CA 11 6F 13 6A 13 7A 01 2B FF FB 76 F1 35 
-            //FF B2 24 00 43 55 00 00 03 64 10 23 00 04 00 E0 02 CF 10 1F 10 B0 13 78 13 F7 00 FE FF FD 26 B8 2D CE AE 55 6D 85 27
-            //-------------------------|
+            // FF BC 00 21 2E 55 00 1B 02 62 10 C7 00 06 01 2B 01 98 10 CA 11 6F 13 6A 13 7A 01 2B FF FB 76 F1 35 
+            // FF B2 24 00 43 55 00 00 03 64 10 23 00 04 00 E0 02 CF 10 1F 10 B0 13 78 13 F7 00 FE FF FD 26 B8 2D CE AE 55 6D 85 27
+            //--------------------------|
 
 
             // FF B2 0E 00 86 54 00 52 01 01 7E 5B A5 30 
@@ -594,6 +618,11 @@ void bud_rx_cmd_handler(uint8_t bud,bud_cmd_t cmd)
                     (is_budx_gen1(bud) && bud_str[bud].rx_buffer[7] == 0x0A))
                     _en = 1;
             }
+                        
+            //P2
+            // FF B2 0E 00 12 54 00 28 01 01 1C DA 4F 12 
+            // FF B2 24 00 12 55 00 00 01 60 0F BD FF FC 01 31 F0 29 03 31 31 FE 02 61 00 20 06 00 00 00 00 04 C3 10 5B 48  
+            //--------------------------|
             if(_en)
 #else
             //FF BC 00 10 0A 55 00 0A 00 FF FF FF FF FF FF BE  出错
@@ -778,6 +807,7 @@ void bud_rx_cmd_handler(uint8_t bud,bud_cmd_t cmd)
                           (bud_info[BUD_ID_RIGHT][BUD_FLAG_B2_POS] & BUD_FLAG_B2_BLE_AD) > 0 ? 1 : 0
                           );
 #endif
+
             }
             bud_state[bud] = bud_state_54_case_bat;
 
@@ -863,8 +893,14 @@ void bud_rx_cmd_handler(uint8_t bud,bud_cmd_t cmd)
         case cmd_65:
 
 #if SUPPORT_P2
-            // FF B2 11 00 5D 64 00 02 00 06 02 00 E0 12 02 07
-            // FF B2 54 00 5D 65 00 00 65 01 50 00 00 00 00 00 00 02 0E 20 02 00 06 01 04 01 02 00 00 00 00 00 41 00 00 00 00 00 00 00 40 57 8D 5A FA A2 06 00 34 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 33 DA 86 E0 12 02 07 ][65]
+            //P2---
+            // FF B2 51 00 36 65 00 00 74 05 D0 00 00 00 00 00 00 03 14 20 51 07 00 00 00 00 02 07 07 4A 00 00 00 00 00 00 00 82 13 67 42 E9 03 08 00 2F 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 C1 87 C1 71[65]
+            //------------------------|-bud-sw-|--------|--------|-bud-hw-|-case-sw|--------|-case-hw|
+        
+            // FF BC 00 51 59 65 00 4B 10 29 50 65 01 50 00 00 00 02 0F 20 02 00 06 01 08 07 02 00 00 00 00 00 0A 00 00 00 00 00 00 00 00 F4 3B 74 D9 12 01 00 60 00 00 00 00 00 00 00 41 00 00 00 00 00 00 00 40 57 8D 5A FA A2 06 00 34 00 00 00 00 00 00 00 95
+
+            // FF B2 11 00 5D 64 00 02 00 06 02 00 E0 12 02 07（crc-X）
+            // FF B2 54 00 5D 65 00 00 65 01 50 00 00 00 00 00 00 02 0E 20 02 00 06 01 04 01 02 00 00 00 00 00 41 00 00 00 00 00 00 00 40 57 8D 5A FA A2 06 00 34 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 33 DA 86 3B][65]
             //
             // FF B2 11 00 C5 64 00 36 1A 00 02 07 07 5D 2E C8 58
             // FF B2 54 00 C5 65 00 00 60 14 60 00 00 00 00 00 00 02 0E 20 36 1A 00 01 04 00 02 07 07 00 00 00 3C 00 00 00 00 00 00 00 00 8E 8B 0A F1 A2 06 00 03 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 3E 87 30 7C
@@ -935,6 +971,8 @@ void bud_rx_cmd_handler(uint8_t bud,bud_cmd_t cmd)
         case cmd_67:
             bud_state[bud]++;
             break;  
+        //协议1（57）
+        //FF BC 00 24 5E 57 00 1E 90 62 3F 36 18 DA 90 62 3F 29 8B A4 65 01 50 00 00 00 02 0F 20 88 21 48 02 00 06 0B 
         //协议2
         //FF B2 4C 00 05 6B 00 00 AC 90 85 82 7D 8E D8 A2 5E 11 97 AC 65 01 50 00 00 00 02 0E 20 88 21 68 01 04 01 41 00 40 57 8D 5A FA A2 06 00 34 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 62 1D 41 FA
 
@@ -943,6 +981,10 @@ void bud_rx_cmd_handler(uint8_t bud,bud_cmd_t cmd)
         //--------------|--------|-----------------|-----------------|--------|--------|--------|--------|--------|
         //---------------------------------------------------------------act-----pend-----hv------状态----case_pend
 
+        //P2
+        //FF B2 4C 00 11 6B 00 00 C4 35 D9 02 0C 4A 00 00 00 00 00 00 74 05 D0 00 00 00 03 14 20 80 A1 C8 00 00 00 4A 00 82 13 67 42 E9 03 08 00 2F 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 02 00 00 00 00 FF B1 E8 38 
+        //--------------|--------|-----------------|-----------------|--------|--------|--------|--------|--------|
+        //---------------------------------------------------------------act-----pend-----hv------状态----case_pend
 #if SUPPORT_P2
         case cmd_6B:
             if((is_mac_data_avilable(bsys_l.ba) && bud == BUD_ID_LFET)
@@ -989,7 +1031,9 @@ void bud_rx_cmd_handler(uint8_t bud,bud_cmd_t cmd)
                 // #if TEST_BLE_ADV
                 //                 bud_info[bud][BUD_FLAG_B2_POS] &= ~BUD_FLAG_B2_BLE_AD;
                 // #endif
-
+#if DEBUG_BUD_STATE
+                DEBUG_LOG("[%s: %02X %02X %02X]", bud == BUD_ID_LFET ? "L" : "R", bud_info[bud][BUD_FLAG_B1_POS], bud_info[bud][BUD_FLAG_B2_POS], bud_info[bud][23]);
+#endif
 #if DEBUG_MASTER
                 DEBUG_LOG("[master:L(%d),R(%d) pair:L(%d),R(%d) reset:L(%d),R(%d) dfu:L(%d),R(%d) ad:L(%d),R(%d)]\n",
                           (bud_info[BUD_ID_LFET][BUD_FLAG_B1_POS] & BUD_FLAG_B1_MASTER) > 0 ? 1 : 0,
@@ -1054,6 +1098,13 @@ void bud_rx_cmd_handler(uint8_t bud,bud_cmd_t cmd)
         case cmd_53:
             bud_state[bud]=bud_state_64_version;;
             break;
+
+#if SUPPORT_P2_TEST
+        case cmd_01:
+        case cmd_03:
+        case cmd_93:
+#endif
+
         case cmd_97:
         case cmd_7F:
         case cmd_D1:
@@ -1095,8 +1146,32 @@ void bud_rx_cmd_handler(uint8_t bud,bud_cmd_t cmd)
 
 #if SUPPORT_P2
         case cmd_13:
+
+#if SUPPORT_P2_CMD12
+            // FF B2 0D 00 A3 12 00 1E 01 8A 6A 30 F1
+            // FF B2 0E 00 A3 13 00 00 1E 01 F0 D4 80 17 //配对时候的特定包
+            if (bud_str[bud].rx_buffer[8] == 0x1E || bud_str[bud].rx_buffer[8] == 0x1D)
+            {
+                if (bud_str[bud].rx_buffer[9] == 0 && bud_str[bud].rx_total_len == 0x0E)//结束信号
+                {
+                    couple_info_exchange_step[bud] = 3; // 关闭cmd12
+                }
+                bud_info_cmd13_len = 0;
+                if (bud_str[bud].rx_total_len > 0x0E)
+                {
+                    bud_info_cmd13_len = bud_str[bud].rx_total_len - 0x0e;
+                    DEBUG_LOG("[couple cmd_13:%d]\n",bud_info_cmd13_len);
+                    bytes_copy(&(bud_info_cmd13_recv[0]), &(bud_str[bud].rx_buffer[10]), bud_info_cmd13_len);
+                }
+
+                bud_state[bud]++;
+                break;
+            }
+#endif
+
             if(bud_str[bud].rx_load_len > 3)
             {
+
                 // FF B2 18 00 75 13 00 00 01 01 7E 00 06 80 01 00 00 00 3C 3D 46 99 D7 8E
                 //-----------------------|------------------------------------------------
                 //-----------------------|--|--|---------------------------
@@ -1107,6 +1182,8 @@ void bud_rx_cmd_handler(uint8_t bud,bud_cmd_t cmd)
                 //-----------------------|------------------------------------------------
                 //-----------------------|--|--|---------------------------
                 uint8_t len = bud_str[bud].rx_load_len - 3; // 2字节长度和1字节校验和固定 02 01
+
+
                 bud_update_set_len(0, len);
 
 #if TEST_DFU
@@ -1118,7 +1195,6 @@ void bud_rx_cmd_handler(uint8_t bud,bud_cmd_t cmd)
                     }
                 }
 #endif 
-
 
                 bytes_copy(&(bud_update[0]), &(bud_str[bud].rx_buffer[8 + 2]), len);
                 bud_update_set_flag(bud, 1);
@@ -1258,8 +1334,35 @@ void bud_rx_cmd_handler(uint8_t bud,bud_cmd_t cmd)
             d9_count = 0;
             // d9_long_count = 0;
             break;  
-            
+ 
+ #if P2_FIRST_RECV_1D
+        case cmd_1D:
+            // FF B2 0F 00 04 1C 90 00 33 55 01 C8 E8 A2 A9 
+            // FF B2 0D 00 04 1D 90 00 01 FB CC 59 6F //通讯异常 01（正常是41）
+            extern u8 cmd_1C_step;
+            if(cmd_1C_step == 1)
+            {
+                event.first_recv_1d[bud] = 0;
+                if(bud_str[bud].rx_buffer[8] == 1 || bud_str[bud].rx_buffer[8] == 0x41)
+                {
+                    event.first_recv_1d[bud] = bud_str[bud].rx_buffer[8];
+#if DEBUG_P2_FIRST_RECV_1D
+                    DEBUG_LOG("[recv 1D: %02X ][1D]\n", bud_str[bud].rx_buffer[8]);
+#endif
+                }
+            }
+             
+            bud_state[bud]++;
+            break;
+#endif
+
         default:
+#if SUPPORT_P2_TEST
+            if (cmd <= cmd_DB)
+            {
+                bud_state[bud]++;
+            }
+#endif
             break;
     }
 }

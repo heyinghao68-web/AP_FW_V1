@@ -332,6 +332,19 @@ void app_event_handle()
 #endif
 
 #if FIRST_CONN_CMD
+#if SUPPORT_P2_TEST
+        if (get_case_bat_level() != BAT_EMPTY)
+        {
+            if (event.bud == BUD_EVENT_IN_BOX_LEFT)
+            {
+                app_uart_first(BUD_ID_LFET);
+            }
+            else if (event.bud == BUD_EVENT_IN_BOX_RIGHT)
+            {
+                app_uart_first(BUD_ID_RIGHT);
+            }
+        }
+#else
         if (get_case_bat_level() != BAT_EMPTY)
         {
             if (event.bud == BUD_EVENT_IN_BOX_LEFT)
@@ -345,6 +358,7 @@ void app_event_handle()
                 app_uart_first(BUD_ID_RIGHT);
             }
         }
+#endif
 #endif
 
         if (get_case_bat_level() != BAT_EMPTY)//低电量时候，不用发送，否则唤醒蓝牙
@@ -575,6 +589,16 @@ void app_event_handle()
             app_buds_charge_handle(event); // 充电处理
         }
 
+#if P2_ERR_CHAECK
+#if P2_FIRST_CONN_250MS
+        if (event.main_timer)
+#else
+        if (event.timer_500ms)
+#endif
+        {
+            app_case_bud_err_check();
+        }
+#endif
         // app_buds_charge_handle(event); // 5V充电处理
 
         // _debug_charger_gp0();
@@ -666,7 +690,10 @@ void app_event_handle()
 
         // led_power_on_done();
 #if DFU_NO_LIMIT
+#if TEST_NO_DFU
+#else
         app_dfu_run();
+#endif
 #else
         // bud_update_handle();
 #endif
@@ -689,7 +716,7 @@ void app_event_handle()
 
         bat_adc_check();//电池定时检测（长时间）
         // app_case_bud_err_check_update(); // 查询耳机出错
-#if SUPPORT_P2_TEST
+#if SUPPORT_P2_TEST && (P2_ERR_CHAECK == 0)
         app_case_bud_err_check();
 #endif
 

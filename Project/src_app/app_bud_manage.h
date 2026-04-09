@@ -36,7 +36,11 @@ extern "C" {
 #define BUD_FLAG_B2_POS             22
 #define BUD_FLAG_B2_BLE_AD          0x01//蓝牙广播1，关闭广播0
 
-#define BUD_FLAG_58_FEEDBACK_MASK_1      0x06//0000 0xx0
+#define BUD_FLAG_58_FEEDBACK_MASK_1      0x06//58指令后，bit2=1, bit1=0
+
+// #if SUPPORT_P2_TEST
+// #define BUD_FLAG_B2_58_L28_FEEDBACK     0x02//配对时候，发58(28长度)，左右两边置位，发58(11长度)
+// #endif
 
 #define BUD_FLAG_B2_80              0x80//未知
 

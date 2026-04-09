@@ -28,6 +28,12 @@ typedef struct
 bud_t bud[2];
 
 
+#if  P2_UPDATE_5V_WHEN_CONNECT
+void set_en_charge(u8 bud_id, u8 _en_charge)
+{
+    bud[bud_id].en_charge = _en_charge;
+}
+#endif
 
 // bat_level_t get_bud_bat_level(uint8_t soc)
 bat_level_t convert_bud_bat_level(uint8_t soc)
@@ -150,6 +156,14 @@ void app_bud_init(void)
     boost_en();
     bud_boost_left_en();
     bud_boost_right_en();
+#if TEST_BUD_BOOST_BUG
+    set_boost_en(BUD_ID_RIGHT, 0);
+    set_boost_en(BUD_ID_RIGHT, 1);
+    set_boost_en(BUD_ID_LFET, 0);
+    set_boost_en(BUD_ID_LFET, 1);
+    set_boost_en(BUD_ID_RIGHT, 0);
+    set_boost_en(BUD_ID_RIGHT, 1);
+#endif
     io_cricket_en();
     ad_battery_div_en();
     bud_en_left_right_en();
