@@ -1079,7 +1079,7 @@ extern u8 last_cmd_sleep[];
 #endif
 
 #if SUPPORT_3V_SINGLE
-void set_3v(u8 bud_id, u8 en)
+void tran_5v_3v(u8 bud_id, u8 en)
 {
     if(en)
     {
@@ -1107,6 +1107,194 @@ void delay_cp(uint8_t _50ms)
 #endif
 
 
+
+
+#if P2_FIRST_CONN_NO_BLOCK
+CONNECT_STEP_T g_connect_step[2];
+u8 g_connect_step_00_cnt[2] = {0,0};
+
+#if DEBUG_P2_FIRST_CONN_NO_BLOCK
+void debug_connnect_step(uint8_t bud_id)
+{
+    static CONNECT_STEP_T step[2] = {0,0};
+    const char *_s[] = {
+        "CONNECT_STEP_NONE" ,
+        "CONNECT_STEP_90" ,
+        "CONNECT_STEP_90_1" ,
+        "CONNECT_STEP_90_1_1D_01" ,
+        "CONNECT_STEP_90_1_1D_41" ,
+        "CONNECT_STEP_90_2" ,
+        "CONNECT_STEP_00",//连续10次，200ms（修改时间基值）
+        "CONNECT_STEP_RESET",
+        "CONNECT_STEP_00_OK",
+        "CONNECT_STEP_OK",
+    };
+    if (g_connect_step[bud_id] != step[bud_id])
+    {
+        step[bud_id] = g_connect_step[bud_id];
+        DEBUG_LOG("%s connect step: %s\n", bud_id==BUD_ID_LFET?"L":"R" ,_s[step[bud_id]]);
+    }
+    
+}
+#endif
+#if P2_FIRST_CONN_NO_BLOCK_90_TRY_RESET
+u8 g_connect_90_count[2] = {0, 0};
+#endif
+
+// 检测90状态：
+// 未连接时候，只发送00
+// 连接后，发送90序列
+// 检测00状态：
+// 其中1D指令的响应，如果是41，通讯状态，否者连续查询10次
+// 查询10次失败，重启200ms，变检测90状态
+// 成功，送其他指令
+void app_case_first_handle(u8 bud_id)
+{
+#if P2_NO_SEND_UNTILL_FIRST_OK
+    event.en_send[bud_id] = 1;
+#endif
+#if DEBUG_P2_FIRST_CONN_NO_BLOCK
+    debug_connnect_step(bud_id);
+#endif
+    switch (g_connect_step[bud_id])
+    {
+    case CONNECT_STEP_90:
+#if P2_FIRST_CONN_NO_BLOCK_90_DELAY
+        {
+            set_boost_en(bud_id, 1);
+            static u8 cnt[2];
+            if(cnt[bud_id] ++ < 3)
+            {
+                break;
+            }
+            cnt[bud_id] = 0;
+        }
+#endif
+        reset_p2_seq();
+        app_uart_send_one_cmd_1(bud_id, cmd_00); // 90
+        if (bud_uart_is_connect(bud_id))
+        {
+#if P2_FIRST_CONN_NO_BLOCK_90_TRY_RESET
+            g_connect_90_count[bud_id] = 0;
+#endif
+            g_connect_step[bud_id] = CONNECT_STEP_90_1;
+            DEBUG_LOG("first connect--start\n");
+        }
+        else
+        {
+#if P2_FIRST_CONN_NO_BLOCK_90_TRY_RESET
+            if (g_connect_90_count[bud_id]++ > 10)
+            {
+                g_connect_step[bud_id] = CONNECT_STEP_RESET;
+            }
+#endif
+            break;
+        }
+    case CONNECT_STEP_90_1:
+        reset_p2_seq();
+        app_uart_first(bud_id);
+        if (bud_uart_is_connect(bud_id))
+        {
+            g_connect_step[bud_id] = CONNECT_STEP_00;
+            g_connect_step_00_cnt[bud_id] = 0;
+        }
+        else
+        {
+            g_connect_step[bud_id] = CONNECT_STEP_90;
+            break;
+        }
+    case CONNECT_STEP_00:
+        reset_p2_seq();
+        set_cmd_00_step(2);                      // 正常的00
+        app_uart_send_one_cmd_1(bud_id, cmd_00); //
+        set_cmd_00_step(1);
+        g_connect_step_00_cnt[bud_id]++;
+#if P2_DISCONNECT_JUDGE
+        if (bud_uart_is_connect_00(bud_id))
+#else
+        if (bud_uart_is_connect(bud_id))
+#endif
+        {
+            g_connect_step[bud_id] = CONNECT_STEP_00_OK;
+            DEBUG_LOG("first connect--end\n");
+            break;
+        }
+#define _CONNECT_COUNT 11
+        if (g_connect_step_00_cnt[bud_id] >= _CONNECT_COUNT)
+        {
+            g_connect_step[bud_id] = CONNECT_STEP_RESET;
+        }
+        break;
+    case CONNECT_STEP_RESET:
+        g_connect_step[bud_id] = CONNECT_STEP_90;
+        set_boost_en(bud_id, 0);
+#if P2_RESET_IN_BLOCK_NO_WAIT
+#else
+        DEBUG_LOG("first connect-- !! reset %s\n", bud_id == BUD_ID_LFET ? "L" : "R");
+#if SUPPORT_P2_TEST
+        if (is_cmd_state())
+        {
+            for (uint8_t j = 0; j < 4; j++)
+            {
+                factory_mode_handle();
+                delay_ms(50); //
+            }
+        }
+        else
+            delay_ms(200);
+#endif
+        set_boost_en(bud_id, 1);
+#endif // P2_RESET_IN_BLOCK_NO_WAIT
+        break;
+    case CONNECT_STEP_00_OK:
+        reset_p2_seq();
+        app_uart_first_1(bud_id);
+#if P2_DISCONNECT_JUDGE
+        if (bud_uart_is_connect_00(bud_id))
+#else
+        if (bud_uart_is_connect(bud_id))
+#endif
+        {
+            g_connect_step[bud_id] = CONNECT_STEP_OK;
+        }
+        else
+        {
+            g_connect_step[bud_id] = CONNECT_STEP_90; //
+        }
+        break;
+    default:
+        if (bud_uart_is_connect(bud_id) == 0)
+        {
+            g_connect_step[bud_id] = CONNECT_STEP_90;
+        }
+        break;
+    }
+
+
+
+#if P2_NO_SEND_UNTILL_FIRST_OK
+    if (g_connect_step[bud_id] == CONNECT_STEP_OK)
+    {
+        event.en_send[bud_id] = 1;
+    }
+    else
+    {
+        event.en_send[bud_id] = 0;
+    }
+#endif
+}
+
+u8 is_first_connnecting(u8 bud_id)
+{
+    return g_connect_step[bud_id] == CONNECT_STEP_90;
+}
+
+u8 is_first_connnect_ok(u8 bud_id)
+{
+    return g_connect_step[bud_id] == CONNECT_STEP_OK;
+}
+#endif // P2_FIRST_CONN_NO_BLOCK
+
 #if P2_FIRST_CONN
 void app_case_first_handle(u8 bud_id)
 {
@@ -1129,7 +1317,10 @@ void app_case_first_handle(u8 bud_id)
             reset_p2_seq();
             app_uart_first(bud_id);
 
-            if( event.first_recv_1d[bud_id] == 0x01)
+#if P2_CHECK_00_WHEN_90_OK
+#else
+            if (event.first_recv_1d[bud_id] == 0x01)
+#endif
             {                
                 //10次正常00
                 for (u8 i = 0; i < 11; i++)
@@ -1161,11 +1352,14 @@ void app_case_first_handle(u8 bud_id)
                 delay_cp(4);//尾部等待了（90-ok-00-err 恢复调试，按波形，后期可以去掉）
 #endif
             }
+#if P2_CHECK_00_WHEN_90_OK
+#else
             else if( event.first_recv_1d[bud_id] == 0x41)
             {
                 event.connect_step[bud_id] = 2;
                 DEBUG_LOG("first connect--end 11 \n");
             }
+#endif
 
 #if P2_RESET_IN_BLOCK
             // 出错--重启
@@ -1176,20 +1370,23 @@ void app_case_first_handle(u8 bud_id)
                 bud_boost_right_en();
 #endif
                 set_boost_en(bud_id, 0);
+#if P2_RESET_IN_BLOCK_NO_WAIT
+#else
                 DEBUG_LOG("first connect-- !! reset %s\n", bud_id == BUD_ID_LFET ? "L" : "R");
 #if SUPPORT_P2_TEST
                 if (is_cmd_state())
                 {
-                    for (uint8_t j = 0; j < 6; j++)
+                    for (uint8_t j = 0; j < 4; j++)
                     {
                         factory_mode_handle();
                         delay_ms(50); //
                     }
                 }
                 else
-                    delay_ms(300);
+                    delay_ms(200);
 #endif
                 set_boost_en(bud_id, 1);
+#endif//P2_RESET_IN_BLOCK_NO_WAIT
             }
 #endif
 
@@ -1456,7 +1653,9 @@ void app_case_handle(app_event_t _event)
         // 然后发送25秒的54/56
         // 然发送9次5E一次54/56
         //------------------------------
-#if P2_FIRST_CONN_250MS
+#if P2_USE_200MS
+
+#elif P2_FIRST_CONN_250MS
         if (_event.main_timer) //
         {
             app_case_first_handle(BUD_ID_LFET);
@@ -1473,11 +1672,12 @@ void app_case_handle(app_event_t _event)
             set_bud_power_cut(0);
 #endif
 
-#if P2_FIRST_CONN
+#if P2_FIRST_CONN || P2_FIRST_CONN_NO_BLOCK
 #if P2_FIRST_CONN_250MS
 #else
             app_case_first_handle(BUD_ID_LFET);
             app_case_first_handle(BUD_ID_RIGHT);    
+#endif
 #endif
             //连接
 #if SUPPORT_P2_DELAY_COUPLE_WHEN_CLEAR
@@ -1493,7 +1693,6 @@ void app_case_handle(app_event_t _event)
                     app_uart_couple_2();
                 }
             }
-#endif
 
             if(is_bud_sleep == 1)
             {

@@ -1,0 +1,256 @@
+
+=================================================== keil-build-viewer v1.5b ==================================================
+ 
+[Search keil project] 1 item(s)
+	D:\1-work\1-src\AP_FW_V1-GF\AP_FW_V1 - P2\Project\MDK-ARM\AP_NA_V1.uvprojx
+
+[User input] 
+[Current folder] D:\1-work\1-src\AP_FW_V1-GF\AP_FW_V1 - P2\Project\MDK-ARM
+[Encoding] 936
+[Keil project path] D:\1-work\1-src\AP_FW_V1-GF\AP_FW_V1 - P2\Project\MDK-ARM\AP_NA_V1.uvprojx
+[Keil project name] AP_NA_V1.uvprojx
+[Is keil v4] 0
+[target name] N32L40x
+[final target name] N32L40x
+
+[Device] N32L402CB
+[Target name] 
+[Output name] HID_Keyboard
+[Output path] .\Objects\
+[Listing path] .\Listings\
+[Is has pack] 1
+[Is enbale LTO] 0
+[Is has user library] 0
+[Is custom scatter file] 0
+
+[AP_NA_V1.uvprojx]  [N32L40x]  [N32L402CB]
+ 
+[memory info]
+[name] IRAM [base addr] 0x20000000 [size] 0x00004000 [type] 1 [off-chip] 0 [is pack] 1 [ID] 2 
+[name] IROM [base addr] 0x08000000 [size] 0x00020000 [type] 2 [off-chip] 0 [is pack] 1 [ID] 3 
+
+
+[map file path] D:\1-work\1-src\AP_FW_V1-GF\AP_FW_V1 - P2\Project\MDK-ARM\Listings\HID_Keyboard.map
+
+[region info]
+[load region] LR_IROM1
+	[execution region] ER_IROM1, 0x08000000, 0x00020000, 0x00016F18 [memory type] 2 [memory ID] 3
+
+	[execution region] RW_IRAM1, 0x20000000, 0x00004000, 0x00002B98 [memory type] 1 [memory ID] 2
+		[ZI block] addr: 0x2000045C, size: 0x0000273C (10044)
+
+
+[object name max length] 23
+[object path max length] 89
+
+[object in map file]
+[object name] app.o                    [path] ..\src_app\app.c
+[object name] app_bud.o                [path] ..\src_app\app_bud.c
+[object name] app_bud_cmd.o            [path] ..\src_app\app_bud_cmd.c
+[object name] app_bud_dfu.o            [path] ..\src_app\app_bud_dfu.c
+[object name] app_bud_manage.o         [path] ..\src_app\app_bud_manage.c
+[object name] app_bud_uart.o           [path] ..\src_app\app_bud_uart.c
+[object name] app_case.o               [path] ..\src_app\app_case.c
+[object name] app_case_bat.o           [path] ..\src_app\app_case_bat.c
+[object name] app_case_sleep.o         [path] ..\src_app\app_case_sleep.c
+[object name] app_comm.o               [path] ..\src_app\app_comm.c
+[object name] app_cp_cmd.o             [path] ..\src_app\app_cp_cmd.c
+[object name] app_cp_cmd_dfu_case.o    [path] ..\src_app\app_cp_cmd_dfu_case.c
+[object name] app_factory.o            [path] ..\src_app\app_factory.c
+[object name] app_fifo.o               [path] ..\src_app\app_fifo.c
+[object name] app_flash.o              [path] ..\src_app\app_flash.c
+[object name] app_led.o                [path] ..\src_app\app_led.c
+[object name] app_lightning_cmd.o      [path] ..\src_app\app_lightning_cmd.c
+[object name] app_timer.o              [path] ..\src_app\app_timer.c
+[object name] cortex_chipid_binding.o  [path] ..\src_app\cortex_chipid_binding.c
+[object name] drver_adc.o              [path] ..\src_app\drver_adc.c
+[object name] drver_budlr_uart.o       [path] ..\src_app\drver_budLR_uart.c
+[object name] drver_debug_uart.o       [path] ..\src_app\drver_debug_uart.c
+[object name] drver_delay.o            [path] ..\src_app\drver_delay.c
+[object name] drver_gpio.o             [path] ..\src_app\drver_gpio.c
+[object name] drver_interrupt.o        [path] ..\src_app\drver_interrupt.c
+[object name] drver_led.o              [path] ..\src_app\drver_led.c
+[object name] hw_config.o              [path] ..\src\hw_config.c
+[object name] main.o                   [path] ..\src\main.c
+[object name] misc.o                   [path] ..\..\Nationstech.N32L40x_Library\firmware\n32l40x_std_periph_driver\src\misc.c
+[object name] n32l40x_adc.o            [path] ..\..\Nationstech.N32L40x_Library\firmware\n32l40x_std_periph_driver\src\n32l40x_adc.c
+[object name] n32l40x_comp.o           [path] ..\..\Nationstech.N32L40x_Library\firmware\n32l40x_std_periph_driver\src\n32l40x_comp.c
+[object name] n32l40x_dbg.o            [path] ..\..\Nationstech.N32L40x_Library\firmware\n32l40x_std_periph_driver\src\n32l40x_dbg.c
+[object name] n32l40x_exti.o           [path] ..\..\Nationstech.N32L40x_Library\firmware\n32l40x_std_periph_driver\src\n32l40x_exti.c
+[object name] n32l40x_flash.o          [path] ..\..\Nationstech.N32L40x_Library\firmware\n32l40x_std_periph_driver\src\n32l40x_flash.c
+[object name] n32l40x_gpio.o           [path] ..\..\Nationstech.N32L40x_Library\firmware\n32l40x_std_periph_driver\src\n32l40x_gpio.c
+[object name] n32l40x_i2c.o            [path] ..\..\Nationstech.N32L40x_Library\firmware\n32l40x_std_periph_driver\src\n32l40x_i2c.c
+[object name] n32l40x_it.o             [path] ..\src\n32l40x_it.c
+[object name] n32l40x_iwdg.o           [path] ..\..\Nationstech.N32L40x_Library\firmware\n32l40x_std_periph_driver\src\n32l40x_iwdg.c
+[object name] n32l40x_pwr.o            [path] ..\..\Nationstech.N32L40x_Library\firmware\n32l40x_std_periph_driver\src\n32l40x_pwr.c
+[object name] n32l40x_rcc.o            [path] ..\..\Nationstech.N32L40x_Library\firmware\n32l40x_std_periph_driver\src\n32l40x_rcc.c
+[object name] n32l40x_rtc.o            [path] ..\..\Nationstech.N32L40x_Library\firmware\n32l40x_std_periph_driver\src\n32l40x_rtc.c
+[object name] n32l40x_tim.o            [path] ..\..\Nationstech.N32L40x_Library\firmware\n32l40x_std_periph_driver\src\n32l40x_tim.c
+[object name] n32l40x_usart.o          [path] ..\..\Nationstech.N32L40x_Library\firmware\n32l40x_std_periph_driver\src\n32l40x_usart.c
+[object name] sc7a20.o                 [path] ..\src_app\SC7A20.c
+[object name] startup_n32l40x.o        [path] ..\..\Nationstech.N32L40x_Library\firmware\CMSIS\device\startup\startup_n32l40x.s
+[object name] system_n32l40x.o         [path] ..\..\Nationstech.N32L40x_Library\firmware\CMSIS\device\system_n32l40x.c
+[object name] usb_core.o               [path] ..\..\Nationstech.N32L40x_Library\firmware\n32l40x_usbfs_driver\src\usb_core.c
+[object name] usb_desc.o               [path] ..\src\usb_desc.c
+[object name] usb_endp.o               [path] ..\src\usb_endp.c
+[object name] usb_init.o               [path] ..\..\Nationstech.N32L40x_Library\firmware\n32l40x_usbfs_driver\src\usb_init.c
+[object name] usb_int.o                [path] ..\..\Nationstech.N32L40x_Library\firmware\n32l40x_usbfs_driver\src\usb_int.c
+[object name] usb_istr.o               [path] ..\src\usb_istr.c
+[object name] usb_mem.o                [path] ..\..\Nationstech.N32L40x_Library\firmware\n32l40x_usbfs_driver\src\usb_mem.c
+[object name] usb_prop.o               [path] ..\src\usb_prop.c
+[object name] usb_pwr.o                [path] ..\src\usb_pwr.c
+[object name] usb_regs.o               [path] ..\..\Nationstech.N32L40x_Library\firmware\n32l40x_usbfs_driver\src\usb_regs.c
+[object name] usb_sil.o                [path] ..\..\Nationstech.N32L40x_Library\firmware\n32l40x_usbfs_driver\src\usb_sil.c
+[object name] user_delay_config.o      [path] ..\src\User_Delay_Config.c
+[object name] user_rtc_config.o        [path] ..\src\User_RTC_Config.c
+
+[file path in keil project]
+[old name] startup_n32l40x.s        [type] 1   [path] ..\..\Nationstech.N32L40x_Library\firmware\CMSIS\device\startup\startup_n32l40x.s
+[old name] system_n32l40x.c         [type] 1   [path] ..\..\Nationstech.N32L40x_Library\firmware\CMSIS\device\system_n32l40x.c
+[old name] misc.c                   [type] 1   [path] ..\..\Nationstech.N32L40x_Library\firmware\n32l40x_std_periph_driver\src\misc.c
+[old name] n32l40x_dma.c            [type] 1   [path] ..\..\Nationstech.N32L40x_Library\firmware\n32l40x_std_periph_driver\src\n32l40x_dma.c
+[old name] n32l40x_exti.c           [type] 1   [path] ..\..\Nationstech.N32L40x_Library\firmware\n32l40x_std_periph_driver\src\n32l40x_exti.c
+[old name] n32l40x_flash.c          [type] 1   [path] ..\..\Nationstech.N32L40x_Library\firmware\n32l40x_std_periph_driver\src\n32l40x_flash.c
+[old name] n32l40x_gpio.c           [type] 1   [path] ..\..\Nationstech.N32L40x_Library\firmware\n32l40x_std_periph_driver\src\n32l40x_gpio.c
+[old name] n32l40x_rcc.c            [type] 1   [path] ..\..\Nationstech.N32L40x_Library\firmware\n32l40x_std_periph_driver\src\n32l40x_rcc.c
+[old name] n32l40x_usart.c          [type] 1   [path] ..\..\Nationstech.N32L40x_Library\firmware\n32l40x_std_periph_driver\src\n32l40x_usart.c
+[old name] n32l40x_pwr.c            [type] 1   [path] ..\..\Nationstech.N32L40x_Library\firmware\n32l40x_std_periph_driver\src\n32l40x_pwr.c
+[old name] n32l40x_adc.c            [type] 1   [path] ..\..\Nationstech.N32L40x_Library\firmware\n32l40x_std_periph_driver\src\n32l40x_adc.c
+[old name] n32l40x_dbg.c            [type] 1   [path] ..\..\Nationstech.N32L40x_Library\firmware\n32l40x_std_periph_driver\src\n32l40x_dbg.c
+[old name] n32l40x_lptim.c          [type] 1   [path] ..\..\Nationstech.N32L40x_Library\firmware\n32l40x_std_periph_driver\src\n32l40x_lptim.c
+[old name] n32l40x_rtc.c            [type] 1   [path] ..\..\Nationstech.N32L40x_Library\firmware\n32l40x_std_periph_driver\src\n32l40x_rtc.c
+[old name] n32l40x_iwdg.c           [type] 1   [path] ..\..\Nationstech.N32L40x_Library\firmware\n32l40x_std_periph_driver\src\n32l40x_iwdg.c
+[old name] n32l40x_tim.c            [type] 1   [path] ..\..\Nationstech.N32L40x_Library\firmware\n32l40x_std_periph_driver\src\n32l40x_tim.c
+[old name] n32l40x_comp.c           [type] 1   [path] ..\..\Nationstech.N32L40x_Library\firmware\n32l40x_std_periph_driver\src\n32l40x_comp.c
+[old name] n32l40x_lpuart.c         [type] 1   [path] ..\..\Nationstech.N32L40x_Library\firmware\n32l40x_std_periph_driver\src\n32l40x_lpuart.c
+[old name] n32l40x_i2c.c            [type] 1   [path] ..\..\Nationstech.N32L40x_Library\firmware\n32l40x_std_periph_driver\src\n32l40x_i2c.c
+[old name] main.c                   [type] 1   [path] ..\src\main.c
+[old name] n32l40x_it.c             [type] 1   [path] ..\src\n32l40x_it.c
+[old name] hw_config.c              [type] 1   [path] ..\src\hw_config.c
+[old name] usb_desc.c               [type] 1   [path] ..\src\usb_desc.c
+[old name] usb_endp.c               [type] 1   [path] ..\src\usb_endp.c
+[old name] usb_istr.c               [type] 1   [path] ..\src\usb_istr.c
+[old name] usb_prop.c               [type] 1   [path] ..\src\usb_prop.c
+[old name] usb_pwr.c                [type] 1   [path] ..\src\usb_pwr.c
+[old name] User_RTC_Config.c        [type] 1   [path] ..\src\User_RTC_Config.c
+[old name] User_Delay_Config.c      [type] 1   [path] ..\src\User_Delay_Config.c
+[old name] User_Sysclock_Config.c   [type] 1   [path] ..\src\User_Sysclock_Config.c
+[old name] User_LED_Config.c        [type] 1   [path] ..\src\User_LED_Config.c
+[old name] User_RTCBKP_Config.c     [type] 1   [path] ..\src\User_RTCBKP_Config.c
+[old name] usb_core.c               [type] 1   [path] ..\..\Nationstech.N32L40x_Library\firmware\n32l40x_usbfs_driver\src\usb_core.c
+[old name] usb_int.c                [type] 1   [path] ..\..\Nationstech.N32L40x_Library\firmware\n32l40x_usbfs_driver\src\usb_int.c
+[old name] usb_mem.c                [type] 1   [path] ..\..\Nationstech.N32L40x_Library\firmware\n32l40x_usbfs_driver\src\usb_mem.c
+[old name] usb_regs.c               [type] 1   [path] ..\..\Nationstech.N32L40x_Library\firmware\n32l40x_usbfs_driver\src\usb_regs.c
+[old name] usb_sil.c                [type] 1   [path] ..\..\Nationstech.N32L40x_Library\firmware\n32l40x_usbfs_driver\src\usb_sil.c
+[old name] app.c                    [type] 1   [path] ..\src_app\app.c
+[old name] app_bud_manage.c         [type] 1   [path] ..\src_app\app_bud_manage.c
+[old name] app_bud_cmd.c            [type] 1   [path] ..\src_app\app_bud_cmd.c
+[old name] app_fifo.c               [type] 1   [path] ..\src_app\app_fifo.c
+[old name] drver_debug_uart.c       [type] 1   [path] ..\src_app\drver_debug_uart.c
+[old name] usb_init.c               [type] 1   [path] ..\..\Nationstech.N32L40x_Library\firmware\n32l40x_usbfs_driver\src\usb_init.c
+[old name] drver_delay.c            [type] 1   [path] ..\src_app\drver_delay.c
+[old name] drver_gpio.c             [type] 1   [path] ..\src_app\drver_gpio.c
+[old name] app_lightning_cmd.c      [type] 1   [path] ..\src_app\app_lightning_cmd.c
+[old name] drver_adc.c              [type] 1   [path] ..\src_app\drver_adc.c
+[old name] drver_interrupt.c        [type] 1   [path] ..\src_app\drver_interrupt.c
+[old name] app_bud.c                [type] 1   [path] ..\src_app\app_bud.c
+[old name] app_comm.c               [type] 1   [path] ..\src_app\app_comm.c
+[old name] app_bud_uart.c           [type] 1   [path] ..\src_app\app_bud_uart.c
+[old name] app_case.c               [type] 1   [path] ..\src_app\app_case.c
+[old name] app_led.c                [type] 1   [path] ..\src_app\app_led.c
+[old name] drver_budLR_uart.c       [type] 1   [path] ..\src_app\drver_budLR_uart.c
+[old name] app_case_sleep.c         [type] 1   [path] ..\src_app\app_case_sleep.c
+[old name] app_factory.c            [type] 1   [path] ..\src_app\app_factory.c
+[old name] app_case_bat.c           [type] 1   [path] ..\src_app\app_case_bat.c
+[old name] drver_led.c              [type] 1   [path] ..\src_app\drver_led.c
+[old name] app_cp_cmd_dfu_case.c    [type] 1   [path] ..\src_app\app_cp_cmd_dfu_case.c
+[old name] app_cp_cmd.c             [type] 1   [path] ..\src_app\app_cp_cmd.c
+[old name] app_flash.c              [type] 1   [path] ..\src_app\app_flash.c
+[old name] app_timer.c              [type] 1   [path] ..\src_app\app_timer.c
+[old name] app_bud_dfu.c            [type] 1   [path] ..\src_app\app_bud_dfu.c
+[old name] cortex_chipid_binding.c  [type] 1   [path] ..\src_app\cortex_chipid_binding.c
+[old name] SC7A20.c                 [type] 1   [path] ..\src_app\SC7A20.c
+[old name] SH366102.c               [type] 1   [path] ..\src_app\SH366102.c
+
+[record region info]
+[load region] LR_IROM1
+	[execution region] ER_IROM1, 0x08000000, 0x00020000, 0x0001705C [type] 2 [ID] 3
+	[execution region] RW_IRAM1, 0x20000000, 0x00004000, 0x00002B98 [type] 1 [ID] 2
+-----------------------------------------------------------------------------------------------------------------------------------------------------
+                                            FILE(s)                                           |         RAM (byte)       |       FLASH (byte)       |
+-----------------------------------------------------------------------------------------------------------------------------------------------------
+..\src_app\app.c():                                                                           |           4              |        2720  [-32]       |
+..\src_app\app_bud.c():                                                                       |          31              |        1826  [-280]      |
+..\src_app\app_bud_cmd.c():                                                                   |        1195              |        8402              |
+..\src_app\app_bud_dfu.c():                                                                   |          34              |        2416              |
+..\src_app\app_bud_manage.c():                                                                |         590              |        4666              |
+..\src_app\app_bud_uart.c():                                                                  |          17              |        6805              |
+..\src_app\app_case.c():                                                                      |          35              |        4863              |
+..\src_app\app_case_bat.c():                                                                  |          31              |        2313              |
+..\src_app\app_case_sleep.c():                                                                |          17              |        2672              |
+..\src_app\app_comm.c():                                                                      |          85              |        3130              |
+..\src_app\app_cp_cmd.c():                                                                    |         265              |        8610              |
+..\src_app\app_cp_cmd_dfu_case.c():                                                           |          32              |        2020              |
+..\src_app\app_factory.c():                                                                   |          72              |        3616              |
+..\src_app\app_fifo.c():                                                                      |           0              |         252              |
+..\src_app\app_flash.c():                                                                     |          91              |        1591              |
+..\src_app\app_led.c():                                                                       |          90              |        3973              |
+..\src_app\app_lightning_cmd.c():                                                             |           0              |         142              |
+..\src_app\app_timer.c():                                                                     |           3              |         137              |
+..\src_app\cortex_chipid_binding.c():                                                         |          52              |         772              |
+..\src_app\drver_adc.c():                                                                     |          30              |        1446              |
+..\src_app\drver_budLR_uart.c():                                                              |        1168              |         528              |
+..\src_app\drver_debug_uart.c():                                                              |        1171              |         619              |
+..\src_app\drver_delay.c():                                                                   |           0              |          88              |
+..\src_app\drver_gpio.c():                                                                    |         142              |        3680              |
+..\src_app\drver_interrupt.c():                                                               |          57              |        2065  [-12]       |
+..\src_app\drver_led.c():                                                                     |          44              |        3642              |
+..\src\hw_config.c():                                                                         |           0              |         400              |
+..\src\main.c():                                                                              |          16              |          32              |
+..\..\Nationstech.N32L40x_Library\firmware\n32l40x_std_periph_driver\src\misc.c():            |           0              |         172              |
+..\..\Nationstech.N32L40x_Library\firmware\n32l40x_std_periph_driver\src\n32l40x_adc.c():     |           0              |         656              |
+..\..\Nationstech.N32L40x_Library\firmware\n32l40x_std_periph_driver\src\n32l40x_comp.c():    |           0              |         438              |
+..\..\Nationstech.N32L40x_Library\firmware\n32l40x_std_periph_driver\src\n32l40x_dbg.c():     |           0              |         120              |
+..\..\Nationstech.N32L40x_Library\firmware\n32l40x_std_periph_driver\src\n32l40x_exti.c():    |           0              |         236              |
+..\..\Nationstech.N32L40x_Library\firmware\n32l40x_std_periph_driver\src\n32l40x_flash.c():   |           0              |         450              |
+..\..\Nationstech.N32L40x_Library\firmware\n32l40x_std_periph_driver\src\n32l40x_gpio.c():    |           0              |         594              |
+..\..\Nationstech.N32L40x_Library\firmware\n32l40x_std_periph_driver\src\n32l40x_i2c.c():     |           0              |         492              |
+..\src\n32l40x_it.c():                                                                        |           0              |         170              |
+..\..\Nationstech.N32L40x_Library\firmware\n32l40x_std_periph_driver\src\n32l40x_iwdg.c():    |           0              |          68              |
+..\..\Nationstech.N32L40x_Library\firmware\n32l40x_std_periph_driver\src\n32l40x_pwr.c():     |           0              |         104              |
+..\..\Nationstech.N32L40x_Library\firmware\n32l40x_std_periph_driver\src\n32l40x_rcc.c():     |           0              |        1652              |
+..\..\Nationstech.N32L40x_Library\firmware\n32l40x_std_periph_driver\src\n32l40x_rtc.c():     |           0              |        1534              |
+..\..\Nationstech.N32L40x_Library\firmware\n32l40x_std_periph_driver\src\n32l40x_tim.c():     |           0              |        1062              |
+..\..\Nationstech.N32L40x_Library\firmware\n32l40x_std_periph_driver\src\n32l40x_usart.c():   |           0              |         586              |
+..\src_app\SC7A20.c():                                                                        |          13              |        1289              |
+..\..\Nationstech.N32L40x_Library\firmware\CMSIS\device\startup\startup_n32l40x.s():          |        5376              |         364              |
+..\..\Nationstech.N32L40x_Library\firmware\CMSIS\device\system_n32l40x.c():                   |           4              |         604              |
+..\..\Nationstech.N32L40x_Library\firmware\n32l40x_usbfs_driver\src\usb_core.c():             |           3              |        3061              |
+..\src\usb_desc.c():                                                                          |          42              |         210              |
+..\src\usb_endp.c():                                                                          |           0              |         106              |
+..\..\Nationstech.N32L40x_Library\firmware\n32l40x_usbfs_driver\src\usb_init.c():             |          48              |          96              |
+..\..\Nationstech.N32L40x_Library\firmware\n32l40x_usbfs_driver\src\usb_int.c():              |           4              |         652              |
+..\src\usb_istr.c():                                                                          |          72              |         656              |
+..\..\Nationstech.N32L40x_Library\firmware\n32l40x_usbfs_driver\src\usb_mem.c():              |           8              |         124              |
+..\src\usb_prop.c():                                                                          |         160              |         850              |
+..\src\usb_pwr.c():                                                                           |          44              |         476              |
+..\..\Nationstech.N32L40x_Library\firmware\n32l40x_usbfs_driver\src\usb_regs.c():             |           0              |         624              |
+..\..\Nationstech.N32L40x_Library\firmware\n32l40x_usbfs_driver\src\usb_sil.c():              |           0              |          82              |
+..\src\User_Delay_Config.c():                                                                 |          12              |         220              |
+..\src\User_RTC_Config.c():                                                                   |          68              |         814              |
+-----------------------------------------------------------------------------------------------------------------------------------------------------
+[memory print mode]: 0
+LR_IROM1
+        RAM 1             [0x20000000 | 0x00004000 (16384)]
+                [zi start] 3   [zi end] 34
+                RW_IRAM1  [0x20000000]|¡ö¡ö¡ö¡õ¡õ¡õ¡õ¡õ¡õ¡õ¡õ¡õ¡õ¡õ¡õ¡õ¡õ¡õ¡õ¡õ¡õ¡õ¡õ¡õ¡õ¡õ¡õ¡õ¡õ¡õ¡õ¡õ¡õ¡õ________________| (  10.8 KB /  16.0 KB )  68.1%  
+ 
+        FLASH 1           [0x08000000 | 0x00020000 (131072)]
+                ER_IROM1  [0x08000000]|¡ö¡ö¡ö¡ö¡ö¡ö¡ö¡ö¡ö¡ö¡ö¡ö¡ö¡ö¡ö¡ö¡ö¡ö¡ö¡ö¡ö¡ö¡ö¡ö¡ö¡ö¡ö¡ö¡ö¡ö¡ö¡ö¡ö¡ö¡ö_______________| (  91.7 KB / 128.0 KB )  71.7%  [-324]
+ 
+[htm file path] D:\1-work\1-src\AP_FW_V1-GF\AP_FW_V1 - P2\Project\MDK-ARM\Objects\HID_Keyboard.htm
+Maximum Stack Usage =        880 bytes + Unknown(Cycles, Untraceable Function Pointers)
+ 
+=============================================================================================================================
+
+run time: 0.475 s

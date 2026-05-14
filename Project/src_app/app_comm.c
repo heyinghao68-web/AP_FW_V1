@@ -706,6 +706,7 @@ bat_level_t convert_case_bat_level(uint8_t soc)
 #if P2_CHECK_COUPLE_DONE
 void app_reset_bud(uint8_t bud)
 {
+    DEBUG_LOG("[app_reset_bud]!!!!\n");
     set_boost_en(bud, 0);
     for (u8 i = 0; (i < 12); i++)
     {

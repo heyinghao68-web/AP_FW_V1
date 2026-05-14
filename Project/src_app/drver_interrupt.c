@@ -1306,6 +1306,7 @@ void TIM2_IRQHandler(void)
             static uint8_t _count = 0;
             static uint8_t _count_1 = 0;
 
+
 #if WAIT_5V
             if (is_waiting_5v() == 0)
                 charger_gp0_intr();
@@ -1315,6 +1316,13 @@ void TIM2_IRQHandler(void)
 
 #if USE_CHARGE_ERR_CHECK
             check_charge_err();
+#endif
+
+#if P2_HEAD_BUG
+            if (++event.p2_head_count > 10)
+            {
+                event.p2_head_count == 10;
+            }
 #endif
 
             event.timer_50ms = 1;
@@ -1337,6 +1345,28 @@ void TIM2_IRQHandler(void)
             event.timer_100ms = 1;
 #endif
 
+#if P2_3V_CHECK_INBOX
+            app_bud_update_disconnect_timeout(BUD_ID_LFET);
+            app_bud_update_disconnect_timeout(BUD_ID_RIGHT);
+#endif
+
+#if P2_USE_200MS
+            static uint8_t _count_3 = 0;
+            if (_count_3++ >= 3) // 50ms - 200ma
+            {
+                _count_3 = 0;
+                event.timer_200ms = 1;
+            }
+#endif
+#if P2_USE_200MS_1
+            static uint8_t _count_3 = 0;
+            if (_count_3++ >= 3) // 50ms - 200ma
+            {
+                _count_3 = 0;
+                event.main_timer = 1;
+            }
+#endif
+
             if (_count_2++ >= 4) // 50ms - 250ma
             {
 
@@ -1352,7 +1382,9 @@ void TIM2_IRQHandler(void)
                 event.delay_couple_timer++;       // 
 #endif
                 _count_2 = 0;
+#if P2_USE_200MS_1==0
                 event.main_timer = 1;
+#endif
                 event.main_timer_1 ++;
                 event.sleep_wakeup_timer++;
                 event.keep_led_state_timer++;

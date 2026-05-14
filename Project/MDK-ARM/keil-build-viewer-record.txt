@@ -1,0 +1,71 @@
+      Code (inc. data)   RO Data    RW Data    ZI Data      Debug   Object Name
+      2716          0          0          4          0          0   app.o
+      1736          0         79         11         20          0   app_bud.o
+      7048          0       1308         46       1149          0   app_bud_cmd.o
+      2382          0          0         34          0          0   app_bud_dfu.o
+      4540          0         88         38        552          0   app_bud_manage.o
+      6660          0        128         17          0          0   app_bud_uart.o
+      4438          0        402         23         12          0   app_case.o
+      1704          0        578         31          0          0   app_case_bat.o
+      2550          0        105         17          0          0   app_case_sleep.o
+      3036          0         65         29         56          0   app_comm.o
+      5922          0       2491        197         68          0   app_cp_cmd.o
+      1946          0         74          0         32          0   app_cp_cmd_dfu_case.o
+      3584          0          0         32         40          0   app_factory.o
+       252          0          0          0          0          0   app_fifo.o
+      1588          0          0          3         88          0   app_flash.o
+      3516          0        367         90          0          0   app_led.o
+       138          0          4          0          0          0   app_lightning_cmd.o
+       134          0          0          3          0          0   app_timer.o
+       756          0          0         16         36          0   cortex_chipid_binding.o
+      1432          0          0         14         16          0   drver_adc.o
+       528          0          0          0       1168          0   drver_budlr_uart.o
+       616          0          0          3       1168          0   drver_debug_uart.o
+        88          0          0          0          0          0   drver_delay.o
+      3636          0         22         22        120          0   drver_gpio.o
+      1740          0        268         57          0          0   drver_interrupt.o
+      2684          0        946         12         32          0   drver_led.o
+       400          0          0          0          0          0   hw_config.o
+        16          0          0         16          0          0   main.o
+       172          0          0          0          0          0   misc.o
+       656          0          0          0          0          0   n32l40x_adc.o
+       438          0          0          0          0          0   n32l40x_comp.o
+       120          0          0          0          0          0   n32l40x_dbg.o
+       236          0          0          0          0          0   n32l40x_exti.o
+       450          0          0          0          0          0   n32l40x_flash.o
+       594          0          0          0          0          0   n32l40x_gpio.o
+       492          0          0          0          0          0   n32l40x_i2c.o
+       170          0          0          0          0          0   n32l40x_it.o
+        68          0          0          0          0          0   n32l40x_iwdg.o
+       104          0          0          0          0          0   n32l40x_pwr.o
+      1560          0         92          0          0          0   n32l40x_rcc.o
+      1534          0          0          0          0          0   n32l40x_rtc.o
+      1062          0          0          0          0          0   n32l40x_tim.o
+       586          0          0          0          0          0   n32l40x_usart.o
+      1276          0          0         13          0          0   sc7a20.o
+        36          0        328          0       5376          0   startup_n32l40x.o
+       600          0          0          4          0          0   system_n32l40x.o
+      3058          0          0          3          0          0   usb_core.o
+         0          0        168         42          0          0   usb_desc.o
+       106          0          0          0          0          0   usb_endp.o
+        76          0          0         20         28          0   usb_init.o
+       648          0          0          4          0          0   usb_int.o
+       584          0          0         72          0          0   usb_istr.o
+       116          0          0          8          0          0   usb_mem.o
+       690          0          0        160          0          0   usb_prop.o
+       464          0          0         12         32          0   usb_pwr.o
+       624          0          0          0          0          0   usb_regs.o
+        82          0          0          0          0          0   usb_sil.o
+       208          0          0         12          0          0   user_delay_config.o
+       790          0          0         24         44          0   user_rtc_config.o
+Object Totals
+
+Memory Map of the image
+
+	Load Region LR_IROM1 
+
+		Execution Region ER_IROM1 (Exec base: 0x08000000, Size: 0x00016F18, Max: 0x00020000, END)
+
+		Execution Region RW_IRAM1 (Exec base: 0x20000000, Size: 0x00002B98, Max: 0x00004000, END)
+
+Image component sizes

@@ -1,6 +1,9 @@
 
 #include "drver_debug_uart.h"
 #include "app_includes.h"
+#if USE_USB_CDC
+#include "hw_config.h"   /* cdc_send / cdc_tx_in_progress for USB CDC mirror */
+#endif
 
 
 
@@ -306,6 +309,16 @@ int fputc(int ch, FILE* f)
     while (USART_GetFlagStatus(USART_debug, USART_FLAG_TXDE) == RESET)
         ;
 
+#if USE_USB && USE_USB_CDC
+    /* Mirror the byte into the CDC TX FIFO (non-blocking). When USB host
+     * is connected this lets printf banners / DEBUG_LOG reach the upper
+     * computer over the virtual COM port too.                              */
+    {
+        uint8_t b = (uint8_t)ch;
+        cdc_send(&b, 1);
+    }
+#endif
+
     return (ch);
 }
 #endif
@@ -316,7 +329,7 @@ void uart_debug_send(uint8_t *p_buff, uint16_t length)
     if(is_acc_forbit_debug_uart())
         return;
 #endif
-    
+
     for(i = 0; i < length; i++)
     {
         /* Send one byte from USART */
@@ -326,6 +339,13 @@ void uart_debug_send(uint8_t *p_buff, uint16_t length)
         {
         }
     }
+
+    /* Mirror the same bytes to the USB CDC virtual COM port. cdc_send is
+     * fully buffered (512-byte ring) and non-blocking - it silently drops
+     * if USB isn't configured yet or the FIFO is full.                      */
+#if USE_USB && USE_USB_CDC
+    cdc_send(p_buff, length);
+#endif
 }
 
 

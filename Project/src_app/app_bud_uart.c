@@ -26,6 +26,11 @@ typedef struct
     uint8_t err_count;//出错计数
 
     uint8_t test_once;//
+
+#if P2_DISCONNECT_JUDGE
+    uint8_t is_connect_00;
+    uint8_t err_count_00;//出错计数
+#endif
     // app_uart_state_t state;
     // app_uart_state_t _state_old;
     // uint8_t _cmd_index;//命令序列的指令的索引
@@ -111,6 +116,9 @@ void cmd_disconn_update_all()
 #if TEST_P2_CMD12_RECV
 u8 cur_cmd;
 #endif
+
+
+
 // budR_cmd_tx_retry 
 uint8_t bud_uart_tx_retry(uint8_t bud_id, bud_cmd_t cmd, uint8_t try)
 {
@@ -162,7 +170,19 @@ uint8_t bud_uart_tx_retry(uint8_t bud_id, bud_cmd_t cmd, uint8_t try)
             // gpio_off(LED_GREEN_PORT,LED_GREEN_PIN);//B5 LED3 GREEN
 
             bud_uart[bud_id].err_count = cnt;
+#if P2_DISCONNECT_JUDGE
+            extern u8 is_sub_cmd_90;
+            if (is_sub_cmd_90) // 90指令下断开才是
+            {
+                is_sub_cmd_90 = 0;
+                bud_uart[bud_id].is_connect = 0;
+            }
+            bud_uart[bud_id].is_connect_00 = 0;
+#else
             bud_uart[bud_id].is_connect = 0;
+#endif
+
+
 #if MCO_MODE_1
             delay_ms(2);
             MCO_set(1); // MCO
@@ -194,7 +214,12 @@ uint8_t bud_uart_tx_retry(uint8_t bud_id, bud_cmd_t cmd, uint8_t try)
  
             ret = budLR_cmd_rx(bud_id);
             if(ret == 0)
+            {
                 bud_uart[bud_id].is_connect = 1;
+#if P2_DISCONNECT_JUDGE
+                bud_uart[bud_id].is_connect_00 = 1;
+#endif
+            }
 // #if _TEST_2
 //             factory_mode_handle();
 // #endif
@@ -208,6 +233,9 @@ uint8_t bud_uart_tx_retry(uint8_t bud_id, bud_cmd_t cmd, uint8_t try)
         else
         {
             bud_uart[bud_id].is_connect = 1;
+#if P2_DISCONNECT_JUDGE
+            bud_uart[bud_id].is_connect_00 = 1;
+#endif
             if(cmd == cmd_54_bat)
                 app_bud_set_in_box(bud_id, 1);
             break;
@@ -220,11 +248,39 @@ uint8_t bud_uart_tx_retry(uint8_t bud_id, bud_cmd_t cmd, uint8_t try)
         if (ret == 0)
         {
             bud_uart[bud_id].is_connect = 1;
+#if P2_DISCONNECT_JUDGE
+            bud_uart[bud_id].is_connect_00 = 1;
+#endif
         }
         else
         {
+#if P2_DISCONNECT_JUDGE
+            extern u8 is_sub_cmd_90;
+            if (is_sub_cmd_90) // 90指令下断开才是
+            {
+                is_sub_cmd_90 = 0;
+                bud_uart[bud_id].is_connect = 0;
+            }
+            bud_uart[bud_id].is_connect_00 = 0;
+#else
+            bud_uart[bud_id].is_connect = 0;
+#endif
+        }
+    }
+#endif
+
+#if P2_DISCONNECT_JUDGE_1
+    if (bud_uart[bud_id].is_connect_00 == 0 && is_first_connnect_ok(bud_id))
+    {
+        bud_uart[bud_id].err_count_00++;
+        if(bud_uart[bud_id].err_count_00 > 5)
+        {
             bud_uart[bud_id].is_connect = 0;
         }
+    }
+    else
+    {
+        bud_uart[bud_id].err_count_00 = 0;
     }
 #endif
 
@@ -318,6 +374,13 @@ uint8_t bud_uart_is_connect(uint8_t bud_id)
     // return 1;
     return bud_uart[bud_id].is_connect;
 }
+
+#if P2_DISCONNECT_JUDGE
+uint8_t bud_uart_is_connect_00(uint8_t bud_id)
+{
+    return bud_uart[bud_id].is_connect_00;
+}
+#endif
 
 //-------------------------------------------------
 
@@ -886,8 +949,11 @@ uint8_t app_uart_send_one_cmd(uint8_t bud_id, uint8_t cmd)
         }
 #endif
 
-#if P2_CMD00_ONLY_ONE
-        if(cmd == cmd_00)
+#if P2_CMDS_ONLY_ONE
+        extern u8 cmd_00_step;
+        if(cmd == cmd_00)//类型为90时候
+        // if(cmd == cmd_00 && cmd_00_step == 1)//类型为90时候
+        // if(cmd == cmd_00 || cmd == cmd_12)
         {
             retry = 1;
         }
@@ -1986,9 +2052,14 @@ void app_uart_couple_2()
 {
 #if P2_NO_COUPLE_WHEN_DISCONNECT
 #if P2_NO_COUPLE_WHEN_DISCONNECT_1
+#if P2_FIRST_CONN
     if (bud_uart_is_connect(BUD_ID_LFET)==0 || bud_uart_is_connect(BUD_ID_RIGHT)==0 || event.connect_step[BUD_ID_LFET] <= 1 || event.connect_step[BUD_ID_RIGHT] <= 1)
+#endif
+#if P2_FIRST_CONN_NO_BLOCK
+    if (bud_uart_is_connect(BUD_ID_LFET)==0 || bud_uart_is_connect(BUD_ID_RIGHT)==0 || is_first_connnect_ok(BUD_ID_LFET)==0 || is_first_connnect_ok(BUD_ID_RIGHT)==0)
+#endif
 #else
-    if (bud_uart_is_connect(BUD_ID_LFET) && bud_uart_is_connect(BUD_ID_RIGHT))
+    if (bud_uart_is_connect(BUD_ID_LFET)==0 && bud_uart_is_connect(BUD_ID_RIGHT)==0)
 #endif
     {
         return;
@@ -2080,7 +2151,9 @@ void app_uart_couple_2()
         IWDG_ReloadKey();
         app_uart_send_one_cmd_LR(cmd_6A);
 
+#if TEST_P2_ERR_WHEN_COUPLE==0
         factory_mode_handle();
+#endif
         delay_ms(25);
     }
 
@@ -2121,7 +2194,13 @@ void app_uart_couple_2()
             {
                 app_uart_send_one_cmd_1(bud, cmd_12);
 #if P2_CMD12_CHECK
-                if (bud_uart_is_connect(bud)==0)
+
+#if P2_DISCONNECT_JUDGE
+                if (bud_uart_is_connect_00(bud) == 0)
+#else
+                if (bud_uart_is_connect(bud) == 0)
+#endif
+
                 {
                     DEBUG_LOG("[couple cmd12 err]\n");
                     is_run = 0;
@@ -2134,7 +2213,9 @@ void app_uart_couple_2()
                 is_run = 0;
                 break;
             }
+#if TEST_P2_ERR_WHEN_COUPLE==0
             factory_mode_handle();
+#endif
             delay_ms(25);
             // factory_mode_handle();
             // delay_ms(50);
@@ -2237,7 +2318,9 @@ void app_uart_couple_2()
 #if RUN_CMD_WHEN_COUPLE
     for ( j = 0; j < 2; j++)
     {
+#if TEST_P2_ERR_WHEN_COUPLE==0
         factory_mode_handle();
+#endif
         delay_ms(50); //
     }
 #else
@@ -2275,7 +2358,9 @@ void app_uart_couple_2()
         IWDG_ReloadKey();
         app_uart_send_one_cmd_LR(cmd_6A);
 
+#if TEST_P2_ERR_WHEN_COUPLE==0
         factory_mode_handle();
+#endif
         delay_ms(25);
         // 检查版本
         if (is_ver_data_avilable(bsys_l.ca)  || is_ver_data_avilable(bsys_r.ca) )

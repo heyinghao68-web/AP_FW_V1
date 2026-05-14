@@ -1,0 +1,51 @@
+T33CC 000:191.520   SEGGER J-Link V7.22b Log File
+T33CC 000:192.250   DLL Compiled: Jun 17 2021 17:22:49
+T33CC 000:192.269   Logging started @ 2024-05-31 12:16
+T33CC 000:192.319 - 192.344ms
+T33CC 000:192.537 JLINK_SetWarnOutHandler(...)
+T33CC 000:192.699 - 0.171ms
+T33CC 000:192.720 JLINK_OpenEx(...)
+T33CC 000:200.217   Looking for J-Link GUI Server exe at: C:\Keil_v5\ARM\Segger\JLinkGUIServer.exe
+T33CC 000:200.374   Looking for J-Link GUI Server exe at: \JLinkGUIServer.exe
+T33CC 000:500.933   Failed to connect to J-Link GUI Server.
+T33CC 006:394.726   TELNET listener socket opened on port 19021
+T33CC 006:395.208   WEBSRV Starting webserver
+T33CC 006:395.392   WEBSRV Webserver running on local port 19080
+T33CC 006:395.427 - 6202.838ms returns "O.K."
+T33CC 006:395.589 JLINK_GetEmuCaps()
+T33CC 006:395.598 - 0.011ms returns 0x98E61B83
+T33CC 006:395.610 JLINK_TIF_GetAvailable(...)
+T33CC 006:395.616 - 0.009ms
+T33CC 006:395.626 JLINK_SetErrorOutHandler(...)
+T33CC 006:395.632 - 0.009ms
+T33CC 006:395.913 JLINK_ExecCommand("ProjectFile = "D:\1-work\1-src\AP_FW_V1\AP_FW_V1_23.12.03\AP_FW_V1\Project\MDK-ARM\JLinkSettings.ini"", ...). 
+T33CC 006:427.639 - 31.745ms returns 0x00
+T33CC 006:429.171 JLINK_ExecCommand("Device = N32L406MB", ...). 
+T3A38 116:854.981   
+  ***** Error: Connection to emulator lost!
+T33CC 439:239.624 - 0.226ms returns 0xFFFFFFFF
+T33CC 439:239.691 JLINK_GetHardwareVersion()
+T33CC 439:239.725 - 0.039ms returns 0
+T33CC 439:239.739 JLINK_GetDLLVersion()
+T33CC 439:239.748 - 0.013ms returns 72202
+T33CC 439:239.759 JLINK_GetCompileDateTime()
+T33CC 439:239.767 - 0.013ms
+T33CC 439:239.781 JLINK_GetFirmwareString(...)
+T33CC 439:239.793 - 0.016ms
+T33CC 439:239.805 JLINK_GetHardwareVersion()
+T33CC 439:239.814 - 0.013ms returns 0
+T33CC 439:239.825 JLINK_GetSN()
+T33CC 439:239.835 - 0.014ms returns 1040000000
+T33CC 439:239.847 JLINK_GetOEMString(...)
+T33CC 440:383.300 JLINK_TIF_Select(JLINKARM_TIF_JTAG)
+T33CC 440:383.339   
+  ***** Error: 
+T33CC 440:383.350   Debugger tries to select target interface JTAG.
+This interface is not supported by the connected emulator.
+Selection will be ignored by the DLL.
+T33CC 440:383.359 - 0.062ms returns 0x01
+T33CC 440:383.373 JLINK_HasError()
+T33CC 440:395.388 JLINK_Close()
+T33CC 440:402.623 - 7.251ms
+T33CC 440:402.642   
+T33CC 440:402.649   Closed

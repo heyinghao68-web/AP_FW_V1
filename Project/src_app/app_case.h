@@ -35,6 +35,22 @@ typedef enum{
     POWER_MODE_TIMER_WAKEUP,//深休眠-唤醒处理
 }power_mode_t;
 
+#if P2_FIRST_CONN_NO_BLOCK
+typedef enum 
+{
+    CONNECT_STEP_NONE = 0,
+    CONNECT_STEP_90 ,
+    CONNECT_STEP_90_1 ,
+    CONNECT_STEP_90_1_1D_01 ,
+    CONNECT_STEP_90_1_1D_41 ,
+    CONNECT_STEP_90_2 ,
+    CONNECT_STEP_00,//连续10次，200ms（修改时间基值）
+    CONNECT_STEP_RESET,
+    CONNECT_STEP_00_OK,
+    CONNECT_STEP_OK,
+}CONNECT_STEP_T;
+#endif
+
 
 void set_power_mode(power_mode_t _power_mode);
 power_mode_t get_power_mode(void);

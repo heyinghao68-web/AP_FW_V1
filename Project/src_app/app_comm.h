@@ -210,6 +210,19 @@ typedef struct
 #if P2_NO_SEND_UNTILL_FIRST_OK 
     uint8_t en_send[2];
 #endif
+
+#if P2_USE_200MS
+    u8 timer_200ms;
+#endif
+
+#if P2_HEAD_BUG
+    u8 p2_head_count;
+#endif
+
+#if P2_3V_CHECK_INBOX 
+    u8 diaconnect_50ms_count[2];
+#endif
+
 #if P2_FIRST_CONN
     uint8_t connect_step[2];
 #endif

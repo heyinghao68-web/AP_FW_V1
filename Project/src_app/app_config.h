@@ -22,7 +22,7 @@
 //----------------
 #define UID_ENCRYPT 0                   //[默认：1] 1：启用UID加密
 //----------------
-#define DEBUG_NO_CP_MODE 1              //[默认：0]cp mode，否则debug mode
+#define DEBUG_NO_CP_MODE 0              //[默认：0]cp mode，否则debug mode
 #define DEBUG_MODE_KEEP 1//             //长按复位不会修改调试模式
 #if DEBUG_NO_CP_MODE
     #define DEBUG_UART_WHEN_CON_OUT 1     //[默认：0] 1：串口输出，CON没接时候，可以输出串口数据
@@ -66,7 +66,7 @@
 #define RECORD_CURRENT 1                //[默认：1] 1：记录耳机电量，用于判断是否满电
 //------------------
 #define BUD_CHG_CUTDOWN 1               //[默认：0] 1：bud充电，减少 (USE_3V_BOOST = 0)
-#define TEST_BOOST_EN 0                 //[默认：0] 1: 调试boost_en = 0
+#define TEST_BOOST_EN 1                 //[默认：0] 1: 调试boost_en = 0
 //------------------
 #define BUD_SLEEP_SUCESS 1              //[默认：1] 1：休眠发送确保成功
 #define BUD_SLEEP_SUCESS_2 1            //[默认：1] 1：耳机休眠失败，不休眠
@@ -139,9 +139,20 @@
 #define SUPPORT_P2_USE_3V_COUPLE 0 // couple时候用3V ？
 
 #define SUPPORT_P2_58_FIRST_0 1 // 配对时候 ，58 03 后面的数据是0
-#define P2_FIRST_CONN 1         // 等待接收
-#define P2_FIRST_CONN_250MS 0    // 250ms(出错时候，复位后，加速刷新)(耗时太长，会导致500ms触发，并被清除！！！)
-#define P2_FIRST_CONN_00 1      // 未连接时候，只发送00
+//--------
+//P2_FIRST_CONN P2_FIRST_CONN_NO_BLOCK  二选一
+#define P2_FIRST_CONN 0         // 等待接收
+#define P2_FIRST_CONN_NO_BLOCK 1//不阻塞，连接
+
+#define P2_FIRST_CONN_250MS 1    // 250ms(出错时候，复位后，加速刷新)(耗时太长，会导致500ms触发，并被清除！！！)
+#define P2_FIRST_CONN_00 1      // 未连接时候，只发送00 （P2_FIRST_CONN）
+#define DEBUG_P2_FIRST_CONN_NO_BLOCK 1
+#define P2_FIRST_CONN_NO_BLOCK_90_DELAY 0//按照波形，最开始延时发送
+#define P2_FIRST_CONN_NO_BLOCK_90_TRY_RESET 1//90一直不通，重启
+
+
+#define NO_RESET_OUTSIDE    1//无需复位（在状态机下复位）！！！！
+
 //--------
 #define P2_READ_64 0      // 使用64指令，会导致后面的收发失败？？？？？ ，首次读取一次
 #define TEST_P2_READ_64 0 // 测试接收64指令（出错后补救）（P2_READ_64=1）
@@ -159,19 +170,18 @@
 #define SUPPORT_P2_CP_CMD 1 // 支持CP指令
 #define P2_ERR_CHECK_COUPLE 1 // 配对时候，检查错误
 #define P2_NO_COUPLE_WHEN_DISCONNECT 1 // 配对时候，需要两个耳机都通讯(出现一个耳机连续出错-部分指令正常？，暂不考虑单个耳机的配对)
-#define P2_NO_COUPLE_WHEN_DISCONNECT_1 1//加强条件--需要1D接到41
+#define P2_NO_COUPLE_WHEN_DISCONNECT_1 1//加强条件--需要1D接到41  (P2_FIRST_CONN , P2_FIRST_CONN_NO_BLOCK)
 #define P2_CLEAR_FLAG_WHEN_SEND_DONE 1//每次发送完，清空90
 #define P2_CMD12_CHECK 1//检查cmd12是否成功--退出循环
 
 #define P2_CHECK_COUPLE_DONE 1//检查couple结束
 #define BUG_BOOST_CHECK 1//检测不到boost为低压？？？？
 // #define TEST_P2_FIRST_3V 1    // 
-#define SUPPORT_3V_SINGLE 1 //控制单个3V，不控制boost总开关
 
 #define P2_FIRST_RECV_1D 1//通讯出错时候
 #define DEBUG_P2_FIRST_RECV_1D 1
 #define P2_NO_SEND_UNTILL_FIRST_OK 1//通讯出错时候，不发送指令
-#define P2_CMD00_ONLY_ONE 1//只发送一次00指令
+#define P2_CMDS_ONLY_ONE 1//只发送一次,00指令/12
 #define TEST_BUD_BOOST_BUG 0//boost_en控制有问题（低电压导致boost_en不起作用？）
 #define P2_ERR_CHAECK 1//检查错误--加快
 #define P2_DELAY_CP 1//延时--兼容cp指令
@@ -182,6 +192,29 @@
 #define P2_RESET_200MS_WAY_2 1//200ms后，恢复5V （方式2）（使用250ms的计时周期，使下次的指令更加及时（5V上升后可以立即发送））（使P2_RESET_200MS无效）
 
 #define P2_RESET_IN_BLOCK 1//阻塞中--重启
+#define P2_RESET_IN_BLOCK_NO_WAIT 1//重启，不等待(用定时的周期，可能不准)
+#define P2_CHECK_00_WHEN_90_OK 1//1D收到41后，仍然检测00
+
+//P2_USE_200MS P2_USE_200MS_1  二选一
+#define P2_USE_200MS 1          // 使用200ms的计时周期
+#define P2_USE_200MS_1 0          // 使用200ms的计时周期(修改maintimer)
+
+//---------------
+#define SUPPORT_3V_SINGLE 1 // 控制单个3V，不控制boost总开关
+#define P2_3V_CHECK_INBOX 0 // 3V检测在盒(有问题)
+#define TEST_P2_3V_CHECK_INBOX 0
+
+
+
+#define P2_DISCONNECT_JUDGE 1//判断是否断开连接(重要！！ 影响到是否在线的判断)
+#define P2_DISCONNECT_JUDGE_1 1//00连续断开，认为断线
+
+
+#define TEST_P2_ERR_WHEN_COUPLE 1//禁止cmd_12时候接收CP串口
+
+#define P2_SHOW_CMD13_TYPE 1
+#define P2_HEAD_BUG 1//头部指令位置bug(只有间隔一段时间才发)
+#define TEST_RECV_TIMER 1//（测试！！！！！！！）
 
 //-----------------------------
 
@@ -320,6 +353,9 @@
     //   高仿 1代    
     //----------------
     #define USE_USB 1                   //[默认：1] 1：使用USB
+    #define USE_USB_CDC 1               //[默认：1] 1：USB枚举为CDC虚拟串口，与上位机通过虚拟COM口通讯；
+                                        //         0：关闭CDC数据通路（USB枚举仍是CDC，但收发不挂入项目逻辑）
+                                        //         切换：USB类层文件(usb_desc/prop/endp/conf)需要git checkout回退到HID
     #define LR_REVERSE 0                //[默认：0] 1：左右灯反转
     #define LOW_USB_VOL_NO_BOOST 1      //[默认：1] 1：USB低电压不启动boost(比如ACC失败时候，供电不够)  
                                             //插线时候，只有usb供电。用3v供电调试的话，需要设置为0 

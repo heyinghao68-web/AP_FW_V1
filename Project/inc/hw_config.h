@@ -68,6 +68,17 @@ void Delay(__IO uint32_t nCount);
 void Cfg_KeyIO(void);
 void USB_XtallessIni(uint32_t RCC_UCDR300MSource);
 ErrorStatus USB_Config(uint32_t sysclk);
+void USB_Interrupts_disable(void);
+
+#include "app_config.h"   /* for USE_USB_CDC */
+#if USE_USB_CDC
+/* ----- USB CDC ACM virtual COM port API (impl. in usb_endp.c) ----- */
+void     cdc_reset(void);
+uint16_t cdc_recv(uint8_t* dst, uint16_t maxlen);
+uint16_t cdc_recv_avail(void);
+uint8_t  cdc_send(const uint8_t* buf, uint16_t len);
+uint8_t  cdc_tx_in_progress(void);
+#endif /* USE_USB_CDC */
 
 #endif /*__HW_CONFIG_H__*/
 

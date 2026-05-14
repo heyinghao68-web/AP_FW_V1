@@ -15,8 +15,8 @@ extern "C" {
 #define BUD_CMD_HEAD2           0xBC
 
 #if SUPPORT_P2
-#define BUD_RX_BUFFER_SIZE      220
-#define BUD_TX_LOAD_SIZE        220
+#define BUD_RX_BUFFER_SIZE      230
+#define BUD_TX_LOAD_SIZE        230
 #else
 #define BUD_RX_BUFFER_SIZE      200
 #define BUD_TX_LOAD_SIZE        200

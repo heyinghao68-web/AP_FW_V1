@@ -1150,8 +1150,13 @@ void bud_rx_cmd_handler(uint8_t bud,bud_cmd_t cmd)
 #if SUPPORT_P2_CMD12
             // FF B2 0D 00 A3 12 00 1E 01 8A 6A 30 F1
             // FF B2 0E 00 A3 13 00 00 1E 01 F0 D4 80 17 //配对时候的特定包
+
+            // [FF B2 58 00 3C 13 00 00 1D 01 D0 B1 02 00 4A 00 00 41 00 04 F9 30 63 3E A0 24 1E 57 E7 06 31 75 43 C9 A5 A0 E6 81 11 57 3A 26 11 7B F7 61 39 F2 52 E8 D4 F5 FB CC 19 7B FD B3 B5 B3 B2 9C 9E 57 BF 05 91 79 1A B5 C9 AC 15 91 37 1B 5E B1 0A 69 65 A6 33 41 81_86_A2_75_]
+            //D0 B1 02 00 //ECDH 公钥 + 随机挑战
             if (bud_str[bud].rx_buffer[8] == 0x1E || bud_str[bud].rx_buffer[8] == 0x1D)
             {
+
+                
                 if (bud_str[bud].rx_buffer[9] == 0 && bud_str[bud].rx_total_len == 0x0E)//结束信号
                 {
                     couple_info_exchange_step[bud] = 3; // 关闭cmd12
@@ -1160,7 +1165,28 @@ void bud_rx_cmd_handler(uint8_t bud,bud_cmd_t cmd)
                 if (bud_str[bud].rx_total_len > 0x0E)
                 {
                     bud_info_cmd13_len = bud_str[bud].rx_total_len - 0x0e;
-                    DEBUG_LOG("[couple cmd_13:%d]\n",bud_info_cmd13_len);
+#if P2_SHOW_CMD13_TYPE
+                    extern u8 cmd_13_cout;
+                    cmd_13_cout++;
+                    if (bud_str[bud].rx_buffer[10] == 0xD0 && bud_str[bud].rx_buffer[11] == 0xB1)
+                    {
+                        const char *type_str;
+                        switch (bud_str[bud].rx_buffer[12])
+                        {
+                            case 0x02: type_str = "challenge"; break;
+                            case 0x03: type_str = "cert_chain"; break;
+                            case 0x04: type_str = "cert"; break;
+                            case 0x05: type_str = "signature"; break;
+                            case 0x06: type_str = "auth_token"; break;
+                            case 0x07: type_str = "auth_token2"; break;
+                            default:   type_str = "unknown"; break;
+                        }
+                        DEBUG_LOG("[couple cmd_13:%d(%d) type:%02X(%s) ]\n", bud_info_cmd13_len, cmd_13_cout,bud_str[bud].rx_buffer[12], type_str);
+                    }
+#else
+                        DEBUG_LOG("[couple cmd_13:%d]\n", bud_info_cmd13_len);
+#endif
+
                     bytes_copy(&(bud_info_cmd13_recv[0]), &(bud_str[bud].rx_buffer[10]), bud_info_cmd13_len);
                 }
 

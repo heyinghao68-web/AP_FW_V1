@@ -611,12 +611,24 @@ void set_p2_seq(u8 _seq)
     bud_str[BUD_ID_RIGHT].seq = _seq;
 }
 #endif
+
+#if P2_DISCONNECT_JUDGE
+u8 is_sub_cmd_90 = 0;
+#endif
+
+#if P2_SHOW_CMD13_TYPE
+u8 cmd_13_cout = 0;
+#endif
+
 void budLR_cmd_tx(uint8_t bud,bud_cmd_t cmd)
 {
+
+#if P2_HEAD_BUG==0
 #if SUPPORT_P2_TEST
     // FE FE FE FE FE FE FE
     uint8_t cmd_s[] = {0xFE, 0xFE, 0xFE, 0xFE, 0xFE, 0xFE, 0xFE};
     uart_buds_async_send(bud, (uint8_t *)&(cmd_s[0]), 7);
+#endif
 #endif
 
     bud_str[bud].head1 = BUD_CMD_HEAD1;
@@ -639,12 +651,20 @@ void budLR_cmd_tx(uint8_t bud,bud_cmd_t cmd)
     //         cmd = cmd_6A;
     //     }
     // #endif
-#if P2_FIRST_CONN_00 && P2_FIRST_CONN
+#if P2_FIRST_CONN_00 
+#if P2_FIRST_CONN
     if (bud_uart_is_connect(bud) == 0 && event.connect_step[bud] == 0)
     {
         cmd = cmd_00;
     }
 #endif
+#if P2_FIRST_CONN_NO_BLOCK
+    if (bud_uart_is_connect(bud) == 0 && is_first_connnecting())
+    {
+        cmd = cmd_00;
+    }
+#endif
+#endif//P2_FIRST_CONN_00
     bud_str[bud].cmd = cmd;
 
 
@@ -1312,6 +1332,9 @@ void budLR_cmd_tx(uint8_t bud,bud_cmd_t cmd)
                     bud_str[bud].load[1] = 0;
                 }
                 bud_str[bud].load_len = bud_str_load_len_base + 2;
+#if P2_SHOW_CMD13_TYPE
+                cmd_13_cout = 0;
+#endif
             }
         break;
 #endif
@@ -1347,6 +1370,15 @@ void budLR_cmd_tx(uint8_t bud,bud_cmd_t cmd)
             bud_str[bud].load_len= bud_str_load_len_base;
             break;
     }
+
+#if P2_DISCONNECT_JUDGE
+    is_sub_cmd_90 = 0;
+    if (bud_str_2.x == 0x90)
+    {
+        is_sub_cmd_90 = 1;
+    }
+#endif
+
     bud_str[bud].total_len = bud_str[bud].load_len + bud_str_total_len_base;
     ///bud_str[bud].crc = bud_crc((uint8_t *)&(bud_str[bud].head1), bud_str[bud].total_len -1);
     uint16ouint8_t(bud_str[bud].total_len,&(bud_str[bud].total_len_h),&(bud_str[bud].total_len_l));
@@ -1526,6 +1558,17 @@ void budLR_cmd_tx(uint8_t bud,bud_cmd_t cmd)
 #endif//DEBUG_UART_DATA
 
 #if SUPPORT_P2
+
+#if P2_HEAD_BUG
+    if (event.p2_head_count >= 2)
+    {
+        event.p2_head_count = 0;
+        // FE FE FE FE FE FE FE
+        uint8_t cmd_s[] = {0xFE, 0xFE, 0xFE, 0xFE, 0xFE, 0xFE, 0xFE};
+        uart_buds_async_send(bud, (uint8_t *)&(cmd_s[0]), 7);
+    }
+#endif
+
     if (is_using_p2())
     {
         uart_buds_async_send(bud, (uint8_t *)&(bud_str_2.head1), (bud_str_2.total_len) - 4);
@@ -1724,7 +1767,10 @@ uint8_t budLR_cmd_rx(uint8_t bud)
     uint16_t temp;
     BUD_STR_T *p_bud_str;
     uint8_t err_code = 1;
-    
+
+#if TEST_RECV_TIMER
+    recv_timer = 20;
+#endif
     p_bud_str = &bud_str[bud];
     //if(BUD_ID_LFET == bud)
     {

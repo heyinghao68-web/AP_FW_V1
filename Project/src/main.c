@@ -42,13 +42,7 @@
 
 
 
-__IO uint8_t PrevXferComplete = 1;
-
 bool USB_SET_CONFIGED_FLAG = false;
-u8 key_buffer[8]              = {0};
-u8* Ep1DataPtr                = 0;
-extern u8* EpOutDataPtrTmp;
-extern u8* EpInDataPtrTmp;
 /** @addtogroup DAC_OneChanneloutputNoiseWave
  * @{
  */
@@ -97,37 +91,8 @@ int main(void)
     }
     
 #endif
-    // #if (XTALLESS == 1)
-    //     USB_XtallessIni(RCC_UCDR300M_SRC_OSC300M);
-    // #endif
-    //     if(USB_Config(SYSCLK_VALUE_48MHz) == SUCCESS)//USB must use 48MHz
-    //     {
-    //         USB_Init();
     app_main();
-    //         while (bDeviceState != CONFIGURED)
-    //         {
-    //         }
 
-    //         while (1)
-    //         {
-    // //            if (PrevXferComplete)
-    // //            {
-    // //                if ((GPIOC->PID & GPIO_PIN_7) == 0)
-    // //                {
-    // //                    key_buffer[2] = 0x04;
-    // //                    if (key_buffer[2] != 0)
-    // //                    {
-    // //                        PrevXferComplete = 0;
-    // //                        Ep1DataPtr       = key_buffer;
-    // //                        USB_SilWrite(EP1_IN, Ep1DataPtr, 8);
-    // //                        Ep1DataPtr    = EpInDataPtrTmp;
-    // //                        key_buffer[2] = 0;
-    // //                    }
-    // //                }
-    // //            }
-    //         }
-    //     }
-    
     while(1);
 }
 

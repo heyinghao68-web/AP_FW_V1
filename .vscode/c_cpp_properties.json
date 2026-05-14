@@ -1,0 +1,24 @@
+{
+    "configurations": [
+        {
+            "name": "N32L40X",
+            "includePath": [
+                // ARM 特定头文件路径必须放在最前面
+                "${workspaceFolder}/Nationstech.N32L40x_Library/firmware/CMSIS/core",
+                "${workspaceFolder}/Nationstech.N32L40x_Library/firmware/CMSIS/device",
+                "${workspaceFolder}/Nationstech.N32L40x_Library/firmware/n32l40x_std_periph_driver/inc",
+                "${workspaceFolder}/Nationstech.N32L40x_Library/firmware/n32l40x_algo_lib/inc",
+                "${workspaceFolder}/Nationstech.N32L40x_Library/firmware/n32l40x_usbfs_driver/inc",
+                "${workspaceFolder}/Project/inc",
+                "${workspaceFolder}/Project/src_app",
+                // 系统路径放在最后
+                "${workspaceFolder}/**"
+            ],
+            "compilerPath": "C:/TDM-GCC-64/bin/gcc.exe",
+            "cStandard": "c99",
+            "cppStandard": "c++17",
+            "intelliSenseMode": "windows-gcc-x64"
+        }
+    ],
+    "version": 4
+}

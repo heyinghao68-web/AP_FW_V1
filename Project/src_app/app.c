@@ -159,25 +159,36 @@ void usb_detect()
         if(USB_Config(SYSCLK_VALUE_48MHz) == SUCCESS)//USB must use 48MHz
         {
             USB_Init();
-            // Enter_LowPowerMode();
-            // USB_SetSts(0x0800);
-            
-        //     delay_us(200);
-        // DEBUG_LOG("[bDeviceState=%d]\n",bDeviceState);
-            // if (bDeviceState != CONFIGURED)
-            // {
-            //     // usb_dc_deinit();
-            //     RCC_EnableAPB1PeriphClk(RCC_APB1_PERIPH_USB, DISABLE);
-            // }
-            
-            // while (bDeviceState != CONFIGURED)
-            // {
-            //     delay_us(200);
-            //     DEBUG_LOG("[bDeviceState=%d]\n",bDeviceState);
-            // }
+#if USE_USB_CDC
+            cdc_reset();   // clear CDC RX FIFO / TX state for the new enumeration
+#endif
         }
     }
 }
+
+#if USE_USB_CDC
+/* Forward anything the host wrote on the CDC virtual COM port into the
+ * existing UART5 RX FIFO. This way the project's original command-pump
+ * (factory_mode_handle -> cmd_handler) processes USB and UART5 data through
+ * the exact same path - no duplicate logic, all auto-comm preserved.        */
+static void cdc_rx_drain(void)
+{
+    static uint8_t buf[64];
+    uint16_t i, n = cdc_recv(buf, sizeof(buf));
+    for (i = 0; i < n; i++)
+    {
+        if (app_fifo_put(&fifo_uart_debug_rx, buf[i]) != NRF_SUCCESS)
+        {
+            break;  /* FIFO full - drop remainder */
+        }
+    }
+    if (n)
+    {
+        /* Mimic the UART5 ISR's behaviour so factory_mode_handle wakes up. */
+        event.intr.recv_debug_uart = 1;
+    }
+}
+#endif /* USE_USB_CDC */
 
 //------------------------------------------
 
@@ -490,6 +501,9 @@ void app_event_handle()
 
 #if USE_USB
      usb_detect();
+#if USE_USB_CDC
+     cdc_rx_drain();   // push CDC RX bytes into the project's UART5 FIFO
+#endif
 #endif
 
 #if CHECK_KEY_IN_50MS
@@ -504,8 +518,25 @@ void app_event_handle()
         event.timer_50ms = 0;
     }
 #endif
-    
 
+#if P2_USE_200MS
+    if (event.timer_200ms) //
+    {
+        app_case_first_handle(BUD_ID_LFET);
+        app_case_first_handle(BUD_ID_RIGHT);
+        event.timer_200ms = 0;
+
+
+    }
+#endif
+
+#if TEST_P2_3V_CHECK_INBOX
+    if (event.main_timer)
+    {
+        app_bud_3v_in_box_handle(BUD_ID_LFET);
+        event.main_timer = 0;
+    }
+#endif
     //-----------------------
     // 250ms
     //-----------------------
@@ -571,6 +602,11 @@ void app_event_handle()
         sh366_run();
 #endif
 
+
+#if P2_3V_CHECK_INBOX 
+        app_bud_3v_in_box_handle(BUD_ID_LFET);
+        app_bud_3v_in_box_handle(BUD_ID_RIGHT);
+#endif
         app_case_handle(event);
 
 #if FAST_BUD_OUT_LED
@@ -596,7 +632,9 @@ void app_event_handle()
         if (event.timer_500ms)
 #endif
         {
+#if NO_RESET_OUTSIDE==0
             app_case_bud_err_check();
+#endif
         }
 #endif
         // app_buds_charge_handle(event); // 5V充电处理
@@ -717,7 +755,9 @@ void app_event_handle()
         bat_adc_check();//电池定时检测（长时间）
         // app_case_bud_err_check_update(); // 查询耳机出错
 #if SUPPORT_P2_TEST && (P2_ERR_CHAECK == 0)
+#if NO_RESET_OUTSIDE==0
         app_case_bud_err_check();
+#endif
 #endif
 
         _debug_all_boost_io();
@@ -744,7 +784,7 @@ void NVIC_Configuration(void)
 }
 
 
- void app_main(void)
+void app_main(void)
 {
 
 #if TEST_SC7A20
@@ -1066,6 +1106,7 @@ void NVIC_Configuration(void)
 //         return;
 // #endif
     input_scan_init();
+
 
     while (1)
     {

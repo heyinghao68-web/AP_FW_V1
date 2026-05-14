@@ -18,7 +18,7 @@ extern "C" {
 #if OCP_6280 
 // 700/3500
 #if SUPPORT_P2_TEST
-#define AD_BUDS_DET_VALUE 3600// ---P2出现2900，out时候是满值4095 //左耳在，右边空（3390）//左耳空（3900），右耳在 //测试有出现在盒3516
+#define AD_BUDS_DET_VALUE 3400//3600 （出现3410-不在）// ---P2出现2900，out时候是满值4095 //左耳在，右边空（3390）//左耳空（3900），右耳在 //测试有出现在盒3516
 #else
 #define AD_BUDS_DET_VALUE 2000//1500 ---高仿有时候出现1780的，out时候是满值4095
 #endif

@@ -431,7 +431,65 @@ void boost_en_LR_handle()
 #endif
 //------------------------------------------
 
+#if P2_3V_CHECK_INBOX 
+void app_bud_update_disconnect_timeout(u8 bud_id)
+{
+    if (bud_uart_is_connect(bud_id) == 0)
+    {
+        event.diaconnect_50ms_count[bud_id]++;
+    }
+    else
+    {
+        event.diaconnect_50ms_count[bud_id] = 0;
+    }
+}
 
+void app_bud_3v_is_in_box_handle(u8 bud_id)
+{ 
+        __IO uint16_t ADCConvertedValue;
+    uint8_t is_in_box = 0;
+
+    set_boost_en(bud_id, 0);
+    // set_io_cricket(1);
+    // delay_us(10);
+    ADCConvertedValue = get_bud_det_adc_value(bud_id);
+    // set_io_cricket(0);
+
+    bud_adc[bud_id] = ADCConvertedValue;
+    is_in_box = ((ADCConvertedValue > AD_BUDS_DET_VALUE) ? (0) : (1));
+
+#if DEBUG_BUD_ADC
+   DEBUG_LOG("[%s %s(%d)]\n", bud_id == BUD_ID_LFET? "LFET" : "RIGHT", is_in_box? "in box" : "out box",ADCConvertedValue);
+#endif
+
+    app_bud_set_in_box(bud_id, is_in_box);
+}
+
+void bud_3v_boost(uint8_t bud_id, uint8_t on_off);
+void app_bud_3v_in_box_handle(u8 bud_id)
+{       
+    // 断线过久，判断为出盒（不能立即3V检测，会影响正常的断线）
+    // 关闭5V--开启3V--维持10ms
+    // 关闭3V，等待数ms，检测adc
+    // 判断是否在盒
+
+    if (bud_uart_is_connect(bud_id) == 0 && event.diaconnect_50ms_count[bud_id] > 20)//这个时间要考虑 FAST_BUD_OUT_LED
+    {
+        set_boost_en(bud_id, 0);
+        bud_3v_boost(bud_id, 1);
+        delay_ms(5);
+        bud_3v_boost(bud_id, 0);
+        delay_ms(5);
+
+        adc_init(); // 800ua
+        // app_bud_is_in_box_handle(bud_id);
+        app_bud_3v_is_in_box_handle(bud_id);
+        Reference_Voltage_Switch(ADC_REFENCE_Volt_VREF); // 降低功耗
+        adc_deinit();                                    //
+    }
+    
+}
+#endif
 
 void app_buds_in_box_handle(void)
 {
